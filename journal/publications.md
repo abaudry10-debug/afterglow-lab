@@ -27,6 +27,7 @@ Colonnes des relevés :
 | +2 h 30 | Instagram | 173 | 2 | ? | ? | ? | ? | ? |
 | +2 h 30 (17h46) | YouTube | 347 (157 engagées) | 9 | ? | 50 % | ? | ≈ 4 s (0,4 h au total) | ? |
 | +5 h 30 (20h51, API) | YouTube | 440 | 8 | 1 | ? | ? | ? | ? |
+| +6 h 50 (22h13, API) | YouTube | 442 | 8 | 1 | ? | ? | ? | ? |
 
 **Lecture** : la moitié balaie au début ; ceux qui restent aiment (≈ 6 % de j'aime sur les vues engagées).
 Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
@@ -48,4 +49,7 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
 | +1 h 30 (20h51, API) | YouTube | 297 | 5 | 0 | ? | ? | ? | ? |
+| +2 h 55 (22h13, API) | YouTube | 451 | 7 | 0 | ? | ? | ? | ? |
 | — | TikTok | | | | | | | |
+
+**Lecture (9/12, 22h13)** : sur YouTube, le trou noir dépasse déjà le clip pixel (451 vues en 3 h contre 442 en 7 h), et le clip pixel ne bouge presque plus depuis 20h51 (+2) : pas de relance visible de l'ancien par le nouveau sur YouTube pour l'instant.
