@@ -28,6 +28,9 @@ Colonnes des relevés :
 | +2 h 30 (17h46) | YouTube | 347 (157 engagées) | 9 | ? | 50 % | ? | ≈ 4 s (0,4 h au total) | ? |
 | +5 h 30 (20h51, API) | YouTube | 440 | 8 | 1 | ? | ? | ? | ? |
 | +6 h 50 (22h13, API) | YouTube | 442 | 8 | 1 | ? | ? | ? | ? |
+| +9 h 10 (10/12 00h33, API) | YouTube | 495 | 10 | 1 | ? | ? | ? | ? |
+| +9 h 10 (10/12 00h32, capture) | TikTok | 493 | ? | ? | ? | ? | ? | ? |
+| +9 h 10 (10/12 00h32, capture) | Instagram | 233 | ? | ? | ? | ? | ? | ? |
 
 **Lecture** : la moitié balaie au début ; ceux qui restent aiment (≈ 6 % de j'aime sur les vues engagées).
 Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
@@ -37,7 +40,7 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 
 ## 2026-12-09 · « I asked AI to put a black hole in a paddle game » · IA (extra-01, v4)
 
-- **Heure** : YouTube 19h17 (Paris) ; TikTok vers la même heure. Instagram : non.
+- **Heure** : YouTube 19h17 (Paris) ; TikTok vers la même heure ; Instagram aussi dans la soirée (heure exacte inconnue).
 - **Fichier** : `extra-01-A-trou-noir-v4.mp4` (22,3 s)
 - **Ouverture** : directe (la balle avalée dès la 1re image, accroche affichée d'un coup)
 - **Carte de fin** : **non** — la fin raccorde au début pour boucler
@@ -50,6 +53,12 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 |---|---|---|---|---|---|---|---|---|
 | +1 h 30 (20h51, API) | YouTube | 297 | 5 | 0 | ? | ? | ? | ? |
 | +2 h 55 (22h13, API) | YouTube | 451 | 7 | 0 | ? | ? | ? | ? |
-| — | TikTok | | | | | | | |
+| +5 h 15 (10/12 00h33, API) | YouTube | 716 | 8 | 1 | ? | ? | ? | ? |
+| +5 h 15 (10/12 00h32, capture) | TikTok | 503 | ? | ? | ? | ? | ? | ? |
+| (10/12 00h32, capture) | Instagram | 155 | ? | ? | ? | ? | ? | ? |
 
 **Lecture (9/12, 22h13)** : sur YouTube, le trou noir dépasse déjà le clip pixel (451 vues en 3 h contre 442 en 7 h), et le clip pixel ne bouge presque plus depuis 20h51 (+2) : pas de relance visible de l'ancien par le nouveau sur YouTube pour l'instant.
+
+**Lecture (10/12, 00h33)** : le trou noir est en tête partout sauf sur Instagram (YouTube 716, TikTok 503, Instagram 155).
+Le clip pixel est reparti sur YouTube (442 → 495 en 2 h 20, +2 j'aime) et TikTok (≈ 186 → 493) : le second post relance bien le premier.
+Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTube 6 abonnés.
