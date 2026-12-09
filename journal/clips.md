@@ -7,10 +7,12 @@ Statut : **prêt** (exporté, pas publié) · **publié** (voir publications.md)
 
 | Fichier | Série | Durée | Ouverture | Carte de fin | Statut |
 |---|---|---|---|---|---|
-| 01 à 04 | ? | ? | ? | ? | à compléter (faits avant ce journal) |
+| 01 Pixel le chien robot (format pixel par pixel) | V | ? | lente | oui | publié 9/12 (« I draw every pixel of my game in code ») |
+| 02-V-reveil (`clips/reveil.json`, variante b) | V | 21,3 s | directe (accroche instantanée) | oui (posée sur la fin) | prêt — accroche « When this alarm rings, you have 20 seconds. » |
+| 03 Day 1 vs today (`clips/avant-apres.json`) | V | 19,2 s | ? | ? | prêt |
+| 04-N-nested-ep1 | N | 18,9 s | lente (zoom sur l'écran) | oui | prêt |
 | 05-V-sonde | V | 15,7 s | lente | oui | prêt |
 | 06-A-snake | A | 19,5 s | directe | oui | prêt |
-| 07-N-nested-ep1 | N | 18,9 s | lente (zoom sur l'écran) | oui | prêt |
 | 08-V-chaleur | V | 16,7 s | lente | oui | prêt |
 | 09-A-musique | A | 23,2 s | directe | oui | prêt |
 | 11-V-enigme | V | 27,4 s | lente | oui | prêt — réponse à épingler le 22/12 : AURORA → 2207 |
@@ -22,4 +24,6 @@ Statut : **prêt** (exporté, pas publié) · **publié** (voir publications.md)
 | extra-03-A-casse-briques | A | 19,0 s | directe | oui | prêt |
 | extra-04-A-synthwave | A | 25,5 s | directe | oui | prêt |
 
-Numéros 10 et 13 : prévus pour la série N (Nested, épisodes suivants), selon les votes.
+Calendrier d'origine : 1 Pixel, 2 Réveil, 3 Day 1 vs today, 4 N ép. 1, 5 Sonde, 6 Snake, 7 N ép. 2, 8 Chaleur, 9 Musique,
+10 N ép. 3 (1er glitch), 11 Énigme, 12 Métro, 13 N ép. 4 (+ réponse de l'énigme épinglée), 14 Zéro image, 15 Noël…
+Le n° 1 est sorti le 9/12 au lieu du 10/12 : tout le calendrier avance d'un jour (n° 2 le 10/12, etc.).
