@@ -1,7 +1,7 @@
 # Journal des publications
 
 Une section par post. On note ce qui a été publié, puis les chiffres à chaque relevé.
-Relevés conseillés : **+2 h, +24 h, +48 h, +7 j**. Les chiffres viennent des captures que tu envoies (YouTube Studio, TikTok, Instagram).
+Relevés conseillés : **+2 h, +24 h, +48 h, +7 j**. Les chiffres viennent des captures que tu envoies (YouTube Studio, TikTok, Instagram) et, pour YouTube, du relevé automatique `node tools/yt-stats.mjs` (vues, j'aime, commentaires ; historique complet dans `journal/youtube.csv`). La part de « restés », le % regardé et la durée moyenne ne sont pas publics : captures de YouTube Studio.
 
 Colonnes des relevés :
 - **Vues**, **J'aime**, **Comm.** (commentaires), **Partages**, **Abonnés +**
@@ -14,7 +14,7 @@ Colonnes des relevés :
 
 ## 2026-12-09 · « I draw every pixel of my game in code » · Vesper (format Pixel par pixel)
 
-- **Heure** : vers 15h15 (Paris), sur les 3 réseaux
+- **Heure** : YouTube 15h22 (Paris) ; TikTok et Instagram vers la même heure
 - **Fichier** : clip « pixel par pixel » (le chien Pixel dessiné pixel par pixel) — nom de fichier exact à compléter
 - **Ouverture** : lente (accroche qui se tape, pas d'action dès la 1re image)
 - **Carte de fin** : oui
@@ -26,6 +26,7 @@ Colonnes des relevés :
 | +2 h 30 | TikTok | 186 | 3 | ? | ? | ? | ? | ? |
 | +2 h 30 | Instagram | 173 | 2 | ? | ? | ? | ? | ? |
 | +2 h 30 (17h46) | YouTube | 347 (157 engagées) | 9 | ? | 50 % | ? | ≈ 4 s (0,4 h au total) | ? |
+| +5 h 30 (20h51, API) | YouTube | 440 | 8 | 1 | ? | ? | ? | ? |
 
 **Lecture** : la moitié balaie au début ; ceux qui restent aiment (≈ 6 % de j'aime sur les vues engagées).
 Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
@@ -35,7 +36,7 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 
 ## 2026-12-09 · « I asked AI to put a black hole in a paddle game » · IA (extra-01, v4)
 
-- **Heure prévue** : vers 19h15 (Paris), TikTok + YouTube (2e post du jour). Instagram : non.
+- **Heure** : YouTube 19h17 (Paris) ; TikTok vers la même heure. Instagram : non.
 - **Fichier** : `extra-01-A-trou-noir-v4.mp4` (22,3 s)
 - **Ouverture** : directe (la balle avalée dès la 1re image, accroche affichée d'un coup)
 - **Carte de fin** : **non** — la fin raccorde au début pour boucler
@@ -46,5 +47,5 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
-| — | YouTube | | | | | | | |
+| +1 h 30 (20h51, API) | YouTube | 297 | 5 | 0 | ? | ? | ? | ? |
 | — | TikTok | | | | | | | |

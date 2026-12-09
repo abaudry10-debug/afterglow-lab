@@ -9,3 +9,8 @@ Chaîne Afterglow Studio (@afterglowstudiodev) : YouTube Shorts, TikTok, Instagr
 
 **Tenir le journal à jour** dès que l'auteur dit avoir publié ou envoie des chiffres (captures) :
 ajouter le post ou le relevé, puis noter toute décision nouvelle dans `decisions.md`. Committer et pousser aussitôt.
+
+**Chiffres YouTube automatiques** : `node tools/yt-stats.mjs` relève vues, j'aime et commentaires de chaque vidéo
+et les ajoute à `journal/youtube.csv` (la clé API est ajoutée par l'environnement cloud, jamais écrite dans le dépôt).
+Après un relevé, reporter les nouveaux chiffres dans `journal/publications.md` (repérer les vidéos par titre et date).
+TikTok et Instagram : uniquement par captures.
