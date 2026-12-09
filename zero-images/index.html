@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0 images</title>
+<style>
+  @font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+  html, body { margin: 0; height: 100%; background: #0d0718; overflow: hidden; color: #f2e9dc; font-family: VT, monospace; }
+  .bar { position: absolute; top: 0; left: 0; right: 0; height: 64px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px; font-size: 40px; background: #140b22; border-bottom: 3px solid #2e1a3c; z-index: 3; }
+  .tab { color: #5ff0e0; } .badge { background: #ff8a3d; color: #1b0f26; padding: 0 12px; border-radius: 6px; }
+  #editor { position: absolute; top: 67px; left: 0; right: 0; bottom: 0; overflow: hidden; font-size: 30px; line-height: 34px; }
+  #lines { position: absolute; left: 0; right: 0; will-change: transform; }
+  .ln { white-space: pre; display: flex; }
+  .no { width: 80px; text-align: right; padding-right: 18px; color: #4b3f66; flex: none; }
+  .k { color: #ff7ab8 } .s { color: #a5e66a } .n { color: #ffe08a } .c { color: #6f6489 } .f { color: #5ff0e0 }
+  .hot { background: rgba(255,138,61,.25); }
+  #gallery { position: absolute; top: 67px; left: 0; width: 100%; height: calc(100% - 67px); display: none; }
+  #flash { position: absolute; inset: 0; background: #f2e9dc; opacity: 0; pointer-events: none; z-index: 5; }
+</style>
+</head>
+<body>
+<div class="bar"><span class="tab" id="tab">sprites.ts</span><span class="badge" id="badge">image files: 0</span></div>
+<div id="editor"><div id="lines"></div></div>
+<canvas id="gallery"></canvas>
+<div id="flash"></div>
+<script src="sprites-data.js"></script>
+<script>
+// Vesper n'a aucune image : chaque sprite est dessiné par du code (src/engine/sprites.ts).
+// Cette page montre ce code qui défile, puis les sprites qu'il produit, pixel par pixel.
+const mark = (n) => window.__mark && window.__mark(n);
+const AC = new AudioContext();
+const master = AC.createGain(); master.gain.value = 0.6; master.connect(AC.destination);
+function blip(f, t, d = 0.06, v = 0.05, type = 'square') {
+  const o = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter();
+  o.type = type; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = 3000;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(fl).connect(g).connect(master); o.start(t); o.stop(t + d + 0.02);
+}
+const PENTA = [0, 2, 4, 7, 9];
+const note = (i) => 261.6 * Math.pow(2, (PENTA[i % 5] + 12 * Math.floor(i / 5)) / 12);
+
+// ---------- 1. le code ----------
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const SH = (s) => esc(s).replace(/(\/\/.*)$/, '<span class="c">$1</span>')
+  .replace(/\b(const|function|for|if|return|let|export|import|type|new)\b/g, '<span class="k">$1</span>')
+  .replace(/'(#[0-9a-fA-F]{3,6})'/g, '<span class="s">\'$1\'</span>')
+  .replace(/\b(r|fillRect|speckle)\(/g, '<span class="f">$1</span>(')
+  .replace(/(?<![\w#\-])(\d+)(?![\w])/g, '<span class="n">$1</span>');
+const CODE_SECONDS = 4.4;
+fetch('code.txt').then((r) => r.text()).then((txt) => {
+  const L = txt.split('\n');
+  const el = document.getElementById('lines');
+  el.innerHTML = L.map((s, i) => `<div class="ln"><span class="no">${i + 1}</span><span>${SH(s)}</span></div>`).join('');
+  const rows = [...el.children];
+  const total = rows.length * 34 - 800;
+  const t0 = performance.now();
+  let lastLine = 0;
+  mark('code');
+  function scroll(now) {
+    const t = (now - t0) / 1000, k = Math.min(1, t / CODE_SECONDS);
+    const y = total * (0.04 * k + 0.96 * Math.pow(k, 3)); // lent, puis de plus en plus vite
+    el.style.transform = `translateY(${-y}px)`;
+    const line = Math.floor(y / 34) + 12;
+    if (line !== lastLine && rows[line]) {
+      rows[lastLine]?.classList.remove('hot'); rows[line].classList.add('hot');
+      if (/\br\(/.test(L[line]) && Math.random() < 0.6) blip(600 + Math.random() * 600, AC.currentTime, 0.025, 0.025);
+      lastLine = line;
+    }
+    if (t < CODE_SECONDS) requestAnimationFrame(scroll); else gallery();
+  }
+  document.fonts.load('30px VT').finally(() => requestAnimationFrame(scroll));
+});
+
+// ---------- 2. les sprites, pixel par pixel ----------
+function gallery() {
+  mark('gallery');
+  const fl = document.getElementById('flash');
+  fl.style.transition = 'none'; fl.style.opacity = 0.85;
+  requestAnimationFrame(() => { fl.style.transition = 'opacity .35s'; fl.style.opacity = 0; });
+  blip(130, AC.currentTime, 0.4, 0.12, 'triangle');
+  document.getElementById('editor').style.display = 'none';
+  document.getElementById('tab').textContent = 'sprites.ts → canvas';
+  const cv = document.getElementById('gallery'); cv.style.display = 'block';
+  const W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight;
+  const c = cv.getContext('2d');
+  const list = SPRITES.slice(0, 30), COLS = 6, CELL = 136, PX = 8;
+  const ox = Math.round((W - COLS * CELL) / 2), oy = 18;
+  const start = performance.now() / 1000;
+  // le chien d'abord, plus lentement ; ensuite tous les autres, de plus en plus vite
+  const sched = list.map((s, i) => {
+    const a = i === 0 ? 0 : 0.75 + (i - 1) * 0.19;
+    return { s, a, d: i === 0 ? 0.7 : 0.17, played: -1 };
+  });
+  let count = 0;
+  function frame() {
+    const t = performance.now() / 1000 - start;
+    c.fillStyle = '#0d0718'; c.fillRect(0, 0, W, H);
+    sched.forEach((it, i) => {
+      const col = i % COLS, row = Math.floor(i / COLS);
+      const x = ox + col * CELL + (CELL - 16 * PX) / 2, y = oy + row * CELL + (CELL - 16 * PX) / 2;
+      c.strokeStyle = 'rgba(95,240,224,0.12)'; c.lineWidth = 2; c.strokeRect(ox + col * CELL + 2, oy + row * CELL + 2, CELL - 4, CELL - 4);
+      const k = Math.max(0, Math.min(1, (t - it.a) / it.d));
+      if (k <= 0) return;
+      const n = Math.floor(k * 256);
+      for (let p = 0; p < n; p++) { const v = it.s.px[p]; if (v) { c.fillStyle = v; c.fillRect(x + (p % 16) * PX, y + Math.floor(p / 16) * PX, PX, PX); } }
+      if (k < 1) { const p = n; c.fillStyle = '#5ff0e0'; c.fillRect(x + (p % 16) * PX - 2, y + Math.floor(p / 16) * PX - 2, PX + 4, PX + 4); }
+      const rowNow = Math.floor(n / 16);
+      if (rowNow > it.played && k < 1) { it.played = rowNow; if (i === 0 || rowNow % 4 === 0) blip(note(rowNow + (i % 5)), AC.currentTime, 0.05, 0.035); }
+      if (k >= 1 && !it.done) { it.done = true; count++; blip(note(10 + (i % 7)), AC.currentTime, 0.12, 0.06, 'triangle'); document.getElementById('badge').textContent = `sprites: ${count} · image files: 0`; if (count === list.length) mark('done'); }
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+// Tout le pixel art du jeu est dessiné en code : pas de fichier image à charger.
+// Chaque tuile fait 16 × 16 pixels.
+
+export const T = 16;
+
+type Ctx = CanvasRenderingContext2D;
+export type Painter = (c: Ctx, v: number) => void;
+
+function canvas(w = T, h = T): [HTMLCanvasElement, Ctx] {
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+  return [cv, ctx];
+}
+
+const r = (c: Ctx, x: number, y: number, w: number, h: number, col: string) => {
+  c.fillStyle = col;
+  c.fillRect(x, y, w, h);
+};
+
+// Générateur pseudo-aléatoire déterministe (même rendu à chaque chargement).
+function rng(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+export const hash = (x: number, y: number) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
+
+// ---------- palette ----------
+export const P = {
+  ink: '#14101c',
+  dust: '#a86f45',
+  dustDark: '#8c5a38',
+  dustLight: '#c48a5a',
+  asphalt: '#4a4550',
+  asphaltDark: '#38333e',
+  crack: '#26212c',
+  paint: '#b59a4a',
+  wallTop: '#7d7480',
+  wallTopLight: '#958c98',
+  wallTopDark: '#625a66',
+  wallFront: '#4f4855',
+  wallFrontDark: '#3c3642',
+  window: '#1d1a24',
+  glass: '#6fd3e0',
+  toxic: '#3f8f3a',
+  toxicLight: '#6fd04f',
+  toxicDark: '#2a6528',
+  grass: '#b5a04a',
+  grassDark: '#7d6d2e',
+  labFloor: '#2b3446',
+  labFloorLight: '#36415a',
+  rivet: '#59688a',
+  labWall: '#c9d2dc',
+  labWallDark: '#8e9aab',
+  neon: '#4fd1c5',
+  wood: '#5a4636',
+  woodDark: '#3e2f24',
+  rust: '#8a4a2a',
+  rustLight: '#b0643a',
+  metal: '#6d7686',
+  metalLight: '#9aa3b3',
+  metalDark: '#454c59',
+  hazard: '#e0b13a',
+  red: '#d04a42',
+  screen: '#46e08a',
+  paper: '#e8dcc0',
+};
+
+function speckle(c: Ctx, seed: number, base: string, dots: [string, number][]) {
+  r(c, 0, 0, T, T, base);
+  const rand = rng(seed);
+  for (const [col, n] of dots) for (let i = 0; i < n; i++) r(c, Math.floor(rand() * T), Math.floor(rand() * T), 1, 1, col);
+}
+
+// ---------- tuiles de sol et décor ----------
+const dust: Painter = (c, v) => {
+  speckle(c, 11 + v * 7, P.dust, [[P.dustDark, 10], [P.dustLight, 7]]);
+  if (v === 2) { r(c, 3, 9, 4, 1, P.dustDark); r(c, 6, 10, 3, 1, P.dustDark); }
+};
+
+const grass: Painter = (c, v) => {
+  dust(c, v);
+  const tuft = (x: number, y: number) => {
+    r(c, x, y, 1, 3, P.grassDark); r(c, x + 1, y - 1, 1, 4, P.grass); r(c, x + 2, y + 1, 1, 2, P.grassDark);
+    r(c, x + 3, y, 1, 3, P.grass);
+  };
+  tuft(2, 4); tuft(9, 9); if (v !== 1) tuft(6, 12);
+};
+
+const asphalt: Painter = (c, v) => {
+  speckle(c, 31 + v * 5, P.asphalt, [[P.asphaltDark, 14], ['#57525e', 6]]);
+  if (v === 0) { r(c, 4, 3, 1, 3, P.crack); r(c, 5, 6, 1, 2, P.crack); r(c, 6, 8, 2, 1, P.crack); }
+  if (v === 1) { r(c, 10, 9, 3, 1, P.crack); r(c, 9, 10, 1, 3, P.crack); }
+};
+
+const road: Painter = (c, v) => {
+  asphalt(c, v);
+  if (v !== 2) { r(c, 0, 7, 5, 2, P.paint); r(c, 9, 7, 5, 2, P.paint); }
+};
+
+const labFloor: Painter = (c) => {
+  r(c, 0, 0, T, T, P.labFloor);
+  r(c, 0, 0, T, 1, P.labFloorLight); r(c, 0, 0, 1, T, P.labFloorLight);
+  r(c, 8, 0, 1, T, P.labFloorLight); r(c, 0, 8, T, 1, P.labFloorLight);
+  for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) r(c, x, y, 1, 1, P.rivet);
+};
+
+const toxicFrame = (frame: number): Painter => (c, v) => {
+  r(c, 0, 0, T, T, '#1f5a3a');
+  r(c, 0, 0, T, 6, '#24694a');
+  const rand = rng(91 + v * 13);
+  for (let i = 0; i < 5; i++) r(c, Math.floor(rand() * T), 6 + Math.floor(rand() * 10), 3, 1, '#174630');
+  const o = frame * 3;
+  // vaguelettes : courbes claires
+  const wave = (x: number, y: number) => {
+    r(c, x % T, y, 2, 1, '#7be06a'); r(c, (x + 2) % T, y - 1, 2, 1, '#b6ff8a'); r(c, (x + 4) % T, y, 2, 1, '#7be06a');
+  };
+  wave(1 + o, 4);
+  wave(8 + o, 10);
+  if (v === 1) wave(4 + o, 14);
+  if (frame === 1) { r(c, 11, 6, 1, 1, '#d6ffb0'); r(c, 12, 5, 1, 1, '#d6ffb0'); } // bulles
+};
+
+const rubble: Painter = (c, v) => {
+  dust(c, v);
+  const stone = (x: number, y: number, w: number, h: number) => {
+    r(c, x, y, w, h, P.wallTopDark); r(c, x, y, w, 1, P.wallTopLight); r(c, x, y + h, w, 1, P.ink);
+  };
+  stone(1, 7, 6, 5); stone(6, 3, 6, 6); stone(9, 9, 6, 5); stone(3, 12, 4, 3);
+  r(c, 7, 8, 2, 1, P.rust);
+};
+
+const fence: Painter = (c, v) => {
+  dust(c, v);
+  r(c, 0, 5, T, 2, P.wood); r(c, 0, 10, T, 2, P.wood);
+  for (const x of [2, 12]) { r(c, x, 2, 3, 13, P.woodDark); r(c, x, 2, 3, 1, P.wood); }
+  r(c, 0, 14, T, 1, 'rgba(0,0,0,0.25)');
+};
+
+// Bâtiments en ruine : « toit » ou « façade » selon ce qu'il y a dessous.
+const wallTop: Painter = (c, v) => {
+  r(c, 0, 0, T, T, P.wallTop);
+  const rand = rng(51 + v);
+  for (let i = 0; i < 8; i++) r(c, Math.floor(rand() * T), Math.floor(rand() * T), 2, 1, P.wallTopDark);
+  r(c, 0, 0, T, 1, P.wallTopLight);
+  if (v === 1) { r(c, 3, 9, 4, 1, P.wallTopDark); r(c, 6, 10, 1, 3, P.wallTopDark); } // fissure
+  if (v === 2) { r(c, 10, 4, 3, 2, '#7a5a4c'); r(c, 11, 6, 1, 1, '#7a5a4c'); } // trace de rouille
+};
+
+const wallFront: Painter = (c, v) => {
+  r(c, 0, 0, T, T, P.wallFront);
+  r(c, 0, 0, T, 2, P.wallTopDark);
+  r(c, 0, 14, T, 2, P.wallFrontDark);
+  // fenêtre
+  r(c, 4, 5, 8, 6, P.ink); r(c, 5, 6, 6, 4, P.window);
+  if (v === 0) { r(c, 5, 6, 2, 1, P.glass); r(c, 9, 8, 1, 2, P.glass); }
+  if (v === 2) { r(c, 5, 6, 6, 4, P.wallFrontDark); r(c, 6, 10, 4, 1, P.ink); } // murée
+  r(c, 1, 3, 1, 4, P.wallFrontDark); r(c, 13, 9, 2, 1, P.wallFrontDark); // fissures
+};
+
+const labWallTop: Painter = (c) => {
+  r(c, 0, 0, T, T, P.labWallDark); r(c, 0, 0, T, 1, P.labWall); r(c, 0, 15, T, 1, '#6c7889');
+};
+
+const labWallFront: Painter = (c) => {
+  r(c, 0, 0, T, T, P.labWall);
+  r(c, 0, 0, T, 2, P.labWallDark); r(c, 7, 2, 1, 12, P.labWallDark);
+  r(c, 0, 11, T, 2, P.neon); r(c, 0, 14, T, 2, '#6c7889');
+};
+
+// ---------- objets et décors solides ----------
+const deadTree: Painter = (c, v) => {
+  dust(c, v);
+  r(c, 3, 14, 10, 2, 'rgba(0,0,0,0.25)');
+  r(c, 7, 6, 3, 9, P.woodDark); r(c, 7, 6, 1, 9, P.wood);
+  r(c, 4, 3, 1, 5, P.woodDark); r(c, 5, 7, 2, 1, P.woodDark);
+  r(c, 11, 2, 1, 6, P.woodDark); r(c, 10, 7, 1, 2, P.woodDark);
+  r(c, 8, 1, 1, 5, P.woodDark); r(c, 2, 2, 2, 1, P.woodDark); r(c, 12, 1, 2, 1, P.woodDark);
+};
+
+const carWreck: Painter = (c, v) => {
+  dust(c, v);
+  r(c, 1, 13, 14, 2, 'rgba(0,0,0,0.3)');
+  r(c, 1, 7, 14, 6, P.rust); r(c, 1, 7, 14, 1, P.rustLight);
+  r(c, 4, 3, 8, 5, P.rust); r(c, 4, 3, 8, 1, P.rustLight);
+  r(c, 5, 4, 3, 3, '#2a3c4a'); r(c, 9, 4, 2, 3, '#2a3c4a'); r(c, 5, 4, 1, 1, P.glass);
+  r(c, 2, 12, 3, 3, P.ink); r(c, 11, 12, 3, 3, P.ink);
+  r(c, 7, 9, 2, 2, P.rustLight); r(c, 12, 8, 2, 1, P.hazard);
+};
+
+const capsule = (lit: boolean, broken: boolean): Painter => (c) => {
+  labFloor(c, 0);
+  r(c, 2, 1, 12, 15, P.metalDark); r(c, 3, 1, 10, 1, P.metalLight);
+  r(c, 4, 3, 8, 9, broken ? '#1c2533' : lit ? '#2f6f8a' : '#1f3a4a');
+  if (!broken) { r(c, 5, 4, 2, 6, 'rgba(160,240,255,0.55)'); r(c, 9, 9, 1, 2, 'rgba(160,240,255,0.4)'); }
+  else { r(c, 5, 5, 3, 1, P.glass); r(c, 8, 7, 2, 1, P.glass); r(c, 6, 9, 1, 2, P.glass); }
+  r(c, 4, 13, 8, 2, P.metal); r(c, 6, 13, 1, 1, lit ? P.screen : P.red); r(c, 9, 13, 1, 1, P.hazard);
+};
+
+const terminal = (on: boolean): Painter => (c) => {
+  labFloor(c, 0);
+  r(c, 2, 4, 12, 11, P.metalDark); r(c, 2, 4, 12, 1, P.metalLight);
+  r(c, 4, 6, 8, 5, P.ink);
+  if (on) { r(c, 5, 7, 5, 1, P.screen); r(c, 5, 9, 3, 1, P.screen); r(c, 9, 9, 1, 1, P.screen); }
+  r(c, 4, 12, 8, 1, P.metal); r(c, 3, 14, 10, 1, P.ink);
+};
+
+const locker = (open: boolean): Painter => (c) => {
+  labFloor(c, 0);
+  r(c, 3, 1, 10, 14, P.metalDark); r(c, 3, 1, 10, 1, P.metalLight);
+  if (open) { r(c, 4, 2, 8, 12, P.ink); r(c, 5, 8, 6, 1, P.metal); }
+  else { r(c, 4, 2, 8, 12, P.metal); r(c, 7, 2, 1, 12, P.metalDark); r(c, 5, 4, 1, 1, P.ink); r(c, 9, 4, 1, 1, P.ink); r(c, 10, 8, 1, 2, P.hazard); }
+};
+
+const labDoor = (open: boolean): Painter => (c) => {
+  r(c, 0, 0, T, T, P.labWall);
+  r(c, 2, 1, 12, 15, P.metalDark);
+  if (open) r(c, 3, 2, 10, 14, P.ink);
+  else { r(c, 3, 2, 5, 14, P.metal); r(c, 8, 2, 5, 14, P.metal); r(c, 7, 2, 2, 14, P.metalDark); r(c, 13, 6, 1, 2, P.red); }
+};
+
+const ruinDoor: Painter = (c) => {
+  wallFront(c, 1);
+  r(c, 4, 4, 8, 12, P.ink); r(c, 5, 5, 6, 11, '#0f0c15'); r(c, 4, 4, 8, 1, P.wallTopDark);
+};
+
+const bunkerDoor = (open: boolean): Painter => (c) => {
+  r(c, 0, 0, T, T, P.metalDark);
+  r(c, 0, 0, T, 2, P.metalLight);
+  for (let x = 0; x < T; x += 4) { r(c, x, 2, 2, 2, P.hazard); r(c, x + 2, 2, 2, 2, P.ink); }
+  if (open) { r(c, 2, 5, 12, 11, P.ink); r(c, 3, 6, 10, 10, '#0b2a26'); r(c, 6, 13, 4, 1, P.neon); }
+  else {
+    r(c, 2, 5, 12, 11, P.metal); r(c, 7, 5, 2, 11, P.metalDark);
+    r(c, 3, 7, 3, 1, P.metalLight); r(c, 10, 7, 3, 1, P.metalLight);
+    r(c, 11, 10, 2, 3, P.ink); r(c, 11, 10, 2, 1, P.red); // clavier
+  }
+};
+
+/** Le robot de patrouille renversé, sans fond : le même dessin dans la rue du chapitre 1 et sur Vesper, au chapitre 2. */
+export function paintFallenRobot(c: Ctx) {
+  r(c, 1, 13, 14, 2, 'rgba(0,0,0,0.3)');
+  // ses roues, en l'air, côté gauche
+  r(c, 0, 8, 2, 3, P.metalDark); r(c, 0, 9, 1, 1, P.metalLight);
+  r(c, 0, 12, 2, 2, P.metalDark);
+  // le corps, couché sur le flanc
+  r(c, 2, 8, 10, 6, P.metal); r(c, 2, 8, 10, 1, P.metalLight); r(c, 2, 13, 10, 1, P.metalDark);
+  r(c, 4, 10, 3, 2, P.metalDark); r(c, 8, 11, 2, 2, P.rust);
+  r(c, 4, 6, 3, 2, P.metalDark); // un bras replié
+  // la tête, tombée sur le côté, son œil rouge à peine allumé
+  r(c, 9, 4, 6, 5, P.metal); r(c, 9, 4, 6, 1, P.metalLight);
+  r(c, 10, 6, 4, 1, '#2a1a1e'); r(c, 11, 6, 2, 1, P.red);
+  r(c, 14, 7, 1, 1, P.rust);
+  // l'antenne, tordue
+  r(c, 15, 2, 1, 2, P.metalDark); r(c, 14, 1, 1, 1, '#6a2a2a');
+}
+const robot: Painter = (c, v) => {
+  dust(c, v);
+  paintFallenRobot(c);
+};
+
+const sign: Painter = (c, v) => {
+  dust(c, v);
+  r(c, 7, 9, 2, 6, P.woodDark);
+  r(c, 1, 2, 14, 8, P.ink); r(c, 2, 3, 12, 6, '#2f5d6b'); r(c, 3, 5, 10, 1, P.paper); r(c, 3, 7, 6, 1, P.paper);
+  r(c, 11, 3, 3, 2, P.rust);
+};
+
+
+// panneaux de direction aux sorties : un poteau, une planche, une grosse flèche
+const signArrow = (dir: 'left' | 'right' | 'up' | 'down', ground: Painter): Painter => (c, v) => {
+  ground(c, v);
+  r(c, 7, 10, 2, 6, P.woodDark); r(c, 7, 10, 1, 6, P.wood);
+  r(c, 1, 2, 14, 9, P.ink); r(c, 2, 3, 12, 7, '#2f5d6b'); r(c, 2, 3, 12, 1, '#3f7585');
+  const a = P.paper;
+  if (dir === 'left' || dir === 'right') {
+    r(c, 4, 6, 8, 1, a);
+    const tip = dir === 'left' ? 3 : 12;
+    const s = dir === 'left' ? 1 : -1;
+    r(c, tip, 6, 1, 1, a); r(c, tip + s, 5, 1, 3, a); r(c, tip + 2 * s, 4, 1, 5, a);
+  } else {
+    r(c, 7, 4, 2, 5, a);
+    const tip = dir === 'up' ? 4 : 8;
+    const s = dir === 'up' ? 1 : -1;
+    r(c, 7, tip, 2, 1, a); r(c, 6, tip + s, 4, 1, a); r(c, 5, tip + 2 * s, 6, 1, a);
+  }
+  r(c, 12, 9, 2, 1, P.rust);
+};
+
+const monument: Painter = (c) => {
+  road(c, 2);
+  r(c, 2, 13, 12, 3, P.wallTopDark); r(c, 2, 13, 12, 1, P.wallTopLight);
+  r(c, 5, 2, 6, 11, P.metal); r(c, 5, 2, 6, 1, P.metalLight); r(c, 6, 3, 1, 9, P.metalLight);
+  r(c, 4, 1, 8, 2, P.neon); r(c, 7, 6, 2, 3, P.ink);
+};
+
+const note: Painter = (c, v) => {
+  dust(c, v);
+  r(c, 4, 6, 9, 7, P.ink); r(c, 4, 5, 8, 7, P.paper); r(c, 5, 7, 5, 1, '#9a8c70'); r(c, 5, 9, 4, 1, '#9a8c70');
+  r(c, 11, 5, 1, 2, '#c9b98f');
+};
+
+const poster: Painter = (c, v) => {
+  wallFront(c, v);
+  r(c, 3, 3, 10, 10, P.ink); r(c, 4, 4, 8, 8, '#c25a2c'); r(c, 6, 6, 4, 4, P.hazard); r(c, 7, 7, 2, 2, P.ink);
+};
+
+const crate: Painter = (c, v) => {
+  dust(c, v);
+  r(c, 2, 4, 12, 11, P.woodDark); r(c, 3, 5, 10, 9, P.wood); r(c, 3, 9, 10, 1, P.woodDark); r(c, 2, 4, 12, 1, '#7a604a');
+};
+
+// ---------- étape 1 : dunes, quartier, centre de recherche ----------
+const sand: Painter = (c, v) => {
+  speckle(c, 71 + v * 9, '#c9945a', [['#b07c48', 9], ['#e0b27a', 8]]);
+  if (v === 0) { r(c, 2, 5, 5, 1, '#b07c48'); r(c, 6, 4, 3, 1, '#e0b27a'); } // ride de vent
+  if (v === 2) { r(c, 8, 11, 6, 1, '#b07c48'); r(c, 9, 10, 3, 1, '#e0b27a'); }
+};
+
+const hole: Painter = (c, v) => {
+  sand(c, v);
+  r(c, 3, 5, 10, 7, '#8a5f36'); r(c, 4, 6, 8, 5, '#5e3e22'); r(c, 5, 7, 6, 3, '#3e2814');
+  r(c, 2, 11, 3, 2, '#e0b27a'); r(c, 11, 4, 3, 2, '#e0b27a'); // sable rejeté
+};
+
+const panel: Painter = (c, v) => {
+  sand(c, v);
+  r(c, 1, 12, 14, 2, 'rgba(0,0,0,0.25)');
+  r(c, 7, 10, 2, 4, P.metalDark);
+  r(c, 1, 3, 14, 8, P.ink); r(c, 2, 4, 12, 6, '#24406a');
+  r(c, 2, 6, 12, 1, '#335a8c'); r(c, 7, 4, 1, 6, '#335a8c');
+  if (v !== 1) { r(c, 9, 5, 4, 1, P.glass); r(c, 4, 8, 2, 1, '#9ad8ff'); } // reflets
+  else { r(c, 4, 5, 6, 1, P.ink); r(c, 6, 6, 1, 3, P.ink); } // fêlure
+};
+
+const deadPlants: Painter = (c, v) => {
+  speckle(c, 23 + v * 3, '#6e4a30', [['#5a3a24', 12], ['#82583a', 6]]);
+  for (const x of [2, 7, 12]) {
+    r(c, x, 6, 1, 7, '#3e2a1c'); r(c, x + 1, 5, 2, 1, '#2a1c12'); r(c, x - 1, 8, 1, 1, '#4a3626');
+    r(c, x + 1, 9, 1, 1, '#7a5a2a');
+  }
+};
+
+const shed: Painter = (c, v) => {
+  dust(c, v);
+  r(c, 1, 13, 14, 2, 'rgba(0,0,0,0.3)');
+  r(c, 2, 5, 12, 9, P.wood); r(c, 2, 5, 12, 1, '#7a604a');
+  r(c, 1, 3, 14, 3, P.rust); r(c, 1, 3, 14, 1, P.rustLight);
+  r(c, 6, 8, 4, 6, P.woodDark); r(c, 9, 10, 1, 1, P.hazard);
+  for (const x of [3, 5, 11, 13]) r(c, x, 6, 1, 7, P.woodDark);
+};
+
+const thermometer: Painter = (c, v) => {
+  dust(c, v);
+  r(c, 7, 9, 2, 6, P.metalDark);
+  r(c, 4, 1, 8, 9, P.ink); r(c, 5, 2, 6, 7, P.paper);
+  r(c, 7, 3, 2, 4, '#e8e0d0'); r(c, 7, 3, 2, 4, P.red); r(c, 7, 7, 2, 1, P.red);
+  r(c, 6, 2, 4, 1, P.red); // aiguille collée en haut
+};
+
+const stairs: Painter = (c) => {
+  r(c, 0, 0, T, T, P.wallFront);
+  for (let i = 0; i < 5; i++) { r(c, 1 + i, 3 + i * 2, 14 - i * 2, 2, i % 2 ? '#2c2832' : '#3a3540'); }
+  r(c, 0, 0, T, 2, P.hazard); r(c, 0, 0, 2, 2, P.ink); r(c, 4, 0, 2, 2, P.ink); r(c, 8, 0, 2, 2, P.ink); r(c, 12, 0, 2, 2, P.ink);
+  r(c, 5, 12, 6, 4, P.ink);
+};
+
+const vitrine: Painter = (c) => {
+  labFloor(c, 0);
+  r(c, 2, 8, 12, 7, P.metalDark); r(c, 2, 8, 12, 1, P.metalLight);
+  r(c, 3, 2, 10, 7, 'rgba(160,240,255,0.18)'); r(c, 3, 2, 10, 1, P.metalLight); r(c, 3, 2, 1, 7, P.metalLight); r(c, 12, 2, 1, 7, P.metalLight);
+  r(c, 5, 6, 6, 2, P.ink); r(c, 6, 11, 4, 2, P.paper); // socle vide + étiquette
+  r(c, 4, 3, 1, 3, 'rgba(255,255,255,0.5)');
+};
+
+const desk: Painter = (c) => {
+  labFloor(c, 0);
+  r(c, 1, 6, 14, 8, P.woodDark); r(c, 1, 6, 14, 2, P.wood);
+  r(c, 3, 3, 5, 4, P.ink); r(c, 4, 4, 3, 2, '#1d3a2a'); // vieux moniteur
+  r(c, 9, 4, 4, 2, P.paper); r(c, 10, 5, 4, 2, '#d8ccb0'); // papiers
+  r(c, 2, 9, 6, 1, '#3a2a1e'); r(c, 9, 10, 4, 3, '#2a1f17');
+  r(c, 5, 7, 7, 1, '#1a1a1a'); r(c, 11, 7, 3, 1, '#c04a2a'); // câbles
+};
+
+const shelf: Painter = (c) => {
+  labFloor(c, 0);
+  r(c, 1, 1, 14, 14, P.woodDark);
+  for (const y of [4, 9]) r(c, 1, y, 14, 1, P.wood);
+  const books = ['#8a3a3a', '#3a5a8a', '#6a7a3a', '#a08a4a', '#5a3a6a'];
+  for (let i = 0; i < 6; i++) { r(c, 2 + i * 2, 1, 2, 3, books[i % 5]); r(c, 2 + i * 2, 5 + (i % 2), 2, 4 - (i % 2), books[(i + 2) % 5]); }
+  r(c, 3, 10, 9, 4, P.paper); r(c, 4, 11, 7, 1, '#9a8c70'); // classeur ouvert
+};
+
+const vent = (open: boolean): Painter => (c) => {
+  labWallFront(c, 0);
+  r(c, 4, 4, 8, 6, P.ink);
+  if (open) { r(c, 5, 5, 6, 4, '#050508'); r(c, 3, 9, 3, 2, P.metal); }
+  else for (const y of [5, 7]) r(c, 5, y, 6, 1, P.metal);
+};
+
+const pedestal = (full: boolean): Painter => (c) => {
+  labFloor(c, 0);
+  r(c, 4, 9, 8, 6, P.metalDark); r(c, 4, 9, 8, 1, P.metalLight); r(c, 3, 14, 10, 1, P.ink);
+  if (full) {
+    r(c, 5, 3, 6, 5, P.ink); r(c, 6, 4, 4, 3, '#b48cff'); r(c, 7, 5, 2, 1, '#f0e0ff');
+    r(c, 4, 2, 1, 1, '#b48cff'); r(c, 11, 2, 1, 1, '#b48cff'); r(c, 7, 1, 1, 1, '#b48cff');
+  } else r(c, 6, 8, 4, 1, P.neon);
+};
+
+const capsuleFrost: Painter = (c) => {
+  labFloor(c, 0);
+  r(c, 2, 1, 12, 15, P.metalDark); r(c, 3, 1, 10, 1, P.metalLight);
+  r(c, 4, 3, 8, 9, '#b9d4e4'); r(c, 5, 4, 6, 7, '#d8ecf6');
+  r(c, 6, 5, 4, 5, '#9ab4c6'); // silhouette sous le givre
+  r(c, 5, 4, 1, 1, '#ffffff'); r(c, 10, 9, 1, 1, '#ffffff');
+  r(c, 4, 13, 8, 2, P.metal); r(c, 6, 13, 1, 1, P.neon); r(c, 9, 13, 1, 1, P.neon);
+};
+
+const book: Painter = (c) => {
+  labFloor(c, 0);
+  r(c, 2, 5, 12, 9, P.metalDark); r(c, 2, 5, 12, 1, P.metalLight);
+  r(c, 3, 3, 10, 7, P.ink); r(c, 4, 3, 4, 6, P.paper); r(c, 8, 3, 4, 6, '#e0d4b8');
+  for (const y of [4, 6, 8]) { r(c, 5, y, 3, 1, '#7a6c56'); r(c, 9, y, 3, 1, '#7a6c56'); }
+};
+
+const plantsSign: Painter = (c, v) => sign(c, v);
+
+const dogOff: Painter = (c, v) => {
+  dust(c, v);
+  paintDog(c, { pose: 'stand', off: true });
+};
+
+// ---------- bâtiments reconnaissables (toit + façade par style) ----------
+// Laboratoire Lazare : panneaux blancs cliniques, néon turquoise.
+const labTop: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#d7dde4'); r(c, 0, 0, T, 1, '#f2f5f8');
+  r(c, 0, 7, T, 1, '#b9c2cc'); r(c, 7, 0, 1, T, '#b9c2cc');
+  if (v === 1) { r(c, 3, 2, 3, 3, '#8e9aab'); r(c, 4, 3, 1, 1, '#4fd1c5'); } // ventilation
+  if (v === 2) { r(c, 10, 10, 4, 3, '#a7b2bf'); r(c, 10, 10, 4, 1, '#c6ced8'); }
+};
+const labFront: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#e6eaef'); r(c, 0, 0, T, 2, '#b9c2cc');
+  r(c, 0, 11, T, 2, P.neon); r(c, 0, 14, T, 2, '#9aa6b4');
+  r(c, 3, 4, 10, 5, P.ink); r(c, 4, 5, 8, 3, '#2f6f8a'); r(c, 4, 5, 3, 1, '#9ad8ff');
+  if (v === 2) { r(c, 4, 5, 8, 3, '#1c2533'); r(c, 6, 6, 3, 1, P.glass); } // vitre brisée
+};
+const labEmblem: Painter = (c) => {
+  labFront(c, 0);
+  r(c, 3, 2, 10, 9, '#e6eaef'); r(c, 4, 2, 8, 8, P.ink); r(c, 5, 3, 6, 6, '#e6eaef');
+  r(c, 7, 3, 2, 6, P.neon); // capsule stylisée
+  r(c, 6, 4, 4, 1, P.neon); r(c, 6, 7, 4, 1, P.neon);
+};
+
+// Centre de recherche : verre sombre, armature acier, antenne parabolique.
+const resTop: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#3a4656'); r(c, 0, 0, T, 1, '#5a687a');
+  for (let x = 0; x < T; x += 4) r(c, x, 0, 1, T, '#323c4a');
+  if (v === 1) { r(c, 5, 5, 6, 6, '#56657a'); r(c, 6, 6, 4, 4, '#2a323e'); r(c, 7, 7, 2, 2, P.screen); } // lanterneau
+};
+const resFront: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#1c2a36'); r(c, 0, 0, T, 2, '#5a687a');
+  for (const x of [0, 8]) r(c, x, 2, 1, 14, '#5a687a');
+  r(c, 0, 8, T, 1, '#5a687a');
+  r(c, 2, 3, 5, 4, '#2c5a6e'); r(c, 10, 3, 5, 4, '#2c5a6e'); r(c, 2, 10, 5, 5, '#24485a'); r(c, 10, 10, 5, 5, '#24485a');
+  r(c, 3, 3, 2, 1, '#8fe0ff'); r(c, 11, 10, 2, 1, '#8fe0ff');
+  if (v === 2) { r(c, 10, 3, 5, 4, '#0c1218'); r(c, 12, 4, 1, 2, '#8fe0ff'); }
+};
+const atomEmblem: Painter = (c) => {
+  resFront(c, 0);
+  r(c, 2, 2, 12, 12, P.ink); r(c, 3, 3, 10, 10, '#10202a');
+  r(c, 4, 7, 8, 2, P.screen); r(c, 7, 4, 2, 8, P.screen); r(c, 5, 5, 2, 2, P.screen); r(c, 9, 9, 2, 2, P.screen);
+  r(c, 9, 5, 2, 2, P.screen); r(c, 5, 9, 2, 2, P.screen); r(c, 7, 7, 2, 2, '#ffffff');
+};
+
+// Métro : auvent carrelé vert, grand « M ».
+const metroTop: Painter = (c) => {
+  r(c, 0, 0, T, T, '#2f6b52'); r(c, 0, 0, T, 1, '#4f9a78');
+  for (let y = 3; y < T; y += 4) r(c, 0, y, T, 1, '#265844');
+  for (let x = 2; x < T; x += 4) r(c, x, 0, 1, T, '#3a7d60');
+};
+const metroFront: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#d8d2c0'); r(c, 0, 0, T, 3, '#2f6b52'); r(c, 0, 3, T, 1, P.ink);
+  for (let y = 6; y < T; y += 3) r(c, 0, y, T, 1, '#bfb8a4');
+  for (let x = 3; x < T; x += 4) r(c, x, 4, 1, 12, '#bfb8a4');
+  if (v === 1) { r(c, 4, 8, 4, 3, '#a59e8a'); } // carreaux tombés
+};
+const metroSign: Painter = (c) => {
+  metroFront(c, 0);
+  r(c, 2, 4, 12, 11, P.ink); r(c, 3, 5, 10, 9, '#f2c230');
+  r(c, 4, 6, 2, 7, P.ink); r(c, 10, 6, 2, 7, P.ink); r(c, 6, 7, 1, 2, P.ink); r(c, 9, 7, 1, 2, P.ink); r(c, 7, 9, 2, 2, P.ink);
+};
+
+// Spatioport : hangar en tôle ondulée, bandes de danger, fusée.
+const spatioTop: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#8c939e');
+  for (let x = 0; x < T; x += 3) r(c, x, 0, 1, T, '#6e7480');
+  r(c, 0, 0, T, 1, '#b4bac4');
+  if (v === 2) { r(c, 4, 5, 6, 5, '#1c1a22'); r(c, 5, 6, 4, 2, '#3a2a2a'); } // trou dans la tôle
+};
+const spatioFront: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#5f6672'); r(c, 0, 0, T, 2, '#8c939e');
+  for (let x = 0; x < T; x += 4) { r(c, x, 13, 2, 3, P.hazard); r(c, x + 2, 13, 2, 3, P.ink); }
+  r(c, 0, 5, T, 1, '#4a505a'); r(c, 0, 9, T, 1, '#4a505a');
+  if (v === 1) { r(c, 3, 3, 10, 2, P.ink); r(c, 4, 3, 8, 1, '#ff7a3d'); } // néon « départs » éteint
+};
+const rocketEmblem: Painter = (c) => {
+  spatioFront(c, 0);
+  r(c, 3, 1, 10, 11, P.ink); r(c, 4, 2, 8, 9, '#23344a');
+  r(c, 7, 3, 2, 6, '#e6ecff'); r(c, 6, 5, 4, 3, '#e6ecff'); r(c, 7, 2, 2, 1, P.red);
+  r(c, 5, 8, 1, 2, '#e6ecff'); r(c, 10, 8, 1, 2, '#e6ecff'); r(c, 7, 9, 2, 1, P.hazard);
+};
+const pad: Painter = (c, v) => {
+  speckle(c, 41 + v * 5, '#57525e', [['#4c4854', 10], ['#625d6a', 6]]);
+  r(c, 0, 0, T, 1, '#3e3a46'); r(c, 0, 0, 1, T, '#3e3a46'); // joints des dalles
+  if (v === 2) { r(c, 11, 11, 3, 3, P.hazard); r(c, 12, 12, 1, 1, P.ink); } // balise
+  if (v === 1) { r(c, 4, 6, 5, 1, '#3a3540'); r(c, 6, 7, 1, 3, '#3a3540'); } // fissure
+};
+
+// Centrale Hélios : toit couvert de cellules solaires, façade jaune et soleil.
+const heliosTop: Painter = (c, v) => {
+  r(c, 0, 0, T, T, P.ink);
+  for (const [x, y] of [[1, 1], [9, 1], [1, 9], [9, 9]]) {
+    r(c, x, y, 6, 6, v === 1 && x === 9 && y === 1 ? '#1a2436' : '#24406a');
+    r(c, x, y + 2, 6, 1, '#335a8c'); r(c, x + 3, y, 1, 6, '#335a8c');
+  }
+  if (v !== 1) r(c, 10, 2, 2, 1, '#9ad8ff');
+};
+const heliosFront: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#c9a24a'); r(c, 0, 0, T, 2, '#8a6a2a'); r(c, 0, 14, T, 2, '#8a6a2a');
+  r(c, 0, 6, T, 2, '#e8c45a');
+  r(c, 3, 9, 4, 4, P.ink); r(c, 9, 9, 4, 4, P.ink); r(c, 4, 10, 2, 2, '#3a2a1a'); r(c, 10, 10, 2, 2, '#3a2a1a');
+  if (v === 2) { r(c, 1, 3, 4, 1, '#8a6a2a'); r(c, 12, 2, 1, 4, '#8a6a2a'); } // fissures
+};
+const sunEmblem: Painter = (c) => {
+  heliosFront(c, 0);
+  r(c, 2, 1, 12, 12, P.ink); r(c, 3, 2, 10, 10, '#2a1a10');
+  r(c, 6, 5, 4, 4, '#ffd34d'); r(c, 7, 3, 2, 1, '#ffd34d'); r(c, 7, 10, 2, 1, '#ffd34d');
+  r(c, 4, 6, 1, 2, '#ffd34d'); r(c, 11, 6, 1, 2, '#ffd34d');
+  r(c, 4, 3, 1, 1, '#ffb347'); r(c, 11, 3, 1, 1, '#ffb347'); r(c, 4, 10, 1, 1, '#ffb347'); r(c, 11, 10, 1, 1, '#ffb347');
+};
+const heliosDoor: Painter = (c) => {
+  heliosFront(c, 1);
+  r(c, 3, 3, 10, 13, P.ink); r(c, 4, 4, 8, 12, P.metal); r(c, 7, 4, 2, 12, P.metalDark);
+  r(c, 4, 7, 8, 1, P.hazard); r(c, 10, 9, 1, 2, P.red);
+};
+
+// Maisons du quartier : toit de tuiles, façade crème.
+const houseTop: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#8a4636');
+  for (let y = 1; y < T; y += 4) { r(c, 0, y, T, 1, '#6e3428'); for (let x = (y % 8 === 1 ? 0 : 2); x < T; x += 4) r(c, x, y + 1, 1, 3, '#6e3428'); }
+  r(c, 0, 0, T, 1, '#a85a46');
+  if (v === 1) { r(c, 5, 6, 5, 4, '#2a1a16'); r(c, 6, 7, 3, 2, '#4a2a20'); } // tuiles envolées
+};
+const houseFront: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#d8c4a0'); r(c, 0, 0, T, 2, '#6e3428'); r(c, 0, 14, T, 2, '#a88e68');
+  r(c, 4, 4, 8, 7, P.ink); r(c, 5, 5, 6, 5, '#2a3c4a'); r(c, 8, 5, 1, 5, P.ink); r(c, 5, 7, 6, 1, P.ink);
+  r(c, 3, 11, 10, 1, '#8a6a4a');
+  if (v === 1) { r(c, 5, 5, 3, 2, P.glass); }
+  if (v === 2) { r(c, 4, 4, 8, 7, '#5a4636'); r(c, 4, 6, 8, 1, '#3e2f24'); r(c, 4, 9, 8, 1, '#3e2f24'); } // volet fermé
+};
+const houseDoor: Painter = (c) => {
+  houseFront(c, 0);
+  r(c, 4, 4, 8, 12, P.ink); r(c, 5, 5, 6, 11, '#6e4a30'); r(c, 9, 10, 1, 1, P.hazard);
+};
+
+// ---------- étape 2 : intérieurs, métro, colline ----------
+const woodFloor: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#7a5636');
+  for (const y of [0, 5, 10, 15]) r(c, 0, y, T, 1, '#5e4028');
+  r(c, (v * 5) % T, 1, 1, 4, '#5e4028'); r(c, (v * 7 + 8) % T, 6, 1, 4, '#5e4028'); r(c, (v * 3 + 4) % T, 11, 1, 4, '#5e4028');
+  r(c, 3, 2, 3, 1, '#8a6644');
+};
+const wallpaperTop: Painter = (c) => { r(c, 0, 0, T, T, '#4a3a4e'); r(c, 0, 0, T, 1, '#5e4a62'); };
+const wallpaperFront: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#c9a98a');
+  for (let x = 1; x < T; x += 4) for (let y = 2 + (x % 8 === 1 ? 0 : 3); y < 12; y += 6) r(c, x, y, 2, 2, '#b48e70');
+  r(c, 0, 12, T, 4, '#6e4a30'); r(c, 0, 12, T, 1, '#8a6644');
+  if (v === 2) r(c, 9, 3, 4, 5, '#a88468'); // tache d'humidité
+};
+const plankTop: Painter = (c) => { r(c, 0, 0, T, T, '#4a3424'); r(c, 0, 0, T, 1, '#5e4430'); };
+const plankFront: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#7a5a3a');
+  for (const x of [0, 5, 10]) r(c, x, 0, 1, T, '#5a3e26');
+  r(c, 2, 4 + v, 1, 1, '#3a2818'); r(c, 12, 9 - v, 1, 1, '#3a2818');
+  if (v === 1) { r(c, 6, 6, 3, 2, '#2f6fbf'); r(c, 6, 6, 3, 1, '#4f8fdf'); } // morceau de tôle bleue
+};
+const metroWallTop: Painter = (c) => { r(c, 0, 0, T, T, '#1e2228'); r(c, 0, 0, T, 1, '#2c3038'); };
+const metroWallFront: Painter = (c, v) => {
+  r(c, 0, 0, T, T, '#cfc7b0');
+  for (let y = 0; y < T; y += 4) r(c, 0, y, T, 1, '#b2aa92');
+  for (let y = 0; y < T; y += 8) for (let x = 0; x < T; x += 8) r(c, x + (y % 16 ? 4 : 0), y, 1, 4, '#b2aa92');
+  r(c, 0, 10, T, 2, '#2f6b52');
+  if (v === 2) { r(c, 3, 3, 5, 3, '#8c846e'); r(c, 4, 6, 2, 2, '#8c846e'); }
+};
+const platform: Painter = (c, v) => {

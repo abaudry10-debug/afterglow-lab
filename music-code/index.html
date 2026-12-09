@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music in code</title>
+<style>
+  @font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+  html, body { margin: 0; height: 100%; background: #0d0718; overflow: hidden; color: #f2e9dc; font-family: VT, monospace; }
+  #roll { position: absolute; left: 0; top: 0; width: 100%; height: 47%; }
+  .head { position: absolute; top: 18px; left: 30px; right: 30px; display: flex; justify-content: space-between; font-size: 46px; z-index: 2; }
+  .head .t { color: #5ff0e0; } .head .b { color: #1b0f26; background: #ff8a3d; padding: 0 14px; border-radius: 6px; }
+  #code { position: absolute; left: 22px; right: 22px; bottom: 22px; height: 49%; background: #140b22; border: 3px solid #2e1a3c; border-radius: 14px;
+    padding: 14px 0; box-sizing: border-box; font-size: 29px; line-height: 1.18; overflow: hidden; }
+  #code .file { color: #8f7fa8; padding: 0 22px 8px; font-size: 26px; }
+  .l { white-space: pre; padding: 0 22px; transition: background .5s, box-shadow .5s; }
+  .l.hot { background: rgba(255,138,61,.28); box-shadow: inset 6px 0 #ff8a3d; transition: none; }
+  .k { color: #ff7ab8 } .f { color: #5ff0e0 } .n { color: #ffe08a } .s { color: #a5e66a } .c { color: #6f6489 }
+</style>
+</head>
+<body>
+<canvas id="roll"></canvas>
+<div class="head"><span class="t" id="title">♪ VESPER — THE CITY</span><span class="b">audio files: 0</span></div>
+<div id="code"></div>
+<script>
+// La musique de Vesper, telle que le jeu la joue : des oscillateurs WebAudio, aucun fichier son.
+// (repris de vesper/src/engine/audio.ts : thèmes « ville » et « berceuse »)
+const q = new URLSearchParams(location.search);
+const AC = new AudioContext();
+const master = AC.createGain(); master.gain.value = 0.9;
+const an = AC.createAnalyser(); an.fftSize = 2048;
+master.connect(an); an.connect(AC.destination);
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+let rs = 3; const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
+const notes = []; // pour le rouleau : { midi, t, dur, color }
+const COL = { sawtooth: '#c2463e', triangle: '#ff8a3d', square: '#5ff0e0', sine: '#ffe08a' };
+function tone(type, freq, t, dur, vol, o2 = {}) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (o2.detune) o.detune.value = o2.detune;
+  const a = o2.attack ?? 0.005, r = o2.release ?? 0.05;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a);
+  g.gain.setValueAtTime(vol, t + Math.max(a, dur - r)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  let out = g;
+  if (o2.filter) { const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o2.filter; g.connect(f); out = f; }
+  o.connect(g); out.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  notes.push({ midi: 69 + 12 * Math.log2(freq / 440), t, dur: Math.min(dur, 2.2), color: COL[type] });
+}
+function wind() {
+  const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = AC.createBufferSource(); s.buffer = b; s.loop = true;
+  const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = 0.9;
+  const g = AC.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(0.06, AC.currentTime + 2);
+  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 0.09; lg.gain.value = 320; lfo.connect(lg).connect(f.frequency);
+  s.connect(f).connect(g).connect(master); s.start(); lfo.start();
+  return g;
+}
+
+// ---------- le code affiché (il s'allume quand il joue) ----------
+const SH = (s) => s.replace(/(\/\/.*)$/, '<span class="c">$1</span>')
+  .replace(/\b(const|function|for|if|of|return)\b/g, '<span class="k">$1</span>')
+  .replace(/\b(tone|hz)\b/g, '<span class="f">$1</span>')
+  .replace(/'(\w+)'/g, '<span class="s">\'$1\'</span>')
+  .replace(/(?<![\w#])(-?\d+\.?\d*)/g, '<span class="n">$1</span>');
+const CODE = {
+  city: { title: '♪ VESPER — THE CITY', file: 'audio.ts · theme "outdoor"', lines: [
+    ['', 'const CITY = [[57,60,64], [53,57,60], [48,52,55], [52,55,59]];'],
+    ['', 'function city(step, t) {'],
+    ['', '  const chord = CITY[Math.floor(step / 8) % 4];'],
+    ['', '  if (step % 8 === 0) for (const n of chord) {'],
+    ['pad', "    tone('sawtooth', hz(n - 12), t, 4, 0.035); // pad"],
+    ['pad2', "    tone('triangle', hz(n), t, 4, 0.05);"],
+    ['bass', "    tone('sine', hz(chord[0] - 24), t, 4, 0.12); // bass"],
+    ['', '  }'],
+    ['', '  const i = [0, 2, 1, 2, 0, 1, 2, -1][step % 8];'],
+    ['arp', "  if (i >= 0) tone('square', hz(chord[i] + 12), t, 0.32); // arp"],
+    ['mel', "  if (step % 16 === 12) tone('triangle', hz(chord[1] + 24), t, 1.4);"],
+    ['', '}'],
+  ] },
+  home: { title: '♪ VESPER — LULLABY', file: 'audio.ts · theme "home"', lines: [
+    ['', 'const TUNE = [72,-1,69,72,74,-1,72,-1,69,-1,67,69,65,-1,-1,-1];'],
+    ['', 'function lullaby(step, t) {'],
+    ['', '  const chord = HOME[Math.floor(step / 8) % 4];'],
+    ['', '  if (step % 8 === 0) for (const n of chord)'],
+    ['pad', "    tone('triangle', hz(n), t, 4, 0.035); // warm pad"],
+    ['bass', "  if (step % 8 === 0) tone('sine', hz(chord[0] - 12), t, 4, 0.08);"],
+    ['', '  const n = TUNE[step % 16];'],
+    ['', '  if (n > 0) {'],
+    ['box', "    tone('sine', hz(n), t, 1.3, 0.05); // music box"],
+    ['spark', "    tone('sine', hz(n + 12), t, 0.6, 0.012);"],
+    ['', '  }'],
+    ['', '}'],
+  ] },
+};
+const codeEl = document.getElementById('code');
+let lineEls = {};
+function show(name) {
+  const C = CODE[name];
+  document.getElementById('title').textContent = C.title;
+  codeEl.innerHTML = `<div class="file">${C.file}</div>` + C.lines.map(([id, s], i) => `<div class="l" data-id="${id}">${SH(s)}</div>`).join('');
+  lineEls = {};
+  for (const el of codeEl.querySelectorAll('.l')) if (el.dataset.id) lineEls[el.dataset.id] = el;
+}
+function hl(id, t) {
+  setTimeout(() => {
+    const el = lineEls[id]; if (!el) return;
+    el.classList.add('hot'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('hot')));
+  }, Math.max(0, (t - AC.currentTime) * 1000));
+}
+
+// ---------- les deux thèmes, pas à pas (0,5 s par pas) ----------
+const STEP = 0.5;
+const CITY = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [52, 55, 59]];
+const HOME = [[53, 57, 60], [48, 52, 55], [50, 53, 57], [46, 50, 53]];
+const TUNE = [72, -1, 69, 72, 74, -1, 72, -1, 69, -1, 67, 69, 65, -1, -1, -1, 69, -1, 67, 69, 70, -1, 69, -1, 65, -1, 67, -1, 65, -1, -1, -1];
+function city(step, t) {
+  const chord = CITY[Math.floor(step / 8) % 4];
+  if (step % 8 === 0) {
+    for (const n of chord) {
+      tone('sawtooth', hz(n - 12), t, STEP * 8, 0.035, { attack: 1.2, release: 1.6, detune: -6, filter: 700 });
+      tone('triangle', hz(n), t, STEP * 8, 0.05, { attack: 1.4, release: 1.6, detune: 5 });
+    }
+    tone('sine', hz(chord[0] - 24), t, STEP * 8, 0.12, { attack: 0.8, release: 1.2 });
+    hl('pad', t); hl('pad2', t); hl('bass', t);
+  }
+  const i = [0, 2, 1, 2, 0, 1, 2, -1][step % 8];
+  if (i >= 0 && rnd() > 0.15) { tone('square', hz(chord[i] + 12), t, 0.32, 0.018, { release: 0.25, filter: 2400 }); hl('arp', t); }
+  if (step % 16 === 12) {
+    const n = chord[1] + 24;
+    tone('triangle', hz(n), t, 1.4, 0.04, { attack: 0.05, release: 1.1 }); tone('triangle', hz(n), t + 0.35, 1.2, 0.016, { attack: 0.05, release: 1 });
+    hl('mel', t);
+  }
+}
+function lullaby(step, t) {
+  const chord = HOME[Math.floor(step / 8) % 4];
+  if (step % 8 === 0) {
+    for (const n of chord) tone('triangle', hz(n), t, STEP * 8, 0.035, { attack: 1.6, release: 1.8, detune: 4 });
+    tone('sine', hz(chord[0] - 12), t, STEP * 8, 0.08, { attack: 1, release: 1.5 });
+    hl('pad', t); hl('bass', t);
+  }
+  const n = TUNE[step % TUNE.length];
+  if (n > 0) { tone('sine', hz(n), t, 1.3, 0.05, { release: 1.2 }); tone('sine', hz(n + 12), t, 0.6, 0.012, { release: 0.55 }); hl('box', t); hl('spark', t); }
+}
+const cityLen = Number(q.get('city') || 16); // pas de la ville avant la berceuse
+let step = 0, next = 0, windG = null, t0 = 0;
+function tick() {
+  while (next < AC.currentTime + 0.4) {
+    if (step < cityLen) city(step, next);
+    else {
+      if (step === cityLen) {
+        const at = next; setTimeout(() => { show('home'); window.__mark && window.__mark('home'); }, (at - AC.currentTime) * 1000);
+        windG && windG.gain.linearRampToValueAtTime(0, next + 1);
+      }
+      lullaby(step - cityLen, next);
+    }
+    next += STEP; step++;
+  }
+}
+
+// ---------- le rouleau : les notes défilent, l'oscilloscope par-dessus ----------
+const cv = document.getElementById('roll'), c = cv.getContext('2d');
+const buf = new Uint8Array(an.fftSize);
+function draw() {
+  const W = cv.width = cv.clientWidth * devicePixelRatio, H = cv.height = cv.clientHeight * devicePixelRatio;
+  const now = AC.currentTime, span = 4, xNow = W * 0.78;
+  c.fillStyle = '#0d0718'; c.fillRect(0, 0, W, H);
+  for (let m = 36; m <= 96; m += 12) { const y = H - ((m - 30) / 72) * H * 0.82; c.fillStyle = 'rgba(95,240,224,0.06)'; c.fillRect(0, y, W, 2); }
+  for (const n of notes) {
+    const x0 = xNow + ((n.t - now) / span) * W, x1 = xNow + ((n.t + n.dur - now) / span) * W;
+    if (x1 < 0 || x0 > W) continue;
+    const y = H - ((n.midi - 30) / 72) * H * 0.82, on = now >= n.t && now <= n.t + n.dur;
+    c.fillStyle = n.color; c.globalAlpha = on ? 1 : 0.45;
+    c.fillRect(Math.round(x0), Math.round(y - 7), Math.max(8, Math.round(x1 - x0)), 14);
+  }
+  c.globalAlpha = 1;
+  c.fillStyle = 'rgba(242,233,220,0.5)'; c.fillRect(xNow, H * 0.12, 3, H * 0.88);
+  an.getByteTimeDomainData(buf);
+  c.strokeStyle = '#f2e9dc'; c.lineWidth = 3 * devicePixelRatio; c.shadowColor = '#5ff0e0'; c.shadowBlur = 14;
+  c.beginPath();
+  for (let i = 0; i < 600; i++) { const v = (buf[i * 2] - 128) / 128; const x = (i / 600) * W, y = H * 0.58 + v * H * 1.4; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+  c.stroke(); c.shadowBlur = 0;
+  requestAnimationFrame(draw);
+}
+show('city');
+document.fonts.load('40px VT').finally(() => {
+  next = AC.currentTime + 0.15; windG = wind(); window.__mark && window.__mark('start');
+  setInterval(tick, 100); tick(); draw();
+});
+</script>
+</body>
+</html>
