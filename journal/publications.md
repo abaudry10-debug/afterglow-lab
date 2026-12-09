@@ -1,7 +1,7 @@
 # Journal des publications
 
 Une section par post. On note ce qui a été publié, puis les chiffres à chaque relevé.
-Relevés conseillés : **+2 h, +24 h, +48 h, +7 j**. Les chiffres viennent des captures envoyées par Antoine (YouTube Studio, TikTok, Instagram).
+Relevés conseillés : **+2 h, +24 h, +48 h, +7 j**. Les chiffres viennent des captures que tu envoies (YouTube Studio, TikTok, Instagram).
 
 Colonnes des relevés :
 - **Vues**, **J'aime**, **Comm.** (commentaires), **Partages**, **Abonnés +**

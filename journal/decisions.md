@@ -11,7 +11,7 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 - **Son** : le son du jeu, pas de musique tendance par-dessus.
 - **Ouverture** : 2 s du moment le plus fort, accroche affichée d'un coup (`"instant": true`), puis le prompt (clips A).
 - **Carte de fin** : gardée sur les clips V (elle pousse vers la démo gratuite). Sur les clips A : test sans carte, avec une fin qui boucle.
-- **Pas d'accélération** du prompt ni du jeu : Antoine préfère le rythme normal, le prompt doit rester lisible (essayé en v3 du trou noir, refusé).
+- **Pas d'accélération** du prompt ni du jeu : préférence de l'auteur : le rythme normal, le prompt doit rester lisible (essayé en v3 du trou noir, refusé).
 - **Spoilers** : ne JAMAIS montrer la fin du chapitre 1 (capsule 07, transfert final, carte des orbites) ni Azura.
 - **Noms de marques** : pas de « Pong » ni d'autre nom de jeu existant dans les textes.
 
