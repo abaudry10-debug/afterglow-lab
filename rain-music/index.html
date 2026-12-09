@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>This rain is making music</title>
+<style>
+  @font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+  html, body { margin: 0; background: #070512; overflow: hidden; }
+  canvas { display: block; width: 936px; height: 912px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="936" height="912"></canvas>
+<script>
+// Une fenêtre sous la pluie : chaque goutte qui touche la vitre joue une note (gauche = grave, droite = aigu).
+// Les gouttes tombent en rythme ; l'orage monte, le tonnerre lance les accords.
+const FILM = new URLSearchParams(location.search).has('film');
+const mark = (n) => window.__mark && window.__mark(n);
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const BPM = 96, BEAT = 60 / BPM, BAR = BEAT * 4, BARS = 7;
+const WIN = { x: 70, y: 70, w: 796, h: 700 };
+const SCALE = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+const AC = new AudioContext();
+const master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+const nbuf = (() => { const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
+function drop(m, pan, t) {
+  const o = AC.createOscillator(), g = AC.createGain(), p = AC.createStereoPanner();
+  o.type = 'sine'; o.frequency.setValueAtTime(hz(m) * 0.94, t); o.frequency.exponentialRampToValueAtTime(hz(m), t + 0.03);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+  p.pan.value = pan; o.connect(g).connect(p).connect(master); o.start(t); o.stop(t + 0.75);
+  const b = AC.createOscillator(), bg = AC.createGain(); // le « plic » de l'eau
+  b.type = 'sine'; b.frequency.setValueAtTime(1200, t); b.frequency.exponentialRampToValueAtTime(2600, t + 0.03);
+  bg.gain.setValueAtTime(0.03, t); bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); b.connect(bg).connect(p); b.start(t); b.stop(t + 0.06);
+}
+let rainGain;
+function rainNoise() {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(); rainGain = AC.createGain();
+  s.buffer = nbuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 2500; f.Q.value = 0.5; rainGain.gain.value = 0.02;
+  s.connect(f).connect(rainGain).connect(master); s.start();
+}
+function thunder(t) {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = nbuf; f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(90, t + 2.5);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 3);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 3.1);
+}
+const CH = [[45, 57, 60, 64], [41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62]];
+function chord(notes, t, dur) {
+  notes.forEach((m, i) => {
+    const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
+    o.type = i ? 'triangle' : 'sine'; o.frequency.value = hz(m); f.type = 'lowpass'; f.frequency.value = 1400;
+    const v = i ? 0.035 : 0.14;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.3); g.gain.setValueAtTime(v, t + dur - 0.3); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+  });
+}
+
+// la partition des gouttes : de plus en plus serrée
+const DROPS = [];
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+for (let bar = 0; bar < BARS; bar++) {
+  const div = bar < 2 ? 1 : bar < 4 ? 2 : 4; // noires, croches, doubles
+  for (let k = 0; k < 4 * div; k++) {
+    if (bar < 2 && k % 2 === 1 && rnd() < 0.5) continue;
+    if (div === 4 && rnd() < 0.25) continue;
+    const i = Math.floor(rnd() * SCALE.length);
+    DROPS.push({ t: bar * BAR + (k * BEAT) / div, i, x: WIN.x + 40 + ((i + rnd() * 0.8) / SCALE.length) * (WIN.w - 80), y: WIN.y + 60 + rnd() * (WIN.h - 260), done: false });
+  }
+}
+const marks = { [2 * BAR]: 'faster', [4 * BAR]: 'thunder', [BARS * BAR]: 'last' };
+
+const BOKEH = Array.from({ length: 26 }, (_, i) => ({ x: WIN.x + ((i * 173) % WIN.w), y: WIN.y + 330 + ((i * 97) % 300), r: 10 + (i % 5) * 7, c: ['#ff8a3d', '#ffe08a', '#5ff0e0', '#ff7ab8'][i % 4] }));
+const STREAKS = Array.from({ length: 90 }, (_, i) => ({ x: (i * 53) % 936, y: (i * 131) % 912, v: 900 + (i % 7) * 80 }));
+let t0 = null, next = 0, flash = 0, codeFlash = 0, storm = 0, last = 0, lastNote = '';
+const hits = [], trails = [];
+const NAMES = ['A', 'C', 'D', 'E', 'G'];
+function frame(now) {
+  requestAnimationFrame(frame);
+  const t = t0 === null ? 0 : AC.currentTime - t0;
+  const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+  if (t0 !== null) {
+    while (next < DROPS.length && DROPS[next].t <= t + 0.08) {
+      const d = DROPS[next++], when = t0 + d.t;
+      drop(SCALE[d.i], ((d.x - WIN.x) / WIN.w) * 1.6 - 0.8, when);
+      setTimeout(() => { hits.push({ ...d, a: 1 }); trails.push({ x: d.x, y: d.y, len: 0, v: 40 + rnd() * 50 }); codeFlash = 1; lastNote = NAMES[d.i % 5] + (3 + Math.floor((SCALE[d.i] - 57) / 12 + 0.6)); }, Math.max(0, (when - AC.currentTime) * 1000));
+    }
+    for (const [mt, name] of Object.entries(marks)) if (t >= Number(mt) && !marks['_' + name]) {
+      marks['_' + name] = 1; mark(name);
+      if (name === 'thunder') { flash = 1; storm = 1; for (let b = 0; b < BARS - 4; b++) chord(CH[b % 4], t0 + (4 + b) * BAR, BAR); rainGain.gain.linearRampToValueAtTime(0.06, AC.currentTime + 1); }
+      if (name === 'faster') rainGain.gain.linearRampToValueAtTime(0.035, AC.currentTime + 1);
+    }
+  }
+  // la ville dehors
+  x.fillStyle = '#070512'; x.fillRect(0, 0, 936, 912);
+  const sky = x.createLinearGradient(0, WIN.y, 0, WIN.y + WIN.h); sky.addColorStop(0, storm ? '#1a1236' : '#120c26'); sky.addColorStop(1, '#2a1638');
+  x.fillStyle = sky; x.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
+  for (let i = 0; i < 14; i++) { const bw = 40 + (i * 37) % 60, bh = 120 + (i * 71) % 220; x.fillStyle = '#0d0820'; x.fillRect(WIN.x + i * 60 - 10, WIN.y + WIN.h - bh, bw, bh); }
+  for (const b of BOKEH) { x.fillStyle = b.c + '33'; x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fill(); }
+  if (flash > 0) { x.fillStyle = `rgba(220,220,255,${flash * 0.7})`; x.fillRect(WIN.x, WIN.y, WIN.w, WIN.h); flash -= dt * 2.2; }
+  x.save(); x.beginPath(); x.rect(WIN.x, WIN.y, WIN.w, WIN.h); x.clip();
+  x.strokeStyle = 'rgba(180,190,255,0.18)'; x.lineWidth = 2;
+  for (const s of STREAKS) { if (t0 !== null) s.y = (s.y + s.v * dt * (0.6 + storm)) % 912; x.beginPath(); x.moveTo(s.x, s.y); x.lineTo(s.x - 6, s.y + 22); x.stroke(); }
+  // les coulures sur la vitre
+  for (const tr of trails) { tr.len = Math.min(260, tr.len + tr.v * dt); x.strokeStyle = 'rgba(200,220,255,0.28)'; x.lineWidth = 4; x.beginPath(); x.moveTo(tr.x, tr.y); x.lineTo(tr.x + Math.sin(tr.y) * 3, tr.y + tr.len); x.stroke(); }
+  for (const h of hits) {
+    x.strokeStyle = `rgba(95,240,224,${h.a})`; x.lineWidth = 3; x.beginPath(); x.arc(h.x, h.y, 10 + (1 - h.a) * 46, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = `rgba(230,245,255,${0.5 + h.a * 0.5})`; x.beginPath(); x.arc(h.x, h.y, 9, 0, Math.PI * 2); x.fill();
+    h.a -= dt * 1.4;
+  }
+  for (let i = hits.length - 1; i >= 0; i--) if (hits[i].a <= 0) hits.splice(i, 1);
+  x.restore();
+  // le cadre de la fenêtre
+  x.fillStyle = '#2b1d3e'; x.fillRect(WIN.x - 16, WIN.y - 16, WIN.w + 32, 16); x.fillRect(WIN.x - 16, WIN.y + WIN.h, WIN.w + 32, 22);
+  x.fillRect(WIN.x - 16, WIN.y, 16, WIN.h); x.fillRect(WIN.x + WIN.w, WIN.y, 16, WIN.h); x.fillRect(WIN.x + WIN.w / 2 - 7, WIN.y, 14, WIN.h);
+  // la gamme sous la fenêtre
+  x.font = '30px VT'; x.textBaseline = 'top'; x.textAlign = 'left';
+  x.fillStyle = '#6f6489'; x.fillText('low  ◄────────  pitch  ────────►  high', 210, WIN.y + WIN.h + 30);
+  x.font = '40px VT'; x.fillStyle = '#5ff0e0'; x.fillText('RAIN SYNTH', 70, 16);
+  x.textAlign = 'right'; x.fillStyle = '#ff8a3d'; x.fillText(storm ? '⚡ storm' : `♪ ${lastNote || '…'}`, 866, 16); x.textAlign = 'left';
+  // la ligne de code qui s'allume à chaque goutte
+  const cy = 832;
+  x.fillStyle = '#140b22'; x.strokeStyle = '#2e1a3c'; x.lineWidth = 3; x.beginPath(); x.roundRect(70, cy, 796, 58, 12); x.fill(); x.stroke();
+  if (codeFlash > 0.02) { x.fillStyle = `rgba(255,138,61,${codeFlash * 0.35})`; x.fillRect(73, cy + 3, 790, 52); x.fillStyle = '#ff8a3d'; x.fillRect(73, cy + 3, 6, 52); }
+  x.font = '32px VT'; x.fillStyle = '#f2e9dc'; x.fillText('glass.onDrop((x) => play(scale[x]));', 96, cy + 14);
+  codeFlash = Math.max(0, codeFlash - dt * 6);
+}
+function start() { if (t0 !== null) return; AC.resume(); rainNoise(); t0 = AC.currentTime + 0.3; mark('start'); }
+document.fonts.load('30px VT').then(() => { requestAnimationFrame(frame); if (FILM) start(); });
+addEventListener('pointerdown', start);
+</script>
+</body>
+</html>

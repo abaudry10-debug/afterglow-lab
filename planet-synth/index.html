@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every planet is an instrument</title>
+<style>
+  @font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+  html, body { margin: 0; background: #0a0614; overflow: hidden; }
+  canvas { display: block; width: 936px; height: 912px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="936" height="912"></canvas>
+<script>
+// Un système solaire où chaque planète joue sa note en passant la ligne.
+// Chaque planète fait un nombre entier de tours en T secondes : elles se réalignent toutes à la fin.
+const FILM = new URLSearchParams(location.search).has('film');
+const mark = (n) => window.__mark && window.__mark(n);
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const T = 16, CX = 468, CY = 300;
+const P = [
+  { loops: 11, note: 'E5', m: 76, r: 62, c: '#ffe08a', s: 7 },
+  { loops: 10, note: 'C5', m: 72, r: 100, c: '#5ff0e0', s: 9 },
+  { loops: 9, note: 'G4', m: 67, r: 138, c: '#ff8a3d', s: 11 },
+  { loops: 8, note: 'E4', m: 64, r: 176, c: '#ff7ab8', s: 10 },
+  { loops: 7, note: 'C4', m: 60, r: 214, c: '#a5e66a', s: 13 },
+  { loops: 6, note: 'G3', m: 55, r: 252, c: '#9d8cff', s: 15 },
+];
+P.forEach((p) => ((p.hits = 0), (p.flash = 0)));
+
+const AC = new AudioContext();
+const master = AC.createGain(); master.gain.value = 0.85; master.connect(AC.destination);
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function bell(m, t, vol = 0.1) {
+  [1, 2, 3.01].forEach((k, i) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.value = hz(m) * k;
+    const v = vol / (1 + i * 2.2);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6 - i * 0.4);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 1.7);
+  });
+}
+function pad(t) {
+  [48, 55, 64].forEach((m) => {
+    const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = hz(m); f.type = 'lowpass'; f.frequency.value = 500;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.018, t + 3); g.gain.setValueAtTime(0.018, t + T + 1); g.gain.linearRampToValueAtTime(0.0001, t + T + 3);
+    o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + T + 3.2);
+  });
+}
+
+const CODE = (p) => `  { loops: ${String(p.loops).padStart(2)}, note: '${p.note}' },`;
+let t0 = null, done = false;
+const rings = [];
+function frame() {
+  requestAnimationFrame(frame);
+  const t = t0 === null ? 0 : Math.max(0, Math.min(T, AC.currentTime - t0));
+  // les passages sur la ligne (on programme le son un peu en avance)
+  if (t0 !== null) for (const p of P) {
+    const n = Math.floor((p.loops * (t + 0.03)) / T + 1e-9);
+    while (p.hits <= n && p.hits <= p.loops) {
+      const when = t0 + (p.hits * T) / p.loops;
+      bell(p.m, Math.max(AC.currentTime, when), p.hits === p.loops ? 0.13 : 0.1);
+      setTimeout(() => { p.flash = 1; rings.push({ p, a: 1 }); }, Math.max(0, (when - AC.currentTime) * 1000));
+      p.hits++;
+      if (p === P[0] && p.hits === 6) mark('mid');
+    }
+    if (!done && t >= T - 0.02) { done = true; setTimeout(() => mark('align'), 30); }
+  }
+  // dessin
+  x.fillStyle = '#0a0614'; x.fillRect(0, 0, 936, 912);
+  for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(255,255,255,${0.15 + 0.3 * ((i * 37) % 7) / 7})`; x.fillRect((i * 151) % 936, (i * 89) % 560, 2, 2); }
+  x.strokeStyle = 'rgba(255,224,138,0.55)'; x.lineWidth = 3; x.setLineDash([8, 8]);
+  x.beginPath(); x.moveTo(CX, CY); x.lineTo(CX, CY - 285); x.stroke(); x.setLineDash([]);
+  for (const p of P) { x.strokeStyle = 'rgba(160,140,220,0.18)'; x.lineWidth = 2; x.beginPath(); x.arc(CX, CY, p.r, 0, Math.PI * 2); x.stroke(); }
+  const g = x.createRadialGradient(CX, CY, 4, CX, CY, 46); g.addColorStop(0, '#fff4c2'); g.addColorStop(0.5, '#ffb347'); g.addColorStop(1, 'rgba(255,120,40,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(CX, CY, 46, 0, Math.PI * 2); x.fill();
+  for (const p of P) {
+    const a = -Math.PI / 2 + (2 * Math.PI * p.loops * t) / T;
+    // traînée
+    for (let k = 1; k < 14; k++) { const b = a - k * 0.045; x.fillStyle = p.c + Math.round(120 - k * 8).toString(16).padStart(2, '0'); x.beginPath(); x.arc(CX + Math.cos(b) * p.r, CY + Math.sin(b) * p.r, p.s * (1 - k / 18), 0, Math.PI * 2); x.fill(); }
+    const px = CX + Math.cos(a) * p.r, py = CY + Math.sin(a) * p.r;
+    x.fillStyle = p.c; x.shadowColor = p.c; x.shadowBlur = 8 + p.flash * 30;
+    x.beginPath(); x.arc(px, py, p.s * (1 + p.flash * 0.6), 0, Math.PI * 2); x.fill(); x.shadowBlur = 0;
+  }
+  for (const r of rings) {
+    x.strokeStyle = r.p.c + Math.round(r.a * 200).toString(16).padStart(2, '0'); x.lineWidth = 3;
+    x.beginPath(); x.arc(CX, CY - r.p.r, r.p.s + (1 - r.a) * 40, 0, Math.PI * 2); x.stroke();
+    x.font = '30px VT'; x.fillStyle = r.p.c + Math.round(r.a * 255).toString(16).padStart(2, '0'); x.textAlign = 'left';
+    x.fillText(r.p.note, CX + 14 + r.p.s, CY - r.p.r - 30 - (1 - r.a) * 16);
+    r.a -= 0.025;
+  }
+  for (let i = rings.length - 1; i >= 0; i--) if (rings[i].a <= 0) rings.splice(i, 1);
+  x.font = '38px VT'; x.textBaseline = 'top'; x.textAlign = 'left'; x.fillStyle = '#5ff0e0'; x.fillText('SOLAR SYNTH', 30, 16);
+  x.textAlign = 'right'; x.fillStyle = '#ff8a3d'; x.fillText(`${Math.min(T, t).toFixed(1)} s / ${T} s`, 906, 16); x.textAlign = 'left';
+  // le code
+  const top = 590;
+  x.fillStyle = '#140b22'; x.strokeStyle = '#2e1a3c'; x.lineWidth = 3; x.beginPath(); x.roundRect(22, top, 892, 302, 14); x.fill(); x.stroke();
+  x.font = '29px VT'; x.fillStyle = '#8f7fa8'; x.fillText('planets.js', 44, top + 12);
+  const lines = [['#cbbbe0', 'const planets = ['], ...P.map((p) => [p, CODE(p)]), ['#cbbbe0', '];'], ['#6f6489', '// crossing the line → play(note). In 16 s they all line up again.']];
+  lines.forEach(([k, s], i) => {
+    const y = top + 46 + i * 29;
+    if (typeof k === 'object') {
+      if (k.flash > 0.02) { x.fillStyle = k.c + Math.round(k.flash * 90).toString(16).padStart(2, '0'); x.fillRect(26, y - 3, 884, 29); x.fillStyle = k.c; x.fillRect(26, y - 3, 6, 29); }
+      x.fillStyle = '#f2e9dc'; x.fillText(s, 44, y); x.fillStyle = k.c; x.fillRect(470, y + 8, 14, 14);
+    } else { x.fillStyle = k; x.fillText(s, 44, y); }
+  });
+  for (const p of P) p.flash = Math.max(0, p.flash - 0.05);
+}
+function start() { if (t0 !== null) return; AC.resume(); t0 = AC.currentTime + 0.4; pad(t0); mark('start'); }
+document.fonts.load('30px VT').then(() => { requestAnimationFrame(frame); if (FILM) start(); });
+addEventListener('pointerdown', start);
+</script>
+</body>
+</html>

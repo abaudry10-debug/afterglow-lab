@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>I asked AI to create life</title>
+<style>
+  @font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+  html, body { margin: 0; background: #06101a; overflow: hidden; }
+  canvas { display: block; width: 936px; height: 912px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="936" height="912"></canvas>
+<script>
+// De petites créatures qui mangent, se reproduisent en mutant, et meurent de faim.
+// Leur couleur dit leur vitesse (vert = lent, rose = rapide). Un prédateur finit par apparaître.
+const FILM = new URLSearchParams(location.search).has('film');
+const mark = (n) => window.__mark && window.__mark(n);
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const TANK = { x: 30, y: 70, w: 876, h: 600 };
+let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+
+const AC = new AudioContext();
+const master = AC.createGain(); master.gain.value = 0.85; master.connect(AC.destination);
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const PENTA = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84];
+let lastBlip = 0;
+function blip(m, vol = 0.05, type = 'sine', len = 0.18) {
+  const t = AC.currentTime; if (t - lastBlip < 0.045) return; lastBlip = t;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(hz(m), t); o.frequency.exponentialRampToValueAtTime(hz(m) * 1.06, t + len);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g).connect(master); o.start(t); o.stop(t + len + 0.02);
+}
+function pad() {
+  [[45, 0], [52, 0], [57, 0], [64, 0]].forEach(([m]) => {
+    const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = (rnd() - 0.5) * 14; f.type = 'lowpass'; f.frequency.value = 380;
+    g.gain.setValueAtTime(0.0001, AC.currentTime); g.gain.linearRampToValueAtTime(0.022, AC.currentTime + 3);
+    o.connect(f).connect(g).connect(master); o.start();
+  });
+}
+
+const life = [], food = [];
+function spawn(speed, px, py, gen = 0, pred = false) {
+  life.push({ x: px, y: py, a: rnd() * 6.28, speed, gen, pred, e: pred ? 1.2 : 0.9, born: 1 });
+}
+for (let i = 0; i < 14; i++) spawn(0.45 + gauss() * 0.05, TANK.x + 200 + rnd() * 470, TANK.y + 150 + rnd() * 300);
+let simT = 0, maxGen = 0, predator = false, banner = 0;
+const hist = [];
+const col = (c) => c.pred ? '#ff3b3b' : `hsl(${100 + Math.max(0, Math.min(1, (c.speed - 0.45) / 0.7)) * 230},85%,${58 + c.born * 25}%)`;
+function sim(dt) {
+  simT += dt;
+  if (food.length < 140) for (let k = 0; k < 2; k++) if (rnd() < dt * 9) food.push({ x: TANK.x + 10 + rnd() * (TANK.w - 20), y: TANK.y + 10 + rnd() * (TANK.h - 20) });
+  for (const c of life) {
+    const sense = c.pred ? 140 : 110, v = c.speed * (c.pred ? 105 : 95);
+    let tx = null, ty = null, best = sense * sense, bi = -1;
+    if (c.pred) { life.forEach((o, i) => { if (!o.pred && !o.dead) { const d = (o.x - c.x) ** 2 + (o.y - c.y) ** 2; if (d < best) (best = d), (bi = i), (tx = o.x), (ty = o.y); } }); }
+    else food.forEach((f, i) => { const d = (f.x - c.x) ** 2 + (f.y - c.y) ** 2; if (d < best) (best = d), (bi = i), (tx = f.x), (ty = f.y); });
+    if (tx !== null) { const ta = Math.atan2(ty - c.y, tx - c.x); let da = ((ta - c.a + 9.42) % 6.28) - 3.14; c.a += Math.max(-6 * dt, Math.min(6 * dt, da)); }
+    else c.a += gauss() * 3 * dt;
+    c.x += Math.cos(c.a) * v * dt; c.y += Math.sin(c.a) * v * dt;
+    if (c.x < TANK.x + 6 || c.x > TANK.x + TANK.w - 6) (c.a = Math.PI - c.a), (c.x = Math.max(TANK.x + 6, Math.min(TANK.x + TANK.w - 6, c.x)));
+    if (c.y < TANK.y + 6 || c.y > TANK.y + TANK.h - 6) (c.a = -c.a), (c.y = Math.max(TANK.y + 6, Math.min(TANK.y + TANK.h - 6, c.y)));
+    c.e -= dt * (0.09 + 0.1 * c.speed * c.speed) * (c.pred ? 0.8 : 1);
+    if (bi >= 0 && best < 140) {
+      if (c.pred) { life[bi].dead = true; c.e += 0.38; blip(40 + Math.round(c.speed * 4), 0.12, 'square', 0.25); }
+      else { food.splice(bi, 1); c.e += 0.3; }
+    }
+    c.born = Math.max(0, c.born - dt * 2);
+    if (c.e > (c.pred ? 2.2 : 1.5) && !(c.pred && life.filter((o) => o.pred).length >= 8)) {
+      c.e /= 2;
+      const s = Math.max(0.2, c.speed + gauss() * 0.22), g = c.gen + 1;
+      spawn(s, c.x, c.y, g, c.pred); maxGen = Math.max(maxGen, g);
+      if (!c.pred) blip(PENTA[Math.max(0, Math.min(10, Math.round((s - 0.3) * 7)))], 0.05);
+      if (g === 5 && !mark.g5) (mark.g5 = 1), mark('gen5');
+    }
+    if (c.e <= 0) c.dead = true;
+  }
+  for (let i = life.length - 1; i >= 0; i--) if (life[i].dead) life.splice(i, 1);
+  while (life.filter((c) => !c.pred).length > 170) life.splice(life.findIndex((c) => !c.pred), 1);
+}
+
+let t0 = null, last = 0, sampleT = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+  const t = t0 === null ? 0 : (now - t0) / 1000;
+  if (t0 !== null) {
+    for (let k = 0; k < 3; k++) sim(dt);
+    if (!predator && t > 8.5) {
+      predator = true; banner = 1; mark('predator');
+      const fast = life.reduce((a, b) => (b.speed > a.speed ? b : a));
+      spawn(0.85, fast.x, fast.y, fast.gen + 1, true); spawn(0.85, fast.x + 20, fast.y, fast.gen + 1, true);
+      [36, 39, 43].forEach((m, i) => setTimeout(() => blip(m, 0.2, 'sawtooth', 0.5), i * 140));
+    }
+    if (t - sampleT > 0.25) {
+      sampleT = t; const prey = life.filter((c) => !c.pred);
+      hist.push({ slow: prey.filter((c) => c.speed < 0.75).length, fast: prey.filter((c) => c.speed >= 0.75).length, pred: life.length - prey.length });
+      if (hist.length > 80) hist.shift();
+    }
+  }
+  // l'eau
+  const g = x.createLinearGradient(0, TANK.y, 0, TANK.y + TANK.h); g.addColorStop(0, '#0b2238'); g.addColorStop(1, '#06121f');
+  x.fillStyle = '#06101a'; x.fillRect(0, 0, 936, 912); x.fillStyle = g; x.fillRect(TANK.x, TANK.y, TANK.w, TANK.h);
+  for (let i = 0; i < 20; i++) { const bx = TANK.x + ((i * 97) % TANK.w), by = TANK.y + TANK.h - ((t * 40 + i * 61) % TANK.h); x.fillStyle = 'rgba(160,220,255,0.15)'; x.fillRect(bx, by, 4, 4); }
+  x.fillStyle = '#a5e66a'; for (const f of food) x.fillRect(f.x - 2, f.y - 2, 4, 4);
+  for (const c of life) {
+    const r = c.pred ? 13 : 7 + (1 - Math.min(1, c.speed / 1.6)) * 3;
+    x.fillStyle = col(c); x.beginPath(); x.ellipse(c.x, c.y, r * 1.35, r, c.a, 0, 6.28); x.fill();
+    x.fillStyle = '#06101a'; x.fillRect(c.x + Math.cos(c.a) * r * 0.6 - 2, c.y + Math.sin(c.a) * r * 0.6 - 2, 4, 4);
+    if (c.pred) { x.strokeStyle = '#ff3b3b'; x.lineWidth = 2; x.beginPath(); x.arc(c.x, c.y, r + 6 + Math.sin(t * 8) * 2, 0, 6.28); x.stroke(); }
+  }
+  x.strokeStyle = '#2a4660'; x.lineWidth = 4; x.strokeRect(TANK.x, TANK.y, TANK.w, TANK.h);
+  // en-tête
+  const prey = life.filter((c) => !c.pred), avg = prey.reduce((s, c) => s + c.speed, 0) / Math.max(1, prey.length);
+  x.font = '40px VT'; x.textBaseline = 'top'; x.textAlign = 'left'; x.fillStyle = '#5ff0e0'; x.fillText('PRIMORDIAL', 30, 16);
+  x.textAlign = 'right'; x.fillStyle = '#ff8a3d'; x.fillText(`gen ${maxGen} · ${life.length} alive · speed ${avg.toFixed(2)}`, 906, 16); x.textAlign = 'left';
+  if (banner > 0) {
+    x.globalAlpha = Math.min(1, banner * 2); x.fillStyle = '#3a0d14'; x.fillRect(TANK.x + TANK.w / 2 - 250, TANK.y + 20, 500, 60);
+    x.font = '44px VT'; x.fillStyle = '#ff6b6b'; x.textAlign = 'center'; x.fillText('⚠ a predator evolved', TANK.x + TANK.w / 2, TANK.y + 30); x.textAlign = 'left'; x.globalAlpha = 1;
+    banner -= dt * 0.28;
+  }
+  // le graphe des populations
+  const gy = 700, gh = 190;
+  x.fillStyle = '#0a1826'; x.fillRect(30, gy, 876, gh); x.strokeStyle = '#2a4660'; x.lineWidth = 3; x.strokeRect(30, gy, 876, gh);
+  const maxN = Math.max(20, ...hist.map((h) => h.slow + h.fast + h.pred));
+  hist.forEach((h, i) => {
+    const bx = 34 + i * 10.9, sc = (gh - 40) / maxN;
+    let y = gy + gh - 6;
+    for (const [k, c] of [['slow', '#a5e66a'], ['fast', '#ff7ab8'], ['pred', '#ff3b3b']]) { const hh = h[k] * sc; x.fillStyle = c; x.fillRect(bx, y - hh, 9, hh); y -= hh; }
+  });
+  x.font = '28px VT'; x.fillStyle = '#a5e66a'; x.fillText('■ slow', 46, gy + 8); x.fillStyle = '#ff7ab8'; x.fillText('■ fast', 150, gy + 8); x.fillStyle = '#ff3b3b'; x.fillText('■ predators', 250, gy + 8);
+}
+function start() { if (t0 !== null) return; AC.resume(); pad(); t0 = performance.now(); mark('start'); }
+document.fonts.load('30px VT').then(() => { requestAnimationFrame(frame); if (FILM) start(); });
+addEventListener('pointerdown', start);
+</script>
+</body>
+</html>

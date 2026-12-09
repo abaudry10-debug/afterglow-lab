@@ -19,3 +19,16 @@ node tools/film.mjs sunset-breaker --out film/x3-jeu --seconds 16
 node tools/film.mjs prompt --out film/x4-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Make a synthwave song. No audio files, only code.')"
 node tools/film.mjs synthwave --out film/x4-jeu --seconds 18
 node tools/film.mjs ../nested --out film/n1 --seconds 17 --query ep=1
+# --- série 2 des clips A ---
+node tools/film.mjs prompt --out film/l1-prompt --seconds 4.6 --query "cps=32&text=$(enc "Make Conway's Game of Life… but every cell that's born plays a note.")"
+node tools/film.mjs life-synth --out film/l1-jeu --seconds 18
+node tools/film.mjs prompt --out film/l2-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Make a solar system where every planet is an instrument.')"
+node tools/film.mjs planet-synth --out film/l2-jeu --seconds 19
+node tools/film.mjs prompt --out film/l3-prompt --seconds 4.6 --query "cps=32&text=$(enc 'Make rain on a window. Every drop that hits the glass plays a note.')"
+node tools/film.mjs rain-music --out film/l3-jeu --seconds 19
+node tools/film.mjs prompt --out film/l4-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Create life: tiny creatures that eat, reproduce and evolve.')"
+node tools/film.mjs evolution --out film/l4-jeu --seconds 18
+node tools/film.mjs prompt --out film/l5-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Make a snow globe with a music box inside. No audio files.')"
+node tools/film.mjs snow-globe --out film/l5-jeu --seconds 18
+node tools/film.mjs prompt --out film/l6-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Make fireworks that can write words in the sky.')"
+node tools/film.mjs fireworks --out film/l6-jeu --seconds 18

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fireworks that write</title>
+<style>
+  @font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+  html, body { margin: 0; background: #05030d; overflow: hidden; }
+  canvas { display: block; width: 936px; height: 912px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="936" height="912"></canvas>
+<script>
+// Des feux d'artifice dont les étincelles vont se ranger pour écrire un mot dans le ciel.
+// ?words=A,B,C pour choisir les mots (par exemple ceux des commentaires).
+const Q = new URLSearchParams(location.search);
+const FILM = Q.has('film');
+const WORDS = (Q.get('words') || 'HELLO,2027,THANK YOU,AFTERGLOW,HAPPY 2027').split(',');
+const mark = (n) => window.__mark && window.__mark(n);
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const COLORS = ['#ff8a3d', '#5ff0e0', '#ffe08a', '#ff7ab8', '#a5e66a', '#9d8cff'];
+
+const AC = new AudioContext();
+const master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+const nbuf = (() => { const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
+function noise(t, dur, f0, f1, vol, type = 'lowpass') {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = nbuf; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+}
+function whistle(t, dur) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(2400, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03, t + 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+  noise(t, dur, 3000, 6000, 0.04, 'bandpass');
+}
+function boom(t, big) {
+  noise(t, big ? 2.2 : 1.4, 1600, 60, big ? 0.9 : 0.6);
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.5);
+  g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); o.connect(g).connect(master); o.start(t); o.stop(t + 0.7);
+  for (let i = 0; i < 14; i++) noise(t + 0.5 + Math.random() * 1.2, 0.03, 5000, 4000, 0.08, 'highpass'); // crépitement
+}
+
+// où vont les étincelles pour écrire un mot
+function targets(word) {
+  const oc = document.createElement('canvas'); oc.width = 936; oc.height = 260; const o = oc.getContext('2d');
+  let size = 200; o.font = `${size}px VT`;
+  while (o.measureText(word).width > 840) (size -= 8), (o.font = `${size}px VT`);
+  o.fillStyle = '#fff'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(word, 468, 130);
+  const d = o.getImageData(0, 0, 936, 260).data, pts = [], step = size > 150 ? 9 : 8;
+  for (let py = 0; py < 260; py += step) for (let px = 0; px < 936; px += step) if (d[(py * 936 + px) * 4 + 3] > 128) pts.push([px, py + 170]);
+  return pts;
+}
+const sparks = [], rockets = [];
+function launch(t, tx, ty, word, color) {
+  rockets.push({ x: tx + (rnd() - 0.5) * 60, y: 760, tx, ty, t0: t, dur: 0.9, word, color });
+  whistle(AC.currentTime, 0.9);
+}
+function explode(r, t) {
+  const big = !!r.word;
+  boom(AC.currentTime, big);
+  if (big) {
+    const pts = targets(r.word);
+    pts.forEach(([px, py], i) => sparks.push({ x: r.tx, y: r.ty, sx: r.tx, sy: r.ty, px, py, t0: t + rnd() * 0.12, word: true, c: COLORS[(i + Math.floor(t)) % COLORS.length], life: 2.6 }));
+  } else {
+    for (let i = 0; i < 90; i++) { const a = rnd() * 6.28, v = 120 + rnd() * 260; sparks.push({ x: r.tx, y: r.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t0: t, c: r.color, life: 1.6 + rnd() * 0.6 }); }
+  }
+}
+const PLAN = [];
+PLAN.push([0.3, null]);
+WORDS.forEach((w, i) => PLAN.push([1.2 + i * 3, w]));
+WORDS.forEach((w, i) => PLAN.push([2.6 + i * 3, null]));
+PLAN.push([WORDS.length * 3 - 1.4, null], [WORDS.length * 3 - 1.1, null]);
+PLAN.sort((a, b) => a[0] - b[0]);
+let t0 = null, pi = 0, last = 0, wi = 0;
+const CITY = Array.from({ length: 26 }, (_, i) => [i * 38, 40 + ((i * 53) % 110)]);
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.04, (now - last) / 1000 || 0.016); last = now;
+  const t = t0 === null ? 0 : (now - t0) / 1000;
+  while (t0 !== null && pi < PLAN.length && PLAN[pi][0] <= t) {
+    const [, w] = PLAN[pi++];
+    if (w) launch(t, 468, 300, w, '#fff');
+    else launch(t, 120 + rnd() * 700, 120 + rnd() * 200, null, COLORS[Math.floor(rnd() * COLORS.length)]);
+  }
+  x.fillStyle = 'rgba(5,3,13,0.35)'; x.fillRect(0, 0, 936, 912); // les traînées lumineuses
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i], k = (t - r.t0) / r.dur;
+    if (k >= 1) { explode(r, t); rockets.splice(i, 1); if (r.word) mark('w' + wi++); continue; }
+    const e = 1 - (1 - k) ** 2, rx = r.x + (r.tx - r.x) * e, ry = r.y + (r.ty - r.y) * e;
+    x.fillStyle = '#fff4c2'; x.fillRect(rx - 2, ry - 2, 5, 5); x.fillStyle = 'rgba(255,200,120,0.5)'; x.fillRect(rx - 1, ry + 4, 3, 14);
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i], age = t - s.t0;
+    if (age < 0) continue;
+    if (age > s.life) { sparks.splice(i, 1); continue; }
+    let a = 1;
+    if (s.word) {
+      if (age < 0.55) { const e = 1 - (1 - age / 0.55) ** 3; s.x = s.sx + (s.px - s.sx) * e; s.y = s.sy + (s.py - s.sy) * e; }
+      else if (age < 1.9) { s.x = s.px + (rnd() - 0.5) * 1.5; s.y = s.py + (rnd() - 0.5) * 1.5; }
+      else { s.vy = (s.vy || 0) + 260 * dt; s.y += s.vy * dt; a = 1 - (age - 1.9) / (s.life - 1.9); }
+    } else {
+      s.vy += 140 * dt; s.vx *= 0.985; s.vy *= 0.985; s.x += s.vx * dt; s.y += s.vy * dt; a = 1 - age / s.life;
+    }
+    x.globalAlpha = Math.max(0, a); x.fillStyle = s.c; const z = s.word ? 6 : 4; x.fillRect(s.x - z / 2, s.y - z / 2, z, z);
+    if (s.word && age > 0.55 && age < 1.9 && rnd() < 0.04) { x.fillStyle = '#fff'; x.fillRect(s.x - 4, s.y - 4, 8, 8); }
+  }
+  x.globalAlpha = 1;
+  // la ville
+  x.fillStyle = '#0d0820'; for (const [bx, bh] of CITY) x.fillRect(bx, 912 - 90 - bh, 34, bh + 90);
+  x.fillStyle = 'rgba(255,200,110,0.6)'; CITY.forEach(([bx, bh], i) => { for (let k = 0; k < 3; k++) if ((i + k) % 3) x.fillRect(bx + 8 + k * 9, 912 - 70 - bh + k * 18, 5, 6); });
+  x.fillStyle = '#05030d'; x.fillRect(0, 0, 936, 64);
+  x.font = '40px VT'; x.textBaseline = 'top'; x.textAlign = 'left'; x.fillStyle = '#5ff0e0'; x.fillText('FIREWORKS.JS', 30, 16);
+  x.textAlign = 'right'; x.fillStyle = '#ff8a3d'; x.fillText(`sparks: ${sparks.length}`, 906, 16);
+}
+function start() { if (t0 !== null) return; AC.resume(); t0 = performance.now(); mark('start'); }
+document.fonts.load('30px VT').then(() => { requestAnimationFrame(frame); if (FILM) start(); });
+addEventListener('pointerdown', start);
+</script>
+</body>
+</html>

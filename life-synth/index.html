@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game of Life · synth</title>
+<style>
+  @font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+  html, body { margin: 0; background: #0d0718; overflow: hidden; }
+  canvas { display: block; width: 936px; height: 912px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="936" height="912"></canvas>
+<script>
+// Le jeu de la vie de Conway, où chaque cellule qui naît joue une note.
+// Les 3 règles sont affichées en bas et s'allument quand elles agissent.
+const FILM = new URLSearchParams(location.search).has('film');
+const mark = (n) => window.__mark && window.__mark(n);
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const COLS = 36, ROWS = 19, CELL = 24, GX = 36, GY = 70, STEP = 0.2;
+
+// ---------- son ----------
+const AC = new AudioContext();
+const master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+const SCALE = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98, 100].reverse(); // la mineur pentatonique, aigu en haut
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function pluck(m, pan, t, vol = 0.07) {
+  const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), p = AC.createStereoPanner();
+  o.type = 'triangle'; o.frequency.value = hz(m); f.type = 'lowpass'; f.frequency.value = 2600; p.pan.value = pan;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+  o.connect(f).connect(g).connect(p).connect(master); o.start(t); o.stop(t + 0.5);
+}
+function kick(t) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+  g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+  o.connect(g).connect(master); o.start(t); o.stop(t + 0.25);
+}
+const nbuf = (() => { const b = AC.createBuffer(1, 4410, 44100), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
+function hat(t, vol) {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = nbuf; f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 0.06);
+}
+function bass(m, t, dur) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine'; o.frequency.value = hz(m);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.05); g.gain.setValueAtTime(0.12, t + dur - 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+const BASS = [45, 41, 48, 43];
+
+// ---------- la vie ----------
+let grid = Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
+const age = Array.from({ length: ROWS }, () => new Array(COLS).fill(0)); // >0 : vivante depuis n pas ; <0 : morte depuis peu
+const put = (cells, ox, oy) => cells.forEach(([cx, cy]) => (grid[(oy + cy + ROWS) % ROWS][(ox + cx + COLS) % COLS] = 1));
+put([[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], 17, 8);         // R-pentomino : le chaos qui grandit
+put([[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]], 3, 2);          // un planeur
+put([[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]], 28, 12);        // un autre
+let gen = 0, flash = { born: 0, die: 0, live: 0 }, alive = 0;
+function step(t) {
+  const next = grid.map((r) => r.slice()), born = [];
+  let nb = 0, nd = 0, ns = 0;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) n += grid[(r + dy + ROWS) % ROWS][(c + dx + COLS) % COLS];
+    const a = grid[r][c];
+    if (!a && n === 3) { next[r][c] = 1; born.push([c, r]); nb++; }
+    else if (a && (n < 2 || n > 3)) { next[r][c] = 0; nd++; }
+    else if (a) ns++;
+  }
+  grid = next; gen++;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const a = age[r][c];
+    age[r][c] = grid[r][c] ? (a > 0 ? a + 1 : 1) : a > 0 ? -1 : a < 0 ? (a - 1 <= -6 ? 0 : a - 1) : 0;
+  }
+  alive = grid.flat().reduce((s, v) => s + v, 0);
+  flash = { born: nb ? 1 : flash.born, die: nd ? 1 : flash.die, live: ns ? 1 : flash.live };
+  // la musique : quelques naissances jouent, une par rangée au plus
+  const rows = new Set(), pick = born.sort(() => 0.5 - Math.random()).filter(([c, r]) => (rows.has(r) ? false : rows.add(r))).slice(0, 4);
+  pick.forEach(([c, r], i) => pluck(SCALE[r], (c / COLS) * 1.6 - 0.8, t + i * 0.012, 0.06 + Math.min(0.03, nb / 400)));
+  if (gen % 2 === 0 && gen > 8) kick(t);
+  if (nd) hat(t + STEP / 2, Math.min(0.12, 0.02 + nd / 300));
+  if (gen % 16 === 1) bass(BASS[Math.floor(gen / 16) % 4], t, STEP * 16);
+  if ([16, 48, 72].includes(gen)) mark('gen' + gen);
+}
+
+// ---------- dessin ----------
+const CODE = [
+  ['c', '// the whole universe = 3 rules'],
+  ['', 'for (const cell of grid) {'],
+  ['', '  const n = aliveNeighbours(cell);'],
+  ['born', '  if (!cell.alive && n === 3) born(cell);  // ♪'],
+  ['die', '  if (cell.alive && (n < 2 || n > 3)) die(cell);'],
+  ['live', '  else if (cell.alive) survive(cell);'],
+  ['', '}'],
+];
+const HUE = { born: '#ff8a3d', die: '#ff5c8a', live: '#5ff0e0' };
+function draw() {
+  x.fillStyle = '#0d0718'; x.fillRect(0, 0, 936, 912);
+  x.font = '40px VT'; x.textBaseline = 'top';
+  x.fillStyle = '#5ff0e0'; x.fillText('GAME OF LIFE · SYNTH', 36, 18);
+  x.fillStyle = '#ff8a3d'; x.textAlign = 'right'; x.fillText(`gen ${gen} · alive ${alive}`, 900, 18); x.textAlign = 'left';
+  x.fillStyle = '#140b22'; x.fillRect(GX - 6, GY - 6, COLS * CELL + 12, ROWS * CELL + 12);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const a = age[r][c], px = GX + c * CELL, py = GY + r * CELL;
+    if (a === 1) { x.fillStyle = '#ffd08a'; x.fillRect(px + 1, py + 1, CELL - 2, CELL - 2); }
+    else if (a > 1) { x.fillStyle = '#5ff0e0'; x.fillRect(px + 2, py + 2, CELL - 4, CELL - 4); }
+    else if (a < 0) { x.fillStyle = `rgba(255,92,138,${0.12 * (6 + a)})`; x.fillRect(px + 4, py + 4, CELL - 8, CELL - 8); }
+    else { x.fillStyle = '#1b1030'; x.fillRect(px + CELL / 2 - 1, py + CELL / 2 - 1, 2, 2); }
+  }
+  // le code
+  const top = 560;
+  x.fillStyle = '#140b22'; x.strokeStyle = '#2e1a3c'; x.lineWidth = 3;
+  x.beginPath(); x.roundRect(22, top, 892, 330, 14); x.fill(); x.stroke();
+  x.font = '30px VT';
+  x.fillStyle = '#8f7fa8'; x.fillText('life.js', 44, top + 14);
+  CODE.forEach(([k, s], i) => {
+    const y = top + 56 + i * 37;
+    if (flash[k]) { x.fillStyle = HUE[k] + Math.round(flash[k] * 80).toString(16).padStart(2, '0'); x.fillRect(26, y - 4, 884, 36); x.fillStyle = HUE[k]; x.fillRect(26, y - 4, 6, 36); }
+    x.fillStyle = k === 'c' ? '#6f6489' : k ? '#f2e9dc' : '#cbbbe0'; x.fillText(s, 44, y);
+  });
+  for (const k of ['born', 'die', 'live']) flash[k] = Math.max(0, flash[k] - 0.13);
+}
+
+let t0 = null, nextStep = 0;
+function frame() {
+  requestAnimationFrame(frame);
+  if (t0 !== null) {
+    const now = AC.currentTime - t0;
+    while (nextStep <= now + 0.05) { step(t0 + nextStep + 0.05); nextStep += STEP; }
+  }
+  draw();
+}
+function start() { if (t0 !== null) return; AC.resume(); t0 = AC.currentTime; mark('start'); }
+document.fonts.load('30px VT').then(() => { requestAnimationFrame(frame); if (FILM) start(); });
+addEventListener('pointerdown', start);
+</script>
+</body>
+</html>
