@@ -9,3 +9,12 @@ node tools/film.mjs prompt --out film/09-prompt --seconds 4.6 --query "cps=32&te
 node tools/film.mjs music-code --out film/09-music --seconds 18
 node tools/film.mjs prompt --out film/14-prompt --seconds 4.6 --query "cps=32&text=$(enc 'Draw every sprite of my game in code. No image files.')"
 node tools/film.mjs zero-images --out film/14-zero --seconds 14
+# --- les clips en plus (2e créneau) ---
+node tools/film.mjs prompt --out film/x1-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Make a paddle game… but put a black hole in the middle.')"
+node tools/film.mjs gravity-pong --out film/x1-jeu --seconds 16
+node tools/film.mjs prompt --out film/x2-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Turn the robot dog from my game into a song.')"
+node tools/film.mjs pixel-song --out film/x2-jeu --seconds 19
+node tools/film.mjs prompt --out film/x3-prompt --seconds 4.6 --query "cps=30&text=$(enc 'A brick breaker where every brick plays a note.')"
+node tools/film.mjs sunset-breaker --out film/x3-jeu --seconds 16
+node tools/film.mjs prompt --out film/x4-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Make a synthwave song. No audio files, only code.')"
+node tools/film.mjs synthwave --out film/x4-jeu --seconds 18

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel, the song</title>
+<style>
+  @font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+  html, body { margin: 0; height: 100%; background: #0d0718; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="sprites-data.js"></script>
+<script>
+// Un sprite lu comme une partition : une colonne = un temps, une ligne = une note (gamme pentatonique),
+// le pixel le plus haut chante, le plus bas fait la basse, la couleur choisit l'instrument.
+const cv = document.getElementById('c'), c = cv.getContext('2d');
+let W, H, S;
+function resize() { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; S = Math.min(W, H) / 912; }
+addEventListener('resize', resize); resize();
+const mark = (n) => window.__mark && window.__mark(n);
+const AC = new AudioContext();
+const master = AC.createGain(); master.gain.value = 0.7;
+const an = AC.createAnalyser(); an.fftSize = 1024; master.connect(an); an.connect(AC.destination);
+function tone(f, t, d, v, type, o = {}) {
+  const os = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter();
+  os.type = type; os.frequency.setValueAtTime(f, t); if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + d);
+  fl.type = 'lowpass'; fl.frequency.value = o.filter ?? 4000;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a ?? 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  os.connect(fl).connect(g).connect(master); os.start(t); os.stop(t + d + 0.05);
+}
+const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); { const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+function hat(t, v = 0.05) { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nb; f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 0.06); }
+function kick(t) { tone(150, t, 0.25, 0.5, 'sine', { to: 40 }); }
+function snare(t) { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nb; f.type = 'bandpass'; f.frequency.value = 1800; g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 0.2); }
+const SCALE = [0, 2, 4, 7, 9];
+const midiOf = (row) => { const k = 15 - row; return 57 + SCALE[k % 5] + 12 * Math.floor(k / 5); };
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255; };
+
+const get = (n) => SPRITES.find((s) => s.name === n);
+// la chanson : Pixel deux fois (la 2e avec la batterie), puis le héros qui lui répond
+const PLAN = [{ sp: get('dog'), drums: false, name: 'PIXEL.wav' }, { sp: get('dog'), drums: true, name: 'PIXEL.wav' }, { sp: get('hero'), drums: true, name: 'HERO.wav' }, { sp: get('dogSit'), drums: true, name: 'PIXEL.wav (reprise)' }];
+const BEAT = 60 / 112 / 2; // croches à 112 bpm
+const lit = new Map(); // pixels qui viennent de jouer
+let t0 = 0, scheduled = 0;
+function schedule() {
+  while (true) {
+    const idx = scheduled, part = Math.floor(idx / 16), col = idx % 16;
+    if (part >= PLAN.length) return;
+    const t = t0 + idx * BEAT;
+    if (t > AC.currentTime + 0.3) return;
+    const { sp, drums } = PLAN[part];
+    const rows = [];
+    for (let y = 0; y < 16; y++) { const v = sp.px[y * 16 + col]; if (v) rows.push([y, v]); }
+    if (rows.length) {
+      const [ty, tc] = rows[0], [by] = rows[rows.length - 1];
+      const L = lum(tc);
+      tone(hz(midiOf(ty) + 12), t, BEAT * 1.8, 0.07, L > 0.6 ? 'square' : 'triangle', { filter: 2600 });
+      if (/^#(5f|4f|9a|8f|6f)/i.test(tc) || (parseInt(tc.slice(5), 16) > 200 && parseInt(tc.slice(1, 3), 16) < 120)) tone(hz(midiOf(ty) + 24), t, 0.5, 0.03, 'sine');
+      if (col % 2 === 0) tone(hz(midiOf(by) - 12), t, BEAT * 2, 0.14, 'sawtooth', { filter: 500 });
+      for (const [y] of rows) setTimeout(() => lit.set(y * 16 + col + part * 1000, performance.now()), (t - AC.currentTime) * 1000);
+    }
+    if (drums) { if (col % 4 === 0) kick(t); if (col % 8 === 4) snare(t); hat(t, col % 2 ? 0.03 : 0.05); }
+    if (col === 0) setTimeout(() => mark('part' + part), (t - AC.currentTime) * 1000);
+    scheduled++;
+  }
+}
+const buf = new Uint8Array(an.fftSize);
+const parts = [];
+function frame() {
+  schedule();
+  const now = AC.currentTime, beat = (now - t0) / BEAT, part = Math.min(PLAN.length - 1, Math.max(0, Math.floor(beat / 16)));
+  const col = beat < 0 ? -1 : Math.floor(beat) % 16, done = beat >= PLAN.length * 16;
+  const { sp, name } = PLAN[part];
+  const w = W / S, h = H / S;
+  c.setTransform(S, 0, 0, S, 0, 0);
+  c.fillStyle = '#0d0718'; c.fillRect(0, 0, w, h);
+  // titre
+  c.font = '48px VT'; c.textBaseline = 'top'; c.fillStyle = '#5ff0e0'; c.fillText('▶ ' + name, 30, 22);
+  c.textAlign = 'right'; c.fillStyle = '#1b0f26'; const badge = '0 audio files';
+  const bw = c.measureText(badge).width + 24; c.fillStyle = '#ff8a3d'; c.fillRect(w - 30 - bw, 22, bw, 46); c.fillStyle = '#1b0f26'; c.fillText(badge, w - 42, 24); c.textAlign = 'left';
+  // le sprite, en grand, lu colonne par colonne
+  const CELL = 36, ox = Math.round((w - 16 * CELL) / 2), oy = 110;
+  const pulse = (beat % 1 + 1) % 1;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const v = sp.px[y * 16 + x];
+    c.fillStyle = x === col && !done ? 'rgba(95,240,224,0.08)' : 'rgba(255,255,255,0.025)';
+    c.fillRect(ox + x * CELL + 1, oy + y * CELL + 1, CELL - 2, CELL - 2);
+    if (!v) continue;
+    const at = lit.get(y * 16 + x + part * 1000), k = at ? Math.max(0, 1 - (performance.now() - at) / 380) : 0;
+    const lift = k * 10;
+    c.fillStyle = v; c.fillRect(ox + x * CELL - lift / 2, oy + y * CELL - lift / 2 - k * 6, CELL + lift, CELL + lift);
+    if (k > 0.6) { c.fillStyle = `rgba(255,255,255,${(k - 0.6) * 1.2})`; c.fillRect(ox + x * CELL - lift / 2, oy + y * CELL - lift / 2 - k * 6, CELL + lift, CELL + lift); }
+  }
+  if (col >= 0 && !done) { c.fillStyle = '#ff8a3d'; c.fillRect(ox + col * CELL + CELL / 2 - 2, oy - 18, 4, 16 * CELL + 36); }
+  // la partition dessous : les notes de la colonne, en petit rouleau
+  an.getByteTimeDomainData(buf);
+  c.strokeStyle = '#f2e9dc'; c.lineWidth = 3; c.shadowColor = '#ff8a3d'; c.shadowBlur = 12; c.beginPath();
+  for (let i = 0; i < 400; i++) { const v = (buf[i] - 128) / 128, x = 30 + (i / 400) * (w - 60), y = h - 120 + v * 420; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+  c.stroke(); c.shadowBlur = 0;
+  requestAnimationFrame(frame);
+}
+document.fonts.load('48px VT').finally(() => { t0 = AC.currentTime + 0.6; mark('start'); frame(); });
+</script>
+</body>
+</html>

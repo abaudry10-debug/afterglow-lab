@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Horizon</title>
+<style>
+  @font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+  html, body { margin: 0; height: 100%; background: #05030a; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Deux raquettes, une balle, et un trou noir au milieu : la balle file en courbe, et parfois elle tombe dedans.
+// Flèches haut/bas : la raquette de gauche. Sans touche : les deux jouent seules.
+const cv = document.getElementById('c'), c = cv.getContext('2d');
+let W, H, S;
+function resize() { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; S = Math.min(W, H) / 912; }
+addEventListener('resize', resize); resize();
+const mark = (n) => window.__mark && window.__mark(n);
+let rs = 11; const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
+
+// ---------- son ----------
+const AC = new AudioContext();
+const master = AC.createGain(); master.gain.value = 0.55; master.connect(AC.destination);
+function tone(f, t, d, v, type = 'square', to) {
+  const o = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+  fl.type = 'lowpass'; fl.frequency.value = 3000;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(fl).connect(g).connect(master); o.start(t); o.stop(t + d + 0.05);
+}
+const PENTA = [0, 3, 5, 7, 10];
+const note = (i) => 220 * Math.pow(2, (PENTA[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5)) / 12);
+function hum() { // le grondement du trou noir
+  const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), lfo = AC.createOscillator(), lg = AC.createGain();
+  o.type = 'sawtooth'; o.frequency.value = 41; f.type = 'lowpass'; f.frequency.value = 160; g.gain.value = 0.11;
+  lfo.frequency.value = 0.25; lg.gain.value = 60; lfo.connect(lg).connect(f.frequency);
+  o.connect(f).connect(g).connect(master); o.start(); lfo.start();
+}
+
+// ---------- le monde ----------
+const stars = Array.from({ length: 260 }, () => ({ x: rnd(), y: rnd(), z: rnd() }));
+const disk = Array.from({ length: 420 }, () => ({ a: rnd() * 6.283, r: 70 + rnd() * 70, v: 0.6 + rnd() * 1.2, hot: rnd() }));
+const P = { w: 18, h: 120, x: 46 };
+let L = { y: 0.5, vy: 0 }, R = { y: 0.5, vy: 0 }, ball, scoreL = 0, scoreR = 0, swallowed = 0, hits = 0, trail = [], parts = [], flash = 0, shake = 0, human = false, keyY = 0;
+const SPEED = 560, GM = 2.0e7, HORIZON = 44;
+function serve(dir = rnd() < 0.5 ? -1 : 1) {
+  const a = (rnd() - 0.5) * 0.9;
+  ball = { x: W / 2 / S + dir * 220, y: H / 2 / S + (rnd() - 0.5) * 320, vx: Math.cos(a) * SPEED * dir, vy: Math.sin(a) * SPEED, alive: true, t: 0 };
+  trail = [];
+}
+function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = rnd() * 6.283, v = 80 + rnd() * 380; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.4 + rnd() * 0.7, col: cols[i % cols.length] }); } }
+addEventListener('keydown', (e) => { if (e.key === 'ArrowUp') (human = true), (keyY = -1); if (e.key === 'ArrowDown') (human = true), (keyY = 1); AC.resume(); });
+addEventListener('keyup', () => (keyY = 0));
+
+function ai(p, side, dt) {
+  const w = W / S, h = H / S;
+  const coming = side < 0 ? ball.vx < 0 : ball.vx > 0;
+  const target = coming ? ball.y / h : 0.5 + 0.1 * Math.sin(performance.now() / 700 + side);
+  const want = Math.max(-1, Math.min(1, (target - p.y) * 9));
+  p.vy += (want * 1.1 - p.vy) * Math.min(1, dt * 7);
+  p.y = Math.max(0.08, Math.min(0.92, p.y + p.vy * dt));
+}
+function update(dt) {
+  const w = W / S, h = H / S, cx = w / 2, cy = h / 2;
+  if (human) { L.y = Math.max(0.08, Math.min(0.92, L.y + keyY * dt * 1.2)); } else ai(L, -1, dt);
+  ai(R, 1, dt);
+  for (const d of disk) d.a += d.v * dt * (140 / d.r);
+  if (!ball.alive) { if ((ball.t += dt) > 0.9) serve(); return; }
+  ball.t += dt;
+  const dx = cx - ball.x, dy = cy - ball.y, r = Math.max(30, Math.hypot(dx, dy));
+  const acc = GM / (r * r);
+  ball.vx += (dx / r) * acc * dt; ball.vy += (dy / r) * acc * dt;
+  const sp = Math.hypot(ball.vx, ball.vy), k = (SPEED + hits * 8) / sp;
+  ball.vx *= k; ball.vy *= k;
+  ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+  trail.push([ball.x, ball.y]); if (trail.length > 26) trail.shift();
+  if (r < HORIZON) { // avalée
+    ball.alive = false; ball.t = 0; swallowed++; flash = 0.8; shake = 18;
+    burst(cx, cy, 60, ['#ff8a3d', '#ffe08a', '#5ff0e0']);
+    const t = AC.currentTime; tone(420, t, 1.1, 0.14, 'sawtooth', 30); tone(90, t, 1.2, 0.12, 'sine', 25);
+    mark('swallow' + swallowed); return;
+  }
+  if (ball.y < 10 || ball.y > h - 10) { ball.vy *= -1; ball.y = Math.max(10, Math.min(h - 10, ball.y)); tone(180, AC.currentTime, 0.05, 0.03, 'triangle'); }
+  for (const [p, x, side] of [[L, P.x, -1], [R, w - P.x, 1]]) {
+    const py = p.y * h;
+    if (Math.abs(ball.x - x) < P.w / 2 + 9 && Math.abs(ball.y - py) < P.h / 2 + 9 && Math.sign(ball.vx) === side) {
+      const off = (ball.y - py) / (P.h / 2);
+      const a = off * 0.85, s = Math.hypot(ball.vx, ball.vy);
+      ball.vx = -side * Math.cos(a) * s; ball.vy = Math.sin(a) * s; ball.x = x - side * (P.w / 2 + 10);
+      hits++; shake = 5; burst(ball.x, ball.y, 14, side < 0 ? ['#5ff0e0'] : ['#ff8a3d']);
+      const t = AC.currentTime; tone(note(hits % 12 + 5), t, 0.14, 0.09); tone(note(hits % 12 + 7), t + 0.05, 0.12, 0.05);
+      mark('hit' + hits);
+    }
+  }
+  if (ball.x < -20 || ball.x > w + 20) {
+    if (ball.x < 0) scoreR++; else scoreL++;
+    ball.alive = false; ball.t = 0; flash = 0.3;
+    const t = AC.currentTime; tone(note(14), t, 0.25, 0.08, 'triangle'); tone(note(17), t + 0.12, 0.35, 0.08, 'triangle');
+    mark('point' + (scoreL + scoreR));
+  }
+}
+function draw(T) {
+  const w = W / S, h = H / S, cx = w / 2, cy = h / 2;
+  c.setTransform(S, 0, 0, S, (rnd() - 0.5) * shake * S, (rnd() - 0.5) * shake * S);
+  c.fillStyle = '#05030a'; c.fillRect(-40, -40, w + 80, h + 80);
+  // étoiles, déformées près du trou noir (lentille gravitationnelle)
+  for (const s of stars) {
+    let x = s.x * w, y = s.y * h; const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy) || 1;
+    const push = 2600 / r; x += (dx / r) * push; y += (dy / r) * push;
+    c.fillStyle = `rgba(242,233,220,${0.2 + 0.6 * s.z * (0.6 + 0.4 * Math.sin(T * 2 + s.x * 40))})`;
+    c.fillRect(x, y, 1.5 + s.z * 1.5, 1.5 + s.z * 1.5);
+  }
+  // le disque d'accrétion (arrière), le trou, le disque (avant)
+  const glow = c.createRadialGradient(cx, cy, 30, cx, cy, 230);
+  glow.addColorStop(0, 'rgba(255,138,61,0.35)'); glow.addColorStop(0.5, 'rgba(194,70,62,0.12)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = glow; c.beginPath(); c.arc(cx, cy, 230, 0, 7); c.fill();
+  const drawDisk = (front) => { for (const d of disk) { const s = Math.sin(d.a); if ((s > 0) !== front) continue; const x = cx + Math.cos(d.a) * d.r * 1.6, y = cy + s * d.r * 0.42; c.fillStyle = d.hot > 0.7 ? '#ffe08a' : d.hot > 0.3 ? '#ff8a3d' : '#c2463e'; c.globalAlpha = 0.5 + 0.5 * d.hot; c.fillRect(x, y, 3, 3); } c.globalAlpha = 1; };
+  drawDisk(false);
+  c.fillStyle = '#000'; c.beginPath(); c.arc(cx, cy, HORIZON + 6, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(255,224,138,0.9)'; c.lineWidth = 3; c.beginPath(); c.arc(cx, cy, HORIZON + 7, 0, 7); c.stroke();
+  drawDisk(true);
+  // terrain
+  c.setLineDash([10, 14]); c.strokeStyle = 'rgba(95,240,224,0.12)'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx, 0); c.lineTo(cx, h); c.stroke(); c.setLineDash([]);
+  // raquettes
+  for (const [p, x, col] of [[L, P.x, '#5ff0e0'], [R, w - P.x, '#ff8a3d']]) {
+    c.shadowColor = col; c.shadowBlur = 24; c.fillStyle = col; c.fillRect(x - P.w / 2, p.y * h - P.h / 2, P.w, P.h); c.shadowBlur = 0;
+  }
+  // balle et traînée
+  trail.forEach(([x, y], i) => { c.globalAlpha = i / trail.length * 0.6; c.fillStyle = '#f2e9dc'; const z = 4 + i / trail.length * 8; c.fillRect(x - z / 2, y - z / 2, z, z); });
+  c.globalAlpha = 1;
+  if (ball.alive) { c.shadowColor = '#fff'; c.shadowBlur = 20; c.fillStyle = '#fff'; c.fillRect(ball.x - 9, ball.y - 9, 18, 18); c.shadowBlur = 0; }
+  parts = parts.filter((p) => (p.life -= 1 / 60) > 0);
+  for (const p of parts) { p.x += p.vx / 60; p.y += p.vy / 60; p.vx *= 0.97; p.vy *= 0.97; c.globalAlpha = Math.min(1, p.life * 2); c.fillStyle = p.col; c.fillRect(p.x, p.y, 5, 5); }
+  c.globalAlpha = 1;
+  if (flash > 0.01) { c.fillStyle = `rgba(255,224,138,${flash * 0.35})`; c.fillRect(-40, -40, w + 80, h + 80); }
+  // textes
+  c.setTransform(S, 0, 0, S, 0, 0);
+  c.font = '56px VT'; c.textBaseline = 'top'; c.textAlign = 'center';
+  c.fillStyle = '#5ff0e0'; c.fillText(String(scoreL), cx - 90, 24); c.fillStyle = '#ff8a3d'; c.fillText(String(scoreR), cx + 90, 24);
+  c.font = '34px VT'; c.fillStyle = '#8f7fa8'; c.fillText('EVENT HORIZON', cx, 86);
+  c.textAlign = 'right'; c.fillStyle = '#ffe08a'; c.fillText(`swallowed: ${swallowed}`, w - 24, h - 50); c.textAlign = 'left';
+}
+let last = 0, T = 0;
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000 || 0.016); last = now; T += dt;
+  update(dt); shake *= 0.86; flash *= 0.9; draw(T);
+  requestAnimationFrame(frame);
+}
+serve(1);
+document.fonts.load('56px VT').finally(() => { hum(); mark('start'); requestAnimationFrame((t) => { last = t; frame(t); }); });
+</script>
+</body>
+</html>

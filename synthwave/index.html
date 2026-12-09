@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Orbit — a song in code</title>
+<style>
+  @font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+  html, body { margin: 0; height: 100%; background: #0d0718; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Un morceau synthwave entièrement écrit en code : batterie, basse, arpège, nappe et mélodie sont des oscillateurs.
+// Il se construit couche par couche, et le décor (soleil, grille, ville) danse avec.
+const cv = document.getElementById('c'), c = cv.getContext('2d');
+let W, H, S;
+function resize() { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; S = Math.min(W, H) / 912; }
+addEventListener('resize', resize); resize();
+const mark = (n) => window.__mark && window.__mark(n);
+const AC = new AudioContext();
+const master = AC.createGain(); master.gain.value = 0.75;
+const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+const an = AC.createAnalyser(); an.fftSize = 256;
+master.connect(comp).connect(an); an.connect(AC.destination);
+const delay = AC.createDelay(); delay.delayTime.value = 0.45; const fb = AC.createGain(); fb.gain.value = 0.32; const wet = AC.createGain(); wet.gain.value = 0.35;
+delay.connect(fb).connect(delay); delay.connect(wet).connect(master);
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function osc(type, f, t, d, v, o = {}) {
+  const os = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter();
+  os.type = type; os.frequency.setValueAtTime(f, t); if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + (o.toT ?? d)); if (o.detune) os.detune.value = o.detune;
+  fl.type = 'lowpass'; fl.frequency.setValueAtTime(o.filter ?? 8000, t); if (o.fTo) fl.frequency.exponentialRampToValueAtTime(o.fTo, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a ?? 0.005)); g.gain.setValueAtTime(v, t + Math.max(o.a ?? 0.005, d - (o.r ?? 0.05))); g.gain.linearRampToValueAtTime(0.0001, t + d);
+  os.connect(fl).connect(g); g.connect(master); if (o.echo) g.connect(delay);
+  if (o.vib) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 5.5; lg.gain.value = o.vib; l.connect(lg).connect(os.frequency); l.start(t); l.stop(t + d + 0.1); }
+  os.start(t); os.stop(t + d + 0.1);
+}
+const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); { const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+function noise(t, d, v, type, f) { const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nb; fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(fl).connect(g).connect(master); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.05); }
+const kick = (t) => { osc('sine', 160, t, 0.32, 0.9, { to: 42, toT: 0.12 }); kicks.push(t); };
+const snare = (t) => { noise(t, 0.22, 0.32, 'bandpass', 1900); osc('triangle', 220, t, 0.12, 0.2, { to: 120 }); };
+const hat = (t, v) => noise(t, 0.04, v, 'highpass', 8000);
+
+const BPM = 100, E = 60 / BPM / 2, S16 = E / 2; // croche, double croche
+const CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]; // la m, fa, do, sol
+const LEAD = [76, 0, 74, 76, 79, 0, 76, 74, 72, 0, 0, 74, 72, 69, 0, 0, 72, 0, 74, 76, 74, 0, 72, 71, 67, 0, 0, 71, 74, 0, 0, 0];
+// la forme : 2 mesures nappe + arpège, 2 avec batterie et basse, 3 avec la mélodie
+const LAYERS = ['pad + arp', '+ drums & bass', '+ lead'];
+const layerOf = (bar) => (bar < 2 ? 0 : bar < 4 ? 1 : 2);
+const BARS = 7;
+let t0 = 0, sched = 0, kicks = [];
+function schedule() {
+  while (true) {
+    const i = sched, t = t0 + i * S16;
+    if (t > AC.currentTime + 0.25 || i >= BARS * 16) return;
+    const bar = Math.floor(i / 16), s = i % 16, ch = CH[bar % 4], L = layerOf(bar);
+    if (s === 0) {
+      for (const n of ch) { osc('sawtooth', hz(n), t, 16 * S16, 0.035, { a: 0.4, r: 0.4, detune: -8, filter: 1400 }); osc('sawtooth', hz(n), t, 16 * S16, 0.035, { a: 0.4, r: 0.4, detune: 8, filter: 1400 }); }
+      setTimeout(() => mark('bar' + bar), (t - AC.currentTime) * 1000);
+    }
+    osc('square', hz(ch[[0, 1, 2, 1][s % 4]] + 12 + (s >= 8 ? 12 : 0)), t, S16 * 0.9, 0.03, { filter: 2600, echo: true });
+    if (L >= 1) {
+      if (s % 4 === 0) kick(t);
+      if (s === 4 || s === 12) snare(t);
+      if (s % 2 === 1) hat(t, 0.06);
+      if (s % 2 === 0) osc('sawtooth', hz(ch[0] - 24 + (s % 4 === 2 ? 12 : 0)), t, E * 0.9, 0.16, { filter: 900, fTo: 300 });
+    }
+    if (L >= 2 && s % 2 === 0) { const n = LEAD[((bar - 4) * 8 + s / 2) % LEAD.length]; if (n) osc('square', hz(n), t, E * 1.8, 0.07, { filter: 3200, vib: 4, echo: true, a: 0.01 }); }
+    sched++;
+  }
+}
+const fbuf = new Uint8Array(an.frequencyBinCount);
+const BUILD = Array.from({ length: 26 }, (_, i) => ({ w: 26 + ((i * 37) % 20), h: 24 + ((i * 53) % 60) }));
+let T = 0, last = 0;
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000 || 0.016); last = now; T += dt;
+  schedule();
+  const w = W / S, h = H / S, hor = 470, at = AC.currentTime;
+  const kAgo = kicks.filter((k) => k <= at).pop(), kp = kAgo != null ? Math.max(0, 1 - (at - kAgo) / 0.25) : 0;
+  const beat = Math.max(0, (at - t0) / S16), bar = Math.min(BARS - 1, Math.floor(beat / 16)), L = beat < 0 ? 0 : layerOf(bar);
+  c.setTransform(S, 0, 0, S, 0, 0);
+  const sky = c.createLinearGradient(0, 0, 0, hor);
+  sky.addColorStop(0, '#0d0718'); sky.addColorStop(0.6, '#3d1650'); sky.addColorStop(1, '#c8434f');
+  c.fillStyle = sky; c.fillRect(0, 0, w, hor);
+  // le soleil rayé, qui bat avec la grosse caisse
+  const R = 150 + kp * 10, sx = w / 2, sy = hor - 30;
+  c.save(); c.beginPath(); c.rect(0, 0, w, hor); c.clip();
+  const sg = c.createLinearGradient(0, sy - R, 0, sy + R); sg.addColorStop(0, '#ffe08a'); sg.addColorStop(0.5, '#ff8a3d'); sg.addColorStop(1, '#ff3d7f');
+  c.fillStyle = sg; c.beginPath(); c.arc(sx, sy, R, 0, 7); c.fill();
+  c.fillStyle = '#3d1650';
+  for (let i = 0; i < 8; i++) { const y = sy - R * 0.6 + i * 18 + ((T * 20) % 18), hh = 2 + i * 1.6; c.fillRect(sx - R, y, 2 * R, hh); }
+  c.restore();
+  // la ville : un égaliseur
+  an.getByteFrequencyData(fbuf);
+  let x = 0; c.fillStyle = '#140b22';
+  BUILD.forEach((b, i) => { const e = fbuf[2 + i * 3] / 255; const mid = Math.abs(x + b.w / 2 - w / 2) < 170; const bh = (b.h + e * 90) * (mid ? 0.45 : 1); c.fillRect(x, hor - bh, b.w, bh); c.fillStyle = 'rgba(255,224,138,0.8)'; for (let wy = hor - bh + 10; wy < hor - 8; wy += 14) if ((wy + i * 7) % 3 === 0 && e > 0.25) c.fillRect(x + 6, wy, 4, 5); c.fillStyle = '#140b22'; x += b.w + 6; if (x > w) return; });
+  // le sol : une grille en perspective qui défile
+  c.fillStyle = '#0d0718'; c.fillRect(0, hor, w, h - hor);
+  c.strokeStyle = `rgba(255,61,127,${0.55 + kp * 0.4})`; c.lineWidth = 2;
+  for (let i = -12; i <= 12; i++) { c.beginPath(); c.moveTo(w / 2 + i * 14, hor); c.lineTo(w / 2 + i * 150, h); c.stroke(); }
+  const speed = 0.5 + L * 0.35;
+  for (let k = 0; k < 14; k++) { const z = ((k + T * speed * 2) % 14) / 14, y = hor + Math.pow(z, 2.3) * (h - hor); c.globalAlpha = z; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+  c.globalAlpha = 1;
+  // titre, couches
+  c.font = '50px VT'; c.textBaseline = 'top'; c.fillStyle = '#5ff0e0'; c.fillText('♪ NEON ORBIT', 28, 22);
+  c.textAlign = 'right'; const badge = '0 audio files'; const bw = c.measureText(badge).width + 24;
+  c.fillStyle = '#ff8a3d'; c.fillRect(w - 28 - bw, 24, bw, 46); c.fillStyle = '#1b0f26'; c.fillText(badge, w - 40, 22); c.textAlign = 'left';
+  c.font = '36px VT';
+  LAYERS.forEach((l, i) => { c.fillStyle = i <= L ? '#ffe08a' : 'rgba(242,233,220,0.25)'; c.fillText((i <= L ? '■ ' : '□ ') + l, 30, 84 + i * 38); });
+  requestAnimationFrame(frame);
+}
+document.fonts.load('50px VT').finally(() => { t0 = AC.currentTime + 0.4; mark('start'); requestAnimationFrame((t) => { last = t; frame(t); }); });
+</script>
+</body>
+</html>

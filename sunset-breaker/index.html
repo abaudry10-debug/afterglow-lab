@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunset Breaker</title>
+<style>
+  @font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+  html, body { margin: 0; height: 100%; background: #0d0718; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="sprites-data.js"></script>
+<script>
+// Un casse-briques dont les briques sont les pixels d'un coucher de soleil. Chaque brique cassée joue la note
+// suivante d'une mélodie : en jouant, on joue la chanson. Derrière le soleil, quelqu'un attend.
+// Souris / flèches : la raquette. Sans rien toucher : pilote automatique.
+const cv = document.getElementById('c'), c = cv.getContext('2d');
+let W, H, S;
+function resize() { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; S = Math.min(W, H) / 912; }
+addEventListener('resize', resize); resize();
+const mark = (n) => window.__mark && window.__mark(n);
+let rs = 5; const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
+const AC = new AudioContext();
+const master = AC.createGain(); master.gain.value = 0.6; master.connect(AC.destination);
+function tone(f, t, d, v, type = 'square', o = {}) {
+  const os = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter();
+  os.type = type; os.frequency.setValueAtTime(f, t); fl.type = 'lowpass'; fl.frequency.value = o.filter ?? 3200;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a ?? 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  os.connect(fl).connect(g).connect(master); os.start(t); os.stop(t + d + 0.05);
+}
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+// la mélodie, une note par brique ; et des accords qui tournent dessous
+const TUNE = [69, 72, 76, 74, 72, 69, 67, 69, 72, 74, 76, 79, 76, 74, 72, 74, 76, 72, 69, 67, 64, 67, 69, 72];
+const CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+let tuneI = 0, chordStart = 0, pending = 0, nextNote = 0;
+const EIGHTH = 60 / 140 / 2;
+// les briques cassées font avancer la mélodie, calée sur le tempo (une croche à 140 bpm)
+function melody() {
+  const t = AC.currentTime;
+  if (t < nextNote) return;
+  nextNote = Math.max(nextNote + EIGHTH, t);
+  if (!pending) return;
+  pending = Math.max(0, pending - 2);
+  const n = TUNE[tuneI++ % TUNE.length];
+  tone(hz(n), nextNote, 0.32, 0.08, 'square', { filter: 2400 }); tone(hz(n + 12), nextNote, 0.18, 0.025, 'sine');
+  if (tuneI % 2 === 0) tone(90, nextNote, 0.12, 0.25, 'sine');
+}
+function pads() {
+  const t = AC.currentTime;
+  if (t < chordStart) return;
+  const ch = CHORDS[Math.floor(chordStart / 2.4) % 4];
+  for (const n of ch) tone(hz(n - 12), chordStart, 2.6, 0.03, 'triangle', { a: 0.3, filter: 900 });
+  tone(hz(ch[0] - 24), chordStart, 2.4, 0.09, 'sine', { a: 0.05 });
+  chordStart += 2.4;
+}
+
+// ---------- l'image : un coucher de soleil de 24×16 pixels ----------
+const GW = 16, GH = 12, BW = 54, BH = 28, OX = (936 - GW * BW) / 2, OY = 92;
+const sky = ['#1b0f2e', '#2a1240', '#3d1650', '#5a1d5a', '#7a2458', '#a12f55', '#c8434f', '#e0604a', '#f07e45', '#f89a46'];
+const SKYLINE = [9, 8, 9, 7, 8, 9, 10, 9, 8, 9, 7, 8, 9, 10, 8, 9];
+const img = [];
+for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+  let col = sky[Math.min(sky.length - 1, y)];
+  const r = Math.hypot(x - 7.5, (y - 6.5) * 1.1);
+  if (r < 4.3 && !(y >= 6 && y % 2 === 0)) col = y < 4 ? '#ffd36e' : y < 6 ? '#ffc35a' : '#ffa94a';
+  const top = SKYLINE[x];
+  if (y >= top) col = y === top ? '#3a1736' : (x * 5 + y * 3) % 7 === 0 ? '#ffcf6a' : '#24102a';
+  img.push({ x, y, col, alive: true });
+}
+const dog = SPRITES.find((s) => s.name === 'dogSit');
+
+let balls = [], paddle = { x: 468, w: 150 }, broken = 0, parts = [], shake = 0, human = false, mouseX = null, keyX = 0, T = 0, nextBall = 0;
+function addBall() { const a = -Math.PI / 2 + (rnd() - 0.5) * 1.1; balls.push({ x: paddle.x, y: 800, vx: Math.cos(a) * 640, vy: Math.sin(a) * 640 }); }
+addEventListener('mousemove', (e) => { human = true; mouseX = e.clientX / innerWidth * 936; });
+addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') (human = true), (keyX = -1); if (e.key === 'ArrowRight') (human = true), (keyX = 1); AC.resume(); });
+addEventListener('keyup', () => (keyX = 0));
+function hitBrick(b) {
+  const gx = Math.floor((b.x - OX) / BW), gy = Math.floor((b.y - OY) / BH);
+  if (gx < 0 || gx >= GW || gy < 0 || gy >= GH) return false;
+  const br = img[gy * GW + gx];
+  if (!br.alive) return false;
+  br.alive = false; broken++;
+  const cx = OX + gx * BW + BW / 2, cy = OY + gy * BH + BH / 2;
+  // les balles sont des boules de feu : elles traversent les briques
+  for (let i = 0; i < 10; i++) { const a = rnd() * 6.283, v = 60 + rnd() * 240; parts.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.5 + rnd() * 0.5, col: br.col }); }
+  pending++;
+  shake = 3;
+  if (broken === 1 || broken % 25 === 0) mark('broken' + broken);
+  return true;
+}
+let cleared = -1;
+function update(dt) {
+  T += dt; pads(); melody();
+  if (cleared < 0 && img.filter((b) => b.alive).length <= 8) {
+    cleared = T; for (const b of img) b.alive = false; mark('clear');
+    const t = AC.currentTime + 0.05; [69, 72, 76, 81, 84].forEach((n, i) => tone(hz(n), t + i * 0.09, 0.7, 0.07, 'triangle'));
+    balls = [];
+  }
+  if (cleared < 0 && T > nextBall && balls.length < 7) { addBall(); nextBall = T + 0.7; }
+  if (human) { if (mouseX != null) paddle.x = mouseX; paddle.x += keyX * 700 * dt; }
+  else {
+    const low = balls.filter((b) => b.vy > 0).sort((a, b) => b.y - a.y)[0] ?? balls[0];
+    if (low) paddle.x += Math.max(-900 * dt, Math.min(900 * dt, low.x + Math.sin(T * 3) * 30 - paddle.x));
+  }
+  paddle.x = Math.max(paddle.w / 2, Math.min(936 - paddle.w / 2, paddle.x));
+  for (const b of balls) {
+    const n = 3;
+    for (let k = 0; k < n; k++) {
+      b.x += (b.vx * dt) / n; b.y += (b.vy * dt) / n;
+      if (b.x < 10 || b.x > 926) { b.vx *= -1; b.x = Math.max(10, Math.min(926, b.x)); }
+      if (b.y < 74) { b.vy = Math.abs(b.vy); }
+      hitBrick(b);
+      if (b.vy > 0 && b.y > 840 && b.y < 860 && Math.abs(b.x - paddle.x) < paddle.w / 2 + 8) {
+        const off = (b.x - paddle.x) / (paddle.w / 2), s = Math.hypot(b.vx, b.vy);
+        b.vx = off * s * 0.75; b.vy = -Math.sqrt(Math.max(1, s * s - b.vx * b.vx));
+        tone(hz(45), AC.currentTime, 0.12, 0.08, 'triangle');
+      }
+    }
+  }
+  balls = balls.filter((b) => b.y < 930);
+}
+function draw() {
+  const w = 936, h = 912;
+  c.setTransform(S, 0, 0, S, (rnd() - 0.5) * shake * S, (rnd() - 0.5) * shake * S);
+  c.fillStyle = '#0d0718'; c.fillRect(-20, -20, w + 40, h + 40);
+  // derrière les briques : Pixel, qui attend
+  const k = cleared < 0 ? 0 : Math.min(1, (T - cleared) / 0.6), CELL = 20 + 8 * k, dx = OX + (GW * BW - 16 * CELL) / 2, dy = OY + (GH * BH - 16 * CELL) / 2 + 60 * k - (cleared < 0 ? 0 : Math.abs(Math.sin((T - cleared) * 7)) * 26);
+  for (let p = 0; p < 256; p++) { const v = dog.px[p]; if (v) { c.fillStyle = v; c.fillRect(dx + (p % 16) * CELL, dy + Math.floor(p / 16) * CELL, CELL, CELL); } }
+  for (const br of img) if (br.alive) { const bx = OX + br.x * BW, by = OY + br.y * BH; c.fillStyle = br.col; c.fillRect(bx, by, BW, BH); c.fillStyle = 'rgba(255,255,255,0.14)'; c.fillRect(bx, by, BW, 3); c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(bx, by + BH - 3, BW, 3); c.fillRect(bx + BW - 2, by, 2, BH); }
+  parts = parts.filter((p) => (p.life -= 1 / 60) > 0);
+  for (const p of parts) { p.x += p.vx / 60; p.y += p.vy / 60; p.vy += 600 / 60; c.globalAlpha = Math.min(1, p.life * 2); c.fillStyle = p.col; c.fillRect(p.x, p.y, 6, 6); }
+  c.globalAlpha = 1;
+  for (const b of balls) { c.shadowColor = '#fff'; c.shadowBlur = 16; c.fillStyle = '#f2e9dc'; c.fillRect(b.x - 8, b.y - 8, 16, 16); c.shadowBlur = 0; }
+  c.shadowColor = '#5ff0e0'; c.shadowBlur = 18; c.fillStyle = '#5ff0e0'; c.fillRect(paddle.x - paddle.w / 2, 850, paddle.w, 16); c.shadowBlur = 0;
+  if (cleared >= 0) { c.font = '64px VT'; c.textAlign = 'center'; c.fillStyle = '#ffe08a'; c.globalAlpha = k; c.fillText('♥ found you', w / 2, 760); c.globalAlpha = 1; c.textAlign = 'left'; }
+  c.setTransform(S, 0, 0, S, 0, 0);
+  c.font = '46px VT'; c.textBaseline = 'top'; c.fillStyle = '#ff8a3d'; c.fillText('SUNSET BREAKER', 26, 18);
+  c.textAlign = 'right'; c.fillStyle = '#ffe08a'; c.fillText(`♪ ${broken} notes`, w - 26, 18); c.textAlign = 'left';
+}
+let last = 0;
+function frame(now) { const dt = Math.min(0.033, (now - last) / 1000 || 0.016); last = now; update(dt); shake *= 0.85; draw(); requestAnimationFrame(frame); }
+document.fonts.load('46px VT').finally(() => { chordStart = AC.currentTime + 0.1; mark('start'); requestAnimationFrame((t) => { last = t; frame(t); }); });
+</script>
+</body>
+</html>
