@@ -6,7 +6,7 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 
 - **Rythme** (par compte, toutes séries confondues : V Vesper, A « I asked AI… », N Nested) :
   - TikTok et YouTube Shorts : 2 posts/jour au plus — 19h le clip du calendrier, ~12h30 (ou le soir, ≥ 4 h d'écart) un clip en plus.
-  - Instagram : 1 Reel/jour en principe. Un 2e est acceptable si le premier a déjà plafonné (constaté le 9/12 : Instagram plafonne en quelques heures).
+  - Instagram : jusqu'à 2 Reels/jour tant que le compte est petit (quelques heures d'écart). Pas de pénalité connue ; le seul risque est que deux Reels se partagent le petit public de test (les abonnés). À resserrer si un Reel semble prendre des vues à l'autre.
   - Ce sont des pratiques courantes, pas des règles officielles : à revoir après 2–3 semaines de chiffres.
 - **Son** : le son du jeu, pas de musique tendance par-dessus.
 - **Ouverture** : 2 s du moment le plus fort, accroche affichée d'un coup (`"instant": true`), puis le prompt (clips A).
@@ -26,5 +26,6 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 
 - **9/12** — Le clip pixel perd 50 % des spectateurs au début (≈ 4 s regardées en moyenne) → ouverture directe sur l'action pour les 7 clips A.
 - **9/12** — Trou noir : v3 (13,5 s, prompt accéléré) refusée, prompt illisible. v4 = v2 sans carte de fin, choisie pour le soir.
-- **9/12** — Instagram plafonne vite → un 2e Reel le même jour coûte peu ; décidé de ne pas poster le trou noir sur Instagram ce soir.
+- **9/12** — Instagram plafonne vite → un 2e Reel le même jour coûte peu. Règle « 1 Reel/jour » jugée trop prudente pour un petit compte : passée à 2 au plus.
+- **9/12** — Hypothèse : un nouveau post relance les vues des anciens (vu sur TikTok et YouTube après le trou noir). À vérifier avec les relevés quotidiens et le Reel du 10/12.
 - **9/12** — Nested validé (nom, vote maison / jardin / robot, épisode 1 sans bug visuel). Projet dans le dépôt `Nested`.
