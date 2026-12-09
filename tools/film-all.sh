@@ -18,3 +18,4 @@ node tools/film.mjs prompt --out film/x3-prompt --seconds 4.6 --query "cps=30&te
 node tools/film.mjs sunset-breaker --out film/x3-jeu --seconds 16
 node tools/film.mjs prompt --out film/x4-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Make a synthwave song. No audio files, only code.')"
 node tools/film.mjs synthwave --out film/x4-jeu --seconds 18
+node tools/film.mjs ../nested --out film/n1 --seconds 17 --query ep=1
