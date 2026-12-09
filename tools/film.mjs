@@ -1,5 +1,8 @@
 // Filme une page d'un mini-projet pour les clips : vidéo 936×912 (l'écran du cadre), son WebAudio, repères.
-//   node tools/film.mjs <dossier du projet> --out <dossier> --seconds 12 [--query "a=1&b=2"]
+//   node tools/film.mjs <dossier du projet> --out <dossier> --seconds 12 [--query "a=1&b=2"] [--size 1080x1920] [--frames]
+// --frames : image par image (net, sans saccades) pour une page qui sait se dessiner à l'instant t :
+//   window.__render(t) dessine l'instant t, window.__plan donne ses repères ({ nom: secondes }) ;
+//   le son vient d'un second passage en temps réel (?film), recalé sur son repère « start ».
 // La page marque ses moments avec window.__mark('nom') ; elle sait qu'on la filme grâce à ?film.
 // Sortie : video.webm, audio.webm, capture.json (le format de vesper/tools/clips/run-scene.mjs).
 import { createServer } from 'node:http';
@@ -13,7 +16,9 @@ const dir = resolve(args[0]);
 const out = resolve(opt('--out', join(dir, 'film')));
 const seconds = Number(opt('--seconds', 12));
 const query = opt('--query', '');
-const [VW, VH] = [936, 912];
+const [VW, VH] = opt('--size', '936x912').split('x').map(Number);
+const FRAMES = args.includes('--frames');
+const FPS = 30;
 // Playwright : celui des outils de clips de Vesper (son Chromium est déjà installé)
 const { chromium } = createRequire(resolve(process.env.CLIPS_TOOLS ?? '/home/user/vesper/tools/clips/package.json'))('playwright');
 
@@ -59,6 +64,51 @@ const TAP = () => {
     return { start: tap.start, data: btoa(bin) };
   };
 };
+
+if (FRAMES) {
+  const { spawn } = await import('node:child_process');
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const base = `http://127.0.0.1:${server.address().port}/?film${query ? '&' + query : ''}`;
+  const errors = [];
+  // 1. le son, en temps réel
+  const actx = await browser.newContext({ viewport: { width: VW, height: VH } });
+  await actx.addInitScript(TAP);
+  const ap = await actx.newPage();
+  ap.on('pageerror', (e) => errors.push(String(e)));
+  await ap.goto(base + '&audioonly');
+  await ap.waitForTimeout(seconds * 1000 + 1500);
+  const amarks = await ap.evaluate(() => window.__marks);
+  const audio = await ap.evaluate(() => window.__audioStop());
+  await actx.close();
+  // 2. l'image, instant par instant
+  const vctx = await browser.newContext({ viewport: { width: VW, height: VH } });
+  const vp = await vctx.newPage();
+  vp.on('pageerror', (e) => errors.push(String(e)));
+  await vp.goto(base + '&frames');
+  await vp.waitForFunction(() => window.__render && window.__plan);
+  const plan = await vp.evaluate(() => window.__plan);
+  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'fast', '-crf', '10', '-pix_fmt', 'yuv420p', join(out, 'video.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const n = Math.round(seconds * FPS);
+  for (let i = 0; i < n; i++) {
+    await vp.evaluate((t) => window.__render(t), i / FPS);
+    const png = await vp.screenshot({ type: 'png' });
+    if (!ff.stdin.write(png)) await new Promise((ok) => ff.stdin.once('drain', ok));
+    if (i % 150 === 0) process.stdout.write(`  image ${i}/${n}\r`);
+  }
+  ff.stdin.end();
+  await new Promise((ok) => ff.on('close', ok));
+  await vctx.close();
+  await browser.close();
+  server.close();
+  const m = { ...plan, end: seconds };
+  if (audio?.data) writeFileSync(join(out, 'audio.webm'), Buffer.from(audio.data, 'base64'));
+  const audioOffset = audio?.data && amarks.start ? +((audio.start - amarks.start) / 1000).toFixed(3) : null;
+  writeFileSync(join(out, 'capture.json'), JSON.stringify({ scene: out, viewport: [VW, VH], screen: { x: 0, y: 0, w: VW, h: VH }, video: 'video.mp4', marks: m, hero: {}, audio: audio?.data ? 'audio.webm' : null, audioOffset, errors }, null, 2));
+  console.log(`→ ${out} ${JSON.stringify(m)} son décalé de ${audioOffset} s${errors.length ? ' ERREURS : ' + errors.join(' | ') : ''}`);
+  process.exit(0);
+}
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });

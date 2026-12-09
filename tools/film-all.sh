@@ -32,3 +32,4 @@ node tools/film.mjs prompt --out film/l5-prompt --seconds 4.6 --query "cps=30&te
 node tools/film.mjs snow-globe --out film/l5-jeu --seconds 18
 node tools/film.mjs prompt --out film/l6-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Make fireworks that can write words in the sky.')"
 node tools/film.mjs fireworks --out film/l6-jeu --seconds 18
+node tools/film.mjs life-zoom --out film/l7-zoom --seconds 30 --size 1080x1920 --frames

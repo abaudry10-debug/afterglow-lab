@@ -23,7 +23,7 @@ Statut : **prêt** (exporté, pas publié) · **publié** (voir publications.md)
 | extra-02-A-pixel-chanson | A | 26,0 s | directe | oui | prêt |
 | extra-03-A-casse-briques | A | 19,0 s | directe | oui | prêt |
 | extra-04-A-synthwave | A | 25,5 s | directe | oui | prêt |
-| extra-05-A-game-of-life | A | 26,0 s | directe | oui | prêt — panneau de code, les 3 règles s'allument |
+| extra-05-A-game-of-life (v2, plein écran) | A | 31,0 s | directe | non (boucle) | prêt — premier clip plein écran, sans cadre : gros plan sur un planeur (voisines comptées), dézoom vers le canon, puis 4 canons en miroir qui nourrissent une étincelle |
 | extra-06-A-planetes | A | 23,8 s | directe | non | prêt — panneau de code, chaque ligne s'allume avec sa planète |
 | extra-07-A-pluie | A | 26,9 s | directe | oui | prêt — une ligne de code qui clignote à chaque goutte |
 | extra-08-A-vie | A | 23,4 s | directe | non | prêt |

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Life — zoom</title>
+<style>
+@font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+html, body { margin: 0; background: #0d0716; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="world.js"></script>
+<script>
+// Jeu de la vie, plein écran 1080×1920 : gros plan sur un planeur (les voisines comptées), puis on dézoome
+// sur tout le monde : quatre fois le même décor en miroir, des canons à planeurs qui nourrissent le chaos.
+// ?film : se lance seul et marque ses repères ; &frames : rien ne bouge, window.__render(t) dessine l'instant t.
+const Q = new URLSearchParams(location.search), FILM = Q.has('film'), FRAMES = Q.has('frames');
+const CFG = Number(Q.get('cfg') ?? 10), PREWARM = Number(Q.get('prewarm') ?? 60);
+const SW = 1080, SH = 1920, cv = document.getElementById('c'), ctx = cv.getContext('2d');
+
+// ---------- le temps : générations par seconde, zoom, caméra ----------
+// 0–6 s gros plan sur un planeur · 6–9 s on recule jusqu'au canon · 9–11,5 s le canon tire · 11,5–16,5 s tout le monde
+const T_CLOSE = 6, T_GUN = 9, T_WIDE = 11.5, T_ZEND = 16.5, ZF = 6;
+const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+const lerp = (a, b, u) => a + (b - a) * u, glerp = (a, b, u) => Math.exp(lerp(Math.log(a), Math.log(b), u));
+const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+function rateAt(t) {
+  if (t < T_CLOSE) return 2;
+  if (t < T_GUN) return glerp(2, 12, seg(t, T_CLOSE, T_GUN));
+  if (t < T_WIDE) return lerp(12, 15, seg(t, T_GUN, T_WIDE));
+  if (t < T_ZEND) return glerp(15, 28, seg(t, T_WIDE, T_ZEND));
+  return 28;
+}
+const GTAB = (() => { const a = new Float64Array(40001); for (let i = 1; i < a.length; i++) a[i] = a[i - 1] + rateAt((i - 0.5) / 1000) / 1000; return a; })();
+function gensAt(t) { const i = Math.min(GTAB.length - 2, Math.max(0, Math.floor(t * 1000))), f = t * 1000 - i; return GTAB[i] + (GTAB[i + 1] - GTAB[i]) * f; }
+function zoomAt(t) {
+  if (t < T_CLOSE) return lerp(110, 95, t / T_CLOSE);
+  if (t < T_GUN) return glerp(95, 24, ease(seg(t, T_CLOSE, T_GUN)));
+  if (t < T_WIDE) return lerp(24, 20, seg(t, T_GUN, T_WIDE));
+  return glerp(20, ZF, ease(seg(t, T_WIDE, T_ZEND)));
+}
+
+// ---------- le monde ----------
+const world = layout(CFG, Number(Q.get('soup') ?? 8), Number(Q.get('d') ?? -83), Number(Q.get('extra') ?? 0));
+for (let g = 0; g < PREWARM; g++) step(world);
+world.gen = 0;
+const trail = new Float32Array(W * H);
+// le planeur suivi : le plus proche du canon principal, sur sa ligne de tir
+const track = [];
+(function findGlider() {
+  const [gx, gy] = MAIN, line = gx - gy + 13.5;
+  let best = null;
+  for (let y = gy + 12; y < gy + 70; y++) for (let x = gx + 26; x < gx + 90; x++)
+    if (world.cells[y * W + x] && Math.abs(x - y - line) < 3 && (!best || x + y < best[0] + best[1])) best = [x, y];
+  let sx = 0, sy = 0, n = 0;
+  for (let y = best[1] - 1; y < best[1] + 4; y++) for (let x = best[0] - 1; x < best[0] + 4; x++) if (world.cells[y * W + x]) (sx += x, sy += y, n++);
+  track.push([sx / n + 0.5, sy / n + 0.5]);
+})();
+function follow() {
+  const [px, py] = track[track.length - 1];
+  let sx = 0, sy = 0, n = 0;
+  for (let y = Math.floor(py) - 4; y <= Math.floor(py) + 4; y++) for (let x = Math.floor(px) - 4; x <= Math.floor(px) + 4; x++)
+    if (world.cells[((y + H) % H) * W + ((x + W) % W)]) (sx += x, sy += y, n++);
+  track.push(n >= 3 && n <= 7 ? [sx / n + 0.5, sy / n + 0.5] : [px + 0.25, py + 0.25]);
+}
+// position lissée sur une période du planeur (4 générations), à la génération g (fractionnaire)
+function gliderAt(g) {
+  const at = (k) => {
+    k = Math.max(0, Math.min(track.length - 1, k));
+    let x = 0, y = 0, n = 0;
+    for (let j = Math.max(0, k - 3); j <= k; j++) (x += track[j][0], y += track[j][1], n++);
+    return [x / n, y / n];
+  };
+  const k = Math.floor(g), f = g - k, a = at(k), b = at(k + 1);
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+}
+function camAt(t, g) {
+  const z = zoomAt(t), [gx, gy] = gliderAt(g), gun = [MAIN[0] + 18, MAIN[1] + 12];
+  const lift = (SH / 2 - 760) / z;
+  let cx, cy;
+  if (t < T_CLOSE) (cx = gx), (cy = gy + lift);
+  else if (t < T_GUN) { const u = ease(seg(t, T_CLOSE, T_GUN)); cx = lerp(gx, gun[0], u); cy = lerp(gy + lift, gun[1], u); }
+  else if (t < T_WIDE) (cx = gun[0]), (cy = gun[1]);
+  else { const u = ease(seg(t, T_WIDE, T_ZEND)); cx = lerp(gun[0], W / 2, u); cy = lerp(gun[1], H / 2, u); }
+  const hx = SW / 2 / z, hy = SH / 2 / z;
+  cx = hx >= W / 2 ? W / 2 : Math.max(hx, Math.min(W - hx, cx));
+  cy = hy >= H / 2 ? H / 2 : Math.max(hy, Math.min(H - hy, cy));
+  return { z, cx, cy };
+}
+
+// ---------- les couleurs ----------
+const BG = [20, 10, 32];
+function colAge(a) {
+  if (a === 0) return [255, 150, 70];    // vient de naître : orange
+  if (a < 4) return [255, 84, 160];      // jeune : rose
+  if (a < 30) return [190, 110, 255];    // adulte : violet
+  return [95, 240, 224];                 // stable : bleu-vert
+}
+const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const img = new OffscreenCanvas(W, H), ictx = img.getContext('2d'), idata = ictx.createImageData(W, H), px = new Uint32Array(idata.data.buffer);
+const pack = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r;
+function paint() {
+  const c = world.cells, ag = world.age;
+  for (let i = 0; i < W * H; i++) {
+    if (c[i]) { const k = colAge(ag[i]); px[i] = pack(k[0], k[1], k[2]); }
+    else if (trail[i] > 0.04) { const v = trail[i]; px[i] = pack(BG[0] + (120 - BG[0]) * v * 0.5 | 0, BG[1] + (40 - BG[1]) * v * 0.5 | 0, BG[2] + (170 - BG[2]) * v * 0.5 | 0); }
+    else px[i] = pack(BG[0], BG[1], BG[2]);
+  }
+  ictx.putImageData(idata, 0, 0);
+}
+function advance() {
+  for (let i = 0; i < W * H; i++) if (trail[i]) trail[i] = trail[i] < 0.04 ? 0 : trail[i] * 0.8;
+  step(world);
+  for (let j = 0; j < world.nDied; j++) trail[world.died[j]] = 1;
+  follow();
+}
+
+// ---------- le dessin ----------
+function rrect(x, y, s, r) { ctx.beginPath(); ctx.roundRect(x, y, s, s, r); ctx.fill(); }
+function draw(t) {
+  const g = gensAt(t), f = g - Math.floor(g), { z, cx, cy } = camAt(t, g);
+  const ox = SW / 2 - cx * z, oy = SH / 2 - cy * z;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = css(BG); ctx.fillRect(0, 0, SW, SH);
+  if (z < 14) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.setTransform(z, 0, 0, z, ox, oy);
+    ctx.drawImage(img, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  } else {
+    const x0 = Math.floor(-ox / z) - 1, x1 = Math.ceil((SW - ox) / z) + 1, y0 = Math.floor(-oy / z) - 1, y1 = Math.ceil((SH - oy) / z) + 1;
+    const gap = z * 0.09, rad = z * 0.16, grid = Math.min(1, (z - 14) / 40);
+    if (grid > 0) {
+      ctx.strokeStyle = `rgba(150,110,220,${0.16 * grid})`; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let x = x0; x <= x1; x++) { ctx.moveTo(ox + x * z, 0); ctx.lineTo(ox + x * z, SH); }
+      for (let y = y0; y <= y1; y++) { ctx.moveTo(0, oy + y * z); ctx.lineTo(SW, oy + y * z); }
+      ctx.stroke();
+    }
+    const grow = ease(Math.min(1, f * 3));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const i = y * W + x, sx = ox + x * z, sy = oy + y * z;
+      if (trail[i] > 0.04 && !world.cells[i]) {
+        ctx.fillStyle = `rgba(150,60,220,${0.35 * trail[i]})`; rrect(sx + gap, sy + gap, z - 2 * gap, rad);
+      }
+      if (!world.cells[i]) continue;
+      const a = world.age[i], k = colAge(a), s = (z - 2 * gap) * (a === 0 ? 0.35 + 0.65 * grow : 1);
+      ctx.shadowColor = css(k, 0.8); ctx.shadowBlur = z * 0.35;
+      ctx.fillStyle = css(k); rrect(sx + (z - s) / 2, sy + (z - s) / 2, s, rad);
+      ctx.shadowBlur = 0;
+    }
+    // les cellules qui viennent de mourir s'effacent
+    const fade = 1 - grow;
+    if (fade > 0) for (let j = 0; j < world.nDied; j++) {
+      const i = world.died[j], x = i % W, y = (i / W) | 0;
+      if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+      const s = (z - 2 * gap) * fade;
+      ctx.fillStyle = `rgba(255,74,90,${0.85 * fade})`; rrect(ox + x * z + (z - s) / 2, oy + y * z + (z - s) / 2, s, rad);
+    }
+    // gros plan : chaque cellule affiche son nombre de voisines ; contour orange = va naître, rouge = va mourir
+    const num = Math.min(1, Math.max(0, (z - 45) / 25));
+    if (num > 0) {
+      ctx.font = `${Math.round(z * 0.62)}px VT`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        const k = neighbours(world, x, y), alive = world.cells[y * W + x], sx = ox + x * z, sy = oy + y * z;
+        if (!k && !alive) continue;
+        const born = !alive && k === 3, dies = alive && (k < 2 || k > 3);
+        if (born || dies) {
+          ctx.strokeStyle = born ? `rgba(255,150,70,${num})` : `rgba(255,74,90,${num})`; ctx.lineWidth = Math.max(3, z * 0.05);
+          ctx.beginPath(); ctx.roundRect(sx + gap * 0.6, sy + gap * 0.6, z - gap * 1.2, z - gap * 1.2, rad); ctx.stroke();
+        }
+        ctx.fillStyle = alive ? `rgba(20,10,32,${0.9 * num})` : born ? `rgba(255,170,100,${num})` : `rgba(230,220,242,${0.45 * num})`;
+        ctx.fillText(String(k), sx + z / 2, sy + z / 2 + z * 0.04);
+      }
+    }
+  }
+  // vignette
+  const v = ctx.createRadialGradient(SW / 2, SH / 2, SH * 0.3, SW / 2, SH / 2, SH * 0.75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(5,2,10,0.55)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, SW, SH);
+  // compteurs
+  ctx.font = '44px VT'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = 'rgba(242,233,220,0.8)'; ctx.textAlign = 'left';
+  ctx.fillText(`GEN ${world.gen.toLocaleString('en')}   ALIVE ${world.alive.toLocaleString('en')}`, 60, 262);
+  ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(95,240,224,0.85)';
+  ctx.fillText(`ZOOM ×${(z / ZF).toFixed(z / ZF < 10 ? 1 : 0)}`, SW - 60, 262);
+}
+function seek(t) {
+  const target = Math.floor(gensAt(t));
+  let moved = false;
+  while (world.gen < target) { advance(); moved = true; onGen(world.gen); }
+  if (moved || !painted) (paint(), (painted = true));
+}
+let painted = false, onGen = () => {};
+
+// ---------- le son (temps réel seulement) ----------
+let AC, master, acT0 = 0;
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const SCALE = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91];
+function osc(type, m, t, dur, vol, { pan = 0, cut = 3000, attack = 0.005 } = {}) {
+  const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), p = AC.createStereoPanner();
+  o.type = type; o.frequency.value = hz(m); f.type = 'lowpass'; f.frequency.value = cut; p.pan.value = pan;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f).connect(g).connect(p).connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+let nbuf;
+function noise(t, dur, vol, type, freq) {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = nbuf; s.loop = true; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur + 0.05);
+}
+function kick(t, vol = 0.5) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  o.connect(g).connect(master); o.start(t); o.stop(t + 0.32);
+}
+function startAudio() {
+  AC = new AudioContext();
+  master = AC.createGain(); master.gain.value = 0.9;
+  const comp = AC.createDynamicsCompressor(); master.connect(comp).connect(AC.destination);
+  nbuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+  const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  acT0 = AC.currentTime;
+  const at = (s) => acT0 + s;
+  // la montée pendant le dézoom, puis le choc quand tout le monde apparaît
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = nbuf; s.loop = true; f.type = 'bandpass'; f.Q.value = 4;
+  f.frequency.setValueAtTime(300, at(T_WIDE - 0.5)); f.frequency.exponentialRampToValueAtTime(6000, at(T_ZEND));
+  g.gain.setValueAtTime(0.0001, at(T_WIDE - 0.5)); g.gain.exponentialRampToValueAtTime(0.16, at(T_ZEND - 0.05)); g.gain.exponentialRampToValueAtTime(0.0001, at(T_ZEND));
+  s.connect(f).connect(g).connect(master); s.start(at(T_WIDE - 0.5)); s.stop(at(T_ZEND + 0.1));
+  // un bourdon qui monte doucement
+  const o = AC.createOscillator(), og = AC.createGain(), of = AC.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.value = hz(45); of.type = 'lowpass'; of.frequency.setValueAtTime(200, at(T_CLOSE)); of.frequency.exponentialRampToValueAtTime(1400, at(T_ZEND));
+  og.gain.setValueAtTime(0.0001, at(T_CLOSE)); og.gain.exponentialRampToValueAtTime(0.07, at(T_ZEND - 0.1)); og.gain.exponentialRampToValueAtTime(0.0001, at(T_ZEND + 0.05));
+  o.connect(of).connect(og).connect(master); o.start(at(T_CLOSE)); o.stop(at(T_ZEND + 0.1));
+  kick(at(T_ZEND), 0.9); noise(at(T_ZEND), 1.6, 0.25, 'lowpass', 1800); osc('sine', 33, at(T_ZEND), 1.8, 0.35, { attack: 0.01, cut: 400 });
+  // après le choc : un rythme à 120 BPM, basse et accords (la, fa, do, sol)
+  const BASS = [45, 41, 48, 43], CH = [[69, 72, 76], [65, 69, 72], [67, 72, 76], [67, 71, 74]];
+  for (let b = 0; T_ZEND + b * 0.5 < 32; b++) {
+    const tb = at(T_ZEND + b * 0.5), bar = Math.floor(b / 4) % 4;
+    if (b) kick(tb, 0.45);
+    noise(tb + 0.25, 0.05, 0.05, 'highpass', 8000);
+    if (b % 4 === 0) {
+      osc('triangle', BASS[bar], tb, 1.9, 0.2, { cut: 600, attack: 0.02 });
+      for (const m of CH[bar]) osc('sawtooth', m - 12, tb, 2, 0.025, { cut: 1200, attack: 0.3 });
+    }
+  }
+  // à chaque génération : un tic (tant que c'est lent), et une note par naissance visible (avec un budget)
+  let budget = 0;
+  onGen = () => {
+    const t = (performance.now() - T0) / 1000, when = Math.max(AC.currentTime, acT0 + t), rate = rateAt(t);
+    if (rate < 7) noise(when, 0.03, 0.06, 'highpass', 4000);
+    const { z, cx, cy } = camAt(t, gensAt(t)), hx = SW / 2 / z, hy = SH / 2 / z;
+    budget += Math.min(3, (t < T_ZEND ? 9 : 7) / rate);
+    const vis = [];
+    for (let j = 0; j < world.nBorn; j++) {
+      const i = world.born[j], x = i % W, y = (i / W) | 0;
+      if (Math.abs(x + 0.5 - cx) < hx && Math.abs(y + 0.5 - cy) < hy) vis.push([x, y]);
+    }
+    const n = Math.min(vis.length, Math.floor(budget));
+    budget -= n; if (budget > 3) budget = 3;
+    for (let k = 0; k < n; k++) {
+      const [x, y] = vis[Math.floor((k + 0.5) * vis.length / n)];
+      const sy = (y + 0.5 - cy) / (2 * hy) + 0.5, sx = (x + 0.5 - cx) / (2 * hx);
+      const m = SCALE[Math.max(0, Math.min(SCALE.length - 1, Math.floor((1 - sy) * SCALE.length)))];
+      osc('triangle', m, when + k * 0.012, 0.5, t < T_ZEND ? 0.09 : 0.06, { pan: Math.max(-0.8, Math.min(0.8, sx * 1.6)), cut: 2800 });
+    }
+  };
+}
+
+// ---------- la boucle ----------
+let T0 = 0;
+window.__plan = { start: 0, zoom: T_CLOSE, gun: T_GUN, wide: T_WIDE, drop: T_ZEND };
+document.fonts.load('44px VT').then(() => {
+  if (FRAMES) { window.__render = (t) => (seek(t), draw(t)); return; }
+  const go = () => {
+    T0 = performance.now();
+    window.__mark?.('start');
+    startAudio();
+    const quiet = Q.has('audioonly');
+    const loop = () => { const t = (performance.now() - T0) / 1000; seek(t); if (!quiet) draw(t); requestAnimationFrame(loop); };
+    loop();
+  };
+  if (FILM) go(); else (draw(0), addEventListener('click', go, { once: true }));
+});
+</script>
+</body>
+</html>
