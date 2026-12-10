@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:transparent}
+.f{width:1080px;height:1920px;position:relative;font-family:Georgia,'DejaVu Serif',serif;color:#f8e6c6}
+.t{position:absolute;left:90px;right:90px;text-align:center;line-height:1.18}
+.big{font-size:84px;letter-spacing:.01em;text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 26px rgba(255,170,80,.55),0 0 70px rgba(255,120,60,.35)}
+.small{font-size:50px;font-style:italic;color:#f1d7ad;text-shadow:0 2px 14px rgba(0,0,0,.9),0 0 22px rgba(255,160,80,.45)}
+.mid{font-size:60px;font-style:italic;text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 24px rgba(255,160,80,.5)}
+.line{display:block;margin:22px auto;width:360px;height:2px;background:linear-gradient(90deg,transparent,#ffb766,transparent);box-shadow:0 0 12px rgba(255,170,90,.8)}
+</style></head><body><div class="f" id="f"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const kind = q.get('kind'), y = +q.get('y');
+const f = document.getElementById('f');
+const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+if (kind === 'hook') f.innerHTML = `<div class="t" style="top:${y}px"><div class="small">I asked AI to make</div><div class="big">the most beautiful game it could.</div><span class="line"></span><div class="small">100% code. No images.</div></div>`;
+else f.innerHTML = `<div class="t ${kind}" style="top:${y}px">${esc(q.get('text'))}</div>`;
+</script></body></html>
