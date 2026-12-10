@@ -11,7 +11,6 @@ const OUT = `${ROOT}/film/ascii-valley-clip`; mkdirSync(OUT, { recursive: true }
 // segments : [source, début, fin, textes [{kind, text, y, a, b}]] (a, b : secondes dans le segment)
 const SEG = [
   [V, 10.5, 13.1, [{ kind: 'hook', y: 220, a: 0, b: 2.6, instant: true }]],
-  [P, 0.3, P.marks.building + 0.4, [{ kind: 'mid', text: 'The prompt:', y: 1240, a: 0.1, b: 1.9 }]],
   [V, 0.3, 9.6, [{ kind: 'mid', text: 'Look closer…', y: 300, a: 1.2, b: 3.6 }, { kind: 'mid', text: 'Every dot of colour\nis a character.', y: 300, a: 4.2, b: 7.2 }]],
   [V, 15.5, 30.5, [{ kind: 'mid', text: 'The sun sets…', y: 300, a: 0.5, b: 3.8 }, { kind: 'mid', text: '…the stars come out…', y: 500, a: 5.5, b: 9.0 }, { kind: 'mid', text: '…and the fireflies\nwake up.', y: 500, a: 10.2, b: 14.6 }]],
 ];
