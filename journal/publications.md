@@ -32,6 +32,7 @@ Colonnes des relevés :
 | +9 h 10 (10/12 00h32, capture) | TikTok | 493 | ? | ? | ? | ? | ? | ? |
 | +9 h 10 (10/12 00h32, capture) | Instagram | 233 | ? | ? | ? | ? | ? | ? |
 | +27 h 45 (10/12 19h06, API) | YouTube | 1016 | 14 | 1 | ? | ? | ? | ? |
+| +30 h 50 (10/12 22h13, API) | YouTube | 1123 | 14 | 1 | ? | ? | ? | ? |
 
 **Lecture** : la moitié balaie au début ; ceux qui restent aiment (≈ 6 % de j'aime sur les vues engagées).
 Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
@@ -58,6 +59,7 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 | +5 h 15 (10/12 00h32, capture) | TikTok | 503 | ? | ? | ? | ? | ? | ? |
 | (10/12 00h32, capture) | Instagram | 155 | ? | ? | ? | ? | ? | ? |
 | +23 h 50 (10/12 19h06, API) | YouTube | 943 | 11 | 1 | ? | ? | ? | ? |
+| +26 h 55 (10/12 22h13, API) | YouTube | 993 | 11 | 1 | ? | ? | ? | ? |
 
 **Lecture (9/12, 22h13)** : sur YouTube, le trou noir dépasse déjà le clip pixel (451 vues en 3 h contre 442 en 7 h), et le clip pixel ne bouge presque plus depuis 20h51 (+2) : pas de relance visible de l'ancien par le nouveau sur YouTube pour l'instant.
 
@@ -80,10 +82,13 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 |---|---|---|---|---|---|---|---|---|
 | +7 h 40 (19h06, API) | YouTube | 717 | 3 | 2 | ? | ? | ? | ? |
 | +7 h 45 (19h12, capture Studio) | YouTube | 738 (219 engagées) | ? | ? | 27,6 % | ? (rétention pas encore calculée) | ? | ? |
+| +10 h 45 (22h13, API) | YouTube | 738 | 3 | 2 | ? | ? | ? | ? |
 
 **Sources (19h12)** : flux Shorts 632, autres fonctionnalités 53, pages de la chaîne 33, recherche 18, navigation 2.
 
 **Lecture** : YouTube a bien poussé le clip dans le flux Shorts, mais 72,4 % balaient dès le début (le clip pixel : 50 %). Vues engagées : 30 % des vues (pixel : 45 %). Hypothèse : le clip ne marche qu'avec le son (« Listen. ») alors que beaucoup font défiler sans le son, et la 1re image (écran de code) bouge peu. À confirmer avec le % regardé dans 1–2 jours.
+
+**Lecture (10/12, 22h13)** : la musique est bloquée à 738 vues depuis 19h12 (+0 en 3 h) alors que le pixel (+107) et le trou noir (+50) montent encore : YouTube a cessé de la pousser, cohérent avec ses 27,6 % de restés.
 
 ---
 
@@ -98,3 +103,4 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
 | +48 min (19h06, API) | YouTube | 41 | 0 | 0 | ? | ? | ? | ? |
+| +3 h 55 (22h13, API) | YouTube | 218 | 0 | 0 | ? | ? | ? | ? |
