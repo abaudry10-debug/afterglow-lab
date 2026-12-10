@@ -31,6 +31,7 @@ Colonnes des relevés :
 | +9 h 10 (10/12 00h33, API) | YouTube | 495 | 10 | 1 | ? | ? | ? | ? |
 | +9 h 10 (10/12 00h32, capture) | TikTok | 493 | ? | ? | ? | ? | ? | ? |
 | +9 h 10 (10/12 00h32, capture) | Instagram | 233 | ? | ? | ? | ? | ? | ? |
+| +27 h 45 (10/12 19h06, API) | YouTube | 1016 | 14 | 1 | ? | ? | ? | ? |
 
 **Lecture** : la moitié balaie au début ; ceux qui restent aiment (≈ 6 % de j'aime sur les vues engagées).
 Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
@@ -56,9 +57,39 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 | +5 h 15 (10/12 00h33, API) | YouTube | 716 | 8 | 1 | ? | ? | ? | ? |
 | +5 h 15 (10/12 00h32, capture) | TikTok | 503 | ? | ? | ? | ? | ? | ? |
 | (10/12 00h32, capture) | Instagram | 155 | ? | ? | ? | ? | ? | ? |
+| +23 h 50 (10/12 19h06, API) | YouTube | 943 | 11 | 1 | ? | ? | ? | ? |
 
 **Lecture (9/12, 22h13)** : sur YouTube, le trou noir dépasse déjà le clip pixel (451 vues en 3 h contre 442 en 7 h), et le clip pixel ne bouge presque plus depuis 20h51 (+2) : pas de relance visible de l'ancien par le nouveau sur YouTube pour l'instant.
 
 **Lecture (10/12, 00h33)** : le trou noir est en tête partout sauf sur Instagram (YouTube 716, TikTok 503, Instagram 155).
 Le clip pixel est reparti sur YouTube (442 → 495 en 2 h 20, +2 j'aime) et TikTok (≈ 186 → 493) : le second post relance bien le premier.
 Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTube 6 abonnés.
+
+---
+
+## 2026-12-10 · « I asked AI to write my game's music. 0 audio files 🎵 » · IA (09-A-musique-v2)
+
+- **Heure** : YouTube 11h27 (Paris) ; Instagram vers 11h40 ; TikTok : heure à confirmer
+- **Fichier** : `09-A-musique-v2.mp4` (20,7 s)
+- **Ouverture** : directe (2 s de jeu + « My game's music is 100% code. Listen. », puis le prompt)
+- **Carte de fin** : non (boucle)
+- **Titre YouTube** : I asked AI to write my game's music. 0 audio files 🎵
+- **Commentaires notables** : Instagram « Wonderful work !! Respect from Tel Aviv » (laissé, réponse courte conseillée) ; « why use AI? » (réponse proposée : la chaîne montre ce que l'IA permet à un créateur solo)
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +7 h 40 (19h06, API) | YouTube | 717 | 3 | 2 | ? | ? | ? | ? |
+
+---
+
+## 2026-12-10 · « I woke up in a lab. 4,211 people are gone. Why not me? » · Vesper (02-V-reveil)
+
+- **Heure** : YouTube 18h18 (Paris) ; TikTok et Instagram : heures à confirmer
+- **Fichier** : `02-V-reveil.mp4` (18,8 s)
+- **Ouverture** : directe (dehors figé dans la chaleur, puis « Earlier… » au labo)
+- **Carte de fin** : oui (démo gratuite)
+- **Lien démo** : https://abaudry10-debug.github.io/vesper-app/ (bio TikTok / Instagram, liens de la chaîne YouTube ; non cliquable dans les légendes)
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +48 min (19h06, API) | YouTube | 41 | 0 | 0 | ? | ? | ? | ? |
