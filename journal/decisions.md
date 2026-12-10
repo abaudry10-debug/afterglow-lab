@@ -18,6 +18,16 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 - **Spoilers** : ne JAMAIS montrer la fin du chapitre 1 (capsule 07, transfert final, carte des orbites) ni Azura.
 - **Noms de marques** : pas de « Pong » ni d'autre nom de jeu existant dans les textes.
 
+## Ce que disent les études (recherche du 10/12)
+
+Peu d'études sérieuses : surtout des blogs d'outils qui se citent entre eux. Le plus solide :
+- **Ce que les plateformes mesurent (déclaré par elles)** : YouTube Shorts = part de spectateurs qui choisissent de regarder vs balaient, durée moyenne, % regardé, j'aime, sondages ; Instagram (Mosseri, janv. 2025) = temps de visionnage, j'aime par compte touché, partages en message par compte touché (ces derniers comptent un peu plus auprès des non-abonnés).
+- **Les premières secondes pèsent le plus** : étude MediaScience pour TikTok (343 personnes, suivi du regard) : 50 % de l'impact d'une pub dans les 2 premières secondes, 90 % de la mémorisation dans les 6 premières. Ce sont des pubs, pas des posts. Mais un gagnant typique n'« explique » son accroche qu'en ~4 s (analyse de 1 111 TikToks gagnants, Riffkit) : il faut capter tout de suite, pas tout dire en 1 s.
+- **La durée compte peu** : 176 367 TikToks à 1 000+ j'aime : vues médianes de 58 k à 76 k quelle que soit la durée (Revid). Aucun chiffre sérieux d'une durée idéale pour les Shorts.
+- **Le son** : TikTok est pensé avec le son (88 % des utilisateurs le disent important, sondage Nielsen 2020) ; Facebook disait 85 % de vidéos vues sans le son. Viser un clip qui se comprend sans le son ET qui est meilleur avec.
+- **Le contenu prime** : dans une étude académique (Ling et al., WebSci 2022, 400 vidéos tendance), les traits du contenu prédisent mieux la viralité que l'algorithme ou la notoriété du compte.
+- **Accroche / montée / récompense** : aucune étude trouvée ; c'est une règle d'écriture de créateurs, à prendre comme idée, pas comme preuve.
+
 ## Tests en cours
 
 | Test | Comment on juge | Depuis | Résultat |
