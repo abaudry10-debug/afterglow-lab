@@ -15,11 +15,13 @@
 <script>
 // Deux raquettes, une balle, et un trou noir au milieu : la balle file en courbe, et parfois elle tombe dedans.
 // Flèches haut/bas : la raquette de gauche. Sans touche : les deux jouent seules.
+// ?part=2 : deux trous noirs qui tournent l'un autour de l'autre, se rapprochent et fusionnent (vers 13 s).
 const cv = document.getElementById('c'), c = cv.getContext('2d');
 let W, H, S;
 function resize() { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; S = Math.min(W, H) / 912; }
 addEventListener('resize', resize); resize();
 const mark = (n) => window.__mark && window.__mark(n);
+const PART2 = new URLSearchParams(location.search).get('part') === '2';
 let rs = 11; const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
 
 // ---------- son ----------
@@ -47,6 +49,17 @@ const disk = Array.from({ length: 420 }, () => ({ a: rnd() * 6.283, r: 70 + rnd(
 const P = { w: 18, h: 120, x: 46 };
 let L = { y: 0.5, vy: 0 }, R = { y: 0.5, vy: 0 }, ball, scoreL = 0, scoreR = 0, swallowed = 0, hits = 0, trail = [], parts = [], flash = 0, shake = 0, human = false, keyY = 0;
 const SPEED = 560, GM = 2.0e7, HORIZON = 44;
+// partie 2 : la paire. Le rayon de l'orbite diminue (spirale), la vitesse de rotation augmente (Kepler), puis fusion.
+const MERGE_T = 13, R0 = 175;
+let pairA = 0, merged = !PART2, wave = -1;
+function holes() {
+  const w = W / S, h = H / S, cx = w / 2, cy = h / 2;
+  if (merged) return [{ x: cx, y: cy, m: GM * (PART2 ? 1.25 : 1), hz: PART2 ? 54 : HORIZON }];
+  const r = orbitR();
+  return [0, Math.PI].map((o) => ({ x: cx + Math.cos(pairA + o) * r, y: cy + Math.sin(pairA + o) * r * 0.75, m: GM * 0.6, hz: 32 }));
+}
+const orbitR = () => R0 * Math.pow(Math.max(0.0001, 1 - T / MERGE_T), 0.25);
+let chirp = null;
 function serve(dir = rnd() < 0.5 ? -1 : 1) {
   const a = (rnd() - 0.5) * 0.9;
   ball = { x: W / 2 / S + dir * 220, y: H / 2 / S + (rnd() - 0.5) * 320, vx: Math.cos(a) * SPEED * dir, vy: Math.sin(a) * SPEED, alive: true, t: 0 };
@@ -69,18 +82,32 @@ function update(dt) {
   if (human) { L.y = Math.max(0.08, Math.min(0.92, L.y + keyY * dt * 1.2)); } else ai(L, -1, dt);
   ai(R, 1, dt);
   for (const d of disk) d.a += d.v * dt * (140 / d.r);
+  if (!merged) {
+    const r = orbitR(), om = 1.1 * Math.pow(R0 / r, 1.5); pairA += om * dt;
+    if (chirp) { chirp.o.frequency.setTargetAtTime(Math.min(900, 38 * om), AC.currentTime, 0.03); chirp.g.gain.setTargetAtTime(Math.min(0.12, 0.012 * om), AC.currentTime, 0.05); }
+    if (T >= MERGE_T) { // la fusion
+      merged = true; wave = 0; flash = 1.2; shake = 34; mark('merge');
+      const w2 = W / S / 2, h2 = H / S / 2; burst(w2, h2, 140, ['#ffe08a', '#ff8a3d', '#5ff0e0', '#f2e9dc']);
+      const t = AC.currentTime; if (chirp) (chirp.g.gain.cancelScheduledValues(t), chirp.g.gain.setTargetAtTime(0.0001, t, 0.02), chirp.o.stop(t + 0.3));
+      tone(60, t, 2.2, 0.3, 'sine', 22); tone(900, t, 0.8, 0.08, 'sawtooth', 60); tone(130, t + 0.02, 1.5, 0.12, 'triangle', 40);
+    }
+  }
+  if (wave >= 0) wave += dt;
   if (!ball.alive) { if ((ball.t += dt) > 0.9) serve(); return; }
   ball.t += dt;
-  const dx = cx - ball.x, dy = cy - ball.y, r = Math.max(30, Math.hypot(dx, dy));
-  const acc = GM / (r * r);
-  ball.vx += (dx / r) * acc * dt; ball.vy += (dy / r) * acc * dt;
+  let r = 999, hit = null;
+  for (const hl of holes()) {
+    const dx = hl.x - ball.x, dy = hl.y - ball.y, rr = Math.max(30, Math.hypot(dx, dy)), acc = hl.m / (rr * rr);
+    ball.vx += (dx / rr) * acc * dt; ball.vy += (dy / rr) * acc * dt;
+    if (Math.hypot(dx, dy) < hl.hz) (hit = hl), (r = 0);
+  }
   const sp = Math.hypot(ball.vx, ball.vy), k = (SPEED + hits * 8) / sp;
   ball.vx *= k; ball.vy *= k;
   ball.x += ball.vx * dt; ball.y += ball.vy * dt;
   trail.push([ball.x, ball.y]); if (trail.length > 26) trail.shift();
-  if (r < HORIZON) { // avalée
+  if (hit) { // avalée
     ball.alive = false; ball.t = 0; swallowed++; flash = 0.8; shake = 18;
-    burst(cx, cy, 60, ['#ff8a3d', '#ffe08a', '#5ff0e0']);
+    burst(hit.x, hit.y, 60, ['#ff8a3d', '#ffe08a', '#5ff0e0']);
     const t = AC.currentTime; tone(420, t, 1.1, 0.14, 'sawtooth', 30); tone(90, t, 1.2, 0.12, 'sine', 25);
     mark('swallow' + swallowed); return;
   }
@@ -109,20 +136,29 @@ function draw(T) {
   c.fillStyle = '#05030a'; c.fillRect(-40, -40, w + 80, h + 80);
   // étoiles, déformées près du trou noir (lentille gravitationnelle)
   for (const s of stars) {
-    let x = s.x * w, y = s.y * h; const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy) || 1;
-    const push = 2600 / r; x += (dx / r) * push; y += (dy / r) * push;
+    let x = s.x * w, y = s.y * h;
+    for (const hl of holes()) { const dx = x - hl.x, dy = y - hl.y, r = Math.hypot(dx, dy) || 1, push = (2600 * hl.m / GM) / r; x += (dx / r) * push; y += (dy / r) * push; }
     c.fillStyle = `rgba(242,233,220,${0.2 + 0.6 * s.z * (0.6 + 0.4 * Math.sin(T * 2 + s.x * 40))})`;
     c.fillRect(x, y, 1.5 + s.z * 1.5, 1.5 + s.z * 1.5);
   }
   // le disque d'accrétion (arrière), le trou, le disque (avant)
-  const glow = c.createRadialGradient(cx, cy, 30, cx, cy, 230);
-  glow.addColorStop(0, 'rgba(255,138,61,0.35)'); glow.addColorStop(0.5, 'rgba(194,70,62,0.12)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = glow; c.beginPath(); c.arc(cx, cy, 230, 0, 7); c.fill();
-  const drawDisk = (front) => { for (const d of disk) { const s = Math.sin(d.a); if ((s > 0) !== front) continue; const x = cx + Math.cos(d.a) * d.r * 1.6, y = cy + s * d.r * 0.42; c.fillStyle = d.hot > 0.7 ? '#ffe08a' : d.hot > 0.3 ? '#ff8a3d' : '#c2463e'; c.globalAlpha = 0.5 + 0.5 * d.hot; c.fillRect(x, y, 3, 3); } c.globalAlpha = 1; };
-  drawDisk(false);
-  c.fillStyle = '#000'; c.beginPath(); c.arc(cx, cy, HORIZON + 6, 0, 7); c.fill();
-  c.strokeStyle = 'rgba(255,224,138,0.9)'; c.lineWidth = 3; c.beginPath(); c.arc(cx, cy, HORIZON + 7, 0, 7); c.stroke();
-  drawDisk(true);
+  for (const hl of holes()) {
+    const k = hl.hz / HORIZON, gr = 230 * k;
+    const glow = c.createRadialGradient(hl.x, hl.y, 30 * k, hl.x, hl.y, gr);
+    glow.addColorStop(0, 'rgba(255,138,61,0.35)'); glow.addColorStop(0.5, 'rgba(194,70,62,0.12)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = glow; c.beginPath(); c.arc(hl.x, hl.y, gr, 0, 7); c.fill();
+    const drawDisk = (front) => { for (const d of disk) { const s = Math.sin(d.a); if ((s > 0) !== front) continue; const x = hl.x + Math.cos(d.a) * d.r * 1.6 * k, y = hl.y + s * d.r * 0.42 * k; c.fillStyle = d.hot > 0.7 ? '#ffe08a' : d.hot > 0.3 ? '#ff8a3d' : '#c2463e'; c.globalAlpha = 0.5 + 0.5 * d.hot; c.fillRect(x, y, 3, 3); } c.globalAlpha = 1; };
+    drawDisk(false);
+    c.fillStyle = '#000'; c.beginPath(); c.arc(hl.x, hl.y, hl.hz + 6, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(255,224,138,0.9)'; c.lineWidth = 3; c.beginPath(); c.arc(hl.x, hl.y, hl.hz + 7, 0, 7); c.stroke();
+    drawDisk(true);
+  }
+  // l'onde de la fusion : des anneaux qui partent du centre
+  if (wave >= 0 && wave < 2.2) for (let q = 0; q < 3; q++) {
+    const rr = (wave - q * 0.18) * 700; if (rr <= 0) continue;
+    c.strokeStyle = `rgba(255,224,138,${Math.max(0, 0.7 - wave / 2.2) * (1 - q * 0.25)})`; c.lineWidth = 10 - q * 3;
+    c.beginPath(); c.ellipse(cx, cy, rr, rr * 0.75, 0, 0, 7); c.stroke();
+  }
   // terrain
   c.setLineDash([10, 14]); c.strokeStyle = 'rgba(95,240,224,0.12)'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx, 0); c.lineTo(cx, h); c.stroke(); c.setLineDash([]);
   // raquettes
@@ -141,7 +177,7 @@ function draw(T) {
   c.setTransform(S, 0, 0, S, 0, 0);
   c.font = '56px VT'; c.textBaseline = 'top'; c.textAlign = 'center';
   c.fillStyle = '#5ff0e0'; c.fillText(String(scoreL), cx - 90, 24); c.fillStyle = '#ff8a3d'; c.fillText(String(scoreR), cx + 90, 24);
-  c.font = '34px VT'; c.fillStyle = '#8f7fa8'; c.fillText('EVENT HORIZON', cx, 86);
+  c.font = '34px VT'; c.fillStyle = '#8f7fa8'; c.fillText(PART2 ? 'EVENT HORIZON II' : 'EVENT HORIZON', cx, 86);
   c.textAlign = 'right'; c.fillStyle = '#ffe08a'; c.fillText(`swallowed: ${swallowed}`, w - 24, h - 50); c.textAlign = 'left';
 }
 let last = 0, T = 0;
@@ -151,7 +187,9 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 serve(1);
-document.fonts.load('56px VT').finally(() => { hum(); mark('start'); requestAnimationFrame((t) => { last = t; frame(t); }); });
+document.fonts.load('56px VT').finally(() => {
+  hum(); mark('start');
+  if (PART2) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = 40; g.gain.value = 0.0001; o.connect(g).connect(master); o.start(); chirp = { o, g }; } requestAnimationFrame((t) => { last = t; frame(t); }); });
 </script>
 </body>
 </html>

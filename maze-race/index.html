@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Same map. 3 algorithms.</title>
+<style>
+@font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+html, body { margin: 0; background: #0d0716; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="maze.js"></script>
+<script>
+// Trois algorithmes de recherche de chemin sur la même carte, en deux manches :
+// 1) chercher la sortie (une case regardée par tour, pour tous) ; 2) courir le chemin trouvé.
+// ?film, &frames (window.__render(t)), &audioonly : comme les autres mini-projets.
+const Q = new URLSearchParams(location.search), FILM = Q.has('film'), FRAMES = Q.has('frames');
+const SW = 1080, SH = 1920, cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const SEED = Number(Q.get('seed') ?? 1);
+const map = makeField(SEED);
+const ALGOS = [
+  { key: 'bfs', name: 'BFS', what: 'checks everything', col: [95, 240, 224] },
+  { key: 'greedy', name: 'GREEDY', what: 'rushes to the exit', col: [255, 84, 160] },
+  { key: 'astar', name: 'A*', what: 'thinks ahead', col: [255, 214, 80] },
+];
+for (const a of ALGOS) Object.assign(a, solve(map, a.key));
+
+// ---------- le temps ----------
+// la recherche : 60 cases par seconde pour chacun ; quand A* a trouvé, on passe à 110 (BFS cherche encore)
+const T0S = 2.5, RATE = 60, RATE2 = 110;
+const N_SWITCH = ALGOS.find((a) => a.key === 'astar').order.length, T_SWITCH = T0S + N_SWITCH / RATE;
+const cellsAt = (t) => (t < T0S ? 0 : t < T_SWITCH ? (t - T0S) * RATE : N_SWITCH + (t - T_SWITCH) * RATE2);
+const timeAt = (n) => (n <= N_SWITCH ? T0S + n / RATE : T_SWITCH + (n - N_SWITCH) / RATE2);
+const searchEnd = (a) => timeAt(a.order.length);
+const T_RUN = Math.max(...ALGOS.map(searchEnd)) + 1.2, RUN = 16; // la course : 16 cases par seconde
+const runEnd = (a) => T_RUN + (a.path.length - 1) / RUN;
+const T_RES = Math.max(...ALGOS.map(runEnd)) + 0.4;
+const plan = { start: 0, search: T0S, run: T_RUN, result: T_RES };
+ALGOS.forEach((a) => ((plan['found_' + a.key] = +searchEnd(a).toFixed(3)), (plan['arrive_' + a.key] = +runEnd(a).toFixed(3))));
+window.__plan = plan;
+// classements
+const byFound = [...ALGOS].sort((a, b) => a.order.length - b.order.length);
+const bestPath = Math.min(...ALGOS.map((a) => a.path.length));
+
+// ---------- le dessin ----------
+const C = 17, PW = MW * C, PH = MH * C, PX = (SW - PW) / 2, PYS = [370, 737, 1104];
+const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+const cx = (i) => (i % MW) * C + C / 2, cy = (i) => ((i / MW) | 0) * C + C / 2;
+function board(a, k, t) {
+  const y0 = PYS[k], n = Math.floor(Math.max(0, Math.min(a.order.length, cellsAt(t))));
+  const found = t >= searchEnd(a), running = t >= T_RUN;
+  ctx.save(); ctx.translate(PX, y0);
+  ctx.fillStyle = '#150a22'; rr(-8, -8, PW + 16, PH + 16, 14); ctx.fill();
+  // les cases regardées : de plus en plus claires, la toute dernière en blanc
+  for (let j = 0; j < n; j++) {
+    const i = a.order[j], age = (n - j) / RATE;
+    const al = running ? 0.18 : 0.25 + 0.5 * Math.max(0, 1 - age / 1.2);
+    ctx.fillStyle = css(a.col, al);
+    ctx.fillRect((i % MW) * C + 1, ((i / MW) | 0) * C + 1, C - 2, C - 2);
+  }
+  if (!found && n > 0) {
+    const i = a.order[n - 1];
+    ctx.fillStyle = '#fff'; ctx.shadowColor = css(a.col); ctx.shadowBlur = 16;
+    ctx.fillRect((i % MW) * C + 2, ((i / MW) | 0) * C + 2, C - 4, C - 4); ctx.shadowBlur = 0;
+  }
+  // les murs
+  ctx.fillStyle = '#3a2458';
+  for (let i = 0; i < MW * MH; i++) if (map.wall[i]) rr((i % MW) * C + 1, ((i / MW) | 0) * C + 1, C - 2, C - 2, 3), ctx.fill();
+  // le chemin trouvé, qui se dessine en 0,5 s
+  if (found) {
+    const u = ease((t - searchEnd(a)) / 0.5), m = Math.max(2, Math.ceil(a.path.length * u));
+    ctx.strokeStyle = css(a.col); ctx.lineWidth = 6; ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.shadowColor = css(a.col); ctx.shadowBlur = 14;
+    ctx.beginPath(); a.path.slice(0, m).forEach((i, j) => (j ? ctx.lineTo(cx(i), cy(i)) : ctx.moveTo(cx(i), cy(i)))); ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+  // départ et arrivée
+  const S = map.start[1] * MW + map.start[0], G = map.goal[1] * MW + map.goal[0];
+  ctx.fillStyle = '#f2e9dc'; ctx.beginPath(); ctx.arc(cx(S), cy(S), 9, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffd650'; ctx.save(); ctx.translate(cx(G), cy(G)); ctx.rotate(t * 2);
+  ctx.beginPath(); for (let q = 0; q < 10; q++) { const r = q % 2 ? 6 : 14; ctx.lineTo(Math.cos(q * Math.PI / 5) * r, Math.sin(q * Math.PI / 5) * r); } ctx.fill(); ctx.restore();
+  // le coureur
+  if (running) {
+    const p = Math.min(a.path.length - 1, (t - T_RUN) * RUN), j = Math.floor(p), f = p - j;
+    const i0 = a.path[j], i1 = a.path[Math.min(a.path.length - 1, j + 1)];
+    const x = cx(i0) + (cx(i1) - cx(i0)) * f, y = cy(i0) + (cy(i1) - cy(i0)) * f;
+    ctx.fillStyle = '#fff'; ctx.shadowColor = css(a.col); ctx.shadowBlur = 26;
+    ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+  // en-tête : nom, ce qu'il fait, compteur
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = '52px VT'; ctx.textAlign = 'left'; ctx.fillStyle = css(a.col);
+  ctx.fillText(`${a.name}`, PX, y0 - 22);
+  const nw = ctx.measureText(a.name).width;
+  ctx.font = '38px VT'; ctx.fillStyle = 'rgba(242,233,220,0.6)'; ctx.fillText(a.what, PX + nw + 18, y0 - 22);
+  ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(242,233,220,0.85)'; ctx.font = '40px VT';
+  ctx.fillText(running ? `PATH ${a.path.length - 1}` : `CHECKED ${n}`, PX + PW, y0 - 22);
+  // les badges : trouvé (avec le rang), puis arrivé
+  const badge = (txt, col, at) => {
+    const u = ease((t - at) / 0.25), s = 0.6 + 0.4 * u;
+    ctx.save(); ctx.translate(PX + PW / 2, y0 + PH / 2); ctx.scale(s, s); ctx.globalAlpha = u;
+    ctx.font = '64px VT'; const w = ctx.measureText(txt).width + 50;
+    ctx.fillStyle = 'rgba(13,7,22,0.88)'; rr(-w / 2, -44, w, 88, 14); ctx.fill();
+    ctx.strokeStyle = css(col); ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = css(col); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 4);
+    ctx.restore();
+  };
+  const rank = byFound.indexOf(a) + 1;
+  if (found && !running) badge(`FOUND #${rank} · ${a.order.length} CELLS`, a.col, searchEnd(a));
+  if (running && t >= runEnd(a)) {
+    const best = a.path.length === bestPath;
+    badge(best ? `SHORTEST · ${a.path.length - 1} STEPS` : `${a.path.length - 1} STEPS · TOO LONG`, best ? [255, 214, 80] : [255, 74, 90], runEnd(a));
+  }
+}
+function draw(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const bg = ctx.createLinearGradient(0, 0, 0, SH); bg.addColorStop(0, '#120a20'); bg.addColorStop(1, '#1d0d2a');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, SW, SH);
+  ALGOS.forEach((a, k) => board(a, k, t));
+  // la manche en cours
+  ctx.font = '46px VT'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(242,233,220,0.75)'; ctx.textBaseline = 'alphabetic';
+  if (t >= T0S && t < T_RUN) ctx.fillText('ROUND 1 · FIND THE EXIT', SW / 2, 272);
+  else if (t >= T_RUN) ctx.fillText('ROUND 2 · RUN YOUR PATH', SW / 2, 272);
+  // le gagnant final : le cadre d'A* s'allume
+  if (t >= T_RES) {
+    const k = ALGOS.findIndex((a) => a.key === 'astar'), u = ease((t - T_RES) / 0.4);
+    ctx.strokeStyle = `rgba(255,214,80,${(0.6 + 0.4 * Math.abs(Math.sin((t - T_RES) * 5))) * u})`; ctx.lineWidth = 8;
+    ctx.shadowColor = 'rgba(255,214,80,0.9)'; ctx.shadowBlur = 30 * u;
+    rr(PX - 16, PYS[k] - 80, PW + 32, PH + 96, 18); ctx.stroke(); ctx.shadowBlur = 0;
+  }
+}
+
+// ---------- le son ----------
+function startAudio() {
+  const AC = new AudioContext(), master = AC.createGain(); master.gain.value = 0.9;
+  master.connect(AC.createDynamicsCompressor()).connect(AC.destination);
+  const t0 = AC.currentTime + 0.05, at = (s) => t0 + s, hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  function tone(type, m, t, dur, vol, { pan = 0, cut = 3000 } = {}) {
+    const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), p = AC.createStereoPanner();
+    o.type = type; o.frequency.value = hz(m); f.type = 'lowpass'; f.frequency.value = cut; p.pan.value = pan;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(p).connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function kick(t, v = 0.4) {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 0.3);
+  }
+  const hat = (t, v = 0.04) => { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nb; f.type = 'highpass'; f.frequency.value = 8000; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 0.06); };
+  // un rythme tout du long
+  const B = 60 / 120;
+  for (let k = 0; k * B < T_RES + 3; k++) { kick(at(k * B), k * B < T0S ? 0.25 : 0.4); hat(at(k * B + B / 2)); }
+  // la recherche : chaque algorithme « sonne » sa distance à la sortie (plus près = plus aigu), une note sur trois cases
+  const SC = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84], PAN = [-0.5, 0, 0.5];
+  const G = map.goal, maxd = MW + MH;
+  ALGOS.forEach((a, k) => {
+    a.order.forEach((i, j) => {
+      if (j % 3) return;
+      const dd = Math.abs((i % MW) - G[0]) + Math.abs(((i / MW) | 0) - G[1]);
+      const m = SC[Math.max(0, Math.min(SC.length - 1, Math.floor((1 - dd / maxd) * SC.length)))];
+      tone(['triangle', 'square', 'sine'][k], m, at(timeAt(j)), 0.12, k === 1 ? 0.025 : 0.045, { pan: PAN[k], cut: 2200 });
+    });
+    // trouvé : un petit arpège
+    [0, 4, 7, 12].forEach((s, q) => tone('square', 72 + s, at(searchEnd(a) + q * 0.06), 0.25, 0.06, { pan: PAN[k], cut: 3000 }));
+    // la course : un pas par case, et l'arrivée
+    for (let j = 0; j < a.path.length - 1; j += 2) tone('sine', 84 + (k * 3), at(T_RUN + j / RUN), 0.05, 0.03, { pan: PAN[k] });
+    const best = a.path.length === bestPath;
+    if (best) [0, 4, 7, 12, 16].forEach((s, q) => tone('triangle', 76 + s, at(runEnd(a) + q * 0.05), 0.5, 0.07, { pan: PAN[k] }));
+    else { tone('sawtooth', 55, at(runEnd(a)), 0.5, 0.08, { cut: 900, pan: PAN[k] }); tone('sawtooth', 51, at(runEnd(a) + 0.18), 0.6, 0.08, { cut: 900, pan: PAN[k] }); }
+  });
+  // le verdict
+  kick(at(T_RES), 0.8); [69, 73, 76, 81].forEach((m, q) => tone('square', m, at(T_RES + q * 0.08), 1, 0.05));
+}
+
+// ---------- la boucle ----------
+document.fonts.load('44px VT').then(() => {
+  if (FRAMES) { window.__render = (t) => draw(t); return; }
+  const go = () => {
+    const T0 = performance.now();
+    window.__mark?.('start');
+    startAudio();
+    const quiet = Q.has('audioonly');
+    const loop = () => { if (!quiet) draw((performance.now() - T0) / 1000); requestAnimationFrame(loop); };
+    loop();
+  };
+  if (FILM) go(); else (draw(0), addEventListener('click', go, { once: true }));
+});
+</script>
+</body>
+</html>

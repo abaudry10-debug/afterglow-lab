@@ -23,12 +23,16 @@ Statut : **prêt** (exporté, pas publié) · **publié** (voir publications.md)
 | extra-02-A-pixel-chanson | A | 26,0 s | directe | oui | prêt |
 | extra-03-A-casse-briques | A | 19,0 s | directe | oui | prêt |
 | extra-04-A-synthwave | A | 25,5 s | directe | oui | prêt |
-| extra-05-A-game-of-life (v2, plein écran) | A | 31,0 s | directe | non (boucle) | prêt — premier clip plein écran, sans cadre : gros plan sur un planeur (voisines comptées), dézoom vers le canon, puis 4 canons en miroir qui nourrissent une étincelle |
+| extra-05-A-game-of-life (v1 code, v2 zoom plein écran) | A | — | — | — | remplacé — jugé ennuyeux (sans contexte on ne comprend pas, avec on s'ennuie) → extra-11 |
 | extra-06-A-planetes | A | 23,8 s | directe | non | prêt — panneau de code, chaque ligne s'allume avec sa planète |
 | extra-07-A-pluie | A | 26,9 s | directe | oui | prêt — une ligne de code qui clignote à chaque goutte |
 | extra-08-A-vie | A | 23,4 s | directe | non | prêt |
 | extra-09-A-boule-a-neige | A | 25,9 s | directe | oui | prêt — à garder pour le 24/12 |
 | extra-10-A-feux-artifice | A | 23,0 s | directe | non | prêt — à garder pour le 31/12 |
+| extra-11-A-survivant | A | 21,0 s | directe (« Which one survives? ») | non | prêt — plein écran : 4 dessins dans le jeu de la vie, Smiley meurt (gén. 38), Cœur (83), Fusée (93), Pixel survit ; finit sur « Comment your number » |
+| extra-12-A-labyrinthe | A | 21,0 s | directe (« Same map. 3 algorithms. ») | non | prêt — plein écran : BFS / Greedy / A*, manche 1 trouver la sortie (Greedy 1er), manche 2 courir le chemin (Greedy trop long) |
+| extra-13-A-cerveaux | A | 25,5 s | directe (« 4 brains. 1 race. Pick one. ») | non | prêt — plein écran : IA entraînée 400 générations (algorithme génétique réel) contre A* (1968), glouton coincé, hasard perdu ; A* gagne |
+| extra-14-A-trou-noir-2 | A | 23,9 s | directe (la fusion) | non (boucle) | réserve — suite du trou noir : deux trous noirs en spirale qui fusionnent ; à ne poster que si la partie 1 sort du lot |
 
 Calendrier d'origine : 1 Pixel, 2 Réveil, 3 Day 1 vs today, 4 N ép. 1, 5 Sonde, 6 Snake, 7 N ép. 2, 8 Chaleur, 9 Musique,
 10 N ép. 3 (1er glitch), 11 Énigme, 12 Métro, 13 N ép. 4 (+ réponse de l'énigme épinglée), 14 Zéro image, 15 Noël…

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>4 brains. 1 race.</title>
+<style>
+@font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+html, body { margin: 0; background: #0d0716; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="race.js"></script>
+<script>
+// Quatre cerveaux, une course : le hasard, « tout droit » (glouton), A* (1968), et une IA entraînée
+// 400 générations par un algorithme génétique (trained.json, produit par train.js avec le même code).
+// ?film, &frames (window.__render(t)), &audioonly : comme les autres mini-projets.
+const Q = new URLSearchParams(location.search), FILM = Q.has('film'), FRAMES = Q.has('frames');
+const SW = 1080, SH = 1920, cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+// une trajectoire : une position tous les 1/30 s (4 pas de la physique de race.js), avec les chocs forts
+function trace(brain) {
+  const b = { x: START[0], y: START[1], vx: 0, vy: 0, done: 0, hit: -9 }, pts = [];
+  let hit = 0;
+  for (let n = 0; n < TMAX / DT && !b.done; n++) {
+    const t = n * DT, v = Math.hypot(b.vx, b.vy), h0 = b.hit;
+    stepBall(b, brain(b, t), t);
+    if (b.hit !== h0 && v > 200) hit = Math.max(hit, v);
+    if (n % 4 === 3 || b.done) { pts.push([b.x, b.y, hit]); hit = 0; }
+  }
+  return { pts, done: b.done };
+}
+const at = (tr, s) => { const k = Math.max(0, s * 30 - 1), i = Math.min(tr.pts.length - 1, Math.floor(k)), j = Math.min(tr.pts.length - 1, i + 1), f = k - Math.floor(k); return [tr.pts[i][0] + (tr.pts[j][0] - tr.pts[i][0]) * f, tr.pts[i][1] + (tr.pts[j][1] - tr.pts[i][1]) * f]; };
+
+// ---------- le temps ----------
+const T_HOOK = 2.5, SPEED = 8;
+const MONT = [{ g: 1, a: 2.5, b: 4.1 }, { g: 30, a: 4.1, b: 5.9 }, { g: 400, a: 5.9, b: 7.9 }];
+const T_COUNT = 7.9, T_RACE = 9.4;
+
+let RACERS, GHOSTS, T_END, plan;
+async function prepare() {
+  const T = await (await fetch('trained.json')).json();
+  GHOSTS = {};
+  for (const m of MONT) GHOSTS[m.g] = T.gens[m.g].map((g) => trace(BRAINS.genome(g)));
+  RACERS = [
+    { name: 'RANDOM', col: [200, 196, 230], tr: trace(BRAINS.random()) },
+    { name: 'GREEDY', col: [255, 84, 160], tr: trace(BRAINS.greedy()) },
+    { name: 'A* (1968)', col: [255, 214, 80], tr: trace(BRAINS.astar()) },
+    { name: 'AI · 400 GEN', col: [95, 240, 224], tr: trace(BRAINS.genome(T.gens[400][0])) },
+  ];
+  const finishers = RACERS.filter((r) => r.tr.done).sort((a, b) => a.tr.done - b.tr.done);
+  finishers.forEach((r, i) => (r.rank = i + 1));
+  T_END = T_RACE + Math.max(...finishers.map((r) => r.tr.done)) + 0.3;
+  plan = { start: 0, train: MONT[0].a, gen30: MONT[1].a, gen400: MONT[2].a, countdown: T_COUNT, race: T_RACE, result: T_END };
+  finishers.forEach((r, i) => (plan['finish' + (i + 1)] = +(T_RACE + r.tr.done).toFixed(3)));
+  window.__plan = plan;
+}
+
+// ---------- le dessin ----------
+function course(ts) {
+  // le cadre et l'arrivée
+  ctx.fillStyle = '#150a22'; rr(BOX.x0 - 10, BOX.y0 - 10, BOX.x1 - BOX.x0 + 20, BOX.y1 - BOX.y0 + 20, 20); ctx.fill();
+  ctx.strokeStyle = 'rgba(150,110,220,0.5)'; ctx.lineWidth = 4; ctx.stroke();
+  for (let x = BOX.x0, k = 0; x < BOX.x1; x += 30, k++) for (let r = 0; r < 2; r++) {
+    ctx.fillStyle = (k + r) % 2 ? 'rgba(242,233,220,0.55)' : 'rgba(20,10,32,0.6)'; ctx.fillRect(x, FINISH_Y - 30 + r * 15, 30, 15);
+  }
+  ctx.fillStyle = 'rgba(242,233,220,0.7)'; ctx.font = '40px VT'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('FINISH', SW / 2, FINISH_Y - 44);
+  ctx.fillStyle = 'rgba(95,240,224,0.12)'; rr(START[0] - 60, START[1] - 30, 120, 60, 12); ctx.fill();
+  // les murs
+  ctx.fillStyle = '#4a2c72'; ctx.shadowColor = 'rgba(150,90,255,0.6)'; ctx.shadowBlur = 14;
+  for (const [a, b, c, d] of WALLS) (rr(a, b, c - a, d - b, 8), ctx.fill());
+  ctx.shadowBlur = 0;
+  // les obstacles qui bougent
+  ctx.lineCap = 'round';
+  for (const bar of BARS) {
+    const [x0, y0, x1, y1] = barEnds(bar, ts);
+    ctx.strokeStyle = '#ff8a3d'; ctx.lineWidth = 14; ctx.shadowColor = '#ff8a3d'; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#f2e9dc'; ctx.beginPath(); ctx.arc(bar.cx, bar.cy, 8, 0, 7); ctx.fill();
+  }
+  for (const s of SLIDERS) {
+    const x = sliderX(s, ts); ctx.fillStyle = '#ff8a3d'; ctx.shadowColor = '#ff8a3d'; ctx.shadowBlur = 18;
+    rr(x, s.y - s.h / 2, s.w, s.h, 6); ctx.fill(); ctx.shadowBlur = 0;
+  }
+}
+function marble(x, y, col, r = R, glow = 22, alpha = 1) {
+  ctx.globalAlpha = alpha; ctx.fillStyle = css(col); ctx.shadowColor = css(col); ctx.shadowBlur = glow;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.35, 0, 7); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+function tag(x, y, txt, col, a = 1) {
+  ctx.font = '36px VT'; const w = ctx.measureText(txt).width + 20;
+  const tx = Math.max(BOX.x0 + w / 2, Math.min(BOX.x1 - w / 2, x));
+  ctx.globalAlpha = a; ctx.fillStyle = 'rgba(13,7,22,0.85)'; rr(tx - w / 2, y - 64, w, 38, 8); ctx.fill();
+  ctx.strokeStyle = css(col); ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = css(col); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, tx, y - 44);
+  ctx.globalAlpha = 1;
+}
+function hud(txt, col = [242, 233, 220]) {
+  ctx.font = '50px VT'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = css(col, 0.9);
+  ctx.fillText(txt, SW / 2, 278);
+}
+function draw(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const bg = ctx.createLinearGradient(0, 0, 0, SH); bg.addColorStop(0, '#120a20'); bg.addColorStop(1, '#1d0d2a');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, SW, SH);
+  const m = MONT.find((q) => t >= q.a && t < q.b);
+  if (m) {
+    // l'entraînement, en accéléré (×8) : 60 essais de la même génération à la fois
+    const s = (t - m.a) * SPEED; course(s);
+    const gh = GHOSTS[m.g]; let fin = 0;
+    for (const tr of gh) {
+      const done = tr.done && s >= tr.done; if (done) fin++;
+      const [x, y] = at(tr, Math.min(s, tr.done || TMAX));
+      marble(x, y, [95, 240, 224], 9, 10, done ? 0.35 : 0.55);
+    }
+    hud(`AI TRAINING · GENERATION ${m.g} · ${fin}/${gh.length} FINISHED`, [95, 240, 224]);
+    ctx.font = '40px VT'; ctx.fillStyle = 'rgba(242,233,220,0.6)'; ctx.textAlign = 'right'; ctx.fillText('×8', BOX.x1, 1480);
+    return;
+  }
+  const race = Math.max(0, t - T_RACE); course(race);
+  RACERS.forEach((r, k) => {
+    const s = r.tr.done ? Math.min(race, r.tr.done) : race;
+    // traînée
+    for (let q = 1; q <= 10; q++) { const [x, y] = at(r.tr, Math.max(0, s - q * 0.03)); marble(x, y, r.col, R * (1 - q / 12), 0, 0.12); }
+    const [x, y] = t < T_RACE ? [START[0] - 105 + k * 70, START[1]] : at(r.tr, s);
+    marble(x, y, r.col);
+    let label = r.name;
+    if (r.tr.done && race >= r.tr.done) label = `${['1ST', '2ND', '3RD', '4TH'][r.rank - 1]} · ${r.tr.done.toFixed(2)} s`;
+    else if (t >= T_END) label = r.name === 'GREEDY' ? 'STUCK' : 'LOST';
+    tag(x, t < T_RACE ? y - 36 * (k % 2) : y, t < T_RACE ? r.name : label, r.col);
+  });
+  if (t < T_HOOK) hud('4 BRAINS · 1 RACE · PICK ONE');
+  else if (t < T_RACE) {
+    const k = t < T_COUNT + 0.5 ? '3' : t < T_COUNT + 1 ? '2' : '1', u = ((t - T_COUNT) % 0.5) / 0.5;
+    ctx.save(); ctx.translate(SW / 2, 1100); const sc = 1.4 - 0.4 * ease(u * 2); ctx.scale(sc, sc);
+    ctx.fillStyle = 'rgba(13,7,22,0.85)'; ctx.beginPath(); ctx.arc(0, 0, 90, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#ffd650'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.fillStyle = '#ffd650'; ctx.font = '130px VT'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(k, 0, 6); ctx.restore();
+    hud('THE RACE');
+  } else {
+    const shown = Math.min(race, T_END - T_RACE - 0.3);
+    hud(`RACE · ${shown.toFixed(2)} s`);
+  }
+}
+
+// ---------- le son ----------
+function startAudio() {
+  const AC = new AudioContext(), master = AC.createGain(); master.gain.value = 0.9;
+  master.connect(AC.createDynamicsCompressor()).connect(AC.destination);
+  const t0 = AC.currentTime + 0.05, A = (s) => t0 + s, hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  function tone(type, m, t, dur, vol, { pan = 0, cut = 3000, glide } = {}) {
+    const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), p = AC.createStereoPanner();
+    o.type = type; o.frequency.setValueAtTime(hz(m), t); if (glide) o.frequency.exponentialRampToValueAtTime(hz(glide), t + dur);
+    f.type = 'lowpass'; f.frequency.value = cut; p.pan.value = pan;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(p).connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(t, dur, vol, type, fq) {
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+    s.buffer = nb; f.type = type; f.frequency.value = fq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur + 0.05);
+  }
+  function kick(t, v = 0.42) {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 0.3);
+  }
+  const pan = (x) => Math.max(-0.8, Math.min(0.8, (x - SW / 2) / 500));
+  // l'entraînement : un souffle à chaque génération, une étincelle quand un essai arrive
+  for (const m of MONT) {
+    noise(A(m.a), 0.5, 0.12, 'bandpass', 1500); tone('square', m.g === 1 ? 57 : m.g === 30 ? 64 : 69, A(m.a), 0.3, 0.06);
+    GHOSTS[m.g].filter((tr) => tr.done && m.a + tr.done / SPEED < m.b).slice(0, 25).forEach((tr, k) => tone('triangle', 84 + (k % 5) * 2, A(m.a + tr.done / SPEED), 0.15, 0.03));
+    for (let k = 0; m.a + k * 0.25 < m.b; k++) noise(A(m.a + k * 0.25), 0.04, 0.035, 'highpass', 8000);
+  }
+  // le compte à rebours, puis le rythme de la course (128 BPM) et la basse
+  [0, 0.5, 1].forEach((s) => tone('square', 72, A(T_COUNT + s), 0.15, 0.08, { cut: 2000 }));
+  tone('square', 84, A(T_RACE), 0.4, 0.1, { cut: 2500 });
+  const B = 60 / 128, BASS = [45, 45, 48, 43];
+  for (let k = 0; T_RACE + k * B < T_END + 3; k++) {
+    const tb = A(T_RACE + k * B); kick(tb); noise(tb + B / 2, 0.05, 0.045, 'highpass', 8000);
+    if (k % 2 === 0) tone('triangle', BASS[Math.floor(k / 4) % 4], tb, B * 1.8, 0.15, { cut: 500 });
+  }
+  // chaque choc fort de la course, chaque arrivée
+  RACERS.forEach((r) => {
+    let last = -1;
+    r.tr.pts.forEach(([x, , h], i) => {
+      const s = (i + 1) / 30; if (!h || s - last < 0.18) return; last = s;
+      tone('sine', 40 + Math.min(20, h / 40), A(T_RACE + s), 0.12, Math.min(0.2, h / 3000), { pan: pan(x), cut: 800 }); noise(A(T_RACE + s), 0.06, Math.min(0.12, h / 5000), 'lowpass', 2500);
+    });
+    if (r.tr.done) {
+      const s = A(T_RACE + r.tr.done);
+      (r.rank === 1 ? [0, 4, 7, 12, 16] : [0, 3, 7]).forEach((q, k) => tone('square', 72 + q, s + k * 0.06, 0.4, 0.06));
+    }
+  });
+  // la fin : les deux qui n'arrivent jamais
+  tone('sawtooth', 55, A(T_END), 0.5, 0.07, { cut: 900, glide: 43 });
+}
+
+// ---------- la boucle ----------
+Promise.all([document.fonts.load('44px VT'), prepare()]).then(() => {
+  if (FRAMES) { window.__render = (t) => draw(t); return; }
+  const go = () => {
+    const T0 = performance.now();
+    window.__mark?.('start');
+    startAudio();
+    const quiet = Q.has('audioonly');
+    const loop = () => { if (!quiet) draw((performance.now() - T0) / 1000); requestAnimationFrame(loop); };
+    loop();
+  };
+  if (FILM) go(); else (draw(0), addEventListener('click', go, { once: true }));
+});
+</script>
+</body>
+</html>

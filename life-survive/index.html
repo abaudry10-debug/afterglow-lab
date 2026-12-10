@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which drawing survives?</title>
+<style>
+@font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+html, body { margin: 0; background: #0d0716; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="drawings.js"></script>
+<script>
+// Quatre dessins, les 3 règles du jeu de la vie, un seul survivant.
+// ?film : se lance seul ; &frames : window.__render(t) dessine l'instant t (tournage image par image) ;
+// &audioonly : le son seul. Tout est calculé d'avance : l'image et le son tombent pile ensemble.
+const Q = new URLSearchParams(location.search), FILM = Q.has('film'), FRAMES = Q.has('frames');
+const SW = 1080, SH = 1920, cv = document.getElementById('c'), ctx = cv.getContext('2d');
+
+// les dessins, chacun retouché d'un ou deux pixels pour que leurs destins soient bien différents
+const PANELS = [
+  { name: 'HEART', art: 'heart', flips: [[3, 4], [2, 4], [4, 5]], col: [255, 84, 160] },
+  { name: 'SMILEY', art: 'smiley', flips: [[4, 9]], col: [255, 214, 80] },
+  { name: 'ROCKET', art: 'rocket', flips: JSON.parse(Q.get('rocket') ?? '[[0,0],[3,10],[1,2]]'), col: [95, 240, 224] },
+  { name: 'PIXEL', art: 'dog', flips: JSON.parse(Q.get('dog') ?? '[[10,0]]'), col: [255, 150, 70] },
+];
+const GMAX = 330;
+for (const p of PANELS) {
+  p.gens = [seed(p.art, p.flips)];
+  p.pop = [p.gens[0].reduce((a, b) => a + b, 0)];
+  for (let g = 1; g <= GMAX; g++) {
+    const { n, alive } = stepBox(p.gens[g - 1]);
+    p.gens.push(n); p.pop.push(alive);
+    if (p.dead == null && !alive) p.dead = g;
+    if (p.dead == null && p.still == null && g > 2 && p.gens[g - 2].every((v, i) => v === n[i])) p.still = g;
+  }
+}
+// l'ordre d'élimination
+const order = PANELS.filter((p) => p.dead != null).sort((a, b) => a.dead - b.dead);
+order.forEach((p, i) => (p.rank = PANELS.length - i));
+const winner = PANELS.find((p) => p.dead == null);
+if (winner) winner.rank = 1;
+
+// ---------- le temps ----------
+const T_GO = 3;                                    // 0–3 s : on choisit ; « 3, 2, 1, GO »
+const genAt = (t) => (t < T_GO ? 0 : Math.min(GMAX, 6 * (t - T_GO) + 0.125 * (t - T_GO) ** 2));
+const timeOfGen = (g) => T_GO + (-6 + Math.sqrt(36 + 0.5 * g)) / 0.25;
+const lastDeath = order.length ? order[order.length - 1].dead : 100;
+const T_WIN = timeOfGen(lastDeath + 5); // le dernier debout gagne
+const END = T_WIN + 4.5;
+const plan = { start: 0, go: T_GO, win: T_WIN };
+order.forEach((p, i) => (plan['dead' + (i + 1)] = +timeOfGen(p.dead).toFixed(3)));
+window.__plan = plan;
+
+// ---------- le dessin ----------
+const CELL = 14.6, VW = 30, VH = 34, OX = (GW - VW) / 2, OY = (GH - VH) / 2;
+const PW = VW * CELL, PH = VH * CELL;
+const SLOTS = [[80, 330], [562, 330], [80, 876], [562, 876]];
+const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function panel(p, i, t) {
+  const [x0, y0] = SLOTS[i], g = Math.floor(genAt(t));
+  const deadAt = p.dead != null ? timeOfGen(p.dead) : Infinity, since = t - deadAt;
+  const shake = since >= 0 && since < 0.35 ? Math.sin(since * 90) * 10 * (1 - since / 0.35) : 0;
+  ctx.save(); ctx.translate(shake, 0);
+  // fond et grille
+  ctx.fillStyle = '#160b24'; rr(x0, y0, PW, PH, 18); ctx.fill();
+  ctx.save(); rr(x0, y0, PW, PH, 18); ctx.clip();
+  ctx.strokeStyle = 'rgba(150,110,220,0.07)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let k = 0; k <= VW; k++) { ctx.moveTo(x0 + k * CELL, y0); ctx.lineTo(x0 + k * CELL, y0 + PH); }
+  for (let k = 0; k <= VH; k++) { ctx.moveTo(x0, y0 + k * CELL); ctx.lineTo(x0 + PW, y0 + k * CELL); }
+  ctx.stroke();
+  // les cellules : traînée des mortes récentes, puis les vivantes (nouveau-nées plus claires)
+  const cur = p.gens[g], prev = p.gens[Math.max(0, g - 1)], prev2 = p.gens[Math.max(0, g - 2)];
+  for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) {
+    const k = (y + OY) * GW + x + OX, px = x0 + x * CELL, py = y0 + y * CELL;
+    if (cur[k]) {
+      const born = !prev[k] && g > 0;
+      ctx.fillStyle = born ? css([255, 240, 220]) : css(p.col);
+      ctx.shadowColor = css(p.col, 0.9); ctx.shadowBlur = 8;
+      rr(px + 1, py + 1, CELL - 2, CELL - 2, 3); ctx.fill();
+      ctx.shadowBlur = 0;
+    } else if (prev[k] || prev2[k]) {
+      ctx.fillStyle = css(p.col, prev[k] ? 0.22 : 0.1); rr(px + 1, py + 1, CELL - 2, CELL - 2, 3); ctx.fill();
+    }
+  }
+  // bandeau de l'en-tête, pour que le texte reste lisible
+  const hg = ctx.createLinearGradient(0, y0, 0, y0 + 70); hg.addColorStop(0, 'rgba(22,11,36,0.95)'); hg.addColorStop(1, 'rgba(22,11,36,0)');
+  ctx.fillStyle = hg; ctx.fillRect(x0, y0, PW, 70);
+  // mort : voile rouge et tampon
+  if (since >= 0) {
+    const a = ease(since / 0.4);
+    ctx.fillStyle = `rgba(40,6,16,${0.72 * a})`; ctx.fillRect(x0, y0, PW, PH);
+    if (since < 0.25) { ctx.fillStyle = `rgba(255,74,90,${0.5 * (1 - since / 0.25)})`; ctx.fillRect(x0, y0, PW, PH); }
+    const s = 1 + 0.6 * (1 - ease(since / 0.25));
+    ctx.save(); ctx.translate(x0 + PW / 2, y0 + PH / 2); ctx.scale(s, s); ctx.rotate(-0.12);
+    ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#ff4a5a'; ctx.lineWidth = 6; rr(-150, -70, 300, 140, 14); ctx.stroke();
+    ctx.fillStyle = '#ff4a5a'; ctx.font = '110px VT'; ctx.fillText('DEAD', 0, -12);
+    ctx.font = '44px VT'; ctx.fillText(`GEN ${p.dead}`, 0, 46);
+    ctx.restore();
+  }
+  ctx.restore();
+  // cadre
+  const win = p === winner && t >= T_WIN, wu = win ? ease((t - T_WIN) / 0.5) : 0;
+  ctx.lineWidth = win ? 8 : 4;
+  ctx.strokeStyle = win ? `rgba(255,214,80,${0.6 + 0.4 * Math.abs(Math.sin((t - T_WIN) * 5))})` : css(p.col, since >= 0 ? 0.25 : 0.55);
+  if (win) { ctx.shadowColor = 'rgba(255,214,80,0.9)'; ctx.shadowBlur = 30 * wu; }
+  rr(x0, y0, PW, PH, 18); ctx.stroke(); ctx.shadowBlur = 0;
+  // en-tête : numéro, nom, génération
+  ctx.font = '44px VT'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = css(p.col, since >= 0 ? 0.4 : 1); ctx.textAlign = 'left';
+  ctx.fillText(`${i + 1} · ${p.name}`, x0 + 18, y0 + 44);
+  ctx.fillStyle = `rgba(242,233,220,${since >= 0 ? 0.35 : 0.75})`; ctx.textAlign = 'right';
+  ctx.fillText(t < T_GO ? `ALIVE ${p.pop[0]}` : `ALIVE ${p.pop[g]}`, x0 + PW - 18, y0 + 44);
+  // avant le départ : le gros numéro à choisir
+  if (t < T_GO) {
+    const a = 1 - ease((t - (T_GO - 0.3)) / 0.3);
+    ctx.fillStyle = `rgba(242,233,220,${0.9 * a})`; ctx.font = '120px VT'; ctx.textAlign = 'center';
+    ctx.fillText(String(i + 1), x0 + PW / 2, y0 + PH - 36);
+  }
+  // le gagnant
+  if (win) {
+    ctx.save(); ctx.translate(x0 + PW / 2, y0 + PH - 70); const s = 0.6 + 0.4 * ease((t - T_WIN) / 0.35); ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(255,214,80,0.95)'; rr(-170, -46, 340, 80, 14); ctx.fill();
+    ctx.fillStyle = '#1a0e26'; ctx.font = '72px VT'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('SURVIVOR', 0, -4); ctx.restore();
+  }
+  ctx.restore();
+}
+// confettis du gagnant (calculés, pas tirés au sort à chaque image)
+const CONF = Array.from({ length: 90 }, (_, k) => ({ x: (k * 137.5) % 1, v: 0.5 + ((k * 61) % 50) / 50, c: [[255, 214, 80], [255, 84, 160], [95, 240, 224], [255, 150, 70]][k % 4], w: (k * 29) % 7 }));
+function draw(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const bg = ctx.createLinearGradient(0, 0, 0, SH);
+  bg.addColorStop(0, '#120a20'); bg.addColorStop(1, '#1d0d2a');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, SW, SH);
+  PANELS.forEach((p, i) => panel(p, i, t));
+  // compte à rebours entre les quatre cases
+  if (t > 1.2 && t < T_GO + 0.5) {
+    const k = t < 1.8 ? '3' : t < 2.4 ? '2' : t < T_GO ? '1' : 'GO!', t0 = t < 1.8 ? 1.2 : t < 2.4 ? 1.8 : t < T_GO ? 2.4 : T_GO, u = (t - t0) / 0.6;
+    ctx.save(); ctx.translate(SW / 2, 851); const s = 1.4 - 0.4 * ease(u * 2); ctx.scale(s, s);
+    ctx.globalAlpha = k === 'GO!' ? 1 - ease((t - T_GO) / 0.5) : 1;
+    ctx.fillStyle = '#1a0e26'; ctx.beginPath(); ctx.arc(0, 0, 84, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#ffd650'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.fillStyle = '#ffd650'; ctx.font = `${k === 'GO!' ? 78 : 120}px VT`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(k, 0, 6); ctx.restore();
+  }
+  // compteur commun
+  if (t >= T_GO) {
+    ctx.font = '48px VT'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(242,233,220,0.8)'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(`GENERATION ${Math.floor(genAt(t))}`, SW / 2, 866);
+  }
+  if (winner && t >= T_WIN) {
+    const u = t - T_WIN;
+    for (const c of CONF) {
+      const y = -40 + ((u * 520 * c.v + c.w * 70) % (SH + 80)), x = c.x * SW + Math.sin(u * 3 + c.w) * 30;
+      ctx.fillStyle = css(c.c); ctx.save(); ctx.translate(x, y); ctx.rotate(u * 4 + c.w); ctx.fillRect(-7, -4, 14, 8); ctx.restore();
+    }
+  }
+}
+
+// ---------- le son (temps réel, joué d'après le calcul) ----------
+function startAudio() {
+  const AC = new AudioContext(), master = AC.createGain(); master.gain.value = 0.9;
+  master.connect(AC.createDynamicsCompressor()).connect(AC.destination);
+  const t0 = AC.currentTime + 0.05, at = (s) => t0 + s, hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const nb = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  function tone(type, m, t, dur, vol, { pan = 0, cut = 3000, glide } = {}) {
+    const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), p = AC.createStereoPanner();
+    o.type = type; o.frequency.setValueAtTime(hz(m), t); if (glide) o.frequency.exponentialRampToValueAtTime(hz(glide), t + dur);
+    f.type = 'lowpass'; f.frequency.value = cut; p.pan.value = pan;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(p).connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(t, dur, vol, type, fq) {
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+    s.buffer = nb; f.type = type; f.frequency.value = fq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur + 0.05);
+  }
+  function kick(t, v = 0.45) {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 0.3);
+  }
+  // compte à rebours
+  [1.2, 1.8, 2.4].forEach((s) => tone('square', 72, at(s), 0.15, 0.08, { cut: 2000 }));
+  tone('square', 84, at(T_GO), 0.4, 0.1, { cut: 2500 });
+  // le rythme (110 BPM) et la basse, de GO jusqu'à la victoire
+  const B = 60 / 110, BASS = [45, 45, 41, 43];
+  for (let k = 0; T_GO + k * B < T_WIN; k++) {
+    const tb = at(T_GO + k * B);
+    kick(tb); noise(tb + B / 2, 0.05, 0.05, 'highpass', 8000);
+    if (k % 2 === 0) tone('triangle', BASS[Math.floor(k / 4) % 4], tb, B * 1.8, 0.16, { cut: 500 });
+  }
+  // chaque case a sa gamme ; une note quand des cellules naissent (pas plus de ~5 par seconde et par case)
+  const SC = [[69, 72, 76, 79, 81], [74, 77, 81, 84, 86], [64, 67, 71, 74, 76], [57, 60, 64, 67, 69]], PAN = [-0.6, 0.6, -0.4, 0.4];
+  PANELS.forEach((p, i) => {
+    let last = -1;
+    for (let g = 1; g <= GMAX; g++) {
+      const t = timeOfGen(g);
+      if ((p.dead != null && g >= p.dead) || t > T_WIN) break;
+      if (t - last < 0.2) continue;
+      let born = 0; for (let k = 0; k < GW * GH; k++) if (p.gens[g][k] && !p.gens[g - 1][k]) born++;
+      if (!born) continue;
+      last = t;
+      tone('triangle', SC[i][born % 5] + (born > 12 ? 12 : 0), at(t), 0.35, 0.06, { pan: PAN[i], cut: 2600 });
+    }
+    // la mort : une chute de note et un coup sourd
+    if (p.dead != null) { const t = at(timeOfGen(p.dead)); tone('sawtooth', 62, t, 0.7, 0.14, { glide: 38, cut: 1400, pan: PAN[i] }); kick(t, 0.7); noise(t, 0.4, 0.15, 'lowpass', 900); }
+  });
+  // la victoire : un accord qui monte
+  if (winner) [69, 73, 76, 81, 85].forEach((m, k) => tone('square', m, at(T_WIN + k * 0.09), 1.2, 0.05, { cut: 3000 }));
+  if (winner) { kick(at(T_WIN), 0.8); noise(at(T_WIN), 0.8, 0.12, 'highpass', 3000); }
+}
+
+// ---------- la boucle ----------
+document.fonts.load('44px VT').then(() => {
+  if (FRAMES) { window.__render = (t) => draw(t); return; }
+  const go = () => {
+    const T0 = performance.now();
+    window.__mark?.('start');
+    startAudio();
+    const quiet = Q.has('audioonly');
+    const loop = () => { if (!quiet) draw((performance.now() - T0) / 1000); requestAnimationFrame(loop); };
+    loop();
+  };
+  if (FILM) go(); else (draw(0), addEventListener('click', go, { once: true }));
+});
+</script>
+</body>
+</html>

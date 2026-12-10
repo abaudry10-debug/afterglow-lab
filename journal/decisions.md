@@ -7,7 +7,10 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 - **Rythme** (par compte, toutes séries confondues : V Vesper, A « I asked AI… », N Nested) :
   - TikTok et YouTube Shorts : 2 posts/jour au plus — 19h le clip du calendrier, ~12h30 (ou le soir, ≥ 4 h d'écart) un clip en plus.
   - Instagram : jusqu'à 2 Reels/jour tant que le compte est petit (quelques heures d'écart). Pas de pénalité connue ; le seul risque est que deux Reels se partagent le petit public de test (les abonnés). À resserrer si un Reel semble prendre des vues à l'autre.
-  - Ce sont des pratiques courantes, pas des règles officielles : à revoir après 2–3 semaines de chiffres.
+  - TikTok seulement : un 3e post les jours où la réserve de clips est d'avance (c'est là que le volume rapporte le plus).
+  - Données (10/12) : Buffer, 11,4 M posts TikTok : par rapport à 1/semaine, +17 % de vues par post à 2–5/sem., +29 % à 6–10, +34 % à 11+ ; le gain est surtout sur les meilleurs posts, la médiane (~500) ne bouge pas. Buffer, 2,1 M posts Instagram : 10+/sem. = +24 % de portée par post vs 1–2. YouTube : ni limite ni pénalité annoncée ; ce qui est puni, ce sont les reposts et les vidéos trop semblables. Corrélations, pas expériences.
+  - À 2/jour on est déjà dans la tranche haute (14/sem.) : au-delà, le gain est faible et le vrai risque est de vider la réserve ou de baisser la qualité.
+- **Juger un clip** : sur la part de spectateurs restés et le % regardé (YouTube Studio, TikTok « visionnage complet »), pas sur les vues. Une suite ne se fait que pour un clip nettement au-dessus des autres (×3–5 les vues habituelles ou des « restés » bien meilleurs) ; 2 vidéos ne suffisent pas pour conclure.
 - **Son** : le son du jeu, pas de musique tendance par-dessus.
 - **Ouverture** : 2 s du moment le plus fort, accroche affichée d'un coup (`"instant": true`), puis le prompt (clips A).
 - **Carte de fin** : gardée sur les clips V (elle pousse vers la démo gratuite). Sur les clips A : test sans carte, avec une fin qui boucle.
@@ -23,6 +26,9 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 | Clips A sans carte de fin (boucle) | % regardé > 100 % ; alterner ~5 clips avec / ~5 sans, comparer les moyennes | 9/12 (trou noir v4) | — |
 
 ## Historique
+
+- **10/12** — Rythme : 2/jour sur les 3 réseaux, 3e TikTok possible (voir données ci-dessus). Le trou noir (716 vues contre 495) ne prouve pas que le format est le meilleur : sa partie 2 est faite mais gardée en réserve.
+- **10/12** — Jeu de la vie plein écran (zoom) jugé ennuyeux par l'auteur : sans contexte on ne comprend pas, avec on s'ennuie → refait en « Which drawing survives? ».
 
 - **9/12** — Le clip pixel perd 50 % des spectateurs au début (≈ 4 s regardées en moyenne) → ouverture directe sur l'action pour les 7 clips A.
 - **9/12** — Trou noir : v3 (13,5 s, prompt accéléré) refusée, prompt illisible. v4 = v2 sans carte de fin, choisie pour le soir.

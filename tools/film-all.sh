@@ -33,3 +33,8 @@ node tools/film.mjs snow-globe --out film/l5-jeu --seconds 18
 node tools/film.mjs prompt --out film/l6-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Make fireworks that can write words in the sky.')"
 node tools/film.mjs fireworks --out film/l6-jeu --seconds 18
 node tools/film.mjs life-zoom --out film/l7-zoom --seconds 30 --size 1080x1920 --frames
+node tools/film.mjs life-survive --out film/l8-survive --seconds 21 --size 1080x1920 --frames
+node tools/film.mjs maze-race --out film/l9-maze --seconds 22.5 --size 1080x1920 --frames
+node tools/film.mjs brain-race --out film/l10-brains --seconds 26 --size 1080x1920 --frames
+node tools/film.mjs prompt --out film/x1b-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Part 2: add a second black hole. Make them orbit… and merge.')"
+node tools/film.mjs gravity-pong --out film/x1b-jeu --seconds 18 --query part=2
