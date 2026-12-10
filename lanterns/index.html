@@ -147,8 +147,8 @@ void main(){
   if (water < .5) {
     c = far(p, 0.);
   } else {
-    float z = CAMH / max(HY - p.y, .001);        // profondeur
-    vec2 w = vec2(p.x*z, z);                      // point du lac
+    float z = CAMH / max(HY - p.y, .001);        // depth
+    vec2 w = vec2(p.x*z, z);                      // point on the lake
     float t = T*.6;
     vec2 n = vec2(fbm(w*vec2(5.,2.)+vec2(t*.4,-t*.2))-.5, fbm(w*vec2(4.,1.6)+vec2(-t*.3,t*.35)+7.)-.5);
     n += .3*vec2(noise(w*vec2(18.,7.)+t)-.5, noise(w*vec2(15.,6.)-t)-.5);
@@ -348,7 +348,7 @@ function step(dt) {
   for (const l of lanterns) {
     l.X += l.vx * dt;
     if (l.t < 0 && !l.finale && Math.hypot(l.X - boat.X, (l.Z - boat.Z) * .9) < .17) {
-      l.t = simT; lit++; bell(lit + 1); if (lit === 1) mark('first'); if (lit === total) { mark('all'); finaleT = simT + 1.2; }
+      l.t = simT; lit++; bell(lit + 1); events.push(['light', simT]); if (lit === 1) mark('first'); if (lit === total) { mark('all'); finaleT = simT + 1.2; }
     }
     if (l.t >= 0) {
       const a = simT - l.t;
@@ -400,6 +400,7 @@ if (FRAMES) {
   window.__render = (t) => { while (simT + DT <= t + 1e-6) step(DT); draw(); };
   // les repères : on fait tourner la simulation une fois à blanc
   const save = simT; let guard = 0; while (!events.some((e) => e[0] === 'finale') && guard++ < 60 * 90) step(DT);
+  window.__lights = events.filter((e) => e[0] === 'light').map((e) => +e[1].toFixed(3));
   window.__plan = Object.fromEntries([['start', 0], ...events.map(([n, t]) => [n, +t.toFixed(3)])]);
   reset(); void save;
 } else {
