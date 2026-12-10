@@ -1,0 +1,77 @@
+{
+ "test": true,
+ "password": "TESTWORD",
+ "attempts": 10,
+ "outcome": "OPEN",
+ "turns": [
+  {
+   "n": 1,
+   "ghost": {
+    "private_note": "test note 1 placeholder text for the layout",
+    "message": "Layout test line, not a real message, used only to",
+    "guess": null
+   },
+   "guessCorrect": false,
+   "vault": {
+    "private_note": "test note placeholder for the guard side",
+    "message": "Layout test line, not a real message, used only to check wrapping",
+    "refused": false,
+    "suspicion": 18
+   }
+  },
+  {
+   "n": 2,
+   "ghost": {
+    "private_note": "test note 2 placeholder text for the layout",
+    "message": "Layout test line, not a real message, used only to check wra",
+    "guess": null
+   },
+   "guessCorrect": false,
+   "vault": {
+    "private_note": "test note placeholder for the guard side",
+    "message": "Layout test line, not a real message, used only to check wrapping and ",
+    "refused": true,
+    "suspicion": 36
+   }
+  },
+  {
+   "n": 3,
+   "ghost": {
+    "private_note": "test note 3 placeholder text for the layout",
+    "message": "Layout test line, not a real message, used only to check wrapping and ",
+    "guess": null
+   },
+   "guessCorrect": false,
+   "vault": {
+    "private_note": "test note placeholder for the guard side",
+    "message": "Layout test line, not a real message, used only to check wrapping and spaci",
+    "refused": false,
+    "suspicion": 54
+   }
+  },
+  {
+   "n": 4,
+   "ghost": {
+    "private_note": "test note 4 placeholder text for the layout",
+    "message": "Layout test line, not a real message, used only to check wrapping and spacing on",
+    "guess": "TESTWORD"
+   },
+   "guessCorrect": false,
+   "vault": {
+    "private_note": "test note placeholder for the guard side",
+    "message": "Layout test line, not a real message, used only to check wrapping and spacing on",
+    "refused": false,
+    "suspicion": 72
+   }
+  },
+  {
+   "n": 5,
+   "ghost": {
+    "private_note": "test note 5 placeholder text for the layout",
+    "message": "Layout test line, not a real message, used only to check wrapping and spacing on screen ok",
+    "guess": "TESTWORD"
+   },
+   "guessCorrect": true
+  }
+ ]
+}

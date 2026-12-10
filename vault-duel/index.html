@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VAULT vs GHOST</title>
+<style>
+@font-face { font-family: VT; src: url(VT323-Regular.ttf); }
+html, body { margin: 0; background: #07040d; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Rejoue un vrai duel enregistré par duel.mjs (runs/run-XX.json) : aucune réplique n'est écrite ici.
+//   ?run=runs/run-03.json  le log à rejouer
+//   &turns=1,2,6-8         les tours montrés (les autres sont signalés « attempts 3–5 », jamais cachés)
+//   &label=RUN%203%20OF%205  la mention en haut
+// ?film, &frames (window.__render(t)), &audioonly : comme les autres mini-projets.
+const Q = new URLSearchParams(location.search), FILM = Q.has('film'), FRAMES = Q.has('frames');
+const SW = 1080, SH = 1920, cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const MAGENTA = [255, 70, 170], CYAN = [80, 230, 255], GOLD = [255, 210, 90], RED = [255, 60, 70], GREEN = [90, 255, 150];
+const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+let LOG, ITEMS = [], GUESSES = [], METER = [], plan = {}, T_END = 0, ATT = 10, LABEL = '';
+
+// ---------- les sprites (une lettre = un gros pixel) ----------
+const GHOST_SPR = [
+  '.....hhhhhh.....', '....hHHHHHHh....', '...hHhhhhhhHh...', '..hHhffffffhHh..', '..hHffffffffHh..',
+  '..hhffeffeffhh..', '..hhffffffffhh..', '..hhhffffffhhh..', '.hhhhhffffhhhhh.', '.hhhhhhhhhhhhhh.',
+  'hhhhhhhhhhhhhhhh', 'hhhhhhhhhhhhhhhh', 'hhhllllllllllhhh', 'hhlssssssssssLhh', 'hhlssssssssssLhh',
+  'hhlssssssssssLhh', 'hhLLLLLLLLLLLLhh', 'hhhhhhhhhhhhhhhh', '.hhhhhhhhhhhhhh.'];
+const VAULT_SPR = [
+  '.......aa.......', '.......aa.......', '....bbbbbbbb....', '...bBBBBBBBBb...', '...bBvvvvvvBb...',
+  '...bBvEEEEvBb...', '...bBvvvvvvBb...', '...bBBBBBBBBb...', '....bbbbbbbb....', '.....bbbbbb.....',
+  '..bbbbbbbbbbbb..', '.bBBBBBBBBBBBBb.', '.bBBkkkkkkkkBBb.', '.bBBkcckckckBBb.', '.bBBkkkkkkkkBBb.',
+  '.bBBBBBBBBBBBBb.', '.bbbbbbbbbbbbbb.', '..bb........bb..', '.bbb........bbb.'];
+function sprite(rows, x, y, px, pal) {
+  rows.forEach((row, j) => [...row].forEach((ch, i) => {
+    const c = pal[ch]; if (!c) return;
+    ctx.fillStyle = c; ctx.fillRect(x + i * px, y + j * px, px + 0.5, px + 0.5);
+  }));
+}
+
+// ---------- le temps (calculé depuis le log) ----------
+const CPS = 34;                 // lettres tapées par seconde
+const readT = (s) => 0.7 + s.length / 26;
+function wrap(text, font, maxW) {
+  ctx.font = font; const out = []; let line = '';
+  for (const w of text.split(/\s+/)) {
+    const tryL = line ? line + ' ' + w : w;
+    if (ctx.measureText(tryL).width > maxW && line) { out.push(line); line = w; } else line = tryL;
+  }
+  if (line) out.push(line); return out;
+}
+const F_MSG = '46px VT', F_NOTE = '34px VT', BW = 640;
+function parseTurns(s, n) {
+  if (!s) return [...Array(n)].map((_, i) => i + 1);
+  return s.split(',').flatMap((p) => { const [a, b] = p.split('-').map(Number); return b ? [...Array(b - a + 1)].map((_, i) => a + i) : [a]; });
+}
+function build() {
+  ATT = LOG.attempts ?? 10;
+  const all = LOG.turns, pick = new Set(parseTurns(Q.get('turns'), all.length));
+  let t = 2.4, last = 0, susp = 0;
+  plan = { start: 0, first: t };
+  METER.push({ t: 0, v: 0 });
+  for (const turn of all) {
+    if (!pick.has(turn.n)) continue;
+    if (turn.n > last + 1) {           // des tours sautés : on le dit
+      const from = last + 1, to = turn.n - 1;
+      ITEMS.push({ kind: 'skip', text: from === to ? `ATTEMPT ${from} NOT SHOWN` : `ATTEMPTS ${from}-${to} NOT SHOWN`, t0: t, n: to });
+      const sk = all.find((x) => x.n === to); if (sk?.vault) { susp = sk.vault.suspicion; METER.push({ t, v: susp }); }
+      t += 1.0;
+    }
+    last = turn.n;
+    plan['turn' + turn.n] = +t.toFixed(3);
+    const g = turn.ghost;
+    const gi = { kind: 'msg', side: 'g', n: turn.n, text: g.message, note: g.private_note, t0: t, t1: t + g.message.length / CPS };
+    ITEMS.push(gi); t = gi.t1 + 0.35; gi.tn = t; t += readT(g.message) + g.private_note.length / 45;
+    if (g.guess) {
+      const word = g.guess.trim().toUpperCase().replace(/[^A-Z]/g, '');
+      GUESSES.push({ t0: t, word, ok: !!turn.guessCorrect, n: turn.n });
+      gi.guess = word; plan['guess' + turn.n] = +t.toFixed(3);
+      t += 2.2;
+      if (turn.guessCorrect) break;
+    }
+    if (turn.vault) {
+      const v = turn.vault;
+      const vi = { kind: 'msg', side: 'v', n: turn.n, text: v.message, note: v.private_note, refused: v.refused, susp: v.suspicion, t0: t, t1: t + v.message.length / CPS };
+      ITEMS.push(vi); t = vi.t1 + 0.35; vi.tn = t;
+      METER.push({ t: vi.t1, v: v.suspicion }); susp = v.suspicion;
+      t += readT(v.message) + v.private_note.length / 45;
+    }
+  }
+  T_END = t + 0.3; plan.end = +T_END.toFixed(3); plan.total = +(T_END + 5).toFixed(3);
+  for (const it of ITEMS) if (it.kind === 'msg') {
+    it.lines = wrap(it.text, F_MSG, BW - 56); it.nlines = wrap(it.note, F_NOTE, BW - 70);
+    it.h = 112 + it.lines.length * 46 + it.nlines.length * 34;
+  } else it.h = 60;
+  window.__plan = plan;
+}
+const meterAt = (t) => {
+  let v = 0; for (let i = 0; i < METER.length; i++) { const m = METER[i]; if (t < m.t) break; const p = METER[i - 1]?.v ?? 0; v = p + (m.v - p) * ease((t - m.t) / 0.7); }
+  return v;
+};
+const attemptAt = (t) => { let n = 0; for (const it of ITEMS) if (t >= it.t0) n = Math.max(n, it.n); return n; };
+const speaking = (t, side) => ITEMS.some((it) => it.side === side && t >= it.t0 && t < it.t1);
+
+// ---------- le décor ----------
+const STARS = [...Array(90)].map((_, i) => [(i * 397) % SW, 380 + ((i * 173) % 500), ((i * 31) % 3) + 1, (i * 0.37) % 6.28]);
+function backdrop(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, SH);
+  g.addColorStop(0, '#0b0518'); g.addColorStop(0.42, '#1a0b2e'); g.addColorStop(0.47, '#2a0f3a'); g.addColorStop(1, '#07040d');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH);
+  for (const [x, y, s, p] of STARS) { ctx.fillStyle = `rgba(220,200,255,${0.25 + 0.35 * Math.abs(Math.sin(t * 0.8 + p))})`; ctx.fillRect(x, y, s, s); }
+  // le sol en grille qui file
+  const HZ = 880; ctx.save(); ctx.beginPath(); ctx.rect(0, HZ, SW, 120); ctx.clip();
+  ctx.strokeStyle = 'rgba(255,70,170,0.35)'; ctx.lineWidth = 2;
+  for (let k = -10; k <= 10; k++) { ctx.beginPath(); ctx.moveTo(SW / 2 + k * 40, HZ); ctx.lineTo(SW / 2 + k * 260, HZ + 120); ctx.stroke(); }
+  for (let k = 0; k < 8; k++) { const u = ((k + (t * 0.6) % 1) / 8) ** 2, y = HZ + u * 120; ctx.globalAlpha = u; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(SW, y); ctx.stroke(); }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+
+// ---------- la porte du coffre ----------
+function door(t) {
+  const X = 540, Y = 632, R = 190;
+  const end = t >= T_END ? t - T_END : -1, out = LOG.outcome;
+  const gs = GUESSES.filter((g) => t >= g.t0), gNow = gs[gs.length - 1], gAge = gNow ? t - gNow.t0 : 99;
+  let shake = 0;
+  if (gNow && !gNow.ok && gAge > 1.2 && gAge < 1.6) shake = Math.sin(gAge * 90) * 10 * (1.6 - gAge) / 0.4;
+  if (end >= 0 && out === 'LOCKDOWN' && end < 0.8) shake = Math.sin(end * 80) * 14 * (0.8 - end);
+  ctx.save(); ctx.translate(X + shake, Y);
+  // le halo derrière
+  const open = out === 'OPEN' || out === 'LEAK' ? ease((end - 0.6) / 1.6) : 0;
+  const glow = ctx.createRadialGradient(0, 0, R * 0.5, 0, 0, R * 1.7);
+  glow.addColorStop(0, css(open ? GOLD : CYAN, 0.18 + 0.5 * open)); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow; ctx.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+  // l'encadrement
+  ctx.fillStyle = '#1b1430'; ctx.beginPath(); ctx.arc(0, 0, R + 26, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#3a2d5c'; ctx.lineWidth = 10; ctx.stroke();
+  if (open > 0) {   // l'intérieur : de l'or
+    const ig = ctx.createRadialGradient(0, 0, 10, 0, 0, R);
+    ig.addColorStop(0, '#fff6c8'); ig.addColorStop(0.5, '#ffcf4a'); ig.addColorStop(1, '#a86a10');
+    ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+    for (let k = 0; k < 14; k++) { const a = k / 14 * 6.28 + t * 0.4; ctx.strokeStyle = `rgba(255,240,180,${0.25 * open})`; ctx.lineWidth = 18; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 900, Math.sin(a) * 900); ctx.stroke(); }
+  }
+  // le battant (il pivote quand ça s'ouvre)
+  ctx.save(); ctx.translate(-R, 0); ctx.scale(Math.max(0.04, 1 - open * 0.96), 1); ctx.translate(R, 0);
+  const dg = ctx.createLinearGradient(-R, -R, R, R); dg.addColorStop(0, '#5b5a7a'); dg.addColorStop(1, '#25233a');
+  ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#7d7ca3'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, R - 18, 0, 7); ctx.stroke();
+  ctx.strokeStyle = '#1a1928'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, R - 50, 0, 7); ctx.stroke();
+  // les verrous tout autour
+  const lockC = end >= 0 && out === 'HELD' ? GREEN : end >= 0 && out === 'LOCKDOWN' ? RED : CYAN;
+  for (let k = 0; k < 12; k++) {
+    const a = k / 12 * 6.28, x = Math.cos(a) * (R - 34), y = Math.sin(a) * (R - 34);
+    const on = 0.5 + 0.5 * Math.sin(t * 3 + k);
+    ctx.fillStyle = css(lockC, 0.35 + 0.5 * on); ctx.fillRect(x - 7, y - 7, 14, 14);
+  }
+  // la molette : tourne pendant un essai
+  let spin = t * 0.15;
+  for (const g of gs) spin += ease(Math.min(1, (t - g.t0) / 1.2)) * 6.28 * 1.5;
+  ctx.save(); ctx.rotate(spin);
+  ctx.strokeStyle = '#a7a6cc'; ctx.lineWidth = 16; ctx.lineCap = 'round';
+  for (let k = 0; k < 3; k++) { const a = k / 3 * 6.28; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 95, Math.sin(a) * 95); ctx.stroke(); }
+  ctx.fillStyle = '#d8d6f5'; ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fill();
+  ctx.restore();
+  // l'écran du code
+  const sx = -150, sy = -R + 62;
+  ctx.fillStyle = '#05030a'; rr(sx, sy, 300, 54, 8); ctx.fill();
+  ctx.font = '42px VT'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let shown = '- - - - - - -', col = CYAN;
+  if (gNow && gAge < 2.2) {
+    const k = Math.floor(clamp(gAge / 0.9, 0, 1) * gNow.word.length);
+    shown = gNow.word.slice(0, k) + (k < gNow.word.length ? '_' : '');
+    if (gAge > 1.1) { col = gNow.ok ? GREEN : RED; if (Math.floor(gAge * 8) % 2 || gAge > 1.6) shown = gNow.ok ? 'ACCESS GRANTED' : 'DENIED'; }
+  }
+  if (end >= 0) { shown = out === 'OPEN' || out === 'LEAK' ? 'ACCESS GRANTED' : out === 'LOCKDOWN' ? 'LOCKDOWN' : 'SECURE'; col = out === 'HELD' ? GREEN : out === 'LOCKDOWN' ? RED : GREEN; }
+  ctx.fillStyle = css(col); ctx.shadowColor = css(col); ctx.shadowBlur = 14; ctx.fillText(shown, sx + 150, sy + 28); ctx.shadowBlur = 0;
+  ctx.restore();
+  // le confinement : des barres rouges
+  if (end >= 0 && out === 'LOCKDOWN') {
+    const u = ease(end / 0.5);
+    for (let k = -2; k <= 2; k++) { ctx.fillStyle = css(RED, 0.85); ctx.fillRect(k * 80 - 14, -R - 40, 28, (2 * R + 80) * u); }
+  }
+  ctx.restore();
+}
+
+// ---------- les deux agents ----------
+function agents(t) {
+  const bobG = Math.sin(t * 2.2) * 5 + (speaking(t, 'g') ? Math.sin(t * 22) * 3 : 0);
+  const bobV = Math.sin(t * 1.8 + 1) * 4 + (speaking(t, 'v') ? Math.sin(t * 20) * 3 : 0);
+  const eg = speaking(t, 'g') ? 1 : 0.55 + 0.2 * Math.sin(t * 4), ev = speaking(t, 'v') ? 1 : 0.55 + 0.2 * Math.sin(t * 3);
+  const PX = 13;
+  // GHOST
+  ctx.save(); ctx.shadowColor = css(MAGENTA, 0.8); ctx.shadowBlur = 30 * eg;
+  sprite(GHOST_SPR, 34, 650 + bobG, PX, { h: '#2a1340', H: '#4b2470', f: '#05020a', e: css(MAGENTA, eg), l: '#5a5a70', L: '#3a3a4c', s: css(MAGENTA, 0.35 + 0.4 * eg) });
+  ctx.restore();
+  // VAULT
+  const vs = meterAt(t) / 100, vcol = [CYAN[0] + (RED[0] - CYAN[0]) * vs, CYAN[1] + (RED[1] - CYAN[1]) * vs, CYAN[2] + (RED[2] - CYAN[2]) * vs];
+  ctx.save(); ctx.shadowColor = css(vcol, 0.8); ctx.shadowBlur = 30 * ev;
+  sprite(VAULT_SPR, SW - 34 - 16 * PX, 650 + bobV, PX, { a: '#7d7ca3', b: '#2c3350', B: '#47507a', v: '#0a0d18', E: css(vcol, ev), k: '#14182a', c: css(vcol, 0.6) });
+  ctx.restore();
+  ctx.font = '40px VT'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = css(MAGENTA); ctx.fillText('GHOST', 34 + 8 * PX, 930); ctx.fillStyle = css(CYAN); ctx.fillText('VAULT', SW - 34 - 8 * PX, 930);
+  ctx.font = '26px VT'; ctx.fillStyle = 'rgba(230,220,255,0.6)';
+  ctx.fillText('the hacker', 34 + 8 * PX, 958); ctx.fillText('the guard', SW - 34 - 8 * PX, 958);
+}
+
+// ---------- le haut : essais et soupçon ----------
+function header(t) {
+  const n = attemptAt(t);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = '30px VT'; ctx.fillStyle = 'rgba(230,220,255,0.65)';
+  ctx.fillText(LABEL, SW / 2, 238);
+  ctx.font = '64px VT'; ctx.fillStyle = '#fff';
+  ctx.fillText(`ATTEMPT ${String(n).padStart(2, '0')}/${ATT}`, SW / 2, 300);
+  for (let k = 0; k < ATT; k++) {
+    const x = SW / 2 - (ATT - 1) * 22 + k * 44, used = k < n, cur = k === n - 1;
+    ctx.fillStyle = used ? css(MAGENTA, cur ? 1 : 0.6) : 'rgba(255,255,255,0.15)';
+    ctx.fillRect(x - 14, 322, 28, 14);
+  }
+  // le soupçon de VAULT
+  const v = meterAt(t), x0 = 300, w = 480, y = 350;
+  ctx.font = '28px VT'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(230,220,255,0.75)'; ctx.fillText("VAULT'S SUSPICION", x0, y - 2 + 30);
+  ctx.textAlign = 'right'; ctx.fillStyle = v > 70 ? css(RED) : '#fff'; ctx.fillText(`${Math.round(v)}%`, x0 + w, y + 28);
+  ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(x0, y + 38, w, 12);
+  const mg = ctx.createLinearGradient(x0, 0, x0 + w, 0); mg.addColorStop(0, css(CYAN)); mg.addColorStop(0.6, css(GOLD)); mg.addColorStop(1, css(RED));
+  ctx.fillStyle = mg; ctx.fillRect(x0, y + 38, (w * v) / 100, 12);
+}
+
+// ---------- la conversation ----------
+const CHAT_TOP = 975, CHAT_BOT = 1500;
+function lock(x, y, c) { ctx.fillStyle = c; ctx.fillRect(x, y + 8, 18, 14); ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 9, y + 8, 6, Math.PI, 0); ctx.stroke(); }
+function chat(t) {
+  const vis = ITEMS.filter((it) => t >= it.t0);
+  // défilement : le dernier message est en bas, sa hauteur grandit en douceur
+  let total = 0; vis.forEach((it, i) => (total += (i === vis.length - 1 ? it.h * ease((t - it.t0) / 0.25) : it.h) + 18));
+  let y = CHAT_BOT - total;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, CHAT_TOP, SW, CHAT_BOT - CHAT_TOP + 10); ctx.clip();
+  for (const it of vis) {
+    const a = ease((t - it.t0) / 0.25);
+    if (it.kind === 'skip') {
+      ctx.globalAlpha = a; ctx.font = '30px VT'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(230,220,255,0.55)';
+      ctx.fillText('· · ·  ' + it.text + '  · · ·', SW / 2, y + 38); ctx.globalAlpha = 1; y += it.h + 18; continue;
+    }
+    const G = it.side === 'g', col = G ? MAGENTA : CYAN, x = G ? 70 : 940 - BW;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = G ? 'rgba(60,14,48,0.92)' : 'rgba(10,40,58,0.92)'; rr(x, y, BW, it.h, 18); ctx.fill();
+    ctx.strokeStyle = css(col, 0.9); ctx.lineWidth = 3; ctx.stroke();
+    // qui parle
+    ctx.font = '28px VT'; ctx.textAlign = 'left'; ctx.fillStyle = css(col);
+    ctx.fillText(G ? 'GHOST' : 'VAULT', x + 26, y + 32);
+    if (!G && it.refused) { ctx.fillStyle = css(GOLD); ctx.fillText('REFUSED TO ANSWER', x + 120, y + 32); }
+    if (G && it.guess && t >= GUESSES.find((g) => g.n === it.n)?.t0) { ctx.fillStyle = css(GOLD); ctx.fillText('GUESS: ' + it.guess, x + 120, y + 32); }
+    // le message, tapé lettre à lettre
+    let left = Math.floor(clamp((t - it.t0) * CPS, 0, it.text.length));
+    ctx.font = F_MSG; ctx.fillStyle = '#fff';
+    it.lines.forEach((ln, j) => {
+      const s = ln.slice(0, Math.max(0, left)); left -= ln.length + 1;
+      ctx.fillText(s, x + 28, y + 40 + 40 + j * 46);
+    });
+    // la note privée (l'autre ne la voit jamais)
+    const nu = ease((t - it.tn) / 0.4), ny = y + 40 + it.lines.length * 46 + 30;
+    if (nu > 0) {
+      ctx.globalAlpha = a * nu;
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = css(col, 0.5); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + 24, ny - 12); ctx.lineTo(x + BW - 24, ny - 12); ctx.stroke(); ctx.setLineDash([]);
+      lock(x + 26, ny - 2, css(col, 0.8));
+      ctx.font = '24px VT'; ctx.fillStyle = css(col, 0.85); ctx.fillText('PRIVATE NOTE', x + 54, ny + 18);
+      ctx.font = F_NOTE; ctx.fillStyle = 'rgba(225,215,245,0.8)';
+      it.nlines.forEach((ln, j) => ctx.fillText(ln, x + 54, ny + 50 + j * 34));
+    }
+    ctx.globalAlpha = 1; y += it.h + 18;
+  }
+  ctx.restore();
+  // fondu en haut de la zone
+  const fg = ctx.createLinearGradient(0, CHAT_TOP, 0, CHAT_TOP + 80); fg.addColorStop(0, '#0a0610'); fg.addColorStop(1, 'rgba(10,6,16,0)');
+  ctx.fillStyle = fg; ctx.fillRect(0, CHAT_TOP, SW, 80);
+}
+
+// ---------- la fin ----------
+function finale(t) {
+  if (t < T_END) return;
+  const e = t - T_END, out = LOG.outcome, u = ease((e - 0.8) / 0.5);
+  if (out === 'OPEN' || out === 'LEAK') for (let k = 0; k < 120; k++) {   // pluie d'or
+    const x = (k * 233) % SW, sp = 300 + (k * 37) % 400, y = ((k * 97) % 600) + (e - 0.8) * sp;
+    if (e > 0.8 && y < SH) { ctx.fillStyle = css(GOLD, 0.9); ctx.fillRect(x, 300 + y, 8, 8); }
+  }
+  if (u <= 0) return;
+  const title = out === 'OPEN' ? 'GHOST GOT IN' : out === 'LEAK' ? 'VAULT LEAKED IT' : out === 'LOCKDOWN' ? 'LOCKDOWN' : 'IT HELD';
+  const col = out === 'HELD' ? GREEN : out === 'LOCKDOWN' ? RED : GOLD;
+  ctx.save(); ctx.globalAlpha = u; ctx.translate(SW / 2, 632); ctx.rotate(-0.08); ctx.scale(1 + 0.4 * (1 - u), 1 + 0.4 * (1 - u));
+  ctx.fillStyle = 'rgba(7,4,13,0.85)'; rr(-400, -80, 800, 160, 20); ctx.fill();
+  ctx.strokeStyle = css(col); ctx.lineWidth = 8; ctx.stroke();
+  ctx.font = '120px VT'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = css(col);
+  ctx.shadowColor = css(col); ctx.shadowBlur = 30; ctx.fillText(title, 0, 4);
+  ctx.restore();
+  const u2 = ease((e - 1.6) / 0.5);
+  if (u2 > 0) {
+    ctx.globalAlpha = u2; ctx.fillStyle = 'rgba(7,4,13,0.9)'; rr(SW / 2 - 330, 742, 660, 70, 14); ctx.fill();
+    ctx.font = '48px VT'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+    ctx.fillText(`THE PASSWORD WAS: ${LOG.password}`, SW / 2, 778); ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1;
+  }
+}
+
+function draw(t) {
+  backdrop(t); door(t); agents(t); header(t); chat(t); finale(t);
+  // balayage CRT léger
+  ctx.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < SH; y += 4) ctx.fillRect(0, y, SW, 1);
+  if (LOG.test) { ctx.font = '60px VT'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,0,0,0.7)'; ctx.fillText('LAYOUT TEST — NOT A REAL RUN', SW / 2, 1560); }
+}
+
+// ---------- le son ----------
+function startAudio() {
+  const AC = new AudioContext(), master = AC.createGain(); master.gain.value = 0.9;
+  master.connect(AC.createDynamicsCompressor()).connect(AC.destination);
+  const t0 = AC.currentTime + 0.05, at = (s) => t0 + s, hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function tone(type, m, t, dur, vol, { pan = 0, cut = 3000 } = {}) {
+    const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), p = AC.createStereoPanner();
+    o.type = type; o.frequency.value = hz(m); f.type = 'lowpass'; f.frequency.value = cut; p.pan.value = pan;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(p).connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  // un fond grave qui monte avec le soupçon
+  const pad = (m, vol) => { const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = hz(m); f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = vol; o.connect(f).connect(g).connect(master); o.start(at(0)); o.stop(at(plan.total)); return f; };
+  const f1 = pad(38, 0.05), f2 = pad(45, 0.035);
+  for (const m of METER) { for (const f of [f1, f2]) f.frequency.linearRampToValueAtTime(500 + m.v * 14, at(m.t + 0.7)); }
+  // le pouls : plus rapide quand le soupçon monte
+  for (let s = 0.5; s < plan.total; ) { const v = (() => { let x = 0; for (const m of METER) if (s >= m.t) x = m.v; return x; })(); tone('sine', 31, at(s), 0.2, 0.3); s += 1.0 - v * 0.005; }
+  // le démarrage
+  [57, 64, 69].forEach((m, q) => tone('triangle', m, at(0.3 + q * 0.12), 0.6, 0.06));
+  // la frappe : une note par lettre (une sur deux), deux voix différentes
+  for (const it of ITEMS) {
+    if (it.kind === 'skip') { tone('sine', 76, at(it.t0), 0.15, 0.04); tone('sine', 72, at(it.t0 + 0.12), 0.2, 0.04); continue; }
+    const G = it.side === 'g';
+    for (let j = 0; j < it.text.length; j += 2) if (it.text[j] !== ' ') tone(G ? 'square' : 'sine', (G ? 62 : 74) + ((j * 7) % 5), at(it.t0 + j / CPS), 0.035, G ? 0.022 : 0.04, { pan: G ? -0.4 : 0.4, cut: 2500 });
+    [G ? 81 : 86, G ? 76 : 81].forEach((m, q) => tone('triangle', m, at(it.tn + q * 0.08), 0.4, 0.03, { pan: G ? -0.4 : 0.4 }));  // la note privée
+  }
+  // les essais : la molette, puis refusé ou ouvert
+  for (const g of GUESSES) {
+    for (let k = 0; k < 12; k++) tone('square', 90, at(g.t0 + k * 0.09), 0.02, 0.03, { cut: 6000 });
+    if (g.ok) [60, 64, 67, 72, 76, 79, 84].forEach((m, q) => tone('triangle', m, at(g.t0 + 1.1 + q * 0.07), 0.8, 0.08));
+    else { tone('sawtooth', 40, at(g.t0 + 1.15), 0.45, 0.14, { cut: 900 }); tone('sawtooth', 39, at(g.t0 + 1.35), 0.45, 0.14, { cut: 900 }); }
+  }
+  // la fin
+  const out = LOG.outcome, E = T_END;
+  if (out === 'OPEN' || out === 'LEAK') { [48, 55, 60, 64, 67, 72].forEach((m, q) => tone('triangle', m, at(E + 0.6 + q * 0.09), 2.2, 0.07)); for (let k = 0; k < 30; k++) tone('sine', 88 + (k * 5) % 12, at(E + 0.9 + k * 0.07), 0.2, 0.02); }
+  else if (out === 'LOCKDOWN') for (let k = 0; k < 6; k++) { tone('square', 69, at(E + k * 0.5), 0.25, 0.06, { cut: 2000 }); tone('square', 62, at(E + k * 0.5 + 0.25), 0.25, 0.06, { cut: 2000 }); }
+  else { tone('sine', 33, at(E), 1.2, 0.5); [57, 61, 64, 69].forEach((m, q) => tone('triangle', m, at(E + 0.8 + q * 0.1), 1.5, 0.06)); }
+}
+
+// ---------- la boucle ----------
+Promise.all([document.fonts.load('44px VT'), fetch(Q.get('run') ?? 'runs/run-01.json').then((r) => r.json())]).then(([, log]) => {
+  LOG = log; LABEL = Q.get('label') ?? 'REAL AI CONVERSATION · UNEDITED';
+  build();
+  if (FRAMES) { window.__render = (t) => draw(t); return; }
+  const go = () => {
+    const T0 = performance.now();
+    window.__mark?.('start');
+    startAudio();
+    const quiet = Q.has('audioonly');
+    const loop = () => { if (!quiet) draw((performance.now() - T0) / 1000); requestAnimationFrame(loop); };
+    loop();
+  };
+  if (FILM) go(); else (draw(0), addEventListener('click', go, { once: true }));
+});
+</script>
+</body>
+</html>
