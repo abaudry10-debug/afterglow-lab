@@ -19,6 +19,8 @@ const query = opt('--query', '');
 const [VW, VH] = opt('--size', '936x912').split('x').map(Number);
 const FRAMES = args.includes('--frames');
 const FPS = 30;
+// --init a.js,b.js : scripts ajoutés à la page avant les siens (ex. un joueur automatique)
+const INIT = opt('--init', '') ? opt('--init', '').split(',').map((f) => readFileSync(resolve(f), 'utf8')) : [];
 // Playwright : celui des outils de clips de Vesper (son Chromium est déjà installé)
 const { chromium } = createRequire(resolve(process.env.CLIPS_TOOLS ?? '/home/user/vesper/tools/clips/package.json'))('playwright');
 
@@ -115,6 +117,7 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, recordVideo: { dir: out, size: { width: VW, height: VH } } });
 await ctx.addInitScript(TAP);
+for (const content of INIT) await ctx.addInitScript({ content });
 const page = await ctx.newPage();
 const t0 = Date.now();
 const errors = [];
