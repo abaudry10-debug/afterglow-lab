@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mirror Drop</title>
+<style>
+html,body{margin:0;height:100%;background:#07060f;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body{display:flex;align-items:center;justify-content:center}
+canvas{display:block;background:#0c0a22;box-shadow:0 0 40px rgba(120,140,255,.15)}
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<script>
+(function(){
+"use strict";
+
+const W = 540, H = 960;
+const LANE = [150, 390];      // left and right lane x positions
+const ORB_Y = 790;            // height where the orb sits and objects are caught or hit
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+function fit(){
+  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+  cv.style.width = Math.floor(W * s) + 'px';
+  cv.style.height = Math.floor(H * s) + 'px';
+}
+window.addEventListener('resize', fit);
+fit();
+
+/* ---------- sound (generated in code) ---------- */
+let actx = null;
+function ensureAudio(){
+  if(!actx){
+    try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ actx = null; }
+  }
+  if(actx && actx.state === 'suspended') actx.resume();
+}
+function tone(f, d, type, vol, slideTo){
+  if(!actx) return;
+  const t = actx.currentTime;
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(f, t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + d);
+  g.gain.setValueAtTime(vol || 0.15, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + d + 0.02);
+}
+function sfxStart(){ tone(440, 0.12, 'triangle', 0.12, 660); }
+function sfxSwap(){ tone(520, 0.12, 'triangle', 0.12, 820); }
+function sfxCatch(n){ tone(660 + (n % 8) * 60, 0.18, 'sine', 0.14); }
+function sfxCrash(){ tone(200, 0.55, 'sawtooth', 0.16, 45); }
+
+/* ---------- state ---------- */
+let state = 'title';          // 'title' | 'play' | 'over'
+let time = 0;
+let best = 0;
+try{ best = parseInt(localStorage.getItem('mirrorDropBest'), 10) || 0; }catch(e){}
+
+let orb, objs, parts, texts, stars;
+let score, streak, elapsed, spawnT, overT, flash, shake, newBest;
+
+stars = [];
+for(let i = 0; i < 70; i++){
+  stars.push({ x: Math.random() * W, y: Math.random() * H, v: 20 + Math.random() * 60, r: 0.3 + Math.random() * 1.6 });
+}
+
+function reset(){
+  orb = { lane: 0, x: LANE[0], tx: LANE[0], pulse: 0 };
+  objs = []; parts = []; texts = [];
+  score = 0; streak = 0; elapsed = 0; spawnT = 0.5;
+  overT = 0; flash = 0; shake = 0; newBest = false;
+}
+reset();
+
+function startGame(){
+  reset();
+  state = 'play';
+  sfxStart();
+}
+
+function die(){
+  state = 'over';
+  overT = 0; flash = 1; shake = 0.4;
+  sfxCrash();
+  burst(orb.x, ORB_Y, '255,77,141', 30, 380);
+  if(score > best){ best = score; newBest = true; }
+  try{ localStorage.setItem('mirrorDropBest', String(best)); }catch(e){}
+}
+
+/* ---------- the one button: tap / click / Space ---------- */
+function press(){
+  ensureAudio();
+  if(state === 'title'){ startGame(); return; }
+  if(state === 'over'){
+    if(overT > 0.7) startGame();
+    return;
+  }
+  // playing: swap lanes
+  orb.lane = 1 - orb.lane;
+  orb.tx = LANE[orb.lane];
+  orb.pulse = 1;
+  sfxSwap();
+  burst(orb.tx, ORB_Y, '159,247,255', 8, 160);
+}
+
+window.addEventListener('keydown', function(e){
+  if(e.code === 'Space'){
+    e.preventDefault();
+    if(!e.repeat) press();
+  }
+});
+window.addEventListener('pointerdown', function(e){
+  e.preventDefault();
+  press();
+});
+
+/* ---------- helpers ---------- */
+function burst(x, y, color, n, spd){
+  for(let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2;
+    const v = spd * (0.4 + Math.random() * 0.8);
+    parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + Math.random() * 0.4, t: 0, color: color });
+  }
+}
+
+function spawn(){
+  const lane = Math.random() < 0.5 ? 0 : 1;
+  let kind = Math.random() < 0.6 ? 'light' : 'shadow';
+  objs.push({ x: LANE[lane], y: -30, kind: kind, lane: lane, done: false, ph: Math.random() * 6 });
+  // sometimes a counterpart in the other lane: if one is a shadow, the other is a light
+  if(score >= 3 && Math.random() < 0.2){
+    const other = 1 - lane;
+    const k2 = kind === 'shadow' ? 'light' : 'shadow';
+    objs.push({ x: LANE[other], y: -30, kind: k2, lane: other, done: false, ph: Math.random() * 6 });
+  }
+}
+
+/* ---------- update ---------- */
+function update(dt){
+  for(const s of stars){
+    s.y += s.v * dt * (state === 'play' ? 1.6 : 0.6);
+    if(s.y > H){ s.y -= H; s.x = Math.random() * W; }
+  }
+  for(const p of parts){
+    p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= 0.96; p.vy *= 0.96;
+  }
+  parts = parts.filter(p => p.t < p.life);
+  for(const f of texts){ f.t += dt; f.y -= 40 * dt; }
+  texts = texts.filter(f => f.t < 0.9);
+
+  flash = Math.max(0, flash - dt * 2.5);
+  shake = Math.max(0, shake - dt);
+  orb.x += (orb.tx - orb.x) * Math.min(1, dt * 14);
+  orb.pulse = Math.max(0, orb.pulse - dt * 4);
+
+  if(state === 'over'){ overT += dt; return; }
+  if(state !== 'play') return;
+
+  elapsed += dt;
+  const speed = Math.min(560, 230 + elapsed * 5 + score * 3);
+  const gap = Math.max(0.36, 0.95 - elapsed * 0.01 - score * 0.01);
+
+  spawnT -= dt;
+  if(spawnT <= 0){ spawn(); spawnT += gap; }
+
+  for(const o of objs){
+    if(o.done) continue;
+    o.y += speed * dt;
+    const dy = o.y - ORB_Y;
+    const dx = o.x - orb.x;
+    if(Math.abs(dy) < 28 && Math.abs(dx) < 28){
+      if(o.kind === 'light'){
+        o.done = true;
+        streak++;
+        const pts = 1 + Math.floor(streak / 4);
+        score += pts;
+        burst(o.x, o.y, '255,212,94', 14, 260);
+        texts.push({ x: o.x, y: ORB_Y - 40, t: 0, text: '+' + pts });
+        sfxCatch(score);
+      } else {
+        die();
+        return;
+      }
+    }
+    if(!o.done && o.kind === 'light' && o.y > ORB_Y + 40){
+      // a light slipped past uncaught: the streak breaks
+      o.done = true;
+      streak = 0;
+    }
+  }
+  objs = objs.filter(o => o.y < H + 40);
+}
+
+/* ---------- drawing ---------- */
+function text(s, x, y, size, color, weight){
+  ctx.font = (weight || '700') + ' ' + size + 'px system-ui, -apple-system, "Segoe UI", sans-serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(s, x, y);
+}
+
+function drawObj(o){
+  if(o.kind === 'light'){
+    const r = 14 + Math.sin(time * 4 + o.ph) * 1.5;
+    const g = ctx.createRadialGradient(o.x, o.y, 2, o.x, o.y, r * 2.6);
+    g.addColorStop(0, 'rgba(255,220,120,0.9)');
+    g.addColorStop(0.4, 'rgba(255,170,60,0.35)');
+    g.addColorStop(1, 'rgba(255,170,60,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(o.x, o.y, r * 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd45e';
+    ctx.beginPath(); ctx.arc(o.x, o.y, r * 0.8, 0, Math.PI * 2); ctx.fill();
+  } else {
+    const r = 16 + Math.sin(time * 5 + o.ph) * 1.5;
+    ctx.fillStyle = '#050308';
+    ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ff4d8d';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(o.x, o.y, r + 2, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+
+function drawOrb(){
+  const x = orb.x, y = ORB_Y;
+  const p = 1 + Math.sin(time * 6) * 0.06 + orb.pulse * 0.25;
+  const g = ctx.createRadialGradient(x, y, 2, x, y, 46 * p);
+  g.addColorStop(0, 'rgba(180,255,255,0.9)');
+  g.addColorStop(0.35, 'rgba(90,220,255,0.35)');
+  g.addColorStop(1, 'rgba(90,220,255,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, 46 * p, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e8ffff';
+  ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
+}
+
+function draw(){
+  ctx.save();
+  if(shake > 0){
+    ctx.translate((Math.random() - 0.5) * shake * 24, (Math.random() - 0.5) * shake * 24);
+  }
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0c0a22');
+  bg.addColorStop(1, '#241236');
+  ctx.fillStyle = bg;
+  ctx.fillRect(-30, -30, W + 60, H + 60);
+
+  // drifting stars
+  ctx.fillStyle = 'rgb(220,220,255)';
+  for(const s of stars){
+    ctx.globalAlpha = 0.3 + 0.7 * (s.r / 1.9);
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // lane guides and mirror line
+  ctx.setLineDash([10, 14]);
+  ctx.strokeStyle = 'rgba(180,170,255,0.18)';
+  ctx.lineWidth = 2;
+  for(const x of LANE){
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // catch line
+  const cl = ctx.createLinearGradient(0, 0, W, 0);
+  cl.addColorStop(0, 'rgba(0,0,0,0)');
+  cl.addColorStop(0.5, 'rgba(159,247,255,0.35)');
+  cl.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = cl;
+  ctx.fillRect(0, ORB_Y + 30, W, 2);
+
+  if(state !== 'title'){
+    for(const o of objs){ if(!o.done) drawObj(o); }
+  }
+
+  for(const p of parts){
+    const a = Math.max(0, 1 - p.t / p.life);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgb(' + p.color + ')';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3 * a + 1, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  drawOrb();
+
+  if(state === 'play' || state === 'over'){
+    text(String(score), W / 2, 110, 96, '#ffffff', '900');
+    text('BEST ' + best, W / 2, 172, 22, 'rgba(255,255,255,0.6)', '600');
+    if(streak >= 2) text('streak ' + streak, W / 2, 207, 20, '#ffd45e', '700');
+    for(const f of texts){
+      ctx.globalAlpha = Math.max(0, 1 - f.t / 0.9);
+      text(f.text, f.x, f.y, 30, '#ffd45e', '800');
+    }
+    ctx.globalAlpha = 1;
+    if(state === 'play' && elapsed < 4 && score === 0){
+      text('TAP or SPACE to swap lanes', W / 2, 860, 22, 'rgba(255,255,255,0.7)', '600');
+    }
+  }
+
+  if(state === 'title'){
+    text('MIRROR DROP', W / 2, 330, 64, '#ffffff', '900');
+    text('Your light swaps lanes with every tap.', W / 2, 400, 22, '#cfd3ff', '500');
+    text('Catch the amber lights. Dodge the shadows.', W / 2, 432, 22, '#cfd3ff', '500');
+    if(best > 0) text('BEST ' + best, W / 2, 490, 22, 'rgba(255,255,255,0.6)', '600');
+    if(Math.floor(time * 2) % 2 === 0){
+      text('TAP or press SPACE to start', W / 2, 600, 26, '#ffffff', '700');
+    }
+  }
+
+  if(state === 'over'){
+    ctx.fillStyle = 'rgba(5,3,12,0.55)';
+    ctx.fillRect(-30, -30, W + 60, H + 60);
+    text('SHADOW CAUGHT YOU', W / 2, 380, 44, '#ff6fa3', '900');
+    text('Score ' + score, W / 2, 460, 40, '#ffffff', '800');
+    text('Best ' + best, W / 2, 505, 24, '#cfd3ff', '600');
+    if(newBest) text('NEW BEST!', W / 2, 545, 26, '#ffd45e', '900');
+    if(overT > 0.7 && Math.floor(time * 2) % 2 === 0){
+      text('TAP or SPACE to try again', W / 2, 640, 26, '#ffffff', '700');
+    }
+  }
+
+  if(flash > 0){
+    ctx.fillStyle = 'rgba(255,80,120,' + (flash * 0.35).toFixed(3) + ')';
+    ctx.fillRect(-30, -30, W + 60, H + 60);
+  }
+  ctx.restore();
+}
+
+/* ---------- loop ---------- */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  time += dt;
+  update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>
