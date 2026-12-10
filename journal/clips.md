@@ -14,7 +14,8 @@ Statut : **prêt** (exporté, pas publié) · **publié** (voir publications.md)
 | 05-V-sonde | V | 15,7 s | lente | oui | prêt |
 | 06-A-snake | A | 19,5 s | directe | oui | prêt |
 | 08-V-chaleur | V | 16,7 s | lente | oui | prêt |
-| 09-A-musique | A | 23,2 s | directe | oui | prêt |
+| 09-A-musique | A | 23,2 s | directe | oui | remplacé |
+| 09-A-musique-v2 | A | 20,7 s | directe (2 s de jeu + « My game's music is 100% code. Listen. », puis le prompt) | non (boucle) | prêt |
 | 11-V-enigme | V | 27,4 s | lente | oui | prêt — réponse à épingler le 21/12 : AURORA → 2207 |
 | 12-V-metro | V | 19,5 s | lente | oui | prêt |
 | 14-A-zero-image | A | 20,1 s | directe | oui | prêt |
