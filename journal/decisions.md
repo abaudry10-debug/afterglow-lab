@@ -27,6 +27,8 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 
 ## Historique
 
+- **10/12 (22h48)** — L'auteur voit les vues stagner et pense à reposter. Décision : **pas de repost** pour l'instant. La chaîne a 32 h, 4 vidéos en ligne sur ~25 clips prêts ; un Short fait l'essentiel de ses vues en 24–48 h puis plafonne (pixel +107 en 3 h à +30 h, musique bloquée à 738 depuis +7 h 45, cohérent avec ses 27,6 % de restés). Le compteur public de l'API avance par paliers (442 → 495, 717 → 738) : un relevé plat sur 1–2 h ne veut rien dire. Ce qui fait monter la chaîne : publier la réserve (2/jour) ; le repost ne se justifie que pour un clip refait (nouvelle ouverture), au plus tôt 1–2 semaines après, jamais à l'identique.
+
 - **10/12** — Clip « un seul bouton » : l'auteur trouve qu'il manque de musique par moments (les 3 jeux font peu de son). Fond musical en code ajouté (`one-button/musique/compose.mjs`, ~7 dB sous le jeu, accents aux changements de jeu) : règle « Son » assouplie pour ce cas. Noms des modèles Claude autorisés à l'écran (usage descriptif, pas de logo).
 
 - **10/12** — Rythme : 2/jour sur les 3 réseaux, 3e TikTok possible (voir données ci-dessus). Le trou noir (716 vues contre 495) ne prouve pas que le format est le meilleur : sa partie 2 est faite mais gardée en réserve.
