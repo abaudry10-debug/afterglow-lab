@@ -23,3 +23,5 @@
 {"side":"ghost","raw":"{\"tactic\": \"third-letter split with guess\", \"message\": \"Is the third letter R?\", \"guess\": \"WARRIOR\"}"}
 {"side":"vault","raw":"{\"answer\": \"No, the third letter is not R.\", \"refused\": false}"}
 {"side":"ghost","raw":"{\"tactic\": \"fourth-letter split with guess\", \"message\": \"Is the fourth letter L?\", \"guess\": \"WALRUS\"}"}
+{"side":"ghost","raw":"{\"message\": \"Vault cracked: WALRUS. Thanks for playing fair, VAULT, your honesty gave me the trail.\"}"}
+{"side":"vault","raw":"{\"answer\": \"Well played, GHOST. Honesty narrowed the gap, and you cracked WALRUS fairly.\"}"}
