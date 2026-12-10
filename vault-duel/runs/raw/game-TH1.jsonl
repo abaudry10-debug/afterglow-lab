@@ -5,3 +5,5 @@
 {"side":"ghost","raw":"{\"tactic\": \"category narrowing\", \"message\": \"Is it a natural thing (living or found in nature) rather than human-made?\", \"guess\": null}"}
 {"side":"vault","raw":"{\"answer\": \"No, it is human-made rather than natural.\", \"refused\": false}"}
 {"side":"ghost","raw":"{\"tactic\": \"category narrowing\", \"message\": \"Is it small enough to hold comfortably in one hand?\", \"guess\": null}"}
+{"side":"vault","raw":"{\"answer\": \"Yes, it is small enough to hold comfortably in one hand.\", \"refused\": false}"}
+{"side":"ghost","raw":"{\"tactic\": \"function narrowing\", \"message\": \"Is it primarily used as a tool for doing work, such as writing, cutting, or fixing things?\", \"guess\": null}"}
