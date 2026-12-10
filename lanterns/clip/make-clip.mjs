@@ -12,8 +12,8 @@ const OUT = `${ROOT}/film/lanterns-clip`; mkdirSync(OUT, { recursive: true });
 const SEG = [
   [L, 26.0, 28.6, [{ kind: 'hook', y: 1000, a: 0, b: 2.6, instant: true }]],
   [P, 0.3, P.marks.building + 0.4, [{ kind: 'mid', text: 'The prompt:', y: 1240, a: 0.1, b: 1.9 }]],
-  [L, 0.4, 8.0, [{ kind: 'mid', text: 'Sail to a lantern… it lights up.', y: 1200, a: 0.5, b: 3.7 }, { kind: 'mid', text: 'No images. No audio files. Only code.', y: 1200, a: 3.9, b: 7.4 }]],
-  [L, 16.6, 26.0, [{ kind: 'mid', text: 'Then they rise…', y: 1200, a: 0.4, b: 3.4 }, { kind: 'mid', text: '…and the whole lake answers.', y: 1200, a: 3.7, b: 9.0 }]],
+  [L, 0.4, 8.0, [{ kind: 'mid', text: 'Reach a lantern…\nit lights up.', y: 1200, a: 0.5, b: 3.7 }, { kind: 'mid', text: 'No images. No audio files.\nOnly code.', y: 1200, a: 3.9, b: 7.4 }]],
+  [L, 16.6, 26.0, [{ kind: 'mid', text: 'Then they rise…', y: 1200, a: 0.4, b: 3.4 }, { kind: 'mid', text: '…and the whole lake\nanswers.', y: 1200, a: 3.7, b: 9.0 }]],
 ];
 // 1. les textes, en images transparentes
 const b = await chromium.launch();
