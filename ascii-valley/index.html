@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valley — a landscape made of letters</title>
+<style>
+html,body{margin:0;height:100%;background:#020208;overflow:hidden}
+canvas{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:100vw;max-height:100vh}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Une vallée paisible faite uniquement de caractères : chaque case de la grille est une lettre ou un signe, d'une couleur.
+// Pas d'image, pas de fichier son : tout est calculé ici.
+const Q = new URLSearchParams(location.search);
+const FILM = Q.has('film'), FRAMES = Q.has('frames'), AUDIO_ONLY = Q.has('audioonly');
+const W = 1080, H = 1920, COLS = 50, ROWS = 80, CW = W / COLS, CH = H / ROWS, ASP = H / W;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const glow = document.createElement('canvas'); glow.width = W / 2; glow.height = H / 2; const gg = glow.getContext('2d');
+const FONT = `bold ${Math.round(CH * 1.1)}px "DejaVu Sans Mono", "JetBrains Mono", Menlo, Consolas, monospace`;
+
+// ---------------------------------------------------------------- outils
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const mix = (a, b, k) => a + (b - a) * k;
+const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const mixc = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+function noise(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  return mix(mix(hash(ix, iy), hash(ix + 1, iy), ux), mix(hash(ix, iy + 1), hash(ix + 1, iy + 1), ux), uy);
+}
+const fbm = (x, y) => noise(x, y) * .5 + noise(x * 2.1, y * 2.1) * .3 + noise(x * 4.3, y * 4.3) * .2;
+function keys(list, k) { // [[pos, [r,g,b]], ...]
+  for (let i = 1; i < list.length; i++) if (k <= list[i][0]) return mixc(list[i - 1][1], list[i][1], smooth(list[i - 1][0], list[i][0], k));
+  return list[list.length - 1][1];
+}
+
+// ---------------------------------------------------------------- le temps
+// t : secondes. ph : 0 = heure dorée, 1 = nuit. cam : zoom sur les lettres au début du film.
+const DUR = 30;
+const phase = (t) => smooth(8.5, 27, t);
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+function cam(t) {
+  if (!FILM) return { z: 1, x: .5, y: .5 };
+  const zin = ease(clamp((t - 2.4) / 2.2)), zout = ease(clamp((t - 7.2) / 2.2));
+  const k = zin * (1 - zout);
+  return { z: Math.exp(Math.log(4.2) * k), x: mix(.5, .66, k), y: mix(.5, .79, k) };
+}
+
+// ---------------------------------------------------------------- la scène, case par case
+const SKY = [ // [phase, zénith, milieu, horizon]
+  [0, [70, 96, 190], [255, 150, 140], [255, 214, 140]],
+  [.35, [52, 46, 140], [240, 96, 140], [255, 150, 90]],
+  [.65, [24, 24, 84], [110, 60, 150], [230, 100, 110]],
+  [1, [10, 14, 44], [26, 34, 86], [60, 60, 120]],
+];
+const skyAt = (ph, i) => keys(SKY.map((s) => [s[0], s[i]]), ph);
+const RAMP = '·:;~=+*x#%';
+const ramp = (b) => RAMP[Math.min(RAMP.length - 1, Math.max(0, Math.floor(b * RAMP.length)))];
+const ridge = (u, f, o, a, b) => { const n = fbm(u * f + o, o * .3), r = 1 - Math.abs(2 * noise(u * f * 1.7 + o, 5) - 1); return mix(a, b, clamp(n * .55 + (1 - r) * .55)); };
+const HORIZON = .60, SHORE = .785;
+const sunPos = (ph) => ({ x: .64, y: mix(.38, .64, smooth(0, .62, ph)) });
+const moonPos = (ph) => ({ x: .24, y: mix(.56, .17, smooth(.55, 1, ph)) });
+
+function sky(u, v, t, ph, refl) {
+  const zen = skyAt(ph, 1), mid = skyAt(ph, 2), hor = skyAt(ph, 3);
+  const k = clamp(v / HORIZON);
+  let c = k < .55 ? mixc(zen, mid, smooth(0, .55, k)) : mixc(mid, hor, smooth(.55, 1, k));
+  let b = .25 + .55 * k * k, ch = null;
+  // soleil
+  const s = sunPos(ph), dx = u - s.x, dy = (v - s.y) * ASP, d = Math.hypot(dx, dy);
+  const sunVis = 1 - smooth(.55, .7, ph);
+  const halo = Math.exp(-d * 6) * sunVis;
+  c = mixc(c, [255, 222, 160], halo * .85); b += halo * .7;
+  if (d < .085 && sunVis > .02) { c = mixc([255, 196, 120], [255, 246, 210], 1 - d / .085); ch = d < .03 ? '@' : d < .055 ? '0' : 'O'; b = 1.1; }
+  else if (d < .16 && sunVis > .02) { const a = Math.atan2(dy, dx), ray = Math.abs(Math.sin(a * 6 + t * .25));
+    if (ray > .93) { ch = d < .12 ? '*' : '·'; c = mixc(c, [255, 236, 180], .7 * sunVis); b = 1; } }
+  // lune
+  const m = moonPos(ph), md = Math.hypot(u - m.x, (v - m.y) * ASP), moonVis = smooth(.55, .8, ph);
+  c = mixc(c, [190, 206, 255], Math.exp(-md * 9) * moonVis * .5);
+  if (md < .06 && moonVis > .05) {
+    const crater = noise(u * 40, v * 40) > .6;
+    c = mixc(c, crater ? [176, 186, 214] : [236, 240, 255], moonVis); ch = crater ? 'o' : '@'; b = 1;
+  }
+  // étoiles
+  if (!ch && !refl) {
+    const cx = Math.floor(u * COLS), cy = Math.floor(v * ROWS), h = hash(cx * 1.7, cy * 3.1);
+    const vis = smooth(.4 + h * .3, .7 + h * .2, ph) * (1 - k * .6);
+    if (h > .8 && vis > .05) {
+      const tw = .6 + .4 * Math.sin(t * (1.5 + h * 3) + h * 40);
+      ch = h > .985 ? '✦' : h > .95 ? '*' : h > .91 ? '+' : '·';
+      c = mixc(c, [255, 248, 230], vis * tw); b = 1;
+    }
+  }
+  // nuages
+  if (!ch) {
+    const cl = fbm(u * 2.6 - t * .02, v * 7 + 3) * smooth(.05, .25, k) * (1 - smooth(.7, .88, k));
+    if (cl > .47) {
+      const under = fbm(u * 2.6 - t * .02, v * 7 + 3.08) < cl ? 1 : 0;
+      const lit = mixc([255, 190, 170], [230, 110, 150], smooth(0, .5, ph));
+      const col = mixc(lit, [70, 66, 120], smooth(.55, .9, ph));
+      c = mixc(c, mixc(col, [255, 226, 190], under * (1 - smooth(.3, .6, ph)) * .5), .8);
+      ch = cl > .56 ? '≈' : cl > .51 ? '~' : '-'; b = .8 + under * .3;
+    }
+  }
+  return { c, ch, b };
+}
+
+const MOUNTAINS = [ // fréquence, décalage, haut, bas, couleur jour, couleur nuit
+  [1.6, 11, .30, .52, [214, 160, 196], [70, 76, 140]],
+  [2.6, 37, .42, .57, [160, 100, 160], [44, 48, 100]],
+  [4.0, 71, .52, .6, [96, 60, 120], [24, 26, 64]],
+];
+function mountain(u, v, ph) {
+  for (let i = MOUNTAINS.length - 1; i >= 0; i--) {
+    const [f, o, a, bb, day, night] = MOUNTAINS[i];
+    const top = ridge(u, f, o, a, bb);
+    if (v >= top && v < HORIZON) {
+      const slope = ridge(u + .01, f, o, a, bb) - ridge(u - .01, f, o, a, bb);
+      const edge = (v - top) * ROWS < 1;
+      let ch = edge ? (Math.abs(slope) < .006 ? '^' : slope < 0 ? '/' : '\\') : (i === 0 ? ':' : i === 1 ? '%' : '#');
+      if (!edge && hash(Math.floor(u * COLS), Math.floor(v * ROWS) + i) > .8) ch = i === 2 ? 'A' : '^';
+      let c = mixc(day, night, smooth(.1, .9, ph));
+      if (i === 0 && v - top < .03 && top < .355) { c = mixc(c, mixc([255, 240, 240], [190, 200, 255], ph), .75); if (!edge) ch = '*'; } // neige
+      const s = sunPos(ph), rim = Math.exp(-Math.abs(u - s.x) * 5) * (1 - smooth(.4, .7, ph)) * (edge ? 1 : .25);
+      c = mixc(c, [255, 190, 130], rim * .6);
+      return { c, ch, b: .85 - i * .1 + (edge ? .2 : 0) };
+    }
+  }
+  return null;
+}
+
+function far(u, v, t, ph, refl) { return mountain(u, v, ph) || sky(u, v, t, ph, refl); }
+
+function lake(u, v, t, ph) {
+  const depth = (v - HORIZON) / (SHORE - HORIZON);
+  const w = Math.sin(u * 40 + t * 1.6 + v * 90) * .5 + Math.sin(u * 17 - t * 1.1 + v * 140) * .5;
+  const ru = u + w * .006 * (.3 + depth);
+  const rv = 2 * HORIZON - v + w * .004;
+  const r = far(ru, rv, t, ph, true);
+  let c = mixc(r.c, [14, 18, 50], .18 + depth * .2);
+  const ripple = Math.sin(u * 22 + t * 2 + v * 200) * Math.sin(v * 300 - t * 3);
+  let ch = r.ch === '@' || r.ch === 'O' ? (ripple > .2 ? '=' : '-') : ripple > .55 ? '≈' : ripple > 0 ? '~' : ripple > -.6 ? '-' : '·';
+  // colonne de lumière du soleil puis de la lune
+  const s = sunPos(ph), m = moonPos(ph);
+  const sc = Math.exp(-Math.abs(u - s.x + Math.sin(v * 160 + t * 2) * .012) * 16) * (1 - smooth(.5, .7, ph)) * (ripple > -.3 ? 1 : .35);
+  const mc = Math.exp(-Math.abs(u - m.x + Math.sin(v * 160 + t * 2) * .01) * 22) * smooth(.65, .95, ph) * (ripple > -.1 ? 1 : .2);
+  c = mixc(c, [255, 214, 150], sc); if (sc > .45) ch = ripple > .3 ? '=' : ripple > -.3 ? '≈' : '-'; c = mixc(c, [210, 224, 255], mc * .7);
+  return { c, ch, b: .75 + sc * .5 + mc * .5 };
+}
+
+// le premier plan : prairie, fleurs, sapin, maison, fumée, lucioles, oiseaux
+const TREES = [[.1, .5, .26], [.2, .62, .18], [.9, .66, .16]]; // x, haut, demi-largeur à la base (fraction de la hauteur)
+function tree(u, v, ph) {
+  for (const [x, top, wd] of TREES) {
+    const base = .9, hgt = base - top;
+    if (v < top || v > base + .02) continue;
+    const y = (v - top) / hgt, half = (.012 + y * wd * hgt) * (y < 1 ? 1 : 0);
+    // étages du sapin
+    const tier = (y * 4) % 1, hw = half * (.55 + tier * .45);
+    if (Math.abs(u - x) < hw && y < .92) {
+      const ch = Math.abs(u - x) > hw - 1 / COLS ? (u < x ? '/' : '\\') : (hash(Math.floor(u * COLS), Math.floor(v * ROWS)) > .5 ? 'A' : '^');
+      return { c: mixc([46, 84, 64], [10, 22, 26], smooth(.1, .8, ph)), ch, b: .5 };
+    }
+    if (Math.abs(u - x) < .5 / COLS && y >= .86) return { c: mixc([96, 60, 44], [24, 16, 18], ph), ch: '|', b: .4 };
+  }
+  return null;
+}
+const HOUSE = { x0: .62, x1: .8, roof: .735, wall: .775, floor: .84 };
+function house(u, v, t, ph) {
+  const h = HOUSE, cx = (h.x0 + h.x1) / 2;
+  const night = smooth(.35, .7, ph), lamp = smooth(.3, .5, ph);
+  // fumée de la cheminée
+  const chx = h.x1 - .04;
+  if (v < h.roof + .01 && v > .58) {
+    const age = (h.roof - v) / .16, sx = chx + Math.sin(age * 5 - t * 1.3) * .02 * age + age * .03;
+    const dens = (1 - age) * (noise(v * 30 + t * 1.5, 1) > .35 ? 1 : 0);
+    if (Math.abs(u - sx) < (.01 + age * .015) && dens > .05) return { c: mixc([210, 196, 200], [80, 84, 110], night), ch: age < .3 ? 'o' : age < .6 ? '~' : '.', b: .5 * dens };
+  }
+  if (u > chx - .012 && u < chx + .012 && v >= h.roof - .012 && v < h.roof + .02) return { c: mixc([150, 80, 66], [40, 26, 30], night), ch: '#', b: .5 };
+  // toit
+  if (v >= h.roof && v < h.wall) {
+    const k = (v - h.roof) / (h.wall - h.roof), hw = .02 + k * ((h.x1 - h.x0) / 2 + .02);
+    if (Math.abs(u - cx) < hw) {
+      const e = Math.abs(u - cx) > hw - 1 / COLS;
+      return { c: mixc([186, 84, 70], [52, 24, 34], night), ch: e ? (u < cx ? '/' : '\\') : '=', b: .55 };
+    }
+  }
+  // murs, porte, fenêtres
+  if (v >= h.wall && v < h.floor && u > h.x0 + .015 && u < h.x1 - .015) {
+    const col = Math.floor(u * COLS), row = Math.floor(v * ROWS);
+    const c0 = Math.floor((h.x0 + .015) * COLS), c1 = Math.floor((h.x1 - .015) * COLS), r0 = Math.floor(h.wall * ROWS);
+    const win = (row === r0 + 1 || row === r0 + 2) && (col === c0 + 1 || col === c1 - 1);
+    const door = row >= r0 + 2 && (col === Math.floor(cx * COLS));
+    if (win) { const f = .85 + .15 * Math.sin(t * 7 + col) * Math.sin(t * 3.1); return { c: mixc([120, 140, 170], [255, 196, 96], lamp * f), ch: '▒', b: .4 + lamp * .9 }; }
+    if (door) return { c: mixc([110, 70, 50], [60, 34, 30], night), ch: '║', b: .4 };
+    return { c: mixc([222, 186, 150], [58, 46, 66], night), ch: col === c0 || col === c1 ? '|' : '#', b: .45 };
+  }
+  return null;
+}
+function meadow(u, v, t, ph) {
+  const col = Math.floor(u * COLS), row = Math.floor(v * ROWS), h = hash(col, row);
+  // le vent passe en vagues dans l'herbe
+  const wind = Math.sin(u * 7 - t * 1.4 + v * 6) + .5 * Math.sin(u * 13 - t * 2.3);
+  const night = smooth(.15, .8, ph);
+  if (h > .94) { // fleurs
+    const fc = [[255, 140, 170], [255, 214, 110], [200, 160, 255], [255, 255, 240]][Math.floor(hash(row, col) * 4)];
+    return { c: mixc(fc, mixc(fc, [40, 40, 80], .7), night), ch: h > .97 ? '*' : 'o', b: .6 };
+  }
+  const depth = (v - SHORE) / (1 - SHORE);
+  const ch = wind > .8 ? '/' : wind > .2 ? '\'' : wind > -.4 ? (h > .5 ? ',' : '"') : wind > -.9 ? '|' : '\\';
+  const sunlit = (1 - smooth(.3, .6, ph)) * (.6 + .4 * Math.sin(u * 7 - t * 1.4 + v * 6));
+  let c = mixc([62, 104, 60], [196, 176, 92], sunlit * .55 + h * .15);
+  c = mixc(c, [30, 60, 40], depth * .35);
+  c = mixc(c, [26, 52, 70], night * .85);
+  return { c, ch, b: .55 + depth * .2 + sunlit * .3 };
+}
+
+// lucioles et oiseaux : des trajectoires fixes, fonctions du temps (le film peut sauter à n'importe quel instant)
+const FIREFLIES = Array.from({ length: 22 }, (_, i) => ({ x: .05 + hash(i, 1) * .9, y: .7 + hash(i, 2) * .26, s: .4 + hash(i, 3), p: hash(i, 4) * 6.28 }));
+function firefly(u, v, t, ph) {
+  const on = smooth(.6, .85, ph);
+  if (on < .02) return null;
+  for (const f of FIREFLIES) {
+    const x = f.x + Math.sin(t * .3 * f.s + f.p) * .05, y = f.y + Math.sin(t * .23 * f.s + f.p * 2) * .025;
+    if (Math.abs(u - x) < .5 / COLS && Math.abs(v - y) < .5 / ROWS) {
+      const blink = Math.max(0, Math.sin(t * 1.7 * f.s + f.p));
+      if (blink > .15) return { c: [214, 255, 140], ch: blink > .7 ? '•' : '·', b: on * blink * 1.6 };
+    }
+  }
+  return null;
+}
+const BIRDS = [[.0, .22, 0], [.035, .205, .7], [.07, .232, 1.3], [.06, .19, 2.1], [.105, .215, 2.9]];
+function bird(u, v, t, ph) {
+  if (ph > .5) return null;
+  const head = -0.15 + t * .055;
+  for (const [dx, y, p] of BIRDS) {
+    const x = head - dx, yy = y + Math.sin(t * .8 + p) * .008;
+    if (Math.abs(v - yy) < .5 / ROWS) {
+      const flap = Math.sin(t * 6 + p * 2) > 0;
+      const k = Math.round((u - x) * COLS);
+      if (k === -1) return { c: [40, 30, 60], ch: flap ? '\\' : '_', b: .5 };
+      if (k === 0) return { c: [40, 30, 60], ch: flap ? 'v' : '^', b: .5 };
+      if (k === 1) return { c: [40, 30, 60], ch: flap ? '/' : '_', b: .5 };
+    }
+  }
+  return null;
+}
+
+function cell(u, v, t, ph) {
+  return firefly(u, v, t, ph) || tree(u, v, ph) || house(u, v, t, ph)
+    || (v >= SHORE ? meadow(u, v, t, ph) : v >= HORIZON ? lake(u, v, t, ph) : (bird(u, v, t, ph) || far(u, v, t, ph, false)));
+}
+
+// ---------------------------------------------------------------- dessin
+let curT = 0;
+function draw(t) {
+  curT = t;
+  const ph = phase(t), C = cam(t);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = '#020208'; g.fillRect(0, 0, W, H);
+  g.setTransform(C.z, 0, 0, C.z, W / 2 - C.x * W * C.z, H / 2 - C.y * H * C.z);
+  g.font = FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+  // seules les cases visibles à l'écran (utile quand on zoome)
+  const c0 = Math.max(0, Math.floor((C.x - .5 / C.z) * COLS) - 1), c1 = Math.min(COLS, Math.ceil((C.x + .5 / C.z) * COLS) + 1);
+  const r0 = Math.max(0, Math.floor((C.y - .5 / C.z) * ROWS) - 1), r1 = Math.min(ROWS, Math.ceil((C.y + .5 / C.z) * ROWS) + 1);
+  for (let r = r0; r < r1; r++) for (let q = c0; q < c1; q++) {
+    const u = (q + .5) / COLS, v = (r + .5) / ROWS;
+    const s = cell(u, v, t, ph);
+    const ch = s.ch ?? ramp(clamp(s.b * .8 + hash(q, r) * .18));
+    if (ch === ' ') continue;
+    // la teinte garde sa couleur, mais on la relève : la nuit reste bleue, pas noire
+    const mx = Math.max(40, s.c[0], s.c[1], s.c[2]), lift = mix(1, 235 / mx, .55);
+    const k = lift * clamp(.55 + s.b * .5, 0, 1.25);
+    g.fillStyle = `rgb(${Math.min(255, s.c[0] * k) | 0},${Math.min(255, s.c[1] * k) | 0},${Math.min(255, s.c[2] * k) | 0})`;
+    g.fillText(ch, u * W, v * H);
+  }
+  // lueur : l'image floutée, ajoutée par-dessus
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  gg.clearRect(0, 0, glow.width, glow.height);
+  gg.filter = 'blur(7px)'; gg.drawImage(cv, 0, 0, glow.width, glow.height); gg.filter = 'none';
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = .75; g.drawImage(glow, 0, 0, W, H);
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- son (généré en code)
+// Fa majeur, 66 BPM : Fmaj7 → Am7 → Dm9 → B♭maj7. Arpège de guitare douce, flûte, basse, nappe, réverbération.
+// Le vent, des chants d'oiseaux au début, des grillons la nuit.
+let ac = null, master = null, wet = null, t0a = 0, nextBeat = 0;
+const BPM = 66, BEAT = 60 / BPM, BAR = 8;
+const PROG = [[53, 57, 60, 64], [57, 60, 64, 67], [50, 57, 60, 64], [46, 53, 57, 62]];
+const MEL = [[[0, 3], [3, 2], [6, 1]], [[0, 2], [2, 3], [5, 1]], [[0, 3], [4, 2], [6, 3]], [[0, 1], [3, 2], [5, 0]]];
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function tone(t, f, dur, vol, type = 'sine', toWet = .5, attack = .012) {
+  const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
+  const gn = ac.createGain(); gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(vol, t + attack);
+  gn.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(gn); gn.connect(master); const s = ac.createGain(); s.gain.value = toWet; gn.connect(s); s.connect(wet);
+  o.start(t); o.stop(t + dur + .05); return o;
+}
+function pad(t, ch, len) {
+  for (const m of ch) for (const det of [-7, 7]) {
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = mtof(m + 12); o.detune.value = det;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 800;
+    const gn = ac.createGain(); gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.011, t + 2);
+    gn.gain.setValueAtTime(.011, t + len - .3); gn.gain.linearRampToValueAtTime(0, t + len + 1.6);
+    o.connect(lp); lp.connect(gn); gn.connect(master); const s = ac.createGain(); s.gain.value = .7; gn.connect(s); s.connect(wet);
+    o.start(t); o.stop(t + len + 1.7);
+  }
+}
+function beat(k, t) {
+  const ci = Math.floor(k / BAR) % 4, ch = PROG[ci], b = k % BAR;
+  if (b === 0) { pad(t, ch, BEAT * BAR); tone(t, mtof(ch[0] - 12), BEAT * 6, .1, 'sine', .2); }
+  if (b === 4) tone(t, mtof(ch[0] - 5), BEAT * 3, .05, 'sine', .2);
+  const ARP = [0, 1, 2, 3, 4, 3, 2, 1];
+  for (const half of [0, 1]) {
+    const i = ARP[(b * 2 + half) % 8], m = i === 4 ? ch[1] + 24 : ch[i] + 12;
+    tone(t + half * BEAT / 2 + (half ? .012 : 0), mtof(m), 1.8, .032, 'triangle', .45, .006);
+  }
+  for (const [at, deg] of MEL[ci]) if (at === b) { // flûte : sinus avec vibrato
+    const o = tone(t, mtof(ch[deg] + 24), BEAT * 2.4, .04, 'sine', .7, .12);
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 5; lg.gain.value = 4;
+    lfo.connect(lg); lg.connect(o.detune); lfo.start(t); lfo.stop(t + BEAT * 2.5);
+  }
+}
+function chirp(t, base) { // un oiseau : petites glissades aiguës
+  for (let i = 0; i < 3; i++) {
+    const s = t + i * .13, o = ac.createOscillator(), gn = ac.createGain();
+    o.frequency.setValueAtTime(base, s); o.frequency.exponentialRampToValueAtTime(base * 1.5, s + .07);
+    gn.gain.setValueAtTime(0, s); gn.gain.linearRampToValueAtTime(.018, s + .01); gn.gain.exponentialRampToValueAtTime(.0001, s + .09);
+    o.connect(gn); gn.connect(master); const w = ac.createGain(); w.gain.value = .5; gn.connect(w); w.connect(wet); o.start(s); o.stop(s + .1);
+  }
+}
+function crickets(t) { // grillons : trains d'impulsions très aigus
+  for (let i = 0; i < 4; i++) {
+    const s = t + i * .045, o = ac.createOscillator(), gn = ac.createGain(); o.frequency.value = 4400;
+    gn.gain.setValueAtTime(0, s); gn.gain.linearRampToValueAtTime(.006, s + .005); gn.gain.exponentialRampToValueAtTime(.0001, s + .03);
+    o.connect(gn); gn.connect(master); o.start(s); o.stop(s + .04);
+  }
+}
+function audio() {
+  if (ac) return; ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = .85;
+  const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+  const len = Math.round(ac.sampleRate * 3.5), ir = ac.createBuffer(2, len, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
+  const cvn = ac.createConvolver(); cvn.buffer = ir; wet = ac.createGain(); wet.gain.value = .55; wet.connect(cvn); cvn.connect(comp);
+  // vent : bruit filtré qui monte et descend
+  const nl = ac.sampleRate * 4, buf = ac.createBuffer(1, nl, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < nl; i++) d[i] = Math.random() * 2 - 1;
+  const ns = ac.createBufferSource(); ns.buffer = buf; ns.loop = true;
+  const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = .6;
+  const ng = ac.createGain(); ng.gain.value = .03;
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .11; lg.gain.value = .02; lfo.connect(lg); lg.connect(ng.gain); lfo.start();
+  const lfo2 = ac.createOscillator(), lg2 = ac.createGain(); lfo2.frequency.value = .07; lg2.gain.value = 250; lfo2.connect(lg2); lg2.connect(bp.frequency); lfo2.start();
+  ns.connect(bp); bp.connect(ng); ng.connect(master); ns.start();
+  t0a = ac.currentTime + .1; nextBeat = 0;
+  const CHIRPS = [1.2, 2.9, 4.1, 6.6, 9.3, 11.8, 14.5];
+  let nc = 0, nk = 0;
+  setInterval(() => {
+    const now = ac.currentTime + .35;
+    while (t0a + nextBeat * BEAT < now) { beat(nextBeat, t0a + nextBeat * BEAT); nextBeat++; }
+    while (nc < CHIRPS.length && t0a + CHIRPS[nc] < now) { chirp(t0a + CHIRPS[nc], 2600 + (nc % 3) * 500); nc++; }
+    while (t0a + 18 + nk * .9 < now) { const s = 18 + nk * .9; if (phase(s) > .6) crickets(t0a + s); nk++; }
+  }, 50);
+}
+
+// ---------------------------------------------------------------- boucle
+const marks = [['start', 0], ['zoom', 2.4], ['unzoom', 7.2], ['sunset', 16], ['night', 27]];
+if (FRAMES) {
+  window.__render = (t) => draw(t);
+  window.__plan = Object.fromEntries(marks);
+} else {
+  if (FILM) { audio(); if (window.__mark) window.__mark('start'); }
+  else addEventListener('pointerdown', audio, { once: true });
+  const start = performance.now();
+  const loop = (now) => {
+    const t = (now - start) / 1000;
+    if (!AUDIO_ONLY) draw(FILM ? t : t % (DUR + 6));
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+</script></body></html>

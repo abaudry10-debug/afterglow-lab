@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:transparent}
+.f{width:1080px;height:1920px;position:relative;font-family:'DejaVu Sans Mono','JetBrains Mono',monospace;color:#fff1dc}
+.t{white-space:pre-line;padding:34px 0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(3,3,12,.82) 0%,rgba(3,3,12,.6) 45%,rgba(3,3,12,0) 72%);position:absolute;left:70px;right:70px;text-align:center;line-height:1.2}
+.big{font-size:76px;font-weight:bold;text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 24px rgba(255,170,110,.65),0 0 60px rgba(255,110,140,.4)}
+.small{font-size:44px;color:#ffd9b8;text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 20px rgba(255,150,110,.5)}
+.mid{font-size:56px;font-weight:bold;text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 22px rgba(255,160,120,.55)}
+.dots{font-size:40px;color:#ffb07a;letter-spacing:.3em;margin:18px 0;text-shadow:0 0 14px rgba(255,150,90,.9)}
+</style></head><body><div class="f" id="f"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const kind = q.get('kind'), y = +q.get('y');
+const f = document.getElementById('f');
+const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+if (kind === 'hook') f.innerHTML = `<div class="t" style="top:${y}px"><div class="small">I asked AI to paint a landscape</div><div class="big">using only letters.</div><div class="dots">· ~ * ~ ·</div><div class="small">No images. Just text.</div></div>`;
+else f.innerHTML = `<div class="t ${kind}" style="top:${y}px">${esc(q.get('text'))}</div>`;
+</script></body></html>
