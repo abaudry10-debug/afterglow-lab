@@ -79,6 +79,11 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
 | +7 h 40 (19h06, API) | YouTube | 717 | 3 | 2 | ? | ? | ? | ? |
+| +7 h 45 (19h12, capture Studio) | YouTube | 738 (219 engagées) | ? | ? | 27,6 % | ? (rétention pas encore calculée) | ? | ? |
+
+**Sources (19h12)** : flux Shorts 632, autres fonctionnalités 53, pages de la chaîne 33, recherche 18, navigation 2.
+
+**Lecture** : YouTube a bien poussé le clip dans le flux Shorts, mais 72,4 % balaient dès le début (le clip pixel : 50 %). Vues engagées : 30 % des vues (pixel : 45 %). Hypothèse : le clip ne marche qu'avec le son (« Listen. ») alors que beaucoup font défiler sans le son, et la 1re image (écran de code) bouge peu. À confirmer avec le % regardé dans 1–2 jours.
 
 ---
 

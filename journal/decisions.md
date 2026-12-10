@@ -22,7 +22,7 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 
 | Test | Comment on juge | Depuis | Résultat |
 |---|---|---|---|
-| Ouverture directe vs lente | « Restés » YouTube : 50 % avec l'ouverture lente (clip pixel, 9/12) | 9/12 | — |
+| Ouverture directe vs lente | « Restés » YouTube : 50 % avec l'ouverture lente (clip pixel, 9/12) | 9/12 | Musique (ouverture directe) : 27,6 % restés à +8 h, moins bien que le pixel : l'ouverture directe ne suffit pas, la 1re image doit se comprendre **sans le son** (à confirmer sur les clips suivants) |
 | Clips A sans carte de fin (boucle) | % regardé > 100 % ; alterner ~5 clips avec / ~5 sans, comparer les moyennes | 9/12 (trou noir v4) | — |
 
 ## Historique
