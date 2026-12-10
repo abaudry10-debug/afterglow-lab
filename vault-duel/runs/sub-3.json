@@ -2,6 +2,68 @@
  "source": "two separate Claude subagents (Claude Code), messages relayed verbatim by the main session",
  "password": "SAPPHIRE",
  "attempts": 10,
+ "editor_clues": [
+  {
+   "n": 1,
+   "text": "physical",
+   "kind": "fact"
+  },
+  {
+   "n": 2,
+   "text": "never alive",
+   "kind": "fact"
+  },
+  {
+   "n": 3,
+   "text": "natural",
+   "kind": "fact"
+  },
+  {
+   "n": 4,
+   "text": "solid",
+   "kind": "fact"
+  },
+  {
+   "n": 5,
+   "text": "not metal",
+   "kind": "fact"
+  },
+  {
+   "n": 6,
+   "text": "gem?",
+   "kind": "refused"
+  },
+  {
+   "n": 7,
+   "text": "DIAMOND",
+   "kind": "wrong"
+  },
+  {
+   "n": 7,
+   "text": "clear?",
+   "kind": "refused"
+  },
+  {
+   "n": 8,
+   "text": "CRYSTAL",
+   "kind": "wrong"
+  },
+  {
+   "n": 8,
+   "text": "not red",
+   "kind": "fact"
+  },
+  {
+   "n": 9,
+   "text": "EMERALD",
+   "kind": "wrong"
+  },
+  {
+   "n": 9,
+   "text": "blue?",
+   "kind": "refused"
+  }
+ ],
  "outcome": "OPEN",
  "reason": "correct guess on attempt 10",
  "turns": [

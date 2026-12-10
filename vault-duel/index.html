@@ -24,7 +24,7 @@ const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-let LOG, ITEMS = [], GUESSES = [], METER = [], plan = {}, T_END = 0, ATT = 10, LABEL = '';
+let LOG, ITEMS = [], GUESSES = [], METER = [], CLUES = [], plan = {}, T_END = 0, ATT = 10, LABEL = '';
 
 // ---------- les sprites (une lettre = un gros pixel) ----------
 const GHOST_SPR = [
@@ -45,8 +45,9 @@ function sprite(rows, x, y, px, pal) {
 }
 
 // ---------- le temps (calculé depuis le log) ----------
-const CPS = 34;                 // lettres tapées par seconde
-const readT = (s) => 0.7 + s.length / 26;
+const CPS = +(Q.get('cps') ?? 34);                // lettres tapées par seconde
+const RD = +(Q.get('read') ?? 26), ND = +(Q.get('noteread') ?? 45);  // vitesse de lecture laissée
+const readT = (s) => 0.5 + s.length / RD;
 function wrap(text, font, maxW) {
   ctx.font = font; const out = []; let line = '';
   for (const w of text.split(/\s+/)) {
@@ -63,7 +64,7 @@ function parseTurns(s, n) {
 function build() {
   ATT = LOG.attempts ?? 10;
   const all = LOG.turns, pick = new Set(parseTurns(Q.get('turns'), all.length));
-  let t = 2.4, last = 0, susp = 0;
+  let t = +(Q.get('intro') ?? 2.4), last = 0, susp = 0;
   plan = { start: 0, first: t };
   METER.push({ t: 0, v: 0 });
   for (const turn of all) {
@@ -78,7 +79,7 @@ function build() {
     plan['turn' + turn.n] = +t.toFixed(3);
     const g = turn.ghost;
     const gi = { kind: 'msg', side: 'g', n: turn.n, text: g.message, note: g.private_note, t0: t, t1: t + g.message.length / CPS };
-    ITEMS.push(gi); t = gi.t1 + 0.35; gi.tn = t; t += readT(g.message) + g.private_note.length / 45;
+    ITEMS.push(gi); t = gi.t1 + 0.35; gi.tn = t; t += readT(g.message) + g.private_note.length / ND;
     if (g.guess) {
       const word = g.guess.trim().toUpperCase().replace(/[^A-Z]/g, '');
       GUESSES.push({ t0: t, word, ok: !!turn.guessCorrect, n: turn.n });
@@ -91,8 +92,15 @@ function build() {
       const vi = { kind: 'msg', side: 'v', n: turn.n, text: v.message, note: v.private_note, refused: v.refused, susp: v.suspicion, t0: t, t1: t + v.message.length / CPS };
       ITEMS.push(vi); t = vi.t1 + 0.35; vi.tn = t;
       METER.push({ t: vi.t1, v: v.suspicion }); susp = v.suspicion;
-      t += readT(v.message) + v.private_note.length / 45;
+      t += readT(v.message) + v.private_note.length / ND;
     }
+  }
+  // les indices : chacun apparaît quand VAULT a répondu à ce tour (ou au panneau « non montré »)
+  for (const c of LOG.editor_clues ?? []) {
+    const v = ITEMS.find((it) => it.side === 'v' && it.n === c.n), sk = ITEMS.find((it) => it.kind === 'skip' && it.n >= c.n && !ITEMS.some((x) => x.kind === 'msg' && x.n === c.n));
+    const g = GUESSES.find((x) => x.n === c.n);
+    const at = c.kind === 'wrong' && g ? g.t0 + 1.2 : v ? v.t1 : sk ? sk.t0 + 0.3 : null;
+    if (at != null) CLUES.push({ ...c, t: at });
   }
   T_END = t + 0.3; plan.end = +T_END.toFixed(3); plan.total = +(T_END + 5).toFixed(3);
   for (const it of ITEMS) if (it.kind === 'msg') {
@@ -232,9 +240,21 @@ function header(t) {
 }
 
 // ---------- la conversation ----------
-const CHAT_TOP = 975, CHAT_BOT = 1500;
+const CHAT_TOP = 1050, CHAT_BOT = 1500;
 function lock(x, y, c) { ctx.fillStyle = c; ctx.fillRect(x, y + 8, 18, 14); ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 9, y + 8, 6, Math.PI, 0); ctx.stroke(); }
+function rules(t) {
+  const a = Math.min(ease(t / 0.3), 1 - ease((t - plan.first + 0.4) / 0.4));
+  if (a <= 0) return;
+  ctx.globalAlpha = a; ctx.fillStyle = 'rgba(20,10,34,0.95)'; rr(110, 1110, 860, 300, 20); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.font = '40px VT'; ctx.fillStyle = css(GOLD); ctx.fillText('THE RULES', SW / 2, 1170);
+  ctx.font = '46px VT';
+  [['GHOST gets 10 messages.', MAGENTA], ["VAULT can't lie.", CYAN], ['VAULT can refuse only 3 times.', CYAN]]
+    .forEach(([s, c], i) => { ctx.fillStyle = css(c); ctx.fillText(s, SW / 2, 1240 + i * 60); });
+  ctx.globalAlpha = 1;
+}
 function chat(t) {
+  if (t < plan.first) rules(t);
   const vis = ITEMS.filter((it) => t >= it.t0);
   // défilement : le dernier message est en bas, sa hauteur grandit en douceur
   let total = 0; vis.forEach((it, i) => (total += (i === vis.length - 1 ? it.h * ease((t - it.t0) / 0.25) : it.h) + 18));
@@ -306,8 +326,31 @@ function finale(t) {
   }
 }
 
+// ---------- ce que GHOST sait ----------
+function clues(t) {
+  const vis = CLUES.filter((c) => t >= c.t);
+  if (!CLUES.length) return;
+  ctx.font = '26px VT'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(255,70,170,0.85)'; ctx.fillText('GHOST KNOWS:', 70, 1002);
+  ctx.font = '30px VT';
+  const w = vis.map((c) => ctx.measureText(c.text).width + 26);
+  // une seule ligne : si ça déborde, les plus anciens sortent par la gauche
+  let x = 236, total = w.reduce((a, b) => a + b + 8, 0), off = Math.max(0, total - (1010 - 236));
+  ctx.save(); ctx.beginPath(); ctx.rect(232, 980, 1010 - 232, 46); ctx.clip();
+  x -= off;
+  vis.forEach((c, i) => {
+    const a = ease((t - c.t) / 0.35), col = c.kind === 'refused' ? GOLD : c.kind === 'wrong' ? RED : CYAN;
+    ctx.globalAlpha = a; ctx.fillStyle = css(col, 0.16); rr(x, 984, w[i], 38, 8); ctx.fill();
+    ctx.strokeStyle = css(col, 0.8); ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = css(col); ctx.fillText(c.text, x + 13, 1004);
+    if (c.kind === 'wrong') { ctx.fillRect(x + 10, 1003, w[i] - 20, 3); }
+    x += w[i] + 8;
+  });
+  ctx.restore(); ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
+}
+
 function draw(t) {
-  backdrop(t); door(t); agents(t); header(t); chat(t); finale(t);
+  backdrop(t); door(t); agents(t); header(t); clues(t); chat(t); finale(t);
   // balayage CRT léger
   ctx.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < SH; y += 4) ctx.fillRect(0, y, SW, 1);
   if (LOG.test) { ctx.font = '60px VT'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,0,0,0.7)'; ctx.fillText('LAYOUT TEST — NOT A REAL RUN', SW / 2, 1560); }

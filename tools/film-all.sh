@@ -38,3 +38,4 @@ node tools/film.mjs maze-race --out film/l9-maze --seconds 22.5 --size 1080x1920
 node tools/film.mjs brain-race --out film/l10-brains --seconds 26 --size 1080x1920 --frames
 node tools/film.mjs prompt --out film/x1b-prompt --seconds 4.6 --query "cps=30&text=$(enc 'Part 2: add a second black hole. Make them orbit… and merge.')"
 node tools/film.mjs gravity-pong --out film/x1b-jeu --seconds 18 --query part=2
+node tools/film.mjs vault-duel --out film/l11-vault --seconds 48.4 --size 1080x1920 --frames --query "run=runs/sub-3.json&turns=6,9,10&cps=50&read=30&noteread=55&intro=4.2&label=REAL%20AI%20CONVERSATION%20%C2%B7%20GAME%203%20OF%203"
