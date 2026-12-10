@@ -18,6 +18,7 @@ const seconds = Number(opt('--seconds', 12));
 const query = opt('--query', '');
 const [VW, VH] = opt('--size', '936x912').split('x').map(Number);
 const FRAMES = args.includes('--frames');
+const AUDIO_ONLY = args.includes('--audio-only'); // avec --frames : refait seulement le son, garde video.mp4
 const FPS = 30;
 // --init a.js,b.js : scripts ajoutés à la page avant les siens (ex. un joueur automatique)
 const INIT = opt('--init', '') ? opt('--init', '').split(',').map((f) => readFileSync(resolve(f), 'utf8')) : [];
@@ -69,7 +70,7 @@ const TAP = () => {
 
 if (FRAMES) {
   const { spawn } = await import('node:child_process');
-  rmSync(out, { recursive: true, force: true });
+  if (!AUDIO_ONLY) rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const base = `http://127.0.0.1:${server.address().port}/?film${query ? '&' + query : ''}`;
@@ -84,6 +85,15 @@ if (FRAMES) {
   const amarks = await ap.evaluate(() => window.__marks);
   const audio = await ap.evaluate(() => window.__audioStop());
   await actx.close();
+  if (AUDIO_ONLY) {
+    const cap = JSON.parse(readFileSync(join(out, 'capture.json'), 'utf8'));
+    writeFileSync(join(out, 'audio.webm'), Buffer.from(audio.data, 'base64'));
+    cap.audio = 'audio.webm'; cap.audioOffset = +((audio.start - amarks.start) / 1000).toFixed(3); cap.errors = errors;
+    writeFileSync(join(out, 'capture.json'), JSON.stringify(cap, null, 2));
+    await browser.close(); server.close();
+    console.log(`→ son seul ${out}, décalé de ${cap.audioOffset} s${errors.length ? ' ERREURS : ' + errors.join(' | ') : ''}`);
+    process.exit(0);
+  }
   // 2. l'image, instant par instant
   const vctx = await browser.newContext({ viewport: { width: VW, height: VH } });
   const vp = await vctx.newPage();

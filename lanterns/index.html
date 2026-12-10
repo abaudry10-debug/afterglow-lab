@@ -277,39 +277,83 @@ function reset() {
 reset();
 
 // ---------------------------------------------------------------- son (généré en code)
-let ac = null, master = null;
-const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
+// Ré majeur, 76 BPM : Dmaj7 → Bm7 → Gmaj7 → A(add9), deux mesures chacun.
+// Arpège de harpe en croches, mélodie de boîte à musique, basse douce, nappe, réverbération.
+// Les cloches des lanternes jouent des notes de l'accord en cours : elles sonnent toujours juste.
+let ac = null, master = null, wet = null, musicT0 = 0, nextBeat = 0;
+const BPM = 76, BEAT = 60 / BPM, CHORD_BEATS = 8;
+const PROG = [[50, 54, 57, 61], [47, 50, 54, 57], [43, 47, 50, 54], [45, 49, 52, 59]];   // MIDI
+const MELODY = [ // [temps dans la mesure de 2 (0..7), degré dans l'accord (0..3), octave +]
+  [[0, 3, 1], [3, 2, 1], [5, 1, 1], [6, 2, 1]],
+  [[0, 2, 1], [2, 3, 1], [4, 1, 1], [7, 0, 1]],
+  [[0, 3, 1], [3, 1, 1], [4, 2, 1], [6, 3, 1]],
+  [[0, 1, 1], [2, 2, 1], [5, 3, 1], [7, 2, 1]],
+];
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+let finaleOn = false;
+function chordNow() { return PROG[Math.floor(Math.max(0, ac.currentTime - musicT0) / (BEAT * CHORD_BEATS)) % 4]; }
+function voice(t, f, dur, vol, type = 'sine', bright = 0, toWet = .45) {
+  const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
+  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(master);
+  const s = ac.createGain(); s.gain.value = toWet; g.connect(s); s.connect(wet);
+  o.start(t); o.stop(t + dur + .05);
+  if (bright) { const o2 = ac.createOscillator(); o2.frequency.value = f * 2; const g2 = ac.createGain();
+    g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(vol * bright, t + .008); g2.gain.exponentialRampToValueAtTime(.0001, t + dur * .5);
+    o2.connect(g2); g2.connect(master); g2.connect(s); o2.start(t); o2.stop(t + dur); }
+}
+function padChord(t, ch, len) {
+  for (const m of ch) for (const det of [-6, 6]) {
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = mtof(m + 12); o.detune.value = det;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.012, t + 1.6);
+    g.gain.setValueAtTime(.012, t + len - .2); g.gain.linearRampToValueAtTime(0, t + len + 1.4);
+    o.connect(lp); lp.connect(g); g.connect(master); const s = ac.createGain(); s.gain.value = .6; g.connect(s); s.connect(wet);
+    o.start(t); o.stop(t + len + 1.5);
+  }
+}
+function scheduleBeat(k, t) {
+  const ci = Math.floor(k / CHORD_BEATS) % 4, ch = PROG[ci], inBar = k % CHORD_BEATS;
+  if (inBar === 0) { padChord(t, ch, BEAT * CHORD_BEATS); voice(t, mtof(ch[0] - 12), BEAT * 6, .11, 'sine', 0, .2); }
+  if (inBar === 4) voice(t, mtof(ch[0] - 12 + 7), BEAT * 3, .06, 'sine', 0, .2);
+  // harpe : croches sur deux octaves
+  const ARP = [0, 2, 1, 3, 2, 4, 3, 1];
+  for (const half of [0, 1]) {
+    const idx = ARP[(inBar * 2 + half) % 8];
+    const m = idx === 4 ? ch[0] + 24 : ch[idx] + 12;
+    voice(t + half * BEAT / 2, mtof(m), 1.6, finaleOn ? .045 : .035, 'triangle', .15);
+  }
+  // boîte à musique
+  for (const [b, deg, oct] of MELODY[ci]) if (b === inBar) voice(t, mtof(ch[deg] + 12 + 12 * oct), 2.2, .05, 'sine', .35, .7);
+  // au final : des étincelles en doubles croches
+  if (finaleOn) for (let q = 0; q < 4; q++) voice(t + q * BEAT / 4, mtof(ch[(q + inBar) % 4] + 36), .9, .018, 'sine', .3, .8);
+}
 function audio() {
   if (ac) return; ac = new (window.AudioContext || window.webkitAudioContext)();
-  master = ac.createGain(); master.gain.value = .9;
+  master = ac.createGain(); master.gain.value = .85;
   const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+  // réverbération : une réponse générée (bruit qui décroît), pas de fichier
+  const len = Math.round(ac.sampleRate * 3.2), ir = ac.createBuffer(2, len, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  const cv = ac.createConvolver(); cv.buffer = ir; wet = ac.createGain(); wet.gain.value = .55; wet.connect(cv); cv.connect(comp);
   // eau : bruit filtré qui respire
-  const len = ac.sampleRate * 4, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const nl = ac.sampleRate * 4, buf = ac.createBuffer(1, nl, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < nl; i++) d[i] = Math.random() * 2 - 1;
   const ns = ac.createBufferSource(); ns.buffer = buf; ns.loop = true;
-  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
-  const ng = ac.createGain(); ng.gain.value = .05;
-  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .13; lg.gain.value = .025; lfo.connect(lg); lg.connect(ng.gain); lfo.start();
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
+  const ng = ac.createGain(); ng.gain.value = .035;
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .13; lg.gain.value = .018; lfo.connect(lg); lg.connect(ng.gain); lfo.start();
   ns.connect(lp); lp.connect(ng); ng.connect(master); ns.start();
-  // nappe : la mineur 9, très douce
-  for (const [f, v] of [[110, .05], [164.81, .03], [220, .025], [246.94, .018], [329.63, .014]]) {
-    for (const det of [-3, 3]) {
-      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.detune.value = det;
-      const g = ac.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(v, ac.currentTime, 2.5);
-      o.connect(g); g.connect(master); o.start();
-    }
-  }
+  // la musique, programmée un peu en avance
+  musicT0 = ac.currentTime + .1; nextBeat = 0;
+  setInterval(() => { while (musicT0 + nextBeat * BEAT < ac.currentTime + .35) { scheduleBeat(nextBeat, musicT0 + nextBeat * BEAT); nextBeat++; } }, 50);
 }
 function bell(k, vol = .16) {
   if (!ac) return;
-  const f = 440 * Math.pow(2, (PENTA[k % PENTA.length] - 9 + 3) / 12);
-  const t = ac.currentTime;
-  for (const [m, v, dec] of [[1, 1, 2.6], [2.01, .35, 1.4], [3.02, .12, .8]]) {
-    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f * m;
-    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + .012);
-    g.gain.exponentialRampToValueAtTime(.0001, t + dec);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + dec + .1);
-  }
+  const ch = chordNow(), m = ch[k % 4] + 24 + 12 * (Math.floor(k / 4) % 2);
+  voice(ac.currentTime, mtof(m), 3.2, vol * .7, 'sine', .4, .8);
+  voice(ac.currentTime, mtof(m + 12), 1.4, vol * .18, 'sine', 0, .8);
 }
 
 // ---------------------------------------------------------------- jeu
@@ -348,7 +392,7 @@ function step(dt) {
   for (const l of lanterns) {
     l.X += l.vx * dt;
     if (l.t < 0 && !l.finale && Math.hypot(l.X - boat.X, (l.Z - boat.Z) * .9) < .17) {
-      l.t = simT; lit++; bell(lit + 1); events.push(['light', simT]); if (lit === 1) mark('first'); if (lit === total) { mark('all'); finaleT = simT + 1.2; }
+      l.t = simT; lit++; bell(lit + 1); events.push(['light', simT]); if (lit === 1) mark('first'); if (lit === total) { mark('all'); finaleT = simT + 1.2; finaleOn = true; }
     }
     if (l.t >= 0) {
       const a = simT - l.t;

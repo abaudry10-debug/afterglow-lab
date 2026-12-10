@@ -52,11 +52,11 @@ const CODE = {
 const LIGHTS = [0.8, 1.7, 3.667, 5.117, 6.267, 6.967, 7.817, 8.717, 9.95, 10.783, 11.683, 12.367, 12.783, 13.567, 14.033, 14.617, 15.35, 17.95]; mkdirSync(OUT, { recursive: true });
 // segments : [source, début, fin, textes [{kind, text, y, a, b}]] (a, b : secondes dans le segment)
 const SEG = [
-  [L, 26.0, 28.6, [{ kind: 'hook', y: 540, a: 0, b: 2.6, instant: true }], [['rise', 0, 2.6, true]]],
+  [L, 26.0, 28.6, [{ kind: 'hook', y: 640, a: 0, b: 2.6, instant: true }], [['rise', 0, 2.6, true]]],
   [P, 0.3, P.marks.building + 0.4, [{ kind: 'mid', text: 'The prompt:', y: 1240, a: 0.1, b: 1.9 }]],
-  [L, 0.4, 8.0, [{ kind: 'mid', text: 'Reach a lantern…\nit lights up.', y: 760, a: 0.5, b: 3.7 }, { kind: 'mid', text: 'No images. No audio files.\nOnly code.', y: 760, a: 3.9, b: 7.4 }],
+  [L, 0.4, 8.0, [{ kind: 'mid', text: 'Reach a lantern…\nit lights up.', y: 860, a: 0.5, b: 3.7 }, { kind: 'mid', text: 'No images. No audio files.\nOnly code.', y: 860, a: 3.9, b: 7.4 }],
     [['light', 0, 3.8, false], ...LIGHTS.filter((t) => t >= 0.4 && t < 4.2).map((t) => ['light', t - 0.4, Math.min(3.8, t - 0.4 + 0.75), true]), ['water', 3.8, 7.6, true]]],
-  [L, 16.6, 26.0, [{ kind: 'mid', text: 'Then they rise…', y: 760, a: 0.4, b: 2.5 }, { kind: 'mid', text: '…and the whole lake\nanswers.', y: 760, a: 2.8, b: 9.0 }],
+  [L, 16.6, 26.0, [{ kind: 'mid', text: 'Then they rise…', y: 860, a: 0.4, b: 2.5 }, { kind: 'mid', text: '…and the whole lake\nanswers.', y: 860, a: 2.8, b: 9.0 }],
     [['rise', 0, 2.57, true], ['finale', 2.57, 9.4, true]]],
 ];
 // 1. les textes, en images transparentes
@@ -89,12 +89,12 @@ SEG.forEach(([src, a, z, caps, code], i) => {
   const vi = n++; args.push('-ss', a.toFixed(3), '-t', dur.toFixed(3), '-i', `${src.dir}/${src.video ?? 'video.webm'}`);
   const ai = n++; const off = src.audioOffset ?? 0;
   args.push('-ss', Math.max(0, a - off).toFixed(3), '-t', dur.toFixed(3), '-i', `${src.dir}/${src.audio}`);
-  const crop = code ? ',crop=1080:1060:0:200,pad=1080:1920:0:0:color=0x07060d' : '';
+  const crop = code ? ',crop=1080:1340:0:100,pad=1080:1920:0:0:color=0x07060d' : '';
   fc.push(`[${vi}:v]fps=30,scale=1080:1920,setsar=1${crop},format=yuv420p[v${i}_0]`);
   let last = `v${i}_0`;
   (code ?? []).forEach(([key, pa, pb, on], j) => {
     const pi = n++; args.push('-loop', '1', '-t', dur.toFixed(3), '-i', panels[key + on]);
-    fc.push(`[${last}][${pi}:v]overlay=0:1060:enable='between(t,${pa.toFixed(3)},${pb.toFixed(3)})'[v${i}_p${j}]`);
+    fc.push(`[${last}][${pi}:v]overlay=0:1340:enable='between(t,${pa.toFixed(3)},${pb.toFixed(3)})'[v${i}_p${j}]`);
     last = `v${i}_p${j}`;
   });
   caps.forEach((c, j) => {
