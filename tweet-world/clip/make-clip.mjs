@@ -35,6 +35,7 @@ console.log(`musique : ${MUSIC.length} caractères, crête ${peak.toFixed(3)}`);
 if (!existsSync(`${FILM}/video.mp4`)) throw new Error('filmer d\'abord : node tools/film.mjs tweet-world --frames …');
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${FILM}/video.mp4`, '-i', `${FILM}/music.wav`,
   '-map', '0:v', '-map', '1:a', '-t', String(DUR),
+  '-vf', 'gradfun=1.6:24', // tramage léger : évite les bandes dans le dégradé du ciel
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p',
   '-af', 'volume=2dB,alimiter=limit=0.89:attack=4:release=80:level=disabled',
   '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT], { stdio: 'inherit' });
