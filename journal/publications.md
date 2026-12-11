@@ -35,6 +35,7 @@ Colonnes des relevés :
 | +30 h 50 (10/12 22h13, API) | YouTube | 1123 | 14 | 1 | ? | ? | ? | ? |
 | +51 h 50 (11/12 19h12, API) | YouTube | 1293 | 14 | 1 | ? | ? | ? | ? |
 | (11/12 20h35, capture) | Instagram | 328 | ? | ? | ? | ? | ? | ? |
+| +54 h 50 (11/12 22h13, API) | YouTube | 1295 | 14 | 1 | ? | ? | ? | ? |
 
 **Lecture** : la moitié balaie au début ; ceux qui restent aiment (≈ 6 % de j'aime sur les vues engagées).
 Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
@@ -64,6 +65,7 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 | +26 h 55 (10/12 22h13, API) | YouTube | 993 | 11 | 1 | ? | ? | ? | ? |
 | +47 h 55 (11/12 19h12, API) | YouTube | 1120 | 16 | 1 | ? | ? | ? | ? |
 | (11/12 20h35, capture) | Instagram | 272 | ? | ? | ? | ? | ? | ? |
+| +50 h 55 (11/12 22h13, API) | YouTube | 1167 | 16 | 1 | ? | ? | ? | ? |
 
 **Lecture (9/12, 22h13)** : sur YouTube, le trou noir dépasse déjà le clip pixel (451 vues en 3 h contre 442 en 7 h), et le clip pixel ne bouge presque plus depuis 20h51 (+2) : pas de relance visible de l'ancien par le nouveau sur YouTube pour l'instant.
 
@@ -89,6 +91,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +10 h 45 (22h13, API) | YouTube | 738 | 3 | 2 | ? | ? | ? | ? |
 | +31 h 45 (11/12 19h12, API) | YouTube | 807 | 4 | 2 | ? | ? | ? | ? |
 | (11/12 20h35, capture) | Instagram | 161 | ? | ? | ? | ? | ? | ? |
+| +34 h 45 (11/12 22h13, API) | YouTube | 821 | 4 | 2 | ? | ? | ? | ? |
 
 **Sources (19h12)** : flux Shorts 632, autres fonctionnalités 53, pages de la chaîne 33, recherche 18, navigation 2.
 
@@ -112,6 +115,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +3 h 55 (22h13, API) | YouTube | 218 | 0 | 0 | ? | ? | ? | ? |
 | +24 h 55 (11/12 19h12, API) | YouTube | 286 | 0 | 0 | ? | ? | ? | ? |
 | (11/12 20h35, capture) | Instagram | 127 | ? | ? | ? | ? | ? | ? |
+| +27 h 55 (11/12 22h13, API) | YouTube | 286 | 0 | 0 | ? | ? | ? | ? |
 
 **Lecture (11/12, 19h12)** : le réveil est le plus faible à âge égal (286 vues à +25 h, contre ~1 000 pour le pixel et ~950 pour le trou noir).
 
@@ -130,6 +134,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +7 h 05 (19h12, API) | YouTube | 518 | 1 | 0 | ? | ? | ? | ? |
 | +8 h 30 (20h35, API) | YouTube | 531 | 1 | 0 | ? | ? | ? | ? |
 | (20h35, capture) | Instagram | 127 | ? | ? | ? | ? | ? | ? |
+| +10 h 05 (22h13, API) | YouTube | 527 | 1 | 0 | ? | ? | ? | ? |
 
 **Lecture** : vues dans la moyenne des clips IA à âge égal, mais 1 j'aime et 0 commentaire alors que le clip demande de deviner : la question ne fait pas (encore) commenter sur YouTube.
 
@@ -147,7 +152,11 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +57 min (19h12, API) | YouTube | 7 | 2 | 0 | ? | ? | ? | ? |
 | +2 h 20 (20h35, API) | YouTube | 232 | 5 | 0 | ? | ? | ? | ? |
 | (20h35, capture) | Instagram | 74 | ? | ? | ? | ? | ? | ? |
+| +3 h 55 (22h13, API) | YouTube | 419 | 5 | 2 | ? | ? | ? | ? |
 
 **Lecture** : départ très lent (le réveil avait 41 vues à +48 min, le trou noir 297 à +1 h 35). Le compteur public retarde souvent la 1re heure : à revérifier à +3 h et dans YouTube Studio (part de spectateurs qui choisissent de regarder).
 
 **Lecture (20h35)** : fausse alerte : 7 → 232 vues en 1 h 20 (le compteur public était en retard). À +2 h 20, la vitrine fait mieux que le réveil (218 à +3 h 55) et a déjà 5 j'aime. Leçon : ne rien conclure d'un relevé de la 1re heure.
+
+**Lecture (22h13)** : à +3 h 55, la vitrine a presque deux fois les vues du réveil au même âge (419 contre 218) et déjà 2 commentaires : le meilleur départ d'un clip Vesper.
+
