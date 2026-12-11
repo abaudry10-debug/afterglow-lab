@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One tweet, one world</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #12030f; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden;
+    font-family: Inter, system-ui, sans-serif; color: #fff; }
+  #gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .shade { text-shadow: 0 3px 20px rgba(58, 0, 38, .6), 0 1px 3px rgba(58, 0, 38, .45); }
+  #hook { position: absolute; left: 40px; right: 40px; top: 290px; text-align: center; }
+  #hook .small { font-weight: 500; font-size: 46px; opacity: .93; }
+  #hook .big { margin-top: 20px; font-weight: 800; font-size: 86px; line-height: 1.06; letter-spacing: -1.6px; white-space: nowrap; }
+  #cap { position: absolute; left: 40px; right: 40px; top: 300px; text-align: center; }
+  #cap .l1 { font-weight: 700; font-size: 64px; letter-spacing: -.8px; white-space: nowrap; }
+  #cap .l2 { margin-top: 18px; font-weight: 600; font-size: 52px; opacity: .95; white-space: nowrap; }
+  #cap .n { display: inline-block; width: 74px; height: 74px; line-height: 72px; border-radius: 50%; margin-right: 18px; vertical-align: 6px;
+    font-size: 44px; font-weight: 700; background: rgba(255, 255, 255, .16); border: 2px solid rgba(255, 255, 255, .55); letter-spacing: 0; }
+  #cap .x { font-variant-numeric: tabular-nums; }
+  .panel { position: absolute; left: 50px; width: 900px; top: 1150px; box-sizing: border-box; padding: 24px 30px 28px;
+    border-radius: 30px; background: rgba(24, 6, 30, .5); backdrop-filter: blur(16px) saturate(1.2);
+    border: 1.5px solid rgba(255, 190, 225, .22); box-shadow: 0 24px 70px rgba(12, 0, 16, .45); opacity: 0; }
+  .head { display: flex; justify-content: space-between; font-weight: 500; font-size: 26px; color: rgba(255, 220, 238, .78);
+    letter-spacing: .6px; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+  .head .count b { color: #fff; font-weight: 700; }
+  .code { font-family: 'JetBrains Mono', monospace; font-size: 31px; line-height: 1.42; word-break: break-all; white-space: pre-wrap;
+    color: #fbe9f1; min-height: 264px; font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+  .code span { transition: none; }
+  .k { color: #ff9ad5; } .f { color: #cfa8ff; } .d { color: #ffc49b; } .s { color: #ffe08a; } .p { color: #e8bfd3; }
+  .caret { display: inline-block; width: .6em; height: 1.12em; vertical-align: -.2em; background: #ff9ad5; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 60px; text-align: center; font: 500 30px Inter, sans-serif; color: rgba(255,255,255,.6); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="hook" class="shade"><div class="small">I asked AI for something beautiful.</div><div class="big">It fit a whole world<br>in one tweet.</div></div>
+  <div id="cap" class="shade"><div class="l1"></div><div class="l2"></div></div>
+  <div id="panel" class="panel"><div class="head"><span>world.glsl</span><span class="count"></span></div><div class="code"></div></div>
+  <div id="mpanel" class="panel"><div class="head"><span>music.js</span><span class="count"></span></div><div class="code"></div></div>
+  <div id="hint"></div>
+</div>
+<script src="code.js"></script>
+<script>
+// Le clip « One tweet, one world » : tout ce qu'on voit vient de WORLD (270 caractères de GLSL),
+// tout ce qu'on entend vient de MUSIC (263 caractères de JavaScript) — voir code.js.
+// La page ne fait que la mise en scène : textes, panneau de code, et les étapes de construction
+// (le même code avec une partie retirée : le ciel seul, puis 1, 2… 7 couches de relief).
+// ?film&frames : window.__render(T) dessine l'instant T du clip (24 s), pour tools/film.mjs.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return; // le son est rendu à part (clip/make-clip.mjs), à partir de la même formule
+  const DUR = 24, T0 = 8; // durée du clip (3 tours de la musique, qui boucle toutes les 8 s) ; t du shader = T + 8
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+
+  // ---------- les shaders : le vrai code, et ses étapes ----------
+  const cv = document.getElementById('gl');
+  const gl = cv.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+  const VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}';
+  const HARNESS = (body) => '#version 300 es\nprecision highp float;uniform vec2 r;uniform float t;out vec4 o;\n#define FC gl_FragCoord\nvoid main(){o=vec4(0);' + body + '\no.a=1.;}';
+  const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const vs = compile(gl.VERTEX_SHADER, VS);
+  const program = (body) => { const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, HARNESS(body)));
+    gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p, r: gl.getUniformLocation(p, 'r'), t: gl.getUniformLocation(p, 't') }; };
+  if (!WORLD.includes('s<99.') || !WORLD.includes('for(float')) throw new Error('code inattendu');
+  const PROG = { full: program(WORLD), sky: program(WORLD.slice(0, WORLD.indexOf('for(float')) + 'o.rgb=k;') };
+  for (let n = 1; n <= 6; n++) PROG['o' + n] = program(WORLD.replace('s<99.', `s<${2 ** n}.`)); // n couches de relief (7 = le vrai code)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const drawWorld = (name, t) => { const P = PROG[name]; gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(P.p);
+    gl.uniform2f(P.r, cv.width, cv.height); gl.uniform1f(P.t, t); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+
+  // ---------- le code affiché, coloré, avec ses parties à allumer ----------
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const tokenize = (src, kw, fn) => {
+    const re = /("[^"]*")|(\d+\.\d*|\.\d+|\d+e\d+|\d+)|([A-Za-z_]\w*)|(\s+)|(.)/g, out = [];
+    for (let m; (m = re.exec(src));) {
+      const [tx] = m, cls = m[1] ? 's' : m[2] ? 'd' : m[3] ? (kw.includes(tx) ? 'k' : fn.includes(tx) ? 'f' : '') : m[5] ? 'p' : '';
+      out.push({ tx, cls, a: m.index, b: m.index + tx.length });
+    }
+    return out;
+  };
+  const GLSL = tokenize(WORLD, ['vec2', 'vec3', 'float', 'for', 'mat2'], ['exp', 'length', 'sin']);
+  const range = (src, s, from = 0) => { const a = src.indexOf(s, from); if (a < 0) throw new Error('introuvable : ' + s); return [a, a + s.length]; };
+  const GROUPS = {
+    sky: [[0, WORLD.indexOf('for(float')]],
+    wave: [range(WORLD, 'h=p.y'), range(WORLD, 'h+=sin(p.x)*sin(p.z)*.4')],
+    layers: [range(WORLD, 's=1.;s<99.;s+=s,p.xz*=mat2(8,6,-6,8)*.2'), range(WORLD, '/s;')],
+  };
+  const inGroup = (tok, g) => g && GROUPS[g].some(([a, b]) => tok.a >= a && tok.b <= b);
+  // états du panneau : à partir de l'instant from, on allume le groupe g (null = tout allumé)
+  const STATES = [[0, null], [6, 'sky'], [8, 'wave'], [10, 'layers'], [12, null]];
+  const panel = document.getElementById('panel'), pcode = panel.querySelector('.code'), pcount = panel.querySelector('.count');
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  function codeHTML(T, typed) {
+    let i = STATES.length - 1; while (STATES[i][0] > T) i--;
+    const cur = STATES[i][1], prev = i > 0 ? STATES[i - 1][1] : null, k = ease((T - STATES[i][0]) / .2);
+    const op = (g, tok) => (g === null ? 1 : inGroup(tok, g) ? 1 : .24);
+    const glow = (g, tok) => (g !== null && inGroup(tok, g) ? 1 : 0);
+    let html = '';
+    for (const tok of GLSL) {
+      if (tok.a >= typed) break;
+      const tx = tok.tx.slice(0, typed - tok.a);
+      const o = op(prev, tok) + (op(cur, tok) - op(prev, tok)) * k, g = glow(prev, tok) + (glow(cur, tok) - glow(prev, tok)) * k;
+      const style = `opacity:${o.toFixed(3)}` + (g > .01 ? `;color:#fff;text-shadow:0 0 ${(16 * g).toFixed(1)}px rgba(255,170,220,${(.9 * g).toFixed(2)})` : '');
+      html += `<span class="${tok.cls}" style="${style}">${esc(tx)}</span>`;
+    }
+    return html;
+  }
+
+  // ---------- la musique affichée : chaque note s'allume quand elle sonne (et ses échos, plus faibles) ----------
+  const JS = tokenize(MUSIC, ['with', 'for', 'return', 'Math'], ['sin', 'exp', 'charCodeAt']);
+  const mpanel = document.getElementById('mpanel'), mcode = mpanel.querySelector('.code'), mcount = mpanel.querySelector('.count');
+  const NOTES = MUSIC.match(/"([a-z]{32})"/), BASS = MUSIC.match(/"([a-z]{4})"/);
+  const notesAt = MUSIC.indexOf(NOTES[0]) + 1, bassAt = MUSIC.indexOf(BASS[0]) + 1;
+  function musicHTML(T) {
+    const lit = new Map();
+    for (let j = 0; j < 4; j++) { const tt = T - j * .375; if (tt < 0) continue; const i = notesAt + (Math.floor(tt * 4) & 31);
+      lit.set(i, Math.max(lit.get(i) || 0, [1, .55, .3, .15][j])); }
+    lit.set(bassAt + (Math.floor(T / 2) & 3), 1);
+    let html = '';
+    for (const tok of JS) {
+      if (tok.cls !== 's') { html += `<span class="${tok.cls}">${esc(tok.tx)}</span>`; continue; }
+      for (let c = tok.a; c < tok.b; c++) {
+        const v = lit.get(c) || 0, ch = esc(MUSIC[c]);
+        html += v ? `<span style="background:rgba(255,206,118,${(.95 * v).toFixed(2)});color:${v > .5 ? '#3a0c24' : '#fff'};border-radius:6px;box-shadow:0 0 ${(6 + 20 * v).toFixed(0)}px rgba(255,196,104,${(.85 * v).toFixed(2)})">${ch}</span>` : `<span class="s">${ch}</span>`;
+      }
+    }
+    return html;
+  }
+
+  // ---------- le texte ----------
+  const hook = document.getElementById('hook'), cap = document.getElementById('cap');
+  const l1 = cap.querySelector('.l1'), l2 = cap.querySelector('.l2');
+  const step = (n, t) => `<span class="n">${n}</span>${t}`;
+  // [début, fin, ligne 1, ligne 2, début de la ligne 2]
+  const CAPS = [
+    [3.0, 5.85, 'This is the entire code.', '', 0],
+    [6.0, 7.85, step(1, 'a sky and a sun'), '', 0],
+    [8.0, 9.85, step(2, 'one sine wave → hills'), '', 0],
+    [10.0, 11.85, null, '', 0], // étape 3 : le compte des couches (voir plus bas)
+    [12.25, 15.8, 'Every pixel. Every frame.', 'Just those 270 characters.', 12.95],
+    [16.0, 21.3, 'And the music?', 'Also one tweet.', 16.85],
+  ];
+  const layersAt = (T) => (T < 10 ? 1 : Math.min(7, 2 + Math.floor((T - 10) / .25)));
+
+  function render(T) {
+    // le monde : t continu (la caméra avance sans coupure), le code change pendant la construction
+    const t = T + T0;
+    const prog = T >= 6 && T < 8 ? 'sky' : T >= 8 && T < 11.25 ? (layersAt(T) >= 7 ? 'full' : 'o' + layersAt(T)) : 'full';
+    drawWorld(prog, t);
+    gl.finish();
+
+    // accroche : affichée d'un coup, part en fondu
+    hook.style.opacity = T < 2.7 ? 1 : clamp((3.0 - T) / .3);
+    hook.style.display = T < 3.0 ? '' : 'none';
+
+    // légendes
+    const c = CAPS.find(([a, b]) => T >= a && T < b);
+    if (c) {
+      const [a, b, s1, s2, a2] = c;
+      const fin = clamp((T - a) / .18), fout = clamp((b - T) / .25);
+      l1.innerHTML = s1 ?? step(3, `stack it <span class="x">×${layersAt(T)}</span>${layersAt(T) >= 7 ? ' → mountains' : ''}`);
+      l2.innerHTML = s2; l2.style.opacity = s2 ? clamp((T - a2) / .18) * .95 : 0;
+      cap.style.opacity = Math.min(fin, fout);
+      cap.style.transform = `translateY(${((1 - ease((T - a) / .25)) * 18).toFixed(1)}px)`;
+    } else cap.style.opacity = 0;
+
+    // panneau du shader : monte à 3 s, se tape, s'allume par parties, descend à 12 s
+    const pin = ease((T - 3.0) / .35), pout = ease((T - 12.0) / .4);
+    panel.style.opacity = (pin * (1 - pout)).toFixed(3);
+    panel.style.transform = `translateY(${((1 - pin) * 50 + pout * 40).toFixed(1)}px)`;
+    if (T >= 3.0 && T < 12.5) {
+      const typed = Math.round(clamp((T - 3.15) / 1.2) * WORLD.length);
+      const blink = typed < WORLD.length || Math.floor(T * 3) % 2 === 0;
+      pcode.innerHTML = codeHTML(T, typed) + (T < 6 && blink ? '<span class="caret"></span>' : '');
+      pcount.innerHTML = `<b>${typed}</b> / 280`;
+    }
+
+    // panneau de la musique
+    const min = ease((T - 16.85) / .35), mout = ease((T - 21.1) / .4);
+    mpanel.style.opacity = (min * (1 - mout)).toFixed(3);
+    mpanel.style.transform = `translateY(${((1 - min) * 50 + mout * 40).toFixed(1)}px)`;
+    if (T >= 16.85 && T < 21.5) { mcode.innerHTML = musicHTML(T); mcount.innerHTML = `<b>${MUSIC.length}</b> / 280`; }
+  }
+
+  if (FRAMES) {
+    window.__render = render;
+    window.__plan = { start: 0, code: 3, sky: 6, wave: 8, layers: 10, payoff: 12.25, music: 16, end: DUR };
+    return;
+  }
+
+  // ---------- en direct : la boucle de 24 s, et le son au premier clic ----------
+  const hint = document.getElementById('hint');
+  hint.textContent = 'click for sound';
+  let start = performance.now(), actx = null;
+  addEventListener('pointerdown', () => {
+    if (actx) return;
+    actx = new AudioContext({ sampleRate: 48000 });
+    const f = new Function('return ' + MUSIC)(), n = DUR * 48000, buf = actx.createBuffer(1, n, 48000), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = f(i / 48000);
+    const src = actx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(actx.destination); src.start();
+    start = performance.now(); hint.textContent = '';
+  });
+  const loop = () => { render(((performance.now() - start) / 1000) % DUR); requestAnimationFrame(loop); };
+  loop();
+})();
+</script>
+</body>
+</html>
