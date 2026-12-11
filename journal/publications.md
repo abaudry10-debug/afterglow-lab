@@ -33,6 +33,7 @@ Colonnes des relevés :
 | +9 h 10 (10/12 00h32, capture) | Instagram | 233 | ? | ? | ? | ? | ? | ? |
 | +27 h 45 (10/12 19h06, API) | YouTube | 1016 | 14 | 1 | ? | ? | ? | ? |
 | +30 h 50 (10/12 22h13, API) | YouTube | 1123 | 14 | 1 | ? | ? | ? | ? |
+| +51 h 50 (11/12 19h12, API) | YouTube | 1293 | 14 | 1 | ? | ? | ? | ? |
 
 **Lecture** : la moitié balaie au début ; ceux qui restent aiment (≈ 6 % de j'aime sur les vues engagées).
 Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
@@ -60,6 +61,7 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 | (10/12 00h32, capture) | Instagram | 155 | ? | ? | ? | ? | ? | ? |
 | +23 h 50 (10/12 19h06, API) | YouTube | 943 | 11 | 1 | ? | ? | ? | ? |
 | +26 h 55 (10/12 22h13, API) | YouTube | 993 | 11 | 1 | ? | ? | ? | ? |
+| +47 h 55 (11/12 19h12, API) | YouTube | 1120 | 16 | 1 | ? | ? | ? | ? |
 
 **Lecture (9/12, 22h13)** : sur YouTube, le trou noir dépasse déjà le clip pixel (451 vues en 3 h contre 442 en 7 h), et le clip pixel ne bouge presque plus depuis 20h51 (+2) : pas de relance visible de l'ancien par le nouveau sur YouTube pour l'instant.
 
@@ -83,6 +85,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +7 h 40 (19h06, API) | YouTube | 717 | 3 | 2 | ? | ? | ? | ? |
 | +7 h 45 (19h12, capture Studio) | YouTube | 738 (219 engagées) | ? | ? | 27,6 % | ? (rétention pas encore calculée) | ? | ? |
 | +10 h 45 (22h13, API) | YouTube | 738 | 3 | 2 | ? | ? | ? | ? |
+| +31 h 45 (11/12 19h12, API) | YouTube | 807 | 4 | 2 | ? | ? | ? | ? |
 
 **Sources (19h12)** : flux Shorts 632, autres fonctionnalités 53, pages de la chaîne 33, recherche 18, navigation 2.
 
@@ -104,3 +107,38 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 |---|---|---|---|---|---|---|---|---|
 | +48 min (19h06, API) | YouTube | 41 | 0 | 0 | ? | ? | ? | ? |
 | +3 h 55 (22h13, API) | YouTube | 218 | 0 | 0 | ? | ? | ? | ? |
+| +24 h 55 (11/12 19h12, API) | YouTube | 286 | 0 | 0 | ? | ? | ? | ? |
+
+**Lecture (11/12, 19h12)** : le réveil est le plus faible à âge égal (286 vues à +25 h, contre ~1 000 pour le pixel et ~950 pour le trou noir).
+
+---
+
+## 2026-12-11 · « Same prompt, 3 Claude models: which one made the best game? 🎮 » · IA (extra-16-A-un-bouton)
+
+- **Heure** : YouTube 12h06 (Paris) ; TikTok et Instagram : heures à confirmer
+- **Fichier** : `extra-16-A-un-bouton.mp4` (28,3 s)
+- **Ouverture** : directe (titre « Opus, Haiku or Sonnet? », les 3 jeux côte à côte)
+- **Carte de fin** : non (boucle)
+- **Réponse à épingler** : 1 = Haiku 5.5 · 2 = Sonnet 5.5 · 3 = Opus 5.5 (3–4 h après la publication)
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +7 h 05 (19h12, API) | YouTube | 518 | 1 | 0 | ? | ? | ? | ? |
+
+**Lecture** : vues dans la moyenne des clips IA à âge égal, mais 1 j'aime et 0 commentaire alors que le clip demande de deviner : la question ne fait pas (encore) commenter sur YouTube.
+
+---
+
+## 2026-12-11 · « I'm making this game alone: ruins, tools, puzzles and a sky that burns 🔥 » · Vesper (extra-19-V-vitrine)
+
+- **Heure** : YouTube 18h15 (Paris) ; TikTok et Instagram : heures à confirmer
+- **Fichier** : `extra-19-V-vitrine.mp4` (23,6 s)
+- **Ouverture** : directe (sommet de la tour radio + titre « I’m making this game ALONE. »)
+- **Carte de fin** : oui (bandeau sur l’image)
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +57 min (19h12, API) | YouTube | 7 | 2 | 0 | ? | ? | ? | ? |
+
+**Lecture** : départ très lent (le réveil avait 41 vues à +48 min, le trou noir 297 à +1 h 35). Le compteur public retarde souvent la 1re heure : à revérifier à +3 h et dans YouTube Studio (part de spectateurs qui choisissent de regarder).
+
