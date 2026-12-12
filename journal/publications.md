@@ -178,7 +178,30 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
 | +2 h 14 (14h44, API) | YouTube | 344 | 13 | 1 | ? | ? | ? | ? |
+| +9 h 30 (22h00, API) | YouTube | 848 | 21 | 2 | ? | ? | ? | ? |
+| (21h59, capture) | TikTok | 65 | ? | ? | ? | ? | ? | ? |
 
 **Lecture** : 3,8 % de j'aime par vue, de loin le meilleur taux de la chaîne (trou noir 1,4 %, pixel 1,1 %, vitrine 0,8 %, 3 modèles 0,2 %). Les vues suivent le rythme habituel ; le taux de j'aime dit que ceux qui la voient l'aiment. À suivre : est-ce qu'elle dépasse le plafond des ~1 300 vues.
 
 **Commentaire (12/12)** : « cool non do it by yourself » (pique contre l'IA). Réponse proposée : un paysage « fait main » ridicule en quelques caractères (autodérision).
+
+**Lecture (22h00)** : sur YouTube, la meilleure vidéo de la chaîne au même âge (848 vues, 2,5 % de j'aime). Sur TikTok, bloquée à 65 vues alors que les 6 vidéos précédentes ont toutes reçu ~500–540 vues.
+
+---
+
+## 2026-12-12 · « A whole world in 270 characters of code 🌄 » · IA (extra-20-A-un-tweet)
+
+- **Heure** : YouTube 18h40 (Paris) ; TikTok et Instagram : heures à confirmer
+- **Fichier** : `extra-20-A-un-tweet.mp4` (24,0 s)
+- **Ouverture** : directe (montagnes au coucher du soleil + « I asked AI for something beautiful. / It fit a whole world in one tweet. »)
+- **Carte de fin** : non (boucle)
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +3 h 20 (22h00, API) | YouTube | 534 | 9 | 0 | ? | ? | ? | ? |
+| (21h59, capture) | TikTok | 43 | ? | ? | ? | ? | ? | ? |
+
+**Lecture (22h00)** : bon départ sur YouTube (534 à +3 h 20, plus que la vitrine à +3 h 55). TikTok : 43 vues, comme la vallée ASCII.
+
+**TikTok (capture du 12/12, 21h59)** : les 6 premières vidéos sont toutes entre 500 et 540 vues (pixel 539, trou noir 519, musique 513, réveil 538, 3 modèles 519, vitrine 500) : TikTok leur a donné un premier lot de spectateurs puis s'est arrêté. Les 2 dernières (vallée ASCII 65, un tweet 43) n'ont même pas eu ce premier lot, alors que YouTube les place parmi les meilleures : le contenu n'est pas en cause, c'est la diffusion TikTok. À vérifier dans TikTok Studio : sources de trafic (« Pour toi » ou presque rien), et Paramètres → Compte → État du compte (restriction éventuelle).
+
