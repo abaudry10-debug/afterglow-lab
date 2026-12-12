@@ -43,6 +43,8 @@ Colonnes des relevés :
 Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 **Conséquence** : ouverture directe sur l'action pour les clips suivants (voir decisions.md).
 
+
+**TikTok Studio (12/12 22h48, capture)** : 28 % de la vidéo regardée en moyenne (12 s) ; « la plupart ont cessé de regarder à 0:01 » ; ~25 % encore là à 4 s (lecture approximative) ; sources : Pour toi 95 %.
 ---
 
 ## 2026-12-09 · « I asked AI to put a black hole in a paddle game » · IA (extra-01, v4)
@@ -202,6 +204,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 **TikTok Studio (22h14, capture)** : sources de trafic non disponibles (s'affichent à partir de 100 vues). Courbe de rétention lue sur la capture (approximative) : ~65 % encore là à 1–2 s, ~28 % à 5 s, ~5 % à la fin (27 s). Sur ~65 vues, chaque point ≈ 1,5 %. Contraste net avec YouTube (24 s de durée moyenne) : sur TikTok, la plupart des spectateurs sont partis avant 5 s.
 
 **Notifications système TikTok (22h44, capture)** : aucun avertissement ni violation (seulement e-mails TikTok, Visual Search, Connexion Famille). Pas de sanction visible ; le menu « État du compte » n'existe pas sur ce compte.
+
+**Comparaison rétention TikTok (22h48)** : pixel ~25 % à 4 s (Pour toi 95 %, 539 vues) contre vallée ~28 % à 5 s (65 vues). Rétention équivalente, donc elle n'explique pas l'écart de diffusion : la cause est côté diffusion (façon de publier ou retard), pas l'ouverture de la vallée. Constat général : sur TikTok, toutes les vidéos perdent la majorité des spectateurs dès la 1re seconde, ce qui explique sans doute le plafond commun à ~500.
 
 ---
 
