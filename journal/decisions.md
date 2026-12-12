@@ -4,7 +4,7 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 
 ## Règles en vigueur
 
-- **Rythme** (par compte, toutes séries confondues : V Vesper, A « I asked AI… », N Nested) :
+- **Rythme** (par compte, toutes séries confondues : V Vesper, A « I asked AI… », N Nested, T technique « comment les jeux marchent ») :
   - TikTok et YouTube Shorts : 2 posts/jour au plus — 19h le clip du calendrier, ~12h30 (ou le soir, ≥ 4 h d'écart) un clip en plus.
   - Instagram : jusqu'à 2 Reels/jour tant que le compte est petit (quelques heures d'écart). Pas de pénalité connue ; le seul risque est que deux Reels se partagent le petit public de test (les abonnés). À resserrer si un Reel semble prendre des vues à l'autre.
   - TikTok seulement : un 3e post les jours où la réserve de clips est d'avance (c'est là que le volume rapporte le plus).
@@ -36,6 +36,8 @@ Peu d'études sérieuses : surtout des blogs d'outils qui se citent entre eux. L
 | Clips A sans carte de fin (boucle) | % regardé > 100 % ; alterner ~5 clips avec / ~5 sans, comparer les moyennes | 9/12 (trou noir v4) | — |
 
 ## Historique
+
+- **12/12** — Nouvelle série **T** (technique) : l'auteur veut des clips « plus informatifs… plus ingénierie, pas juste l'IA m'a fait ça ». Premier : extra-22-T-triches (4 astuces de jouabilité en écran partagé, avec la vraie ligne de code). Ton impersonnel (« you »), pas de « I asked AI » ; l'aide de Claude reste signalée dans la description. À juger sur les restés comme les autres ; si la série tient, d'autres sujets du même genre (caméra, accélération, animation…).
 
 - **10/12 (22h48)** — L'auteur voit les vues stagner et demande s'il faut poster davantage (« reposter » = un nouveau clip de la réserve, précisé ensuite). Réponse : oui, la réserve ; ci-dessous, l'analyse (le repost d'un clip déjà publié n'était pas la question). Repost d'un clip déjà en ligne : non. La chaîne a 32 h, 4 vidéos en ligne sur ~25 clips prêts ; un Short fait l'essentiel de ses vues en 24–48 h puis plafonne (pixel +107 en 3 h à +30 h, musique bloquée à 738 depuis +7 h 45, cohérent avec ses 27,6 % de restés). Le compteur public de l'API avance par paliers (442 → 495, 717 → 738) : un relevé plat sur 1–2 h ne veut rien dire. Ce qui fait monter la chaîne : publier la réserve (2/jour) ; le repost ne se justifie que pour un clip refait (nouvelle ouverture), au plus tôt 1–2 semaines après, jamais à l'identique.
 

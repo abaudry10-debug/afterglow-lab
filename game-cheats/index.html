@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games secretly cheat in YOUR favor</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0614; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="sprites.js"></script>
+<script src="sim.js"></script>
+<script src="art.js"></script>
+<script>
+// Le clip « Games secretly cheat in YOUR favor » : quatre astuces de game feel, chacune jouée deux fois avec les
+// mêmes appuis : en haut sans la triche, en bas avec. Entre les deux, la ligne de code qui change (le vrai code de sim.js).
+// ?film&frames : window.__render(T) dessine l'instant T (25 s) pour tools/film.mjs ; la fin raccorde au début.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return; // le son est rendu à part (clip/music.mjs)
+  const S = window.CHEAT, A = window.CHEAT_ART, SP = window.CHEAT_SPRITES;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const easeOut = (x) => 1 - (1 - clamp(x)) ** 3;
+  const backOut = (x) => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+
+  // ---------- mise en page ----------
+  const PANELS = { off: { x: 24, y: 320, w: 1032, h: 560 }, on: { x: 24, y: 1014, w: 1032, h: 560 } };
+  const DIFF = { x: 24, y: 892, w: 1032, h: 110 };
+  const C = { red: '#ff4d6d', green: '#3ddc84', yellow: '#ffd25e', cyan: '#5ef0ff', gold: '#ffcf4a', ink: '#120b1e' };
+  const MONO = '"JetBrains Mono", monospace';
+  const TR = 0.34; // durée du glissement entre deux astuces
+
+  const RUNS = S.runAll();
+  const SEG = S.SEG;
+
+  // instant du clip (dans un segment) où la simulation passe s en avançant (le dernier passage)
+  const crossCache = new Map();
+  function uOf(seg, s) {
+    const key = seg.id + ':' + s.toFixed(5);
+    if (crossCache.has(key)) return crossCache.get(key);
+    let found = null;
+    const dur = seg.t1 - seg.t0;
+    let prev = seg.warp(0);
+    for (let u = 0.002; u <= dur + 1e-9; u += 0.002) {
+      const cur = seg.warp(u);
+      if (prev < s && cur >= s) found = u - 0.002 + (0.002 * (s - prev)) / (cur - prev);
+      prev = cur;
+    }
+    if (found === null && seg.warp(0) >= s && seg.warp(0.002) >= seg.warp(0)) found = -1; // déjà passé avant le segment
+    crossCache.set(key, found);
+    return found;
+  }
+  const ev = (R, type, k = 0) => R.events.filter((e) => e.type === type)[k];
+
+  // ---------- les moments clés de chaque astuce (en temps de simulation) ----------
+  const K = {};
+  {
+    const c = RUNS.coyote;
+    K.coyote = { leave: ev(c.off, 'leave').t, press: ev(c.off, 'press').t, fall: c.off.fell.t, land: ev(c.on, 'land').t };
+    const b = RUNS.buffer;
+    K.buffer = { press1: ev(b.off, 'press', 0).t, press: ev(b.off, 'press', 1).t, land1: ev(b.off, 'land', 0).t, fall: b.off.fell.t, land: ev(b.on, 'land', 1).t, jump2: ev(b.on, 'jump', 1).t };
+    const h = RUNS.hitbox;
+    K.hitbox = { press: ev(h.off, 'press').t, die: h.off.dead.t, land: ev(h.on, 'land').t };
+    // le passage le plus serré du chien « triche » au-dessus du pic
+    K.hitbox.close = K.hitbox.die; // au même instant, au même endroit : les petites boîtes ne se touchent pas
+    const k = RUNS.corner;
+    K.corner = { press: ev(k.off, 'press').t, wall: ev(k.off, 'wall').t, below: ev(k.off, 'wall').below, fall: k.off.fell.t, lift: ev(k.on, 'corner').t, land: ev(k.on, 'corner').t + 0.12 };
+  }
+
+  // ---------- le fond de la page ----------
+  function pageBackground(o) {
+    const g = o.createLinearGradient(0, 0, 0, 1920);
+    g.addColorStop(0, '#120a20'); g.addColorStop(0.5, '#0d0818'); g.addColorStop(1, '#0a0612');
+    o.fillStyle = g; o.fillRect(0, 0, 1080, 1920);
+    o.fillStyle = 'rgba(190,160,255,0.07)';
+    for (let y = 20; y < 1920; y += 40) for (let x = 20; x < 1080; x += 40) o.fillRect(x - 1, y - 1, 2, 2);
+  }
+  const rr = (o, x, y, w, h, r) => { o.beginPath(); o.roundRect(x, y, w, h, r); };
+
+  // ---------- une scène dans un panneau ----------
+  // info = { key, side, R, s, cam:{cx,cy,z}, seg, u }
+  function worldToScreen(P, cam, wx, wy) { return [P.x + P.w / 2 + (wx - cam.cx) * cam.z, P.y + P.h / 2 + (wy - cam.cy) * cam.z]; }
+
+  function sky(o, P, cam) {
+    const zb = 6 + (cam.z - 6) * 0.22;
+    const hy = P.y + P.h / 2 + (0 - cam.cy) * zb + 2 * zb; // l'horizon du fond suit le sol, moins vite au zoom
+    const g = o.createLinearGradient(0, hy - 66 * zb, 0, hy);
+    g.addColorStop(0, '#170d33'); g.addColorStop(0.35, '#3b1a5a'); g.addColorStop(0.68, '#9a3d6e'); g.addColorStop(0.88, '#e8735f'); g.addColorStop(1, '#ffb070');
+    o.fillStyle = g; o.fillRect(P.x, P.y, P.w, P.h);
+    o.imageSmoothingEnabled = false;
+    // étoiles (en haut)
+    for (const [sx, sy, k] of A.stars) {
+      const x = P.x + P.w / 2 + (sx - cam.cx * 0.04) * zb, y = hy + sy * zb;
+      if (x < P.x - 10 || x > P.x + P.w + 10 || y > hy - 38 * zb) continue;
+      o.fillStyle = `rgba(255,236,250,${0.25 + 0.5 * k})`; const sz = k > 0.8 ? zb : zb * 0.6; o.fillRect(Math.round(x), Math.round(y), sz, sz);
+    }
+    // soleil : disque en pixels, rayé en bas
+    const sunX = P.x + P.w / 2 + (56 - cam.cx * 0.05) * zb, sunY = hy - 22 * zb, R = 15;
+    const glow = o.createRadialGradient(sunX, sunY, 0, sunX, sunY, 90 * zb);
+    glow.addColorStop(0, 'rgba(255,190,120,0.55)'); glow.addColorStop(0.3, 'rgba(255,140,110,0.18)'); glow.addColorStop(1, 'rgba(255,120,120,0)');
+    o.fillStyle = glow; o.fillRect(P.x, P.y, P.w, P.h);
+    for (let dy = -R; dy < R; dy++) {
+      const half = Math.floor(Math.sqrt(R * R - (dy + 0.5) ** 2));
+      if (dy > 6 && (dy % 5 === 0 || (dy > 14 && dy % 5 === 1))) continue;
+      o.fillStyle = dy < -8 ? '#fff1c4' : dy < 6 ? '#ffd38a' : '#ffad6e';
+      o.fillRect(Math.round(sunX - half * zb), Math.round(sunY + dy * zb), Math.ceil(2 * half * zb), Math.ceil(zb));
+    }
+    // nuages
+    const cl = [[-130, -50, 0], [-10, -62, 1], [150, -46, 2], [300, -58, 0]];
+    for (const [cx0, cy0, i] of cl) {
+      const c = A.clouds[i], x = P.x + P.w / 2 + (cx0 - cam.cx * 0.08) * zb, y = hy + cy0 * zb;
+      o.drawImage(c, Math.round(x), Math.round(y), c.width * zb, c.height * zb);
+    }
+    // montagnes lointaines puis collines (parallaxe, répétées)
+    const band = (img, par, base) => {
+      const w = img.width * zb, x0 = P.x + P.w / 2 - (cam.cx * par) * zb;
+      let x = ((x0 - P.x) % w + w) % w + P.x - w;
+      for (; x < P.x + P.w; x += w) o.drawImage(img, Math.round(x), Math.round(hy + base * zb - img.height * zb), w, img.height * zb);
+    };
+    band(A.far, 0.15, 5);
+    band(A.mid, 0.32, 4);
+    // le gouffre : sous l'horizon, tout s'assombrit
+    const gy = hy + 4 * zb;
+    const dg = o.createLinearGradient(0, gy, 0, gy + 60 * zb);
+    dg.addColorStop(0, '#2b1538'); dg.addColorStop(1, '#0b0512');
+    o.fillStyle = dg; o.fillRect(P.x, gy, P.w, P.y + P.h - gy);
+    return hy;
+  }
+
+  function dogPose(st) {
+    if (!st.ground) return 'jump';
+    if (!st.moving) return 'stand';
+    return Math.floor(st.phase / 7) % 2 ? 'run1' : 'run0';
+  }
+
+  // poussière au saut et à l'atterrissage (temps de simulation)
+  function dust(o, R, s) {
+    for (const e of R.events) {
+      if (e.type !== 'jump' && e.type !== 'land') continue;
+      const d = s - e.t;
+      if (d < 0 || d > 0.32) continue;
+      const gy = e.type === 'land' ? e.y : Math.round(e.y);
+      for (let k = 0; k < 6; k++) {
+        const side = k % 2 ? 1 : -1, sp = 18 + 22 * A.hash(k, Math.round(e.t * 1000), 3);
+        const x = e.x + side * (3 + sp * d), y = gy - 1 - (26 + 18 * A.hash(k, 5, 7)) * d + 160 * d * d;
+        o.fillStyle = `rgba(255,214,170,${(1 - d / 0.32) * 0.85})`;
+        o.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, 1, 1);
+      }
+    }
+  }
+
+  // éclatement quand un pic touche (temps de simulation depuis le contact)
+  function burst(o, st, d) {
+    const k = d - 0.06;
+    A.dogPixels.forEach(([px, py, col], i) => {
+      if (i % 2) return;
+      const ang = A.hash(i, 1, 9) * Math.PI * 2, sp = 40 + 70 * A.hash(i, 2, 9);
+      const x = st.x - 8 + px + Math.cos(ang) * sp * k, y = st.y - 14 + py + (Math.sin(ang) * sp - 60) * k + 260 * k * k;
+      o.globalAlpha = clamp(1 - k / 0.55);
+      o.fillStyle = i % 4 ? col : '#ffffff'; o.fillRect(x, y, 1.6, 1.6);
+    });
+    o.globalAlpha = 1;
+  }
+
+  // une boîte de collision en surimpression (coordonnées monde → écran)
+  function box(o, P, cam, b, col, fill, lw = 3) {
+    const [x0, y0] = worldToScreen(P, cam, b.x0, b.y0), [x1, y1] = worldToScreen(P, cam, b.x1, b.y1);
+    if (fill) { o.fillStyle = fill; o.fillRect(x0, y0, x1 - x0, y1 - y0); }
+    o.strokeStyle = col; o.lineWidth = lw; o.strokeRect(x0 + lw / 2, y0 + lw / 2, x1 - x0 - lw, y1 - y0 - lw);
+  }
+
+  // une étiquette (puce arrondie, 1 ou 2 lignes), centrée en (x, y) ; rend sa boîte
+  function chip(o, x, y, lines, opt = {}) {
+    const a = opt.alpha ?? 1;
+    if (a <= 0) return;
+    const f1 = opt.size ?? 34, f2 = Math.round(f1 * 0.74);
+    o.save();
+    o.globalAlpha = a;
+    o.font = `800 ${f1}px ${MONO}`;
+    const w1 = o.measureText(lines[0].t).width;
+    o.font = `700 ${f2}px ${MONO}`;
+    const w2 = lines[1] ? o.measureText(lines[1].t).width : 0;
+    const w = Math.max(w1, w2) + 30, h = (lines[1] ? f1 + f2 + 26 : f1 + 18) + (opt.bar !== undefined ? 22 : 0);
+    let bx = x - w / 2, by = y - h / 2;
+    if (opt.bounds) { bx = clamp(bx, opt.bounds.x + 10, opt.bounds.x + opt.bounds.w - w - 10); by = clamp(by, opt.bounds.y + 64, opt.bounds.y + opt.bounds.h - h - 10); }
+    const sc = opt.scale ?? 1;
+    o.translate(bx + w / 2, by + h / 2); o.scale(sc, sc); o.translate(-(bx + w / 2), -(by + h / 2));
+    o.shadowColor = 'rgba(0,0,0,0.45)'; o.shadowBlur = 14; o.shadowOffsetY = 4;
+    rr(o, bx, by, w, h, 12); o.fillStyle = opt.bg ?? 'rgba(14,8,24,0.88)'; o.fill();
+    o.shadowColor = 'transparent';
+    if (opt.border) { o.lineWidth = 3; o.strokeStyle = opt.border; o.stroke(); }
+    o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.font = `800 ${f1}px ${MONO}`; o.fillStyle = lines[0].c ?? '#fff';
+    o.fillText(lines[0].t, bx + w / 2, by + (lines[1] ? 13 + f1 / 2 : h / 2 + 1));
+    if (lines[1]) { o.font = `700 ${f2}px ${MONO}`; o.fillStyle = lines[1].c ?? '#fff'; o.fillText(lines[1].t, bx + w / 2, by + 13 + f1 + 4 + f2 / 2); }
+    if (opt.bar !== undefined) {
+      rr(o, bx + 15, by + h - 26, w - 30, 12, 6); o.fillStyle = 'rgba(255,255,255,0.14)'; o.fill();
+      if (opt.bar > 0) { rr(o, bx + 15, by + h - 26, (w - 30) * opt.bar, 12, 6); o.fillStyle = opt.barColor ?? C.green; o.fill(); }
+    }
+    o.restore();
+    return { x: bx, y: by, w, h };
+  }
+
+  // la touche « JUMP » enfoncée (u0 = instant de l'appui dans le segment)
+  function keycap(o, x, y, du, ds) {
+    // visible ~0,6 s de clip, plus longtemps au ralenti (tant que la touche est récente en temps de jeu)
+    const end = Math.max(0.6, ds < 0.14 ? du + 0.2 : 0);
+    if (du < -0.05 || du > end) return;
+    const a = clamp(Math.min((du + 0.05) / 0.08, (end - du) / 0.2));
+    const press = ds >= 0 && ds < 0.09 ? 1 : 0;
+    o.save(); o.globalAlpha = a;
+    const w = 128, h = 58, bx = x - w / 2, by = y - h / 2 + press * 6;
+    rr(o, bx, y - h / 2 + 10, w, h, 12); o.fillStyle = '#2a2140'; o.fill();
+    rr(o, bx, by, w, h, 12); o.fillStyle = press ? C.yellow : '#e9e6f2'; o.fill();
+    if (press) { o.shadowColor = C.yellow; o.shadowBlur = 26; rr(o, bx, by, w, h, 12); o.fill(); o.shadowBlur = 0; }
+    o.fillStyle = '#1a1028'; o.font = `800 30px ${MONO}`; o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.fillText('JUMP', x, by + h / 2 + 1);
+    o.restore();
+  }
+
+  // ✓ ou ✗ dans un rond, avec un mot ; pop = avancée de l'apparition (0..1+)
+  function stamp(o, x, y, ok, word, pop) {
+    if (pop <= 0) return;
+    const sc = backOut(pop / 1) * 1, a = clamp(pop * 3);
+    o.save(); o.globalAlpha = a; o.translate(x, y); o.scale(sc, sc);
+    const col = ok ? C.green : C.red;
+    o.shadowColor = col; o.shadowBlur = 24;
+    o.beginPath(); o.arc(0, 0, 44, 0, Math.PI * 2); o.fillStyle = col; o.fill();
+    o.shadowBlur = 0;
+    o.strokeStyle = '#ffffff'; o.lineWidth = 11; o.lineCap = 'round'; o.lineJoin = 'round';
+    o.beginPath();
+    if (ok) { o.moveTo(-19, 1); o.lineTo(-6, 15); o.lineTo(20, -14); }
+    else { o.moveTo(-15, -15); o.lineTo(15, 15); o.moveTo(15, -15); o.lineTo(-15, 15); }
+    o.stroke();
+    o.font = `800 34px ${MONO}`; o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.lineWidth = 7; o.strokeStyle = 'rgba(12,6,20,0.85)'; o.strokeText(word, 0, 76);
+    o.fillStyle = col; o.fillText(word, 0, 76);
+    o.restore();
+  }
+
+  // le contenu d'un panneau pour un segment à l'instant u ; dx = décalage pendant le glissement
+  function drawPanel(o, side, seg, u, dx) {
+    const P = PANELS[side];
+    const key = seg.scen, run = RUNS[key], R = run[side];
+    const s = seg.warp(u), cam = seg.cam(u, s);
+    const st = S.stateAt(R, s);
+    const L = S.LEVELS[run.sc.level];
+    o.save();
+    rr(o, P.x, P.y, P.w, P.h, 18); o.clip();
+    o.translate(dx, 0);
+    sky(o, P, cam);
+    // le monde, en pixels de jeu
+    o.save();
+    o.imageSmoothingEnabled = false;
+    o.setTransform(cam.z, 0, 0, cam.z, P.x + dx + P.w / 2 - cam.cx * cam.z, P.y + P.h / 2 - cam.cy * cam.z);
+    const [OX, OY] = A.TERRAIN_ORIGIN;
+    o.drawImage(A.terrain[run.sc.level], -OX, -OY);
+    for (const sp of L.spikes) o.drawImage(A.spike, sp.c * 16, sp.r * 16);
+    dust(o, R, s);
+    if (st.dead === null) {
+      o.drawImage(A.dog[dogPose(st)], st.x - 8, st.y - 14);
+    } else if (st.dead < 0.06) {
+      const fl = Math.floor(st.dead / 0.012) % 2;
+      o.drawImage(fl ? A.dogFlash.jump : A.dog.jump, st.x - 8, st.y - 14);
+    } else burst(o, st, st.dead);
+    o.restore();
+    // surimpressions propres à chaque astuce
+    overlays(o, side, seg, u, s, st, cam, P, run);
+    o.restore();
+  }
+
+  // ---------- les surimpressions (en coordonnées d'écran) ----------
+  const SAFE_R = 100; // à droite du panneau du bas : les boutons des applis (j'aime, commentaires…)
+  function overlays(o, side, seg, u, s, st, cam, P, run) {
+    const W2S = (x, y) => worldToScreen(P, cam, x, y);
+    const id = seg.id, isOn = side === 'on';
+    const bounds = { x: P.x, y: P.y, w: P.w - SAFE_R, h: P.h };
+    const R = run[side];
+    const at = (t) => S.stateAt(R, t); // l'état de ce panneau à un instant donné
+    // ✓ / ✗ : quand le chien tombe, meurt ou arrive
+    let uStamp = 99;
+    const outcome = (okWord, badWord, failT, okT, failXY, okXY) => {
+      const t = isOn ? okT : failT;
+      if (t === null) return;
+      const ut = uOf(seg, t);
+      if (ut !== null) uStamp = ut;
+      if (s < t) return;
+      const [x, y] = isOn ? W2S(...okXY) : W2S(...failXY);
+      stamp(o, clamp(x, P.x + 70, P.x + P.w - SAFE_R - 60), clamp(y, P.y + 112, P.y + P.h - 120), isOn, isOn ? okWord : badWord, (u - ut) / 0.35);
+    };
+    // apparition / disparition d'une étiquette (elle s'efface avant le verdict)
+    const life = (t0, fadeAt = 3.3) => {
+      const u0 = uOf(seg, t0);
+      if (u0 === null || s < t0) return 0;
+      const end = Math.min(fadeAt, uStamp - 0.05);
+      return clamp((u - u0) / 0.12) * (1 - smooth((u - end) / 0.28));
+    };
+    // la touche enfoncée, à gauche de Pixel au moment de l'appui
+    const key = (t) => {
+      const u0 = uOf(seg, t);
+      if (u0 === null) return;
+      const p = at(t), [x, y] = W2S(p.x, p.y - 8);
+      keycap(o, clamp(x - 210, P.x + 90, P.x + P.w - 200), clamp(y - 40, P.y + 110, P.y + P.h - 60), u - u0, s - t);
+    };
+    const pinned = (t, dy) => { const p = at(t); return W2S(p.x, p.y - dy); };
+
+    if (id === 'hook' || id === 'end' || id === 'coyote') {
+      const k = K.coyote;
+      if (id !== 'end') outcome('MADE IT', 'FELL', k.fall, k.land, [34, -30], [82, -40]);
+      if (id === 'hook') key(k.press);
+      if (id === 'coyote') {
+        // le bord
+        const vis = smooth((u - 0.55) / 0.3) * (1 - smooth((u - 3.4) / 0.4));
+        if (vis > 0) {
+          const [ex, ey0] = W2S(0, -46), [, ey1] = W2S(0, 40);
+          o.save(); o.globalAlpha = vis; o.setLineDash([14, 10]); o.lineWidth = 4; o.strokeStyle = C.yellow;
+          o.beginPath(); o.moveTo(ex, ey0); o.lineTo(ex, ey1); o.stroke(); o.setLineDash([]);
+          o.restore();
+          const [, ly] = W2S(0, 9);
+          chip(o, ex - 62, Math.min(ly, P.y + P.h - 40), [{ t: 'EDGE', c: C.yellow }], { alpha: vis, size: 28 });
+        }
+        key(k.press);
+        // le chronomètre depuis le bord, puis le verdict
+        const a = life(k.leave, 2.95);
+        if (a > 0) {
+          const after = s >= k.press;
+          const ms = Math.round((Math.min(s, k.press) - k.leave) * 1000);
+          const [x, y] = after ? pinned(k.press, 30) : W2S(st.x, st.y - 30);
+          const lines = [{ t: `${ms} ms`, c: C.yellow }];
+          if (!after) lines.push({ t: 'off the edge', c: '#d8d0ea' });
+          else lines.push(isOn ? { t: '≤ 100 ms → JUMP!', c: C.green } : { t: 'too late → ignored', c: C.red });
+          chip(o, x, y - 60, lines, { alpha: a, bounds, size: 40, border: after ? (isOn ? C.green : C.red) : null });
+        }
+      }
+    }
+
+    if (id === 'buffer') {
+      const k = K.buffer;
+      outcome('MADE IT', 'FELL', k.fall, k.land, [80, -30], [122, -40]);
+      key(k.press1);
+      key(k.press);
+      const a = life(k.press, 2.85);
+      if (a > 0) {
+        const landed = s >= k.land1;
+        const lines = [{ t: '80 ms early', c: C.yellow }];
+        if (!isOn) lines.push({ t: landed ? 'lost → no jump' : 'mid-air → ignored', c: C.red });
+        else lines.push({ t: landed ? 'landed → JUMP!' : 'saved for 0.10 s', c: C.green });
+        const [x, y] = W2S(64, -40);
+        // la réserve qui se vide (triche) : 0,10 s depuis l'appui
+        const bar = isOn ? clamp(1 - (Math.min(s, k.land1) - k.press) / 0.10) : undefined;
+        chip(o, x + 60, y - 50, lines, { alpha: a, bounds, size: 40, border: isOn ? C.green : C.red, bar });
+      }
+    }
+
+    if (id === 'hitbox') {
+      const k = K.hitbox, sp = S.LEVELS.spike.spikes[0];
+      outcome('MADE IT', 'DEAD', k.die + 0.09, k.land, [66, -34], [94, -40]);
+      key(k.press);
+      const vis = smooth((u - 0.25) / 0.3) * (1 - smooth((u - 4.5) / 0.4));
+      if (vis > 0) {
+        o.save(); o.globalAlpha = vis;
+        const dogB = S.boxAt(S.DOG_BOX, st.x, st.y), spB = S.boxAt(S.SPIKE_BOX, sp.c * 16, sp.r * 16);
+        const db = isOn ? S.shrink(dogB, 3) : dogB, sb = isOn ? S.shrink(spB, 5) : spB;
+        const dead = st.dead !== null;
+        if (!dead || st.dead < 0.07) box(o, P, cam, db, C.cyan, 'rgba(94,240,255,0.10)');
+        box(o, P, cam, sb, '#ff8a5b', 'rgba(255,90,80,0.12)');
+        if (!isOn && dead && st.dead < 0.07) {
+          // le recouvrement qui tue (honnête)
+          const ix = { x0: Math.max(db.x0, sb.x0), x1: Math.min(db.x1, sb.x1), y0: Math.max(db.y0, sb.y0), y1: Math.min(db.y1, sb.y1) };
+          const [ax, ay] = W2S(ix.x0, ix.y0), [bx2, by2] = W2S(Math.max(ix.x1, ix.x0 + 0.5), ix.y1);
+          o.fillStyle = `rgba(255,40,70,${0.6 + 0.35 * Math.sin(u * 30)})`; o.fillRect(ax - 3, ay, bx2 - ax + 6, by2 - ay);
+        }
+        o.restore();
+      }
+      const a = life(isOn ? k.close : k.die);
+      if (a > 0) {
+        const [x, y] = W2S(30, -26);
+        // un peu plus petites et calées à gauche : le chien « triche » remonte à droite pendant le dézoom
+        if (!isOn) chip(o, x - 260, y - 70, [{ t: 'HIT!', c: C.red }, { t: 'pixels never touched', c: '#ffffff' }], { alpha: a, bounds, size: 36, border: C.red });
+        else chip(o, x - 260, y - 70, [{ t: 'NO HIT', c: C.green }, { t: 'same spot, smaller boxes', c: '#ffffff' }], { alpha: a, bounds, size: 36, border: C.green });
+      }
+    }
+
+    if (id === 'corner') {
+      const k = K.corner;
+      outcome('MADE IT', 'FELL', k.fall, k.land, [30, -30], [68, -86]);
+      key(k.press);
+      // la mesure : 3 px sous le rebord
+      const am = life(k.wall - 0.03, 2.72); // tout s'efface avant le ✓ (≈ 3,05)
+      if (am > 0) {
+        const [lx, ly] = W2S(48, -32), [, fy] = W2S(48, -32 + k.below);
+        o.save(); o.globalAlpha = am; o.strokeStyle = C.yellow; o.lineWidth = 4;
+        const bx = lx + 34;
+        o.setLineDash([8, 7]); o.beginPath(); o.moveTo(lx - 8, fy); o.lineTo(bx + 12, fy); o.stroke(); o.setLineDash([]);
+        o.beginPath(); o.moveTo(bx - 12, ly); o.lineTo(bx + 12, ly); o.moveTo(bx, ly); o.lineTo(bx, fy); o.moveTo(bx - 12, fy); o.lineTo(bx + 12, fy); o.stroke();
+        o.restore();
+        chip(o, bx + 112, (ly + fy) / 2 - 36, [{ t: `${Math.round(k.below)} px`, c: C.yellow }], { alpha: am, size: 40 });
+      }
+      const a = life(k.wall, 2.72);
+      if (a > 0) {
+        const [x, y] = W2S(48, -32);
+        if (!isOn) chip(o, x + 250, y - 150, [{ t: 'BONK', c: C.red }, { t: 'hits the wall → falls', c: '#ffffff' }], { alpha: a, bounds, size: 40, border: C.red });
+        else chip(o, x + 250, y - 150, [{ t: '+3 px ↑', c: C.green }, { t: 'lifted onto the ledge', c: '#ffffff' }], { alpha: a, bounds, size: 40, border: C.green });
+      }
+    }
+  }
+
+  // ---------- le diff entre les panneaux ----------
+  const KW = new Set(['if', 'const', 'return']);
+  const FN = new Set(['doJump', 'overlap', 'shrink', 'stepUp', 'stop']);
+  function tokens(line) {
+    const out = [];
+    const re = /([A-Za-z_]\w*)|(\d+(?:\.\d+)?)|(\s+)|(<=|>=|&&|\|\||=>|[^\sA-Za-z_\d])/g;
+    let m;
+    while ((m = re.exec(line))) {
+      if (m[1]) out.push({ t: m[1], c: KW.has(m[1]) ? '#d38cff' : FN.has(m[1]) ? '#6cb8ff' : '#eef0ff' });
+      else if (m[2]) out.push({ t: m[2], c: '#ffb36b' });
+      else if (m[3]) out.push({ t: m[3], c: null });
+      else out.push({ t: m[4], c: '#9aa0bb' });
+    }
+    return out;
+  }
+  function diffFlash(seg, u, which) {
+    // la ligne s'allume quand elle décide (instant du clip)
+    const key = seg.scen;
+    const times = {
+      coyote: [K.coyote.press, K.coyote.press], buffer: [K.buffer.press, K.buffer.land1], hitbox: [K.hitbox.die, K.hitbox.close], corner: [K.corner.wall, K.corner.lift],
+    }[key];
+    if (!times || seg.id === 'end' || seg.id === 'hook') return 0;
+    const uu = uOf(seg, times[which]);
+    if (uu === null || u < uu) return 0;
+    return Math.exp(-(u - uu) / 0.6);
+  }
+  function drawDiff(o, seg, u, dx, alpha = 1) {
+    const D = DIFF, tr = S.TRICKS[seg.scen];
+    o.save();
+    rr(o, D.x, D.y, D.w, D.h, 14); o.clip();
+    o.translate(dx, 0);
+    o.globalAlpha = alpha;
+    const lines = [{ sign: '−', code: tr.diff[0], bg: 'rgba(255,77,109,0.17)', mark: C.red }, { sign: '+', code: tr.diff[1], bg: 'rgba(61,220,132,0.16)', mark: C.green }];
+    // taille du texte : la plus longue ligne tient dans la bande
+    let fs = 31;
+    o.font = `600 ${fs}px ${MONO}`;
+    const longest = Math.max(...lines.map((l) => o.measureText(l.code).width));
+    fs = Math.min(31, Math.floor((31 * (D.w - 104)) / longest));
+    lines.forEach((l, i) => {
+      const y = D.y + 7 + i * 48, h = 48;
+      const fl = diffFlash(seg, u, i);
+      o.fillStyle = l.bg; o.fillRect(D.x, y, D.w, h);
+      if (fl > 0) { o.fillStyle = i ? `rgba(61,220,132,${0.35 * fl})` : `rgba(255,77,109,${0.4 * fl})`; o.fillRect(D.x, y, D.w, h); }
+      o.fillStyle = l.mark; o.fillRect(D.x, y, 6, h);
+      o.font = `800 ${fs + 2}px ${MONO}`; o.textBaseline = 'middle'; o.fillStyle = l.mark; o.fillText(l.sign, D.x + 26, y + h / 2 + 1);
+      o.font = `600 ${fs}px ${MONO}`;
+      let x = D.x + 70;
+      for (const tk of tokens(l.code)) {
+        const w = o.measureText(tk.t).width;
+        if (tk.c) { o.fillStyle = tk.c; o.fillText(tk.t, x, y + h / 2 + 1); }
+        x += w;
+      }
+    });
+    o.restore();
+  }
+  function diffFrame(o) {
+    const D = DIFF;
+    rr(o, D.x, D.y, D.w, D.h, 14); o.fillStyle = '#0f0a19'; o.fill();
+    o.lineWidth = 2; o.strokeStyle = 'rgba(160,140,220,0.25)'; o.stroke();
+  }
+
+  // ---------- les titres ----------
+  function title(o, seg, u, dx, alpha) {
+    o.save(); o.translate(dx, 0); o.globalAlpha = alpha;
+    o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    o.shadowColor = 'rgba(0,0,0,0.5)'; o.shadowBlur = 18; o.shadowOffsetY = 4;
+    if (seg.id === 'hook' || seg.id === 'end') {
+      const [a, b, hl] = seg.id === 'hook' ? ['Games secretly cheat', 'in YOUR favor.', 'YOUR'] : ['You never noticed.', 'That’s the point.', null];
+      o.font = `900 86px Inter`; o.fillStyle = '#ffffff'; o.fillText(a, 540, 200);
+      o.font = `900 86px Inter`;
+      if (hl) {
+        const parts = b.split(hl), w0 = o.measureText(parts[0]).width, w1 = o.measureText(hl).width, w2 = o.measureText(parts[1]).width;
+        let x = 540 - (w0 + w1 + w2) / 2;
+        o.textAlign = 'left';
+        o.fillStyle = '#ffffff'; o.fillText(parts[0], x, 292); x += w0;
+        o.fillStyle = C.gold; o.fillText(hl, x, 292); x += w1;
+        o.fillStyle = '#ffffff'; o.fillText(parts[1], x, 292);
+      } else { o.fillStyle = C.gold; o.fillText(b, 540, 292); }
+    } else {
+      const tr = S.TRICKS[seg.scen];
+      o.font = `900 80px Inter`;
+      let num = `#${seg.n} `, wN = o.measureText(num).width, wT = o.measureText(tr.title).width;
+      const fsT = Math.min(80, Math.floor((80 * 990) / (wN + wT)));
+      o.font = `900 ${fsT}px Inter`; wN = o.measureText(num).width; wT = o.measureText(tr.title).width;
+      let x = 540 - (wN + wT) / 2;
+      o.textAlign = 'left';
+      o.fillStyle = C.gold; o.fillText(num, x, 196);
+      o.fillStyle = '#ffffff'; o.fillText(tr.title, x + wN, 196);
+      o.textAlign = 'center';
+      o.font = `700 48px Inter`; o.fillStyle = 'rgba(240,232,255,0.92)'; o.fillText(tr.sub, 540, 274);
+    }
+    o.restore();
+  }
+
+  // ---------- l'habillage fixe des panneaux ----------
+  function chrome(o, seg, u) {
+    for (const side of ['off', 'on']) {
+      const P = PANELS[side], col = side === 'on' ? C.green : C.red;
+      rr(o, P.x, P.y, P.w, P.h, 18); o.lineWidth = 4; o.strokeStyle = col + 'aa'; o.stroke();
+      // l'étiquette
+      const txt = side === 'on' ? 'CHEAT ON' : 'CHEAT OFF';
+      o.font = `800 30px ${MONO}`;
+      const w = o.measureText(txt).width + 70;
+      rr(o, P.x + 18, P.y + 16, w, 50, 25); o.fillStyle = col; o.fill();
+      o.strokeStyle = '#ffffff'; o.lineWidth = 5; o.lineCap = 'round'; o.lineJoin = 'round';
+      const ix = P.x + 44, iy = P.y + 41;
+      o.beginPath();
+      if (side === 'on') { o.moveTo(ix - 10, iy); o.lineTo(ix - 3, iy + 8); o.lineTo(ix + 10, iy - 8); }
+      else { o.moveTo(ix - 8, iy - 8); o.lineTo(ix + 8, iy + 8); o.moveTo(ix + 8, iy - 8); o.lineTo(ix - 8, iy + 8); }
+      o.stroke();
+      o.fillStyle = '#ffffff'; o.textBaseline = 'middle'; o.textAlign = 'left'; o.fillText(txt, P.x + 64, P.y + 42);
+    }
+    // la vitesse du temps (en haut à droite du panneau du haut)
+    if (seg.id === 'coyote' || seg.id === 'buffer' || seg.id === 'hitbox' || seg.id === 'corner') {
+      const v = S.speedAt(seg, u), P = PANELS.off;
+      let txt = null, col = '#ffffff';
+      if (v < -0.2) { txt = '◀◀ REWIND'; col = C.yellow; }
+      else if (v < 0.45) { txt = `SLOW-MO ×${v < 0.1 ? v.toFixed(2) : v.toFixed(1)}`; col = C.cyan; }
+      if (txt) {
+        o.font = `800 28px ${MONO}`;
+        const w = o.measureText(txt).width + 34;
+        rr(o, P.x + P.w - w - 18, P.y + 16, w, 50, 25); o.fillStyle = 'rgba(10,6,20,0.78)'; o.fill();
+        o.lineWidth = 3; o.strokeStyle = col; o.stroke();
+        o.fillStyle = col; o.textAlign = 'left'; o.textBaseline = 'middle'; o.fillText(txt, P.x + P.w - w - 1, P.y + 42);
+      }
+    }
+  }
+
+  // ---------- une image ----------
+  function content(o, seg, u, dx, alpha) {
+    drawPanel(o, 'off', seg, u, dx);
+    drawPanel(o, 'on', seg, u, dx);
+    drawDiff(o, seg, u, dx, alpha);
+    title(o, seg, u, dx, alpha);
+  }
+  function render(T) {
+    const { seg, u } = S.segAt(T);
+    o_reset(ctx);
+    pageBackground(ctx);
+    diffFrame(ctx);
+    const i = SEG.indexOf(seg);
+    if (i >= 2 && u < TR) {
+      // glissement : l'astuce précédente sort à gauche, la nouvelle entre par la droite
+      const prev = SEG[i - 1], k = smooth(u / TR);
+      content(ctx, prev, prev.t1 - prev.t0, -1080 * k, 1 - k);
+      content(ctx, seg, u, 1080 * (1 - k), k);
+    } else content(ctx, seg, u, 0, 1);
+    chrome(ctx, seg, u);
+  }
+  function o_reset(o) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.shadowBlur = 0; o.shadowColor = 'transparent'; }
+
+  window.__render = null;
+  const ready = document.fonts.load(`900 88px Inter`).then(() => Promise.all([document.fonts.load(`800 30px ${MONO}`), document.fonts.load(`600 30px ${MONO}`), document.fonts.load(`700 48px Inter`)]));
+  ready.then(() => {
+    if (FRAMES) { window.__render = render; window.__plan = Object.fromEntries(SEG.map((g) => [g.id, g.t0])); return; }
+    const t0 = performance.now();
+    const loop = () => { render(((performance.now() - t0) / 1000) % S.DUR); requestAnimationFrame(loop); };
+    loop();
+    if (FILM) window.__mark && window.__mark('start');
+  });
+  window.__debug = { K, RUNS, render };
+})();
+</script>
+</body>
+</html>
