@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI learns to jump</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0614; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="sim.js"></script>
+<script src="sprites.js"></script>
+<script src="clip.js"></script>
+<script src="art.js"></script>
+<script>
+// Le clip « AI learns to jump » : 100 Pixel pilotés chacun par un petit réseau de neurones, entraînés par un algorithme
+// génétique (sim.js, train.mjs). On montre les vraies générations 1, 10, 80, 91 et 1000, rejouées depuis trained.json.
+// ?film&frames : window.__render(T) dessine l'instant T (25 s) pour tools/film.mjs ; la fin raccorde au début.
+(async () => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return; // le son est rendu à part (clip/music.mjs)
+  const S = window.JUMP, C = window.JUMP_CLIP, A = window.JUMP_ART;
+  const stage = document.getElementById('stage');
+  const fit = () => { const k = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * k) / 2}px,${(innerHeight - 1920 * k) / 2}px) scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const { clamp, smooth, lerp } = C;
+  const easeOut = (x) => 1 - (1 - clamp(x)) ** 3;
+  const backOut = (x) => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const COL = { red: '#ff4d6d', green: '#3ddc84', gold: '#ffcf4a', cyan: '#5ef0ff', white: '#ffffff' };
+  const MONO = '"JetBrains Mono", monospace';
+  const CROWD_A = 0.62;
+
+  // les vraies courses (vérifiées au bit près contre l'entraînement)
+  const trained = await (await fetch('trained.json')).json();
+  C.build(S, trained);
+  const RUNS = C.runs;
+  const SEG = C.SEG;
+  const segById = Object.fromEntries(SEG.map((g) => [g.id, g]));
+
+  // ---------- caméra ----------
+  const W2S = (cam, x, y) => [540 + (x - cam.cx) * cam.z, C.AY + (y - cam.cy) * cam.z];
+  const worldTransform = (o, cam) => o.setTransform(cam.z, 0, 0, cam.z, 540 - cam.cx * cam.z, C.AY - cam.cy * cam.z);
+  const rr = (o, x, y, w, h, r) => { o.beginPath(); o.roundRect(x, y, w, h, r); };
+  function reset(o) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.shadowBlur = 0; o.shadowColor = 'transparent'; o.imageSmoothingEnabled = true; }
+
+  // ---------- le ciel ----------
+  function sky(o, cam, T) {
+    const zb = 4 + (cam.z - 4) * 0.25;                  // le fond grossit moins vite que le décor
+    const hy = C.AY + (60 - cam.cy) * cam.z;            // l'horizon : juste derrière le sol de la surface
+    const g = o.createLinearGradient(0, hy - 120 * zb, 0, hy);
+    g.addColorStop(0, '#120a28'); g.addColorStop(0.3, '#2a1550'); g.addColorStop(0.62, '#7a3168'); g.addColorStop(0.86, '#e0705e'); g.addColorStop(1, '#ffb070');
+    o.fillStyle = g; o.fillRect(0, 0, 1080, Math.max(0, Math.min(1920, hy + 4)));
+    if (hy < -10) return;
+    const px = (wx) => 540 + (wx - cam.cx * 0.3) * zb;  // parallaxe
+    // étoiles
+    for (const [sx, sy, k] of A.stars) {
+      const x = px(sx), y = hy + sy * zb;
+      if (x < -10 || x > 1090 || y > hy - 50 * zb || y < -10) continue;
+      const tw = 0.6 + 0.4 * Math.sin(T * (1.3 + k * 2) + k * 40);
+      o.fillStyle = `rgba(255,236,250,${(0.2 + 0.5 * k) * tw})`; const sz = k > 0.8 ? zb : zb * 0.6; o.fillRect(Math.round(x), Math.round(y), sz, sz);
+    }
+    // le soleil : disque en pixels, rayé en bas
+    const sunX = px(205), sunY = hy - 20 * zb, R = 15;
+    const glow = o.createRadialGradient(sunX, sunY, 0, sunX, sunY, 95 * zb);
+    glow.addColorStop(0, 'rgba(255,190,120,0.55)'); glow.addColorStop(0.3, 'rgba(255,140,110,0.18)'); glow.addColorStop(1, 'rgba(255,120,120,0)');
+    o.fillStyle = glow; o.fillRect(0, 0, 1080, hy);
+    for (let dy = -R; dy < R; dy++) {
+      const half = Math.floor(Math.sqrt(R * R - (dy + 0.5) ** 2));
+      if (dy > 6 && (dy % 5 === 0 || (dy > 14 && dy % 5 === 1))) continue;
+      o.fillStyle = dy < -8 ? '#fff1c4' : dy < 6 ? '#ffd38a' : '#ffad6e';
+      o.fillRect(Math.round(sunX - half * zb), Math.round(sunY + dy * zb), Math.ceil(2 * half * zb), Math.ceil(zb));
+    }
+    // nuages qui glissent lentement
+    o.imageSmoothingEnabled = false;
+    const cl = [[-40, -62, 0], [70, -78, 1], [150, -50, 2], [260, -70, 0]];
+    for (const [cx0, cy0, i] of cl) {
+      const c = A.clouds[i], x = px(cx0 + T * 1.2), y = hy + cy0 * zb;
+      o.drawImage(c, Math.round(x), Math.round(y), c.width * zb, c.height * zb);
+    }
+    const band = (img, par, base) => {
+      const w = img.width * zb, x0 = 540 - cam.cx * par * zb;
+      let x = ((x0 % w) + w) % w - w;
+      for (; x < 1080; x += w) o.drawImage(img, Math.round(x), Math.round(hy + base * zb - img.height * zb), w, img.height * zb);
+    };
+    band(A.far, 0.15, 2);
+    band(A.mid, 0.32, 3);
+  }
+
+  // ---------- le monde ----------
+  const BONE = { x: 13 * 16 + 8, y: 17 * 16 + 9 };
+  function boneFlash(R, s) { // éclair quand un Pixel touche l'os
+    let f = 0;
+    for (const a of R.agents) if (a.done) { const d = s - a.end / 60; if (d >= 0 && d < 0.25) f = Math.max(f, 1 - d / 0.25); }
+    return f;
+  }
+  function drawBone(o, R, s, T, alpha = 1) {
+    const bob = Math.sin(T * 3.2) * 1.3, x = BONE.x, y = BONE.y + bob - 2;
+    o.save();
+    o.globalAlpha = alpha;
+    const gl = o.createRadialGradient(x, y, 0, x, y, 22);
+    gl.addColorStop(0, 'rgba(255,214,110,0.55)'); gl.addColorStop(1, 'rgba(255,214,110,0)');
+    o.globalCompositeOperation = 'lighter'; o.fillStyle = gl; o.fillRect(x - 22, y - 22, 44, 44);
+    o.globalCompositeOperation = 'source-over';
+    const f = R ? boneFlash(R, s) : 0;
+    o.drawImage(f > 0.5 ? A.boneWhite : A.bone, Math.round((x - 8) * 4) / 4, Math.round((y - 5) * 4) / 4);
+    // étincelles
+    for (let k = 0; k < 4; k++) {
+      const ph = (T * 0.9 + k * 0.25) % 1, ang = k * 1.7 + 0.6;
+      const r = 9 + 3 * Math.sin(k * 3.1);
+      o.globalAlpha = alpha * Math.sin(ph * Math.PI) * 0.9;
+      o.fillStyle = '#fff4c8';
+      o.fillRect(x + Math.cos(ang) * r - 0.5, y + Math.sin(ang) * r * 0.7 - 0.5, 1, 1);
+    }
+    o.restore();
+  }
+  function crystalsGlow(o, T) {
+    o.save();
+    o.globalCompositeOperation = 'lighter';
+    A.crystals.forEach((k, i) => {
+      const a = 0.22 + 0.08 * Math.sin(T * 1.7 + i * 2.1);
+      const g = o.createRadialGradient(k.x, k.y, 0, k.x, k.y, 14);
+      g.addColorStop(0, k.col + Math.round(a * 255).toString(16).padStart(2, '0')); g.addColorStop(1, k.col + '00');
+      o.fillStyle = g; o.fillRect(k.x - 14, k.y - 14, 28, 28);
+    });
+    o.restore();
+  }
+  // où poser la tête de mort d'un Pixel tué par une pique (sur la pique qui l'a touché, un peu en désordre)
+  function skullAt(i, hit) {
+    const [c, r, v] = hit;
+    const jx = (A.hash(i, 3, 17) - 0.5) * 9, jy = (A.hash(i, 4, 17) - 0.5) * 4;
+    return v === 3 ? [c * 16 + 8 + jx, r * 16 + 4 + jy] : [c * 16 + 8 + jx, r * 16 + 9 + jy];
+  }
+  function drawSkulls(o, R, s, alpha = 1) {
+    R.agents.forEach((a, i) => {
+      if (a.cause !== 'spike') return;
+      const d = s - a.end / 60;
+      if (d < 0.12) return;
+      const [x, y] = skullAt(i, a.hit);
+      o.globalAlpha = alpha * clamp((d - 0.12) / 0.15) * 0.95;
+      o.drawImage(A.skull, x - 3.5, y - 3.5);
+    });
+    o.globalAlpha = 1;
+  }
+  // éclatement : les pixels de Pixel s'envolent (d = temps depuis le contact)
+  function burst(o, x, y, d, seed, every = 2) {
+    const k = d - 0.06;
+    A.dogPixels.forEach(([px, py, col], i) => {
+      if (i % every) return;
+      const ang = A.hash(i, seed, 9) * Math.PI * 2, sp = 34 + 60 * A.hash(i, seed + 1, 9);
+      const X = x - 8 + px + Math.cos(ang) * sp * k, Y = y - 14 + py + (Math.sin(ang) * sp - 50) * k + 240 * k * k;
+      o.globalAlpha = clamp(1 - k / 0.5);
+      o.fillStyle = i % 4 ? col : '#ffffff'; o.fillRect(X, Y, 1.4, 1.4);
+    });
+    o.globalAlpha = 1;
+  }
+  // abandon (2 s sans avancer) : le Pixel grisaille et part en fumée
+  function puff(o, x, y, d) {
+    for (let k = 0; k < 6; k++) {
+      const ang = (k / 6) * Math.PI * 2 + 0.4, r = 3 + 14 * easeOut(d / 0.45);
+      o.globalAlpha = clamp(1 - d / 0.45) * 0.55;
+      o.fillStyle = '#c8c0d6';
+      o.beginPath(); o.arc(x + Math.cos(ang) * r, y - 7 + Math.sin(ang) * r * 0.6 - d * 10, 2.6 * (1 - d / 0.6), 0, Math.PI * 2); o.fill();
+    }
+    o.globalAlpha = 1;
+  }
+  function pose(st) {
+    if (!st.ground) return 'jump';
+    if (Math.abs(st.vx) > 5) return Math.floor(st.x / 6) % 2 ? 'run1' : 'run0';
+    return 'stand';
+  }
+  const facing = (st) => (st.vx > 1 ? 1 : st.vx < -1 ? -1 : S.DIR[S.bandOf(st.y)]);
+  // les 100 Pixel à l'instant s ; heroI : celui qu'on suit (dessiné par-dessus, contour lumineux)
+  function drawDogs(o, R, s, opt = {}) {
+    const heroI = opt.hero ?? -1, mul = opt.alpha ?? 1, T = opt.T ?? 0;
+    const n = R.agents.length;
+    const order = [];
+    for (let i = 0; i < n; i++) if (i !== heroI) order.push(i);
+    if (heroI >= 0) order.push(heroI);
+    for (const i of order) {
+      const st = C.state(R, i, s), isHero = i === heroI;
+      const dir = facing(st), p = pose(st);
+      const base = (isHero ? 1 : opt.crowd ?? CROWD_A) * mul;
+      const X = st.x - 8, Y = st.y - 14;
+      if (st.gone === null) {
+        if (isHero && opt.glow) {
+          o.globalAlpha = opt.glow * mul;
+          for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) o.drawImage(A.dogGlow[p][dir], X + dx * 0.8, Y + dy * 0.8);
+        }
+        o.globalAlpha = base;
+        o.drawImage(A.dog[p][dir], X, Y);
+      } else if (st.cause === 'spike') {
+        if (st.gone < 0.07) { o.globalAlpha = base; o.drawImage(Math.floor(st.gone / 0.023) % 2 ? A.dogWhite.jump[dir] : A.dog.jump[dir], X, Y); }
+        else if (st.gone < 0.5) burst(o, st.x, st.y, st.gone, i * 7 + 1, isHero ? 2 : 9);
+      } else if (st.done) {
+        // arrivé (souvent en plein saut) : il retombe à côté de l'os, puis saute de joie
+        const floor = S.FLOOR[2], fallT = Math.sqrt(Math.max(0, (2 * (floor - st.y)) / S.G));
+        let yy = floor, p2 = 'stand';
+        if (st.gone < fallT) { yy = st.y + 0.5 * S.G * st.gone * st.gone; p2 = 'jump'; }
+        else { const hop = Math.abs(Math.sin((st.gone - fallT) * 7.5 + i * 0.9)) * 6 * clamp((st.gone - fallT) / 0.15); yy = floor - hop; if (hop > 0.8) p2 = 'jump'; }
+        o.globalAlpha = base;
+        o.drawImage(A.dog[p2][1], X, yy - 14);
+      } else if (st.gone < 0.45) {
+        o.globalAlpha = base * clamp(1 - st.gone / 0.3);
+        o.drawImage(A.dogGray[p][dir], X, Y);
+        puff(o, st.x, st.y, st.gone);
+      }
+    }
+    o.globalAlpha = 1;
+  }
+  // ce que voit le héros : ses 5 rayons (blanc = roche, rouge = pique)
+  function drawRays(o, cam, st, alpha) {
+    if (alpha <= 0) return;
+    const dir = S.DIR[S.bandOf(st.y)];
+    const ex = st.x + dir * S.EYE[0], ey = st.y + S.EYE[1];
+    const [sx, sy] = W2S(cam, ex, ey);
+    o.save();
+    o.lineCap = 'round';
+    for (const [rx, ry] of S.RAYS) {
+      const h = S.cast(ex, ey, dir * rx, ry, S.RAY_LEN);
+      const [hx, hy] = W2S(cam, ex + dir * rx * h.d, ey + ry * h.d);
+      const col = h.v === 2 || h.v === 3 ? COL.red : h.v === 1 ? '#ffffff' : 'rgba(94,240,255,0.55)';
+      o.globalAlpha = alpha * (h.v ? 0.95 : 0.5);
+      o.strokeStyle = col; o.lineWidth = h.v === 2 || h.v === 3 ? 6 : 4;
+      o.setLineDash(h.v ? [] : [10, 9]);
+      o.beginPath(); o.moveTo(sx, sy); o.lineTo(hx, hy); o.stroke();
+      o.setLineDash([]);
+      if (h.v) {
+        o.fillStyle = col; o.beginPath(); o.arc(hx, hy, h.v === 1 ? 7 : 10, 0, Math.PI * 2); o.fill();
+        if (h.v !== 1) { o.globalAlpha = alpha * 0.35; o.beginPath(); o.arc(hx, hy, 20, 0, Math.PI * 2); o.fill(); }
+      }
+    }
+    o.globalAlpha = alpha; o.fillStyle = COL.cyan; o.beginPath(); o.arc(sx, sy, 7, 0, Math.PI * 2); o.fill();
+    o.restore();
+  }
+
+  // ---------- étiquettes ----------
+  // une étiquette : grand mot + petite ligne (optionnelle, avec une icône), centrée en (x, y)
+  function label(o, x, y, big, col, small, opt = {}) {
+    const a = opt.alpha ?? 1;
+    if (a <= 0) return;
+    const f1 = opt.size ?? 66, f2 = Math.round(f1 * 0.52);
+    o.save();
+    o.globalAlpha = a;
+    o.font = `900 ${f1}px Inter`;
+    const w1 = o.measureText(big).width;
+    o.font = `800 ${f2}px ${MONO}`;
+    const icon = small && small.icon, isc = icon ? (f2 * 0.95) / icon.height : 0, iw = icon ? icon.width * isc + 12 : 0;
+    const w2 = small ? o.measureText(small.t).width + iw : 0;
+    const w = Math.max(w1, w2) + 52, h = small ? f1 + f2 + 40 : f1 + 30;
+    const bx = x - w / 2, by = y - h / 2, sc = opt.scale ?? 1;
+    o.translate(x, y); o.scale(sc, sc); o.translate(-x, -y);
+    o.shadowColor = 'rgba(0,0,0,0.5)'; o.shadowBlur = 20; o.shadowOffsetY = 6;
+    rr(o, bx, by, w, h, 18); o.fillStyle = 'rgba(14,8,24,0.86)'; o.fill();
+    o.shadowColor = 'transparent';
+    o.lineWidth = 5; o.strokeStyle = col; o.stroke();
+    o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.font = `900 ${f1}px Inter`; o.fillStyle = col;
+    o.fillText(big, x, by + 16 + f1 / 2 + 2);
+    if (small) {
+      const sy = by + 16 + f1 + 8 + f2 / 2;
+      o.font = `800 ${f2}px ${MONO}`; o.fillStyle = small.c ?? '#ffffff';
+      const tx = x + iw / 2;
+      o.fillText(small.t, tx, sy + 1);
+      if (icon) {
+        const tw = o.measureText(small.t).width, ix = tx - tw / 2 - iw;
+        o.imageSmoothingEnabled = false; o.drawImage(icon, ix, sy - (icon.height * isc) / 2, icon.width * isc, icon.height * isc);
+      }
+    }
+    o.restore();
+  }
+  // apparition d'une étiquette : pop au début, fondu à la fin (u en secondes du segment)
+  const life = (u, u0, u1, fade = 0.25) => (u < u0 ? 0 : clamp((u - u0) / 0.12) * (1 - smooth((u - u1) / fade)));
+  const popScale = (u, u0) => 0.6 + 0.4 * backOut((u - u0) / 0.3);
+  // nombre d'événements d'un genre déjà passés à l'instant s
+  const countHits = (R, s, test) => R.agents.filter((a) => test(a) && a.end / 60 <= s).length;
+  const isHead = (a) => a.hit && a.hit[2] === 3;
+  const isFeet = (a) => a.hit && a.hit[2] === 2 && a.hit[0] === 6 && a.hit[1] === 10;
+
+  function overlays(o, cam, seg, u, s, R, T) {
+    const id = seg.id;
+    if (id === 'gen1') {
+      // l'objectif, montré dès que la caméra a reculé
+      const a = smooth((u - 1.80) / 0.25) * (1 - smooth((u - 3.2) / 0.35)); // à moitié visible sur le 1er temps de la mesure 1
+      if (a > 0) {
+        const [bx, by] = W2S(cam, BONE.x, BONE.y);
+        o.save(); o.globalAlpha = a;
+        const lx = bx - 150, ly = by - 150;
+        o.strokeStyle = COL.gold; o.lineWidth = 6; o.lineCap = 'round';
+        o.beginPath(); o.moveTo(lx + 40, ly + 30); o.quadraticCurveTo(bx - 70, by - 110, bx - 26, by - 30); o.stroke();
+        o.beginPath(); o.moveTo(bx - 26, by - 30); o.lineTo(bx - 52, by - 44); o.moveTo(bx - 26, by - 30); o.lineTo(bx - 30, by - 60); o.stroke();
+        o.font = `900 54px Inter`; o.textAlign = 'center'; o.textBaseline = 'middle';
+        o.lineWidth = 10; o.strokeStyle = 'rgba(12,6,20,0.85)'; o.strokeText('GOAL', lx, ly);
+        o.fillStyle = COL.gold; o.fillText('GOAL', lx, ly);
+        o.restore();
+      }
+    }
+    if (id === 'gen10') {
+      const n = countHits(R, s, isHead);
+      const u0 = C.uOf(seg, 3.02) ?? 99;
+      const [x, y] = W2S(cam, 128, 95);
+      label(o, x, y, 'TOO HIGH', COL.red, { t: `×${n}`, icon: A.skull }, { alpha: life(u, u0, 99), scale: popScale(u, u0) });
+    }
+    if (id === 'gen80') {
+      const n = countHits(R, s, isFeet);
+      const u0 = C.uOf(seg, 3.30) ?? 99;
+      const [x, y] = W2S(cam, 128, 205);
+      label(o, x, y, 'TOO LOW', COL.red, { t: `×${n}`, icon: A.skull }, { alpha: life(u, u0, 99), scale: popScale(u, u0) });
+    }
+    if (id === 'gen91') {
+      // le ralenti : ce que voit le héros, puis le verdict
+      const hero = C.state(R, seg.hero, s);
+      const ra = smooth((u - 0.3) / 0.3) * (1 - smooth((u - 1.72) / 0.3));
+      if (ra > 0) {
+        const [hx, hy] = W2S(cam, hero.x, hero.y - 7);
+        const sp = o.createRadialGradient(hx, hy, 60, hx, hy, 520);
+        sp.addColorStop(0, 'rgba(6,3,14,0)'); sp.addColorStop(1, `rgba(6,3,14,${0.62 * ra})`);
+        o.fillStyle = sp; o.fillRect(0, 0, 1080, 1920);
+      }
+      drawRays(o, cam, hero, ra);
+      const u0 = C.uOf(seg, 3.86) ?? 99;
+      const [x, y] = W2S(cam, 128, 95);
+      label(o, x, y, 'JUST RIGHT', COL.green, { t: 'a 22-pixel hop', c: '#e8ffe8' }, { alpha: life(u, u0, 2.45, 0.3), scale: popScale(u, u0) });
+      // le premier à l'os
+      const ub = C.uOf(seg, 6.95) ?? 99;
+      const [fx, fy] = W2S(cam, BONE.x - 22, BONE.y - 54);
+      label(o, fx, fy, 'FIRST ONE!', COL.gold, null, { alpha: life(u, ub, 9), scale: popScale(u, ub), size: 60 });
+    }
+    if (id === 'gen1000' || id === 'loop') {
+      const R1 = RUNS[1000], sE = id === 'loop' ? 99 : s;
+      const n = countHits(R1, sE, (a) => a.done);
+      const u0 = C.uOf(segById.gen1000, 5.93) ?? 99, uE = id === 'loop' ? 99 : u;
+      const a = id === 'loop' ? 1 - smooth((u - 0.2) / 0.4) : life(uE, u0, 99);
+      const [x, y] = W2S(cam, BONE.x - 24, BONE.y - 46);
+      label(o, x, y, `${n} / 100`, COL.gold, { t: 'made it', c: '#fff4c8', icon: A.bone }, { alpha: a, scale: id === 'loop' ? 1 : popScale(uE, u0), size: 60 });
+    }
+    // ralenti : petit badge
+    const v = C.speedAt(seg, u);
+    if (id === 'gen91' && v < 0.6) {
+      const a = smooth((0.6 - v) / 0.2);
+      // arrondi au 0,05 : stable pendant le palier (×0.25), sans clignoter entre deux arrondis
+      const txt = `SLOW-MO ×${(Math.round(v * 20) / 20).toFixed(2)}`;
+      o.save(); o.globalAlpha = a;
+      o.font = `800 30px ${MONO}`;
+      const w = o.measureText(txt).width + 36;
+      rr(o, 1080 - 70 - w, 326, w, 50, 25); o.fillStyle = 'rgba(10,6,20,0.8)'; o.fill();
+      o.lineWidth = 3; o.strokeStyle = COL.cyan; o.stroke();
+      o.fillStyle = COL.cyan; o.textAlign = 'left'; o.textBaseline = 'middle'; o.fillText(txt, 1080 - 70 - w + 18, 352);
+      o.restore();
+    }
+  }
+
+  // ---------- l'en-tête : le titre, le compteur de générations ----------
+  // le numéro affiché : il défile d'une génération à l'autre au début de chaque segment
+  function genShown(seg, u) {
+    const i = SEG.indexOf(seg), prev = i > 0 ? SEG[i - 1] : SEG[SEG.length - 1];
+    const roll = { gen1: 0, gen10: 0.35, gen80: 0.6, gen91: 0.4, gen1000: 0.7, loop: 0.8 }[seg.id];
+    if (!roll || u >= roll + 0.4) return seg.gen;
+    if (seg.id === 'loop' && u < 0.35) return prev.gen;
+    const k = smooth((u - (seg.id === 'loop' ? 0.35 : 0)) / roll);
+    // en géométrique : 10 → 80 passe par 20, 40… ; 1000 → 1 redescend vite
+    return Math.max(1, Math.round(Math.exp(lerp(Math.log(prev.gen), Math.log(seg.gen), k))));
+  }
+  function header(o, seg, u, T, cam) {
+    // un voile sombre en haut pour lire le titre : léger sur le ciel, dense quand on zoome sur la roche
+    const k = clamp((cam.z - 4.2) / 2.5), a0 = lerp(0.5, 0.9, k);
+    const g = o.createLinearGradient(0, 0, 0, 400);
+    g.addColorStop(0, `rgba(8,4,18,${a0})`); g.addColorStop(0.62, `rgba(8,4,18,${a0 * 0.85})`); g.addColorStop(1, 'rgba(8,4,18,0)');
+    o.fillStyle = g; o.fillRect(0, 0, 1080, 400);
+    o.save();
+    o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    o.shadowColor = 'rgba(0,0,0,0.55)'; o.shadowBlur = 18; o.shadowOffsetY = 4;
+    o.font = `900 84px Inter`; o.fillStyle = '#ffffff';
+    o.fillText('AI learns to jump.', 540, 196);
+    o.restore();
+    // la pastille GEN
+    const n = genShown(seg, u);
+    const i = SEG.indexOf(seg);
+    // petit sursaut quand le numéro change de génération (début de segment)
+    // (il retombe quand le numéro s'arrête : c'est là que music.mjs fait sonner le « ding »)
+    const rollEnd = { gen10: 0.35, gen80: 0.6, gen91: 0.4, gen1000: 0.7, loop: 1.15 }[seg.id];
+    const bump = seg.id === 'gen1' ? 0 : Math.exp(-Math.max(0, u - rollEnd) / 0.12) * (u < 1.8 ? 1 : 0);
+    const sc = 1 + 0.08 * bump;
+    o.save();
+    o.translate(540, 268); o.scale(sc, sc); o.translate(-540, -268);
+    o.font = `800 38px ${MONO}`;
+    const wG = o.measureText('GEN ').width;
+    o.font = `900 66px Inter`;
+    const wN = o.measureText(String(n)).width;
+    const w = Math.max(300, wG + wN + 70), x0 = 540 - w / 2;
+    o.shadowColor = 'rgba(0,0,0,0.45)'; o.shadowBlur = 16; o.shadowOffsetY = 4;
+    rr(o, x0, 226, w, 86, 43); o.fillStyle = 'rgba(16,9,30,0.88)'; o.fill();
+    o.shadowColor = 'transparent';
+    o.lineWidth = 4; o.strokeStyle = COL.gold; o.stroke();
+    o.textBaseline = 'middle'; o.textAlign = 'left';
+    const tx = 540 - (wG + wN) / 2;
+    o.font = `800 38px ${MONO}`; o.fillStyle = '#d8d0ea'; o.fillText('GEN ', tx, 271);
+    o.font = `900 66px Inter`; o.fillStyle = COL.gold; o.fillText(String(n), tx + wG, 272);
+    o.restore();
+    // une ligne d'explication sous le compteur (génération 1, puis 10 et 80)
+    const subs = {
+      gen1: ['100 robots, random brains', 1 - smooth((u - 3.0) / 0.4)],
+      loop: ['100 robots, random brains', smooth((u - 1.0) / 0.4)],
+      gen10: ['they learned to jump…', smooth((u - 0.2) / 0.25) * (1 - smooth((u - 2.35) / 0.3))],
+      gen80: ['still stuck…', smooth((u - 0.3) / 0.25)],
+    }[seg.id];
+    if (subs && subs[1] > 0) {
+      const [txt, a] = subs;
+      o.save(); o.globalAlpha = a;
+      o.font = `700 40px Inter`; o.textAlign = 'center'; o.textBaseline = 'middle';
+      o.lineWidth = 8; o.strokeStyle = 'rgba(12,6,20,0.7)'; o.strokeText(txt, 540, 358);
+      o.fillStyle = 'rgba(255,255,255,0.95)'; o.fillText(txt, 540, 358);
+      o.restore();
+    }
+  }
+
+  // ---------- une image ----------
+  function world(o, cam, seg, u, s, T) {
+    o.save();
+    o.imageSmoothingEnabled = false;
+    worldTransform(o, cam);
+    const [OX, OY] = A.TERRAIN_ORIGIN;
+    o.drawImage(A.terrain, -OX, -OY);
+    crystalsGlow(o, T);
+    if (seg.id === 'loop') {
+      // la génération 1000 s'efface, la génération 1 apparaît au départ (raccord avec la 1re image)
+      const R1000 = RUNS[1000], R1 = RUNS[1];
+      drawBone(o, R1000, 99, T);
+      drawSkulls(o, R1000, 99, 1 - smooth((u - 0.15) / 0.5));
+      drawDogs(o, R1000, segById.gen1000.warp(segById.gen1000.t1 - segById.gen1000.t0) + u, { alpha: 1 - smooth((u - 0.2) / 0.45), T });
+      const a = smooth((u - 0.85) / 0.45);
+      if (a > 0) {
+        o.save();
+        const drop = (1 - easeOut((u - 0.85) / 0.5)) * -12;
+        o.translate(0, drop);
+        drawDogs(o, R1, seg.warp(u), { alpha: a, T });
+        o.restore();
+      }
+    } else {
+      const R = RUNS[seg.gen];
+      drawBone(o, R, s, T);
+      drawSkulls(o, R, s);
+      const glow = seg.hero !== undefined ? 1 : 0;
+      drawDogs(o, R, s, { hero: seg.hero, glow, T, crowd: seg.hero !== undefined ? 0.42 : CROWD_A });
+    }
+    o.restore();
+  }
+  function render(T) {
+    const { seg, u } = C.segAt(T);
+    const s = seg.warp(u), cam = seg.cam(u);
+    reset(ctx);
+    sky(ctx, cam, T);
+    world(ctx, cam, seg, u, s, T);
+    reset(ctx);
+    overlays(ctx, cam, seg, u, s, seg.id === 'loop' ? RUNS[1] : RUNS[seg.gen], T);
+    header(ctx, seg, u, T, cam);
+  }
+
+  window.__render = null;
+  const ready = Promise.all([document.fonts.load(`900 84px Inter`), document.fonts.load(`700 40px Inter`), document.fonts.load(`800 38px ${MONO}`)]);
+  ready.then(() => {
+    if (FRAMES) { window.__render = render; window.__plan = Object.fromEntries(SEG.map((g) => [g.id, g.t0])); return; }
+    const t0 = performance.now();
+    const T0 = +(Q.get('t') ?? 0);
+    const loop = () => { render((T0 + (performance.now() - t0) / 1000) % C.DUR); requestAnimationFrame(loop); };
+    loop();
+    if (FILM) window.__mark && window.__mark('start');
+  });
+  window.__debug = { C, S, RUNS, render };
+})().catch((e) => { document.body.style.color = '#fff'; document.body.textContent = 'ERREUR : ' + e.message; console.error(e); });
+</script>
+</body>
+</html>
