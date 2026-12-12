@@ -199,6 +199,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 
 **Lecture (22h13)** : l'API donne 868 vues quand l'appli en affichait 889 sept minutes plus tôt : le compteur de l'API est en retard sur l'appli, comparer les relevés d'une même source.
 
+**TikTok Studio (22h14, capture)** : sources de trafic non disponibles (s'affichent à partir de 100 vues). Courbe de rétention lue sur la capture (approximative) : ~65 % encore là à 1–2 s, ~28 % à 5 s, ~5 % à la fin (27 s). Sur ~65 vues, chaque point ≈ 1,5 %. Contraste net avec YouTube (24 s de durée moyenne) : sur TikTok, la plupart des spectateurs sont partis avant 5 s.
+
 ---
 
 ## 2026-12-12 · « A whole world in 270 characters of code 🌄 » · IA (extra-20-A-un-tweet)
