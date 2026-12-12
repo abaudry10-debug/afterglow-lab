@@ -180,3 +180,5 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +2 h 14 (14h44, API) | YouTube | 344 | 13 | 1 | ? | ? | ? | ? |
 
 **Lecture** : 3,8 % de j'aime par vue, de loin le meilleur taux de la chaîne (trou noir 1,4 %, pixel 1,1 %, vitrine 0,8 %, 3 modèles 0,2 %). Les vues suivent le rythme habituel ; le taux de j'aime dit que ceux qui la voient l'aiment. À suivre : est-ce qu'elle dépasse le plafond des ~1 300 vues.
+
+**Commentaire (12/12)** : « cool non do it by yourself » (pique contre l'IA). Réponse proposée : un paysage « fait main » ridicule en quelques caractères (autodérision).
