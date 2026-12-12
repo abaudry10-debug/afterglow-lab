@@ -179,6 +179,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 |---|---|---|---|---|---|---|---|---|
 | +2 h 14 (14h44, API) | YouTube | 344 | 13 | 1 | ? | ? | ? | ? |
 | +9 h 30 (22h00, API) | YouTube | 848 | 21 | 2 | ? | ? | ? | ? |
+| +9 h 36 (22h06, capture) | YouTube | 889 | 21 | 2 | ? | ? | 24 s (« plus que d'habitude ») | ? |
 | (21h59, capture) | TikTok | 65 | ? | ? | ? | ? | ? | ? |
 
 **Lecture** : 3,8 % de j'aime par vue, de loin le meilleur taux de la chaîne (trou noir 1,4 %, pixel 1,1 %, vitrine 0,8 %, 3 modèles 0,2 %). Les vues suivent le rythme habituel ; le taux de j'aime dit que ceux qui la voient l'aiment. À suivre : est-ce qu'elle dépasse le plafond des ~1 300 vues.
@@ -186,6 +187,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 **Commentaire (12/12)** : « cool non do it by yourself » (pique contre l'IA). Réponse proposée : un paysage « fait main » ridicule en quelques caractères (autodérision).
 
 **Lecture (22h00)** : sur YouTube, la meilleure vidéo de la chaîne au même âge (848 vues, 2,5 % de j'aime). Sur TikTok, bloquée à 65 vues alors que les 6 vidéos précédentes ont toutes reçu ~500–540 vues.
+
+**Courbe (22h06)** : la courbe YouTube est plate depuis quelques heures (l'auteur doute du dépassement des 1 300). Précédents dans youtube.csv : pixel plat à ~440 de +5 h 30 à +7 h, puis 495 à +9 h et 1 016 le lendemain (deuxième vague la nuit, ×2) ; trou noir 716 à +5 h, 943 le lendemain (+30 %), puis plafond à ~1 170. Si la vallée suit le trou noir : ~1 150–1 250 ; si elle suit pixel : ~1 700. Dépasser 1 300 est possible, pas probable avec certitude (2 précédents seulement). Durée moyenne 24 s sur 28 s (≈ 86 %), signal très bon.
 
 ---
 
