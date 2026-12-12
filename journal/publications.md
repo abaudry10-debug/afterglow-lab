@@ -201,6 +201,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 
 **TikTok Studio (22h14, capture)** : sources de trafic non disponibles (s'affichent à partir de 100 vues). Courbe de rétention lue sur la capture (approximative) : ~65 % encore là à 1–2 s, ~28 % à 5 s, ~5 % à la fin (27 s). Sur ~65 vues, chaque point ≈ 1,5 %. Contraste net avec YouTube (24 s de durée moyenne) : sur TikTok, la plupart des spectateurs sont partis avant 5 s.
 
+**Notifications système TikTok (22h44, capture)** : aucun avertissement ni violation (seulement e-mails TikTok, Visual Search, Connexion Famille). Pas de sanction visible ; le menu « État du compte » n'existe pas sur ce compte.
+
 ---
 
 ## 2026-12-12 · « A whole world in 270 characters of code 🌄 » · IA (extra-20-A-un-tweet)
