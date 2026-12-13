@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoom into 1 pixel</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #07050f; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="world.js"></script>
+<script src="clip.js"></script>
+<script>
+// Le clip « Zoom into 1 pixel ». Chaque image du paysage est calculée ici, pixel par pixel, par pixel(x, y, t)
+// de world.js (108 × 192 = 20 736 appels par image). La plongée agrandit ces pixels ; les 3 lumières, les nombres
+// et les bits sont ceux de la luciole (0xFFDC00 = 255, 220, 0) ; la ligne de code montrée est lue dans world.js.
+// La reconstruction montre l'ordre des appels (du plus proche de la luciole au plus loin), au ralenti.
+// ?film&frames : window.__render(T) dessine l'instant T (24 s) pour tools/film.mjs ; la fin raccorde au début.
+// ?t=12 : commencer à 12 s (aperçu dans un navigateur).
+(async () => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return; // le son est rendu à part (clip/music.mjs)
+  const Wd = window.PZ_WORLD, C = window.PZ_CLIP;
+  const { clamp, smooth, lerp, easeInOut, SEG, B } = C;
+  const stage = document.getElementById('stage');
+  const fit = () => { const k = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * k) / 2}px,${(innerHeight - 1920 * k) / 2}px) scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const COL = { gold: '#ffcf4a', yellow: '#ffdc00', cyan: '#5ef0ff', white: '#ffffff', pink: '#ff7ab8', soft: '#ece4fa', red: '#ff3b3b', green: '#3bff5a', blue: '#4b6bff', void: '#07050f' };
+  const MONO = '"JetBrains Mono", "DejaVu Sans Mono", monospace';
+  const easeOut = (x) => 1 - (1 - clamp(x)) ** 3;
+  const backOut = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  const rr = (o, x, y, w, h, r) => { o.beginPath(); o.roundRect(x, y, w, h, r); };
+  const life = (u, u0, u1, fin = 0.25, fout = 0.25) => clamp((u - u0) / fin) * (1 - clamp((u - u1) / fout));
+  function reset(o) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.shadowBlur = 0; o.shadowColor = 'transparent'; o.imageSmoothingEnabled = true; o.setLineDash([]); }
+
+  // ---------- le paysage : 20 736 appels de pixel() par image ----------
+  const WW = Wd.W, WH = Wd.H, NPX = WW * WH;
+  const art = document.createElement('canvas'); art.width = WW; art.height = WH;
+  const actx = art.getContext('2d'), img = actx.createImageData(WW, WH), u32 = new Uint32Array(img.data.buffer);
+  const cur = new Uint32Array(NPX);
+  const FLY = Wd.FLY, FX = FLY.x + 0.5, FY = FLY.y + 0.5;
+  const FLYCOL = cur; // (lu dans cur après le calcul)
+  const P0 = { x: FX * 10, y: FY * 10 }, CX = 540, CY = 1010; // la luciole : sa place dans le paysage, puis le centre
+  const R8 = (c) => (c >> 16) & 255, G8 = (c) => (c >> 8) & 255, B8 = (c) => c & 255;
+  const css = (c, k = 1) => `rgb(${Math.round(R8(c) * k)},${Math.round(G8(c) * k)},${Math.round(B8(c) * k)})`;
+
+  // ---------- la ligne de code : lue dans world.js, telle quelle ----------
+  const SRC = (await (await fetch('world.js')).text()).split('\n');
+  const L0 = SRC.findIndex((l) => l.includes('function pixel(x, y, t) {'));
+  let L1 = L0; while (!/^\s*}\s*$/.test(SRC[L1])) L1++;
+  const IND = SRC[L0].match(/^\s*/)[0].length;
+  const CODE = SRC.slice(L0, L1 + 1).map((l) => l.slice(IND));
+  const HL = CODE.findIndex((l) => l.includes('0xFFDC00'));
+  if (HL < 0) throw new Error('ligne de la luciole introuvable dans world.js');
+
+  // ---------- l'ordre des appels pendant la reconstruction : du plus proche de la luciole au plus loin (clip.js) ----------
+  const { within, TC } = C.buildOrder(WW, WH, FLY);
+  const buildR = C.buildR;
+
+  // ---------- la caméra ----------
+  function camera(T) {
+    const z = C.zoom(T), s = 10 * z, k = C.center(z);
+    const P = { x: lerp(P0.x, CX, k), y: lerp(P0.y, CY, k) };
+    return { z, s, ox: P.x - FX * s, oy: P.y - FY * s, P };
+  }
+
+  // ---------- dessiner les pixels ----------
+  // col(i) : la couleur du pixel i, ou -1 (pas encore calculé) ; flash(i) : son éclair (0..1)
+  function drawPixels(o, cam, col, flash) {
+    const { s, ox, oy } = cam;
+    o.fillStyle = COL.void; o.fillRect(0, 0, 1080, 1920);
+    if (s < 13) {
+      for (let i = 0; i < NPX; i++) {
+        let c = col(i);
+        if (c < 0) { u32[i] = 0xff0f0507; continue; }
+        const f = flash ? flash(i) : 0;
+        let r = R8(c), g = G8(c), b = B8(c);
+        if (f > 0) { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
+        u32[i] = 0xff000000 | (b << 16) | (g << 8) | r;
+      }
+      actx.putImageData(img, 0, 0);
+      o.imageSmoothingEnabled = false;
+      o.drawImage(art, ox, oy, WW * s, WH * s);
+      o.imageSmoothingEnabled = true;
+      return;
+    }
+    // de près : chaque pixel est une tuile, séparée des autres par un joint sombre
+    const g = s * 0.05 * clamp((s - 13) / 90), rad = s > 160 ? s * 0.035 : 0;
+    const x0 = Math.max(0, Math.floor(-ox / s)), x1 = Math.min(WW - 1, Math.floor((1080 - ox) / s));
+    const y0 = Math.max(0, Math.floor(-oy / s)), y1 = Math.min(WH - 1, Math.floor((1920 - oy) / s));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const i = y * WW + x, c = col(i), X = ox + x * s, Y = oy + y * s;
+      if (c < 0) { // pas encore calculé : une case vide
+        if (s > 40) { o.strokeStyle = 'rgba(120,100,170,0.16)'; o.lineWidth = Math.max(1, s * 0.012); o.strokeRect(X + g, Y + g, s - 2 * g, s - 2 * g); }
+        continue;
+      }
+      const f = flash ? flash(i) : 0;
+      let r = R8(c), gg = G8(c), b = B8(c);
+      if (f > 0) { r += (255 - r) * f; gg += (255 - gg) * f; b += (255 - b) * f; }
+      o.fillStyle = `rgb(${r | 0},${gg | 0},${b | 0})`;
+      if (rad) { rr(o, X + g, Y + g, s - 2 * g, s - 2 * g, rad); o.fill(); } else o.fillRect(X + g, Y + g, s - 2 * g, s - 2 * g);
+    }
+  }
+
+  // ---------- de près : les 3 lumières d'un pixel ----------
+  // la place de chaque barre (rouge, vert, bleu) dans la tuile ; k = 0 : les trois couvrent toute la tuile (leur somme = la couleur)
+  function bars(X, Y, s, g, k) {
+    const w = s - 2 * g, pad = w * 0.07, gap = w * 0.045, bw = (w - 2 * pad - 2 * gap) / 3, bh = w - 2 * pad;
+    const e = easeInOut(k);
+    return [0, 1, 2].map((i) => {
+      const fx = X + g + pad + i * (bw + gap), fy = Y + g + pad;
+      return { x: lerp(X + g, fx, e), y: lerp(Y + g, fy, e), w: lerp(w, bw, e), h: lerp(w, bh, e), fx, fy, bw, bh };
+    });
+  }
+  const CH = (i, v) => (i === 0 ? `rgb(${v},0,0)` : i === 1 ? `rgb(0,${v},0)` : `rgb(0,0,${v})`);
+  // vals(i) : la valeur montrée de la lumière i ; dimAll : les autres tuiles s'éteignent un peu
+  function drawLights(o, cam, k, opt = {}) {
+    const { s, ox, oy } = cam;
+    o.fillStyle = COL.void; o.fillRect(0, 0, 1080, 1920);
+    const g = s * 0.05;
+    const x0 = Math.max(0, Math.floor(-ox / s)), x1 = Math.min(WW - 1, Math.floor((1080 - ox) / s));
+    const y0 = Math.max(0, Math.floor(-oy / s)), y1 = Math.min(WH - 1, Math.floor((1920 - oy) / s));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const i = y * WW + x, c = cur[i], X = ox + x * s, Y = oy + y * s;
+      const me = x === FLY.x && y === FLY.y, dim = me ? opt.meDim ?? 1 : opt.others ?? 1;
+      o.fillStyle = '#000'; rr(o, X + g, Y + g, s - 2 * g, s - 2 * g, s * 0.035); o.fill();
+      const bs = bars(X, Y, s, g, k), v = [R8(c), G8(c), B8(c)];
+      const shown = me && opt.vals ? opt.vals : v;
+      o.save(); o.globalCompositeOperation = 'lighter';
+      for (let j = 0; j < 3; j++) {
+        const val = Math.round(shown[j] * dim);
+        if (val <= 0) continue;
+        const b = bs[j], rad = Math.min(b.w, b.h) * 0.16 * k;
+        if (k > 0.3 && val > 30) { o.shadowColor = CH(j, val); o.shadowBlur = b.w * 0.5 * clamp((k - 0.3) / 0.5); }
+        o.fillStyle = CH(j, val); rr(o, b.x, b.y, b.w, b.h, rad); o.fill();
+        o.shadowBlur = 0;
+      }
+      o.restore();
+      // la barre éteinte (le bleu de la luciole) : on montre quand même sa place
+      if (k > 0.5) for (let j = 0; j < 3; j++) if (Math.round(shown[j] * dim) <= 0) {
+        const b = bs[j];
+        o.save(); o.globalAlpha = clamp((k - 0.5) * 2) * (me ? 1 : 0.5); o.lineWidth = Math.max(2, s * 0.006); o.strokeStyle = j === 0 ? 'rgba(255,80,80,0.45)' : j === 1 ? 'rgba(80,255,110,0.45)' : 'rgba(90,120,255,0.55)';
+        rr(o, b.x, b.y, b.w, b.h, Math.min(b.w, b.h) * 0.16 * k); o.stroke(); o.restore();
+      }
+      if (me) cam.me = bs;
+    }
+  }
+
+  // ---------- textes ----------
+  function veil(o, a = 0.55, h = 470) {
+    if (a <= 0) return;
+    const gr = o.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, `rgba(7,5,15,${a})`); gr.addColorStop(0.6, `rgba(7,5,15,${a * 0.8})`); gr.addColorStop(1, 'rgba(7,5,15,0)');
+    o.fillStyle = gr; o.fillRect(0, 0, 1080, h);
+  }
+  function title(o, txt, y, size, col, a = 1, weight = 900, maxW = 980) {
+    if (a <= 0 || !txt) return;
+    o.save(); o.globalAlpha = a;
+    o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    o.font = `${weight} ${size}px Inter`;
+    const w = o.measureText(txt).width;
+    if (w > maxW) { size = Math.floor((size * maxW) / w); o.font = `${weight} ${size}px Inter`; }
+    o.shadowColor = 'rgba(0,0,0,0.6)'; o.shadowBlur = 18; o.shadowOffsetY = 4;
+    o.lineJoin = 'round'; o.lineWidth = size * 0.12; o.strokeStyle = 'rgba(10,5,20,0.55)'; o.strokeText(txt, 540, y);
+    o.fillStyle = col; o.fillText(txt, 540, y);
+    o.restore();
+  }
+  // un titre en plusieurs couleurs : [[texte, couleur], …]
+  function titleParts(o, parts, y, size, a = 1, weight = 800, maxW = 980) {
+    if (a <= 0) return;
+    o.save(); o.globalAlpha = a; o.textBaseline = 'alphabetic';
+    o.font = `${weight} ${size}px Inter`;
+    let w = parts.reduce((s, [t]) => s + o.measureText(t).width, 0);
+    if (w > maxW) { size = Math.floor((size * maxW) / w); o.font = `${weight} ${size}px Inter`; w = parts.reduce((s, [t]) => s + o.measureText(t).width, 0); }
+    let x = 540 - w / 2;
+    o.shadowColor = 'rgba(0,0,0,0.6)'; o.shadowBlur = 18; o.shadowOffsetY = 4; o.lineJoin = 'round'; o.lineWidth = size * 0.12; o.strokeStyle = 'rgba(10,5,20,0.55)';
+    o.textAlign = 'left';
+    for (const [t, c] of parts) { o.strokeText(t, x, y); o.fillStyle = c; o.fillText(t, x, y); x += o.measureText(t).width; }
+    o.restore();
+  }
+
+  // ---------- la profondeur : une rangée d'étiquettes sous le titre (les niveaux pas encore atteints : « ? ») ----------
+  const GAUGE = ['WORLD', 'PIXEL', 'LIGHT', 'NUMBER', 'BITS', 'CODE'];
+  const GYC = 384;
+  // pos : le niveau courant (0 = WORLD … 5 = CODE, réel) ; known : nombre de niveaux dévoilés (réel, pour les fondus)
+  function gauge(o, pos, known, a = 1) {
+    if (a <= 0) return;
+    o.save(); o.globalAlpha = a;
+    o.font = `800 26px ${MONO}`; o.textBaseline = 'middle'; o.textAlign = 'center';
+    const ws = GAUGE.map((t, i) => { const kv = clamp(known - i); return lerp(54, o.measureText(t).width + 30, kv); });
+    const gap = 16, total = ws.reduce((s, w) => s + w, 0) + gap * 5;
+    let x = 540 - total / 2;
+    const cur = Math.round(clamp(pos, 0, 5));
+    // le fil qui relie les étiquettes, rempli jusqu'au niveau courant
+    o.strokeStyle = 'rgba(255,255,255,0.22)'; o.lineWidth = 3; o.beginPath(); o.moveTo(x + 10, GYC); o.lineTo(x + total - 10, GYC); o.stroke();
+    const xs = [];
+    for (let i = 0; i < 6; i++) { xs.push(x + ws[i] / 2); x += ws[i] + gap; }
+    const fx = lerp(xs[Math.floor(clamp(pos, 0, 5))], xs[Math.min(5, Math.floor(clamp(pos, 0, 5)) + 1)], clamp(pos, 0, 5) - Math.floor(clamp(pos, 0, 5)));
+    o.strokeStyle = COL.gold; o.beginPath(); o.moveTo(xs[0], GYC); o.lineTo(fx, GYC); o.stroke();
+    for (let i = 0; i < 6; i++) {
+      const w = ws[i], cx = xs[i], kv = clamp(known - i), isCur = i === cur, reached = i <= pos + 0.5;
+      rr(o, cx - w / 2, GYC - 22, w, 44, 22);
+      o.fillStyle = isCur ? COL.gold : 'rgba(10,6,22,0.85)'; o.fill();
+      o.lineWidth = 2.5; o.strokeStyle = isCur ? COL.gold : reached ? 'rgba(255,207,74,0.8)' : 'rgba(255,255,255,0.35)';
+      if (!reached && kv < 0.5) o.setLineDash([6, 5]);
+      o.stroke(); o.setLineDash([]);
+      o.fillStyle = isCur ? '#1a0f05' : reached ? '#ffffff' : 'rgba(255,255,255,0.7)';
+      if (kv < 1) { o.save(); o.globalAlpha = a * (1 - kv); o.fillText('?', cx, GYC + 1); o.restore(); }
+      if (kv > 0) { o.save(); o.globalAlpha = a * kv; o.fillText(GAUGE[i], cx, GYC + 1); o.restore(); }
+    }
+    o.restore();
+  }
+
+  // ---------- la ligne de code ----------
+  const KW = /\b(function|if|return|const|let)\b/g;
+  function codeTokens(line) {
+    const out = [], re = /(\s+)|(0x[0-9A-Fa-f]+|\d+)|([A-Za-z_]\w*)|(.)/g;
+    let m;
+    while ((m = re.exec(line))) {
+      const t = m[0];
+      let c = '#cfc8e6';
+      if (m[2]) c = COL.gold;
+      else if (m[3]) c = /^(function|if|return|const|let)$/.test(t) ? '#ff7ab8' : /^(x|y|t)$/.test(t) ? '#ffffff' : t === 'HORIZON' ? '#c6b2ff' : COL.cyan;
+      else if (m[4]) c = '#8f86b0';
+      out.push([t, c]);
+    }
+    return out;
+  }
+  const CODE_TOK = CODE.map(codeTokens);
+  const CF = 33, CLH = 60; // taille et interligne
+  const PANEL = { w: 1000, h: 90 + CODE.length * CLH + 34 };
+  // dessine le panneau de code, centré en (540, cy) ; glow : la ligne de la luciole s'allume ; hex : l'opacité de 0xFFDC00
+  function codePanel(o, cy, a, sc = 1, glow = 0, hexA = 1) {
+    if (a <= 0) return null;
+    const x = 540 - PANEL.w / 2, y = cy - PANEL.h / 2;
+    o.save(); o.globalAlpha = a;
+    o.translate(540, cy); o.scale(sc, sc); o.translate(-540, -cy);
+    o.shadowColor = 'rgba(0,0,0,0.6)'; o.shadowBlur = 40; o.shadowOffsetY = 12;
+    rr(o, x, y, PANEL.w, PANEL.h, 26); o.fillStyle = 'rgba(16,11,30,0.96)'; o.fill();
+    o.shadowColor = 'transparent'; o.lineWidth = 3; o.strokeStyle = 'rgba(198,178,255,0.35)'; o.stroke();
+    // l'onglet du fichier
+    o.fillStyle = 'rgba(255,255,255,0.06)'; rr(o, x + 3, y + 3, PANEL.w - 6, 62, [24, 24, 0, 0]); o.fill();
+    for (const [i, c] of [[0, '#ff5f57'], [1, '#febc2e'], [2, '#28c840']]) { o.fillStyle = c; o.beginPath(); o.arc(x + 38 + i * 30, y + 34, 9, 0, Math.PI * 2); o.fill(); }
+    o.font = `700 28px ${MONO}`; o.fillStyle = '#cfc8e6'; o.textBaseline = 'middle'; o.textAlign = 'left';
+    o.fillText('world.js', x + 140, y + 35);
+    const top = y + 90;
+    o.font = `600 ${CF}px ${MONO}`;
+    const cw = o.measureText('M').width;
+    let hexPos = null;
+    CODE_TOK.forEach((toks, li) => {
+      const ly = top + li * CLH + CLH / 2;
+      if (li === HL) {
+        o.save();
+        o.fillStyle = `rgba(255,207,74,${0.1 + 0.14 * glow})`; o.fillRect(x + 3, ly - CLH / 2 + 2, PANEL.w - 6, CLH - 4);
+        o.fillStyle = COL.gold; o.fillRect(x + 3, ly - CLH / 2 + 2, 7, CLH - 4);
+        o.restore();
+      }
+      o.textAlign = 'right'; o.fillStyle = li === HL ? COL.gold : 'rgba(207,200,230,0.38)';
+      o.fillText(String(L0 + 1 + li), x + 86, ly + 1);
+      o.textAlign = 'left';
+      let cx = x + 112;
+      for (const [t, c] of toks) {
+        if (t === '0xFFDC00') {
+          hexPos = { x: cx, y: ly, w: cw * t.length };
+          o.save(); o.globalAlpha = a * hexA;
+          if (glow > 0) { o.shadowColor = COL.yellow; o.shadowBlur = 24 * glow; }
+          o.fillStyle = COL.yellow; o.fillText(t, cx, ly + 1); o.restore();
+        } else { o.fillStyle = c; o.fillText(t, cx, ly + 1); }
+        cx += cw * t.length;
+      }
+    });
+    o.restore();
+    // la position (à l'écran) de 0xFFDC00, pour y faire arriver les octets
+    if (hexPos) { const tx = (px) => 540 + (px - 540) * sc, ty = (py) => cy + (py - cy) * sc; return { x: tx(hexPos.x), y: ty(hexPos.y), w: hexPos.w * sc, cw: cw * sc }; }
+    return null;
+  }
+
+  // ---------- les bits ----------
+  const VAL = [0xff, 0xdc, 0x00];
+  const BITS = VAL.map((v) => [7, 6, 5, 4, 3, 2, 1, 0].map((b) => (v >> b) & 1));
+  const HEX = VAL.map((v) => v.toString(16).toUpperCase().padStart(2, '0'));
+  const bitAt = (i, j) => 0.3 + (i * 8 + j) * 0.05; // instant (s depuis le début des bits) où s'allume le bit j de la lumière i
+  // la place des 8 lampes dans une barre
+  function lamps(b) {
+    const L = Math.min(b.bw * 0.6, (b.bh * 0.9) / 8 * 0.78), step = (b.bh * 0.9) / 8;
+    return [0, 1, 2, 3, 4, 5, 6, 7].map((j) => ({ x: b.fx + b.bw / 2, y: b.fy + b.bh * 0.05 + step * (j + 0.5), L }));
+  }
+  function drawLamp(o, p, i, on, a, sc = 1) {
+    if (a <= 0) return;
+    const L = p.L * sc;
+    o.save(); o.globalAlpha = a;
+    rr(o, p.x - L / 2, p.y - L / 2, L, L, L * 0.22);
+    if (on) { o.shadowColor = CH(i, 255); o.shadowBlur = L * 0.6; o.fillStyle = CH(i, 255); o.fill(); o.shadowBlur = 0; }
+    else { o.fillStyle = '#120d1e'; o.fill(); o.lineWidth = 3; o.strokeStyle = i === 0 ? 'rgba(255,90,90,0.5)' : i === 1 ? 'rgba(90,255,120,0.5)' : 'rgba(110,140,255,0.6)'; o.stroke(); }
+    o.font = `800 ${Math.round(L * 0.56)}px ${MONO}`; o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.fillStyle = on ? (i === 1 ? '#05300c' : '#ffffff') : 'rgba(255,255,255,0.55)';
+    o.fillText(on ? '1' : '0', p.x, p.y + L * 0.03);
+    o.restore();
+  }
+
+  // ---------- une image ----------
+  function render(T) {
+    T = ((T % C.DUR) + C.DUR) % C.DUR;
+    const [seg, u, d] = C.segAt(T);
+    Wd.frame(T, cur);
+    reset(ctx);
+    const cam = camera(T);
+    if (seg === 'dive' || seg === 'pixel' || seg === 'loop') drawPixels(ctx, cam, (i) => cur[i]);
+    else if (seg === 'build') {
+      const fk = Math.min(0.85, 0.15 + 40 / cam.s);
+      const fl = (i) => { const a = u - TC[i]; return a < 0 ? 0 : fk * Math.exp(-a / 0.08); };
+      drawPixels(ctx, cam, (i) => (TC[i] <= u ? cur[i] : -1), fl);
+    } else {
+      // les 3 lumières (et ce qui vient ensuite, par-dessus)
+      const k = seg === 'light' ? smooth((u - 0.05) / 0.6) : 1;
+      const opt = { others: 1 };
+      if (seg === 'number') {
+        // les nombres montent de 0 à leur valeur, les lumières suivent
+        const p = easeOut((u - 0.25) / 0.9);
+        opt.vals = VAL.map((v) => Math.round(v * p));
+        opt.others = 1 - 0.55 * smooth(u / 0.4);
+      }
+      if (seg === 'bits' || seg === 'code') { opt.others = 0.45; opt.meDim = seg === 'bits' ? 1 - 0.75 * smooth((u - 0.1) / 0.5) : 0.25; }
+      drawLights(ctx, cam, k, opt);
+      if (seg === 'code') { ctx.fillStyle = `rgba(7,5,15,${0.55 * smooth(u / 0.5)})`; ctx.fillRect(0, 0, 1080, 1920); }
+    }
+    reset(ctx);
+    overlays(ctx, T, seg, u, d, cam);
+  }
+
+  // ---------- par-dessus : textes, nombres, bits, code, jauge ----------
+  function hookTexts(o, a, withVeil = true) {
+    if (withVeil) veil(o, 0.5 * a);
+    title(o, 'Zoom into 1 pixel.', 205, 96, COL.white, a);
+    title(o, 'How deep does it go?', 290, 52, COL.gold, a, 800);
+  }
+  // le cercle qui montre la luciole, dans le paysage entier
+  function target(o, a, T) {
+    if (a <= 0) return;
+    const pulse = 0.5 + 0.5 * Math.sin((T / 1) * Math.PI * 2);
+    o.save(); o.globalAlpha = a;
+    o.strokeStyle = COL.yellow; o.lineWidth = 4; o.shadowColor = COL.yellow; o.shadowBlur = 14;
+    o.beginPath(); o.arc(P0.x, P0.y, 34 + 6 * pulse, 0, Math.PI * 2); o.stroke();
+    o.restore();
+  }
+  // le grossissement, près de la luciole, pendant la plongée
+  function zoomTag(o, cam, a) {
+    if (a <= 0) return;
+    const z = cam.z, txt = `×${z < 9.95 ? z.toFixed(1) : Math.round(z)}`;
+    const half = Math.max(cam.s / 2, 40);
+    const x = clamp(cam.P.x + half + 26, 90, 930), y = clamp(cam.P.y + half + 40, 470, 1640);
+    o.save(); o.globalAlpha = a;
+    o.font = `800 44px ${MONO}`; o.textBaseline = 'middle'; o.textAlign = 'left';
+    const w = o.measureText(txt).width + 36;
+    o.shadowColor = 'rgba(0,0,0,0.5)'; o.shadowBlur = 14;
+    rr(o, x, y - 32, w, 64, 32); o.fillStyle = 'rgba(10,6,22,0.86)'; o.fill();
+    o.shadowBlur = 0; o.lineWidth = 3; o.strokeStyle = COL.yellow; o.stroke();
+    o.fillStyle = COL.yellow; o.fillText(txt, x + 18, y + 2);
+    o.restore();
+  }
+  function overlays(o, T, seg, u, d, cam) {
+    const lp = (base) => base + smooth(u / 0.5), kn = (base) => base + smooth((u - 0.05) / 0.35);
+    if (seg === 'dive') {
+      hookTexts(o, 1 - smooth((u - 1.7) / 0.5));
+      target(o, 1 - smooth(u / 0.5), T);
+      zoomTag(o, cam, clamp((u - 0.3) / 0.3));
+      gauge(o, easeInOut((u - 0.6) / (d - 0.6)), 2);
+      return;
+    }
+    if (seg === 'pixel') {
+      veil(o, 0.5);
+      title(o, '1 pixel.', 205, 96, COL.white, clamp(u / 0.15));
+      titleParts(o, [['Its color: ', '#ffffff'], ['yellow', COL.yellow], ['.', '#ffffff']], 290, 52, clamp((u - 0.1) / 0.15));
+      zoomTag(o, cam, 1);
+      gauge(o, 1, 2);
+      return;
+    }
+    if (seg === 'light') {
+      veil(o, 0.5);
+      title(o, 'Up close: 3 tiny lights.', 205, 86, COL.white, clamp(u / 0.25));
+      titleParts(o, [['No ', '#ffffff'], ['yellow', COL.yellow], [' light. Just ', '#ffffff'], ['red', '#ff5a5a'], [' + ', '#ffffff'], ['green', '#5aff78'], ['.', '#ffffff']], 290, 50, clamp((u - 0.95) / 0.25));
+      zoomTag(o, cam, 1 - smooth(u / 0.3));
+      gauge(o, lp(1), kn(2));
+      return;
+    }
+    if (seg === 'number') {
+      veil(o, 0.5);
+      title(o, 'Each light = 1 number.', 205, 86, COL.white, clamp(u / 0.25));
+      title(o, '0 = off  ·  255 = full power', 290, 50, COL.gold, clamp((u - 0.6) / 0.25), 800);
+      numbers(o, cam, u, 1);
+      gauge(o, lp(2), kn(3));
+      return;
+    }
+    if (seg === 'bits') {
+      veil(o, 0.5);
+      title(o, 'Each number = 8 bits.', 205, 86, COL.white, clamp(u / 0.25));
+      title(o, '24 on/off switches = 1 pixel.', 290, 50, COL.gold, clamp((u - 1.6) / 0.25), 800);
+      numbers(o, cam, 9, 1 - smooth((u - 0.1) / 0.35));
+      bitLamps(o, cam, u);
+      gauge(o, lp(3), kn(4));
+      return;
+    }
+    if (seg === 'code') { codePart(o, cam, u); gauge(o, lp(4), kn(5)); return; }
+    if (seg === 'build') { buildPart(o, cam, u, T); return; }
+    // la boucle : le monde entier, « Every pixel. Every frame. », puis l'accroche revient (identique à la 1re image à la fin)
+    const BL = SEG.build[1] - SEG.build[0];
+    // les textes se relaient sans se superposer : « Every pixel… » s'efface (22,5 → 22,85 s), puis l'accroche revient (→ 23,3 s) ;
+    // le voile reste le même pendant l'échange
+    const b = 1 - smooth((u - 1.5) / 0.35);
+    veil(o, 0.5);
+    if (b > 0) buildTexts(o, BL + u, b);
+    const h = smooth((u - 1.85) / 0.45);
+    hookTexts(o, h, false);
+    target(o, h, T);
+    gauge(o, 0, 2 + 4 * (1 - smooth((u - 1.75) / 0.7)));
+  }
+
+  // les nombres de la luciole, dans ses 3 lumières
+  function numbers(o, cam, u, a) {
+    if (a <= 0 || !cam.me) return;
+    const p = easeOut((u - 0.25) / 0.9);
+    o.save(); o.globalAlpha = a; o.textAlign = 'center'; o.textBaseline = 'middle';
+    cam.me.forEach((b, i) => {
+      const v = Math.round(VAL[i] * p), cx = b.fx + b.bw / 2;
+      o.font = `800 38px ${MONO}`; o.fillStyle = '#ffffff'; o.shadowColor = 'rgba(0,0,0,0.8)'; o.shadowBlur = 12;
+      o.fillText(['RED', 'GREEN', 'BLUE'][i], cx, b.fy + 56);
+      o.font = `900 ${Math.min(104, Math.floor(b.bw * 0.42))}px Inter`;
+      o.lineJoin = 'round'; o.lineWidth = 14; o.strokeStyle = 'rgba(0,0,0,0.55)'; o.strokeText(String(v), cx, b.fy + b.bh / 2);
+      o.fillStyle = '#ffffff'; o.fillText(String(v), cx, b.fy + b.bh / 2);
+    });
+    o.restore();
+  }
+  // les 24 lampes : elles s'allument une à une (le bit de poids fort en haut)
+  function bitLamps(o, cam, u, opt = {}) {
+    if (!cam.me) return;
+    cam.me.forEach((b, i) => {
+      lamps(b).forEach((p, j) => {
+        const t = bitAt(i, j), a = clamp((u - t) / 0.08) * (opt.a ?? 1);
+        drawLamp(o, p, i, BITS[i][j] === 1, a, 1 + 0.25 * Math.exp(-(u - t) / 0.06) * (u >= t ? 1 : 0));
+      });
+      // l'écriture binaire, sous la colonne
+      const al = clamp((u - bitAt(i, 7) - 0.1) / 0.2) * (opt.a ?? 1);
+      if (al > 0) { o.save(); o.globalAlpha = al; o.font = `800 34px ${MONO}`; o.textAlign = 'center'; o.fillStyle = '#ffffff'; o.shadowColor = 'rgba(0,0,0,0.9)'; o.shadowBlur = 10; o.fillText(BITS[i].join(''), b.fx + b.bw / 2, b.fy + b.bh + 70); o.restore(); }
+    });
+  }
+
+  // ---------- 12,0 – 15,2 s : la ligne de code ----------
+  // les lampes se rassemblent en octets (FF, DC, 00), qui montent, puis le code arrive et les octets s'y posent
+  const PCY = 1080, CHIPY = 600; // le centre du panneau de code ; la hauteur où attendent les octets
+  const CODE_T = { lamps: 0.05, pop: 0.3, rise: [0.4, 0.8], panel: [0.45, 0.9], fly: [0.9, 1.35], title: 1.25 };
+  function codePart(o, cam, u) {
+    veil(o, 0.5);
+    title(o, 'All set by 1 line of code.', 205, 82, COL.white, clamp((u - CODE_T.title) / 0.25));
+    const pa = smooth((u - CODE_T.panel[0]) / (CODE_T.panel[1] - CODE_T.panel[0]));
+    const land = clamp((u - CODE_T.fly[1]) / 0.08);
+    const glow = land * (0.35 + 0.65 * Math.exp(-Math.max(0, u - CODE_T.fly[1]) / 0.4));
+    const hex = codePanel(o, PCY + 90 * (1 - pa), pa, 0.94 + 0.06 * pa, glow, land);
+    if (!cam.me) return;
+    // les lampes glissent vers le milieu de leur colonne et s'effacent
+    const g = smooth((u - CODE_T.lamps) / 0.3);
+    if (g < 1) cam.me.forEach((b, i) => {
+      const cy = b.fy + b.bh / 2;
+      lamps(b).forEach((p, j) => drawLamp(o, { ...p, y: lerp(p.y, cy, g) }, i, BITS[i][j] === 1, 1 - g, 1 - 0.5 * g));
+    });
+    // les octets
+    if (u < CODE_T.pop - 0.05 || land >= 1 || !hex) return;
+    const rise = easeInOut((u - CODE_T.rise[0]) / (CODE_T.rise[1] - CODE_T.rise[0]));
+    const fly = easeInOut((u - CODE_T.fly[0]) / (CODE_T.fly[1] - CODE_T.fly[0]));
+    cam.me.forEach((b, i) => {
+      const sx = b.fx + b.bw / 2, sy = lerp(b.fy + b.bh / 2, CHIPY, rise);
+      const tx = hex.x + hex.cw * (2 + 2 * i + 1), ty = hex.y;
+      const x = lerp(sx, tx, fly), y = lerp(sy, ty, fly) - Math.sin(Math.PI * fly) * 90;
+      const pop = backOut((u - CODE_T.pop + 0.05) / 0.25);
+      const size = lerp(118, CF, fly) * (0.6 + 0.4 * pop);
+      o.save(); o.globalAlpha = clamp((u - CODE_T.pop + 0.05) / 0.12);
+      o.font = `900 ${Math.round(size)}px ${MONO}`; o.textAlign = 'center'; o.textBaseline = 'middle';
+      o.shadowColor = CH(i, 255); o.shadowBlur = 30 * (1 - fly) + 8;
+      o.fillStyle = i === 0 ? '#ff6a6a' : i === 1 ? '#6aff84' : '#8aa2ff';
+      o.fillText(HEX[i], x, y);
+      const ba = (1 - smooth((u - CODE_T.fly[0]) / 0.15)) * clamp((u - CODE_T.pop) / 0.15);
+      if (ba > 0) { o.globalAlpha = ba; o.font = `800 30px ${MONO}`; o.fillStyle = '#ffffff'; o.shadowBlur = 8; o.shadowColor = 'rgba(0,0,0,0.9)'; o.fillText(BITS[i].join(''), x, y + 86); }
+      o.restore();
+    });
+  }
+
+  // ---------- 15,2 – 21,0 s : la fonction, pour chaque pixel ----------
+  function buildTexts(o, u, a) {
+    const n = within(buildR(Math.min(u, B.sweep1 + 0.5)));
+    title(o, 'Now run it for every pixel.', 205, 82, COL.white, a * life(u, 0.35, 4.55, 0.25, 0.3));
+    title(o, 'Every pixel. Every frame.', 205, 86, COL.white, a * clamp((u - 4.9) / 0.3));
+    o.save(); o.globalAlpha = a * clamp((u - 0.35) / 0.25);
+    o.font = `800 56px ${MONO}`; o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    o.shadowColor = 'rgba(0,0,0,0.7)'; o.shadowBlur = 16; o.lineJoin = 'round'; o.lineWidth = 8; o.strokeStyle = 'rgba(10,5,20,0.6)';
+    const txt = `pixel() × ${fmt(n)}`;
+    o.strokeText(txt, 540, 300); o.fillStyle = n >= NPX ? COL.gold : '#ffffff'; o.fillText(txt, 540, 300);
+    o.restore();
+  }
+  function buildPart(o, cam, u, T) {
+    // le panneau de code s'efface
+    const pa = 1 - smooth(u / 0.45);
+    if (pa > 0) { o.fillStyle = `rgba(7,5,15,${0.4 * pa})`; o.fillRect(0, 0, 1080, 1920); codePanel(o, PCY, pa, 1 - 0.12 * smooth(u / 0.45), 0.35, 1); }
+    veil(o, 0.5);
+    buildTexts(o, u, 1);
+    gauge(o, 5 * (1 - easeInOut(u / B.flyEnd)), 6);
+  }
+
+  window.__render = null;
+  const ready = Promise.all([document.fonts.load('900 84px Inter'), document.fonts.load('800 40px Inter'), document.fonts.load(`800 38px ${MONO}`)]);
+  ready.then(() => {
+    if (FRAMES) { window.__render = render; window.__plan = Object.fromEntries(Object.entries(SEG).map(([k, [a]]) => [k, a])); return; }
+    const t0 = performance.now(), T0 = +(Q.get('t') ?? 0);
+    const loop = () => { render(T0 + (performance.now() - t0) / 1000); requestAnimationFrame(loop); };
+    loop();
+    if (FILM) window.__mark && window.__mark('start');
+  });
+  window.__debug = { C, Wd, render, buildR, within, CODE, HL };
+})().catch((e) => { document.body.style.color = '#fff'; document.body.textContent = 'ERREUR : ' + e.message; console.error(e); });
+</script>
+</body>
+</html>
