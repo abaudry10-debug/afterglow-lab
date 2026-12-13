@@ -248,3 +248,16 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 **Façon de publier (13/12, l'auteur)** : toutes les vidéos TikTok, les 6 premières comme les 3 dernières, ont été mises en ligne directement depuis l'appli TikTok, sans autre outil. Cette piste est écartée. Restent : une restriction sur les vidéos (bandeau « non éligible au fil Pour toi » dans l'analyse de la vidéo) ou une baisse de diffusion de tout le compte après sa première semaine (retours de créateurs, rien d'officiel).
 
 **TikTok Studio, 50 years (13/12 18h39, capture)** : aucun bandeau de restriction. 55 % de la vidéo regardée en moyenne (pixel : 28 %) ; « la plupart ont cessé de regarder à 0:02 » ; 39 % encore là à 3 s, puis la courbe reste presque plate (~35 %) jusqu'à ~22 s. Sources de trafic indisponibles (moins de 100 vues). Sur ~71 vues, chaque point ≈ 1,4 % : indicatif. La rétention est nettement meilleure que celle des vidéos qui ont eu ~500 vues : elle n'explique pas le blocage. Pas de restriction visible, pas d'outil tiers : cause inconnue, côté diffusion du compte. Test : extra-24 publié normalement sur TikTok.
+
+---
+
+## 2026-12-13 · « Games secretly cheat in your favor 🎮 » · Technique (extra-22-T-triches)
+
+- **Heure** : à confirmer (soir du 13/12) ; 1er clip de la série T
+- **Fichier** : `extra-22-T-triches.mp4` (25,0 s)
+- **Ouverture** : directe (deux Pixel foncent vers le même bord + « Games secretly cheat / in YOUR favor. »)
+- **Carte de fin** : non (boucle)
+- **Titre YouTube** : Games secretly cheat in your favor 🎮
+- **Légende TikTok / Instagram** : Your game is cheating… for you 👀 4 tricks hidden in almost every platformer: coyote time, jump buffering, smaller hitboxes, corner correction. Which one did you know? 🎮 #gamedev #indiedev #pixelart #gamedesign #coding
+- **Commentaire épinglé** : Which one surprised you the most? 1, 2, 3 or 4? 👇
+- **Rôle** : sert aussi de test pour le blocage TikTok (3 vidéos sous 100 vues depuis le 12/12)
