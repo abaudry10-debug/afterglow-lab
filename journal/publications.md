@@ -74,6 +74,8 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 | +2 j 20 h (12/12 14h44, API) | YouTube | 1170 | 16 | 1 | ? | ? | ? | ? |
 | +3,1 j (12/12 22h13, API) | YouTube | 1 171 | 16 | 1 | ? | ? | ? | ? |
 | +4,1 j (13/12 22h13, API) | YouTube | 1 175 | 18 | 1 | ? | ? | ? | ? |
+| (14/12 00h35, capture) | Instagram | 276 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 00h36, capture) | TikTok | 521 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture (9/12, 22h13)** : sur YouTube, le trou noir dépasse déjà le clip pixel (451 vues en 3 h contre 442 en 7 h), et le clip pixel ne bouge presque plus depuis 20h51 (+2) : pas de relance visible de l'ancien par le nouveau sur YouTube pour l'instant.
 
@@ -103,6 +105,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +2 j 4 h (12/12 14h44, API) | YouTube | 854 | 4 | 4 | ? | ? | ? | ? |
 | +2,4 j (12/12 22h13, API) | YouTube | 861 | 4 | 4 | ? | ? | ? | ? |
 | +3,4 j (13/12 22h13, API) | YouTube | 871 | 5 | 4 | ? | ? | ? | ? |
+| (14/12 00h35, capture) | Instagram | 165 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 00h36, capture) | TikTok | 515 | ? | ? | ? | ? | ? | ? | ? |
 
 **Sources (19h12)** : flux Shorts 632, autres fonctionnalités 53, pages de la chaîne 33, recherche 18, navigation 2.
 
@@ -130,6 +134,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +45 h (12/12 14h44, API) | YouTube | 298 | 0 | 0 | ? | ? | ? | ? |
 | +2,2 j (12/12 22h13, API) | YouTube | 306 | 0 | 0 | ? | ? | ? | ? |
 | +3,2 j (13/12 22h13, API) | YouTube | 310 | 2 | 0 | ? | ? | ? | ? |
+| (14/12 00h35, capture) | Instagram | 132 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 00h36, capture) | TikTok | 539 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture (11/12, 19h12)** : le réveil est le plus faible à âge égal (286 vues à +25 h, contre ~1 000 pour le pixel et ~950 pour le trou noir).
 
@@ -152,6 +158,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +27 h 40 (12/12 14h44, API) | YouTube | 557 | 1 | 0 | ? | ? | ? | ? |
 | +34 h 07 (12/12 22h13, API) | YouTube | 577 | 1 | 0 | ? | ? | ? | ? |
 | +2,4 j (13/12 22h13, API) | YouTube | 632 | 3 | 0 | ? | ? | ? | ? |
+| (14/12 00h35, capture) | Instagram | 131 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 00h36, capture) | TikTok | 520 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture** : vues dans la moyenne des clips IA à âge égal, mais 1 j'aime et 0 commentaire alors que le clip demande de deviner : la question ne fait pas (encore) commenter sur YouTube.
 
@@ -173,6 +181,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +21 h 30 (12/12 14h44, API) | YouTube | 635 | 5 | 2 | ? | ? | ? | ? |
 | +27 h 58 (12/12 22h13, API) | YouTube | 680 | 5 | 2 | ? | ? | ? | ? |
 | +2,2 j (13/12 22h13, API) | YouTube | 789 | 6 | 2 | ? | ? | ? | ? |
+| (14/12 00h35, capture) | Instagram | 171 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 00h36, capture) | TikTok | 503 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture** : départ très lent (le réveil avait 41 vues à +48 min, le trou noir 297 à +1 h 35). Le compteur public retarde souvent la 1re heure : à revérifier à +3 h et dans YouTube Studio (part de spectateurs qui choisissent de regarder).
 
@@ -197,6 +207,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | (21h59, capture) | TikTok | 65 | ? | ? | ? | ? | ? | ? |
 | +9 h 43 (12/12 22h13, API) | YouTube | 868 | 21 | 2 | ? | ? | ? | ? |
 | +33 h 43 (13/12 22h13, API) | YouTube | 1 014 | 26 | 2 | ? | ? | ? | ? |
+| (14/12 00h35, capture) | Instagram | 128 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 00h36, capture) | TikTok | 70 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture** : 3,8 % de j'aime par vue, de loin le meilleur taux de la chaîne (trou noir 1,4 %, pixel 1,1 %, vitrine 0,8 %, 3 modèles 0,2 %). Les vues suivent le rythme habituel ; le taux de j'aime dit que ceux qui la voient l'aiment. À suivre : est-ce qu'elle dépasse le plafond des ~1 300 vues.
 
@@ -229,6 +241,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | (21h59, capture) | TikTok | 43 | ? | ? | ? | ? | ? | ? |
 | +3 h 33 (12/12 22h13, API) | YouTube | 557 | 10 | 0 | ? | ? | ? | ? |
 | +27 h 33 (13/12 22h13, API) | YouTube | 989 | 13 | 1 | ? | ? | ? | ? |
+| (14/12 00h35, capture) | Instagram | 148 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 00h36, capture) | TikTok | 48 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture (22h00)** : bon départ sur YouTube (534 à +3 h 20, plus que la vitrine à +3 h 55). TikTok : 43 vues, comme la vallée ASCII.
 
@@ -249,6 +263,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +5 h 50 (18h31, API) | YouTube | 1 192 | 22 | 0 | ? | ? | ? | ? |
 | (17h46, capture) | TikTok | 71 | ? | ? | ? | ? | ? | ? |
 | +9 h 34 (13/12 22h13, API) | YouTube | 1 227 | 24 | 0 | ? | ? | ? | ? |
+| (14/12 00h35, capture) | Instagram | 1 760 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 00h36, capture) | TikTok | 84 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture (18h30)** : sur YouTube, de loin le meilleur départ de la chaîne (1 192 vues en < 6 h ; la vallée ASCII avait 848 à +9 h 30 ; 1,8 % de j'aime). Sur TikTok, 71 vues : 3e vidéo de suite sans le premier lot.
 
@@ -276,7 +292,11 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
 | +3 h 09 (13/12 22h13, API) | YouTube | 907 | 14 | 0 | ? | ? | ? | ? |
+| (14/12 00h35, capture) | Instagram | 5 499 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 00h36, capture) | TikTok | 78 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture (22h13)** : le meilleur départ mesuré à cet âge sur YouTube (907 vues à +3 h 09, contre 557 pour « un tweet » à +3 h 33 et 419 pour la vitrine à +3 h 55 ; « 50 years » n'a pas de relevé à +3 h), avec 1,5 % de j'aime : le 1er clip T démarre très bien.
 
 **Commentaire (13/12, ~22h40, Instagram d'après la capture)** : m_enis_1 : « unnoticable on autorun games but you have to make it lower for platformer games / i mean make the time lower ». C'est une remarque de joueur ou de développeur sur le réglage du coyote time (pas une critique), et le 1er vrai échange technique sur la série T. Réponse proposée : être d'accord, donner la vraie valeur du clip (fenêtre de 0,1 s, appui à 83 ms) et finir par une question.
+
+**Lecture (14/12, 00h35)** : sur Instagram, « Games secretly cheat » explose (5 499 vues en ~5 h 30, quand le meilleur Reel précédent plafonnait vers 330 ; « 50 years » y est aussi à 1 760) ; sur TikTok, 78 vues : le test est négatif, la 4e vidéo de suite reste sous 100, c'est la diffusion de tout le compte TikTok qui est freinée depuis le 12/12, pas le contenu.
