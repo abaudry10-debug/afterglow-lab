@@ -38,6 +38,7 @@ Colonnes des relevés :
 | +54 h 50 (11/12 22h13, API) | YouTube | 1295 | 14 | 1 | ? | ? | ? | ? |
 | +3 j (12/12 14h44, API) | YouTube | 1297 | 14 | 1 | ? | ? | ? | ? |
 | +3,3 j (12/12 22h13, API) | YouTube | 1 298 | 14 | 1 | ? | ? | ? | ? |
+| +4,3 j (13/12 22h13, API) | YouTube | 1 304 | 15 | 1 | ? | ? | ? | ? |
 
 **Lecture** : la moitié balaie au début ; ceux qui restent aiment (≈ 6 % de j'aime sur les vues engagées).
 Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
@@ -72,6 +73,7 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 | +50 h 55 (11/12 22h13, API) | YouTube | 1167 | 16 | 1 | ? | ? | ? | ? |
 | +2 j 20 h (12/12 14h44, API) | YouTube | 1170 | 16 | 1 | ? | ? | ? | ? |
 | +3,1 j (12/12 22h13, API) | YouTube | 1 171 | 16 | 1 | ? | ? | ? | ? |
+| +4,1 j (13/12 22h13, API) | YouTube | 1 175 | 18 | 1 | ? | ? | ? | ? |
 
 **Lecture (9/12, 22h13)** : sur YouTube, le trou noir dépasse déjà le clip pixel (451 vues en 3 h contre 442 en 7 h), et le clip pixel ne bouge presque plus depuis 20h51 (+2) : pas de relance visible de l'ancien par le nouveau sur YouTube pour l'instant.
 
@@ -100,6 +102,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +34 h 45 (11/12 22h13, API) | YouTube | 821 | 4 | 2 | ? | ? | ? | ? |
 | +2 j 4 h (12/12 14h44, API) | YouTube | 854 | 4 | 4 | ? | ? | ? | ? |
 | +2,4 j (12/12 22h13, API) | YouTube | 861 | 4 | 4 | ? | ? | ? | ? |
+| +3,4 j (13/12 22h13, API) | YouTube | 871 | 5 | 4 | ? | ? | ? | ? |
 
 **Sources (19h12)** : flux Shorts 632, autres fonctionnalités 53, pages de la chaîne 33, recherche 18, navigation 2.
 
@@ -126,6 +129,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +27 h 55 (11/12 22h13, API) | YouTube | 286 | 0 | 0 | ? | ? | ? | ? |
 | +45 h (12/12 14h44, API) | YouTube | 298 | 0 | 0 | ? | ? | ? | ? |
 | +2,2 j (12/12 22h13, API) | YouTube | 306 | 0 | 0 | ? | ? | ? | ? |
+| +3,2 j (13/12 22h13, API) | YouTube | 310 | 2 | 0 | ? | ? | ? | ? |
 
 **Lecture (11/12, 19h12)** : le réveil est le plus faible à âge égal (286 vues à +25 h, contre ~1 000 pour le pixel et ~950 pour le trou noir).
 
@@ -147,6 +151,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +10 h 05 (22h13, API) | YouTube | 527 | 1 | 0 | ? | ? | ? | ? |
 | +27 h 40 (12/12 14h44, API) | YouTube | 557 | 1 | 0 | ? | ? | ? | ? |
 | +34 h 07 (12/12 22h13, API) | YouTube | 577 | 1 | 0 | ? | ? | ? | ? |
+| +2,4 j (13/12 22h13, API) | YouTube | 632 | 3 | 0 | ? | ? | ? | ? |
 
 **Lecture** : vues dans la moyenne des clips IA à âge égal, mais 1 j'aime et 0 commentaire alors que le clip demande de deviner : la question ne fait pas (encore) commenter sur YouTube.
 
@@ -167,6 +172,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +3 h 55 (22h13, API) | YouTube | 419 | 5 | 2 | ? | ? | ? | ? |
 | +21 h 30 (12/12 14h44, API) | YouTube | 635 | 5 | 2 | ? | ? | ? | ? |
 | +27 h 58 (12/12 22h13, API) | YouTube | 680 | 5 | 2 | ? | ? | ? | ? |
+| +2,2 j (13/12 22h13, API) | YouTube | 789 | 6 | 2 | ? | ? | ? | ? |
 
 **Lecture** : départ très lent (le réveil avait 41 vues à +48 min, le trou noir 297 à +1 h 35). Le compteur public retarde souvent la 1re heure : à revérifier à +3 h et dans YouTube Studio (part de spectateurs qui choisissent de regarder).
 
@@ -190,6 +196,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +9 h 36 (22h06, capture) | YouTube | 889 | 21 | 2 | ? | ? | 24 s (« plus que d'habitude ») | ? |
 | (21h59, capture) | TikTok | 65 | ? | ? | ? | ? | ? | ? |
 | +9 h 43 (12/12 22h13, API) | YouTube | 868 | 21 | 2 | ? | ? | ? | ? |
+| +33 h 43 (13/12 22h13, API) | YouTube | 1 014 | 26 | 2 | ? | ? | ? | ? |
 
 **Lecture** : 3,8 % de j'aime par vue, de loin le meilleur taux de la chaîne (trou noir 1,4 %, pixel 1,1 %, vitrine 0,8 %, 3 modèles 0,2 %). Les vues suivent le rythme habituel ; le taux de j'aime dit que ceux qui la voient l'aiment. À suivre : est-ce qu'elle dépasse le plafond des ~1 300 vues.
 
@@ -221,6 +228,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +3 h 20 (22h00, API) | YouTube | 534 | 9 | 0 | ? | ? | ? | ? |
 | (21h59, capture) | TikTok | 43 | ? | ? | ? | ? | ? | ? |
 | +3 h 33 (12/12 22h13, API) | YouTube | 557 | 10 | 0 | ? | ? | ? | ? |
+| +27 h 33 (13/12 22h13, API) | YouTube | 989 | 13 | 1 | ? | ? | ? | ? |
 
 **Lecture (22h00)** : bon départ sur YouTube (534 à +3 h 20, plus que la vitrine à +3 h 55). TikTok : 43 vues, comme la vallée ASCII.
 
@@ -240,6 +248,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 |---|---|---|---|---|---|---|---|---|
 | +5 h 50 (18h31, API) | YouTube | 1 192 | 22 | 0 | ? | ? | ? | ? |
 | (17h46, capture) | TikTok | 71 | ? | ? | ? | ? | ? | ? |
+| +9 h 34 (13/12 22h13, API) | YouTube | 1 227 | 24 | 0 | ? | ? | ? | ? |
 
 **Lecture (18h30)** : sur YouTube, de loin le meilleur départ de la chaîne (1 192 vues en < 6 h ; la vallée ASCII avait 848 à +9 h 30 ; 1,8 % de j'aime). Sur TikTok, 71 vues : 3e vidéo de suite sans le premier lot.
 
@@ -249,11 +258,13 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 
 **TikTok Studio, 50 years (13/12 18h39, capture)** : aucun bandeau de restriction. 55 % de la vidéo regardée en moyenne (pixel : 28 %) ; « la plupart ont cessé de regarder à 0:02 » ; 39 % encore là à 3 s, puis la courbe reste presque plate (~35 %) jusqu'à ~22 s. Sources de trafic indisponibles (moins de 100 vues). Sur ~71 vues, chaque point ≈ 1,4 % : indicatif. La rétention est nettement meilleure que celle des vidéos qui ont eu ~500 vues : elle n'explique pas le blocage. Pas de restriction visible, pas d'outil tiers : cause inconnue, côté diffusion du compte. Test : extra-24 publié normalement sur TikTok.
 
+**Lecture (22h13)** : déjà presque à plat (+35 vues en 3 h 40, de 1 192 à 1 227) : malgré le meilleur départ, la vidéo semble rejoindre le plafond habituel de ~1 200–1 300 vues sur YouTube (une 2e vague dans la nuit reste possible, comme pour le pixel).
+
 ---
 
 ## 2026-12-13 · « Games secretly cheat in your favor 🎮 » · Technique (extra-22-T-triches)
 
-- **Heure** : à confirmer (soir du 13/12) ; 1er clip de la série T
+- **Heure** : YouTube 19h04 (Paris, d'après l'API) ; TikTok et Instagram : heures à confirmer ; 1er clip de la série T
 - **Fichier** : `extra-22-T-triches.mp4` (25,0 s)
 - **Ouverture** : directe (deux Pixel foncent vers le même bord + « Games secretly cheat / in YOUR favor. »)
 - **Carte de fin** : non (boucle)
@@ -261,3 +272,9 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 - **Légende TikTok / Instagram** : Your game is cheating… for you 👀 4 tricks hidden in almost every platformer: coyote time, jump buffering, smaller hitboxes, corner correction. Which one did you know? 🎮 #gamedev #indiedev #pixelart #gamedesign #coding
 - **Commentaire épinglé** : Which one surprised you the most? 1, 2, 3 or 4? 👇
 - **Rôle** : sert aussi de test pour le blocage TikTok (3 vidéos sous 100 vues depuis le 12/12)
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +3 h 09 (13/12 22h13, API) | YouTube | 907 | 14 | 0 | ? | ? | ? | ? |
+
+**Lecture (22h13)** : le meilleur départ mesuré à cet âge sur YouTube (907 vues à +3 h 09, contre 557 pour « un tweet » à +3 h 33 et 419 pour la vitrine à +3 h 55 ; « 50 years » n'a pas de relevé à +3 h), avec 1,5 % de j'aime : le 1er clip T démarre très bien.
