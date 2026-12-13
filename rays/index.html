@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1 ray per pixel vs 10,000</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0614; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="clip.js"></script>
+<script>
+// Le clip « 1 ray per pixel vs 10,000 » : chaque image montrée est une vraie image du rendu progressif (tracer.c, render.sh),
+// la moyenne de N échantillons par pixel ; N, le bruit et le temps affichés sont ceux mesurés (measure.py → data.json).
+// Les rayons dessinés sont les vrais trajets de l'échantillon n° 0 de leur pixel : ceux qui font l'image à 1 rayon
+// (choisis pour se lire à l'écran par pick.py, jamais retouchés).
+// ?film&frames : window.__render(T) dessine l'instant T (24 s) pour tools/film.mjs ; la fin raccorde au début.
+// ?t=12 : commencer à 12 s (aperçu dans un navigateur).
+(async () => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return; // le son est rendu à part (clip/music.mjs)
+  const C = window.RAYS_CLIP;
+  const { clamp, smooth, lerp, easeInOut, SEG, RAY } = C;
+  const stage = document.getElementById('stage');
+  const fit = () => { const k = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * k) / 2}px,${(innerHeight - 1920 * k) / 2}px) scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const D = await (await fetch('data.json')).json();
+  const COL = { gold: '#ffcf4a', cyan: '#5ef0ff', white: '#ffffff', pink: '#ff7ab8', green: '#7dffb0', soft: '#ece4fa' };
+  const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
+  const MONO = '"JetBrains Mono", "DejaVu Sans Mono", monospace';
+  const easeOut = (x) => 1 - (1 - clamp(x)) ** 3;
+  const backOut = (x) => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  const dur = (s) => (s < 60 ? `${s.toFixed(1)} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`);
+  const rr = (o, x, y, w, h, r) => { o.beginPath(); o.roundRect(x, y, w, h, r); };
+  function reset(o) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.shadowBlur = 0; o.shadowColor = 'transparent'; o.imageSmoothingEnabled = true; o.setLineDash([]); }
+
+  // ---------- les images du rendu ----------
+  const cache = new Map();
+  async function shot(n) {
+    if (cache.has(n)) return cache.get(n);
+    const buf = await (await fetch(`frames/s${String(n).padStart(5, '0')}.rgba`)).arrayBuffer();
+    const c = document.createElement('canvas'); c.width = D.W; c.height = D.H;
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(buf), D.W, D.H), 0, 0);
+    cache.set(n, c);
+    for (const k of cache.keys()) { if (cache.size <= 8) break; if (k !== 1 && k !== C.MAXSPP) cache.delete(k); }
+    return c;
+  }
+  // l'image enregistrée la plus proche en dessous du nombre visé
+  const idxOf = (target) => { let a = 0, b = D.spp.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (D.spp[m] <= target + 1e-9) a = m; else b = m - 1; } return a; };
+
+  // ---------- projection des points de la scène sur l'écran (la caméra du rendu, sans le flou de l'objectif) ----------
+  const cam = D.cam, AR = D.W / D.H;
+  const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  function proj(p, isDir = false) {
+    const q = isDir ? p : [p[0] - cam.pos[0], p[1] - cam.pos[1], p[2] - cam.pos[2]];
+    const z = dot3(q, cam.fwd);
+    if (z <= 1e-6) return null;
+    return [(dot3(q, cam.right) / (z * cam.tanv * AR) + 1) * 540, (1 - dot3(q, cam.up) / (z * cam.tanv)) * 960];
+  }
+  const SUNXY = proj(D.sun, true);
+  // un trajet à l'écran : il part du pixel (le rayon de la caméra s'y enfonce dans l'image), rebondit, finit au soleil ;
+  // un rayon qui part dans le ciel est dessiné sur ESC pixels, en s'effaçant (comme rays/pick.py)
+  const ESC = 260;
+  function screenPath(P) {
+    const out = [];
+    for (const { i, ev, obj } of C.points(P.v)) {
+      const [x, y, z] = P.v[i], a = P.v[i - 1];
+      let s, esc = false;
+      if (ev === 4) s = SUNXY;
+      else if (ev === 3) {
+        if (!out.length) break;
+        const prev = out[out.length - 1], b = proj([a[0] + (x - a[0]) * 0.002, a[1] + (y - a[1]) * 0.002, a[2] + (z - a[2]) * 0.002]);
+        if (!b) break;
+        const dx = b[0] - prev.x, dy = b[1] - prev.y, n = Math.hypot(dx, dy) || 1;
+        s = [prev.x + (dx / n) * ESC, prev.y + (dy / n) * ESC]; esc = true;
+      } else s = proj([x, y, z]);
+      if (!s) break;
+      out.push({ x: s[0], y: s[1], ev, obj, esc });
+    }
+    return out;
+  }
+  const RAYS = (D.paths ?? []).map(screenPath);
+  const HERO = RAYS[0];
+  // la couleur d'un trajet de la pluie : ce qu'il a trouvé au bout (le soleil, le ciel, ou rien : absorbé)
+  const endCol = (P) => { const e = P[P.length - 1].ev; return e === 4 || e === 5 ? COL.gold : e === 3 ? COL.cyan : COL.pink; };
+
+  // ---------- textes ----------
+  function veil(o, a = 0.55, h = 470) {
+    if (a <= 0) return;
+    const g = o.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, `rgba(8,4,18,${a})`); g.addColorStop(0.6, `rgba(8,4,18,${a * 0.8})`); g.addColorStop(1, 'rgba(8,4,18,0)');
+    o.fillStyle = g; o.fillRect(0, 0, 1080, h);
+  }
+  function dim(o, a) { if (a > 0) { o.fillStyle = `rgba(8,4,18,${a})`; o.fillRect(0, 0, 1080, 1920); } }
+  // un titre centré ; trop long, il rétrécit pour tenir dans maxW
+  function title(o, txt, y, size, col, a = 1, weight = 900, maxW = 960) {
+    if (a <= 0 || !txt) return;
+    o.save(); o.globalAlpha = a;
+    o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    o.font = `${weight} ${size}px Inter`;
+    const w = o.measureText(txt).width;
+    if (w > maxW) { size = Math.floor((size * maxW) / w); o.font = `${weight} ${size}px Inter`; }
+    o.shadowColor = 'rgba(0,0,0,0.6)'; o.shadowBlur = 18; o.shadowOffsetY = 4;
+    o.lineJoin = 'round'; o.lineWidth = size * 0.12; o.strokeStyle = 'rgba(10,5,20,0.55)'; o.strokeText(txt, 540, y);
+    o.fillStyle = col; o.fillText(txt, 540, y);
+    o.restore();
+  }
+  // une pastille : grand texte + petite ligne, centrée en (x, y)
+  function pill(o, x, y, big, small, col, a = 1, sc = 1, f1 = 64) {
+    if (a <= 0) return;
+    const f2 = Math.round(f1 * 0.56);
+    o.save(); o.globalAlpha = a;
+    o.font = `900 ${f1}px Inter`; const w1 = o.measureText(big).width;
+    o.font = `800 ${f2}px ${MONO}`; const w2 = small ? o.measureText(small).width : 0;
+    const w = Math.max(w1, w2) + 54, h = small ? f1 + f2 + 38 : f1 + 30;
+    o.translate(x, y); o.scale(sc, sc); o.translate(-x, -y);
+    o.shadowColor = 'rgba(0,0,0,0.5)'; o.shadowBlur = 20; o.shadowOffsetY = 6;
+    rr(o, x - w / 2, y - h / 2, w, h, 18); o.fillStyle = 'rgba(14,8,24,0.86)'; o.fill();
+    o.shadowColor = 'transparent'; o.lineWidth = 5; o.strokeStyle = col; o.stroke();
+    o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.font = `900 ${f1}px Inter`; o.fillStyle = col; o.fillText(big, x, y - h / 2 + 15 + f1 / 2 + 2);
+    if (small) { o.font = `800 ${f2}px ${MONO}`; o.fillStyle = '#ffffff'; o.fillText(small, x, y - h / 2 + 15 + f1 + 8 + f2 / 2); }
+    o.restore();
+  }
+  const life = (u, u0, u1, fin = 0.25, fout = 0.25) => clamp((u - u0) / fin) * (1 - clamp((u - u1) / fout));
+
+  // ---------- la ligne de partage ----------
+  function divider(o, x) {
+    if (x <= 0 || x >= 1080) return;
+    o.save();
+    o.shadowColor = 'rgba(255,255,255,0.9)'; o.shadowBlur = 24;
+    o.fillStyle = '#ffffff'; o.fillRect(Math.round(x) - 3, 0, 6, 1920);
+    o.restore();
+  }
+
+  // ---------- les rayons ----------
+  // dessine les k premiers segments du trajet P (k réel : le dernier en partie) ; rend la position de la tête
+  function drawRay(o, P, k, opt = {}) {
+    if (!P || P.length < 2 || k <= 0) return null;
+    const col = opt.col ?? COL.gold, lw = opt.lw ?? 7, glow = opt.glow ?? 26;
+    let head = null;
+    o.save(); o.globalAlpha = opt.alpha ?? 1; o.lineCap = 'round';
+    for (let pass = 0; pass < 2; pass++) {
+      const base = pass ? '#ffffff' : col, a0 = pass ? 0.85 : 1;
+      o.lineWidth = pass ? lw * 0.35 : lw; o.shadowColor = pass ? 'transparent' : col; o.shadowBlur = pass ? 0 : glow;
+      for (let i = 1; i < P.length; i++) {
+        const f = clamp(k - (i - 1));
+        if (f <= 0) break;
+        const p0 = P[i - 1], p1 = P[i], x = lerp(p0.x, p1.x, f), y = lerp(p0.y, p1.y, f);
+        if (p1.esc) { const g = o.createLinearGradient(p0.x, p0.y, p1.x, p1.y); g.addColorStop(0, rgba(base, a0)); g.addColorStop(1, rgba(base, 0)); o.strokeStyle = g; }
+        else o.strokeStyle = rgba(base, a0);
+        o.beginPath(); o.moveTo(p0.x, p0.y); o.lineTo(x, y); o.stroke();
+        head = [x, y, p1.esc ? f : 0];
+      }
+    }
+    o.restore();
+    return head;
+  }
+  function spark(o, x, y, r, col, a = 1) {
+    if (a <= 0) return;
+    o.save(); o.globalAlpha = a;
+    const g = o.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+    o.fillStyle = g; o.fillRect(x - r, y - r, 2 * r, 2 * r);
+    o.restore();
+  }
+  // une étiquette près d'un point, du côté où elle ne cache pas le trajet
+  function segDist(px, py, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1, t = clamp(((px - a.x) * dx + (py - a.y) * dy) / L);
+    return Math.hypot(px - a.x - t * dx, py - a.y - t * dy);
+  }
+  function tagBox(o, P, i, txt) {
+    o.font = `800 38px ${MONO}`;
+    const w = o.measureText(txt).width + 32, h = 60, q = P[i];
+    let best = null;
+    for (const [sx, sy] of [[1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+      const bx = sx > 0 ? q.x + 30 : q.x - 30 - w, by = q.y - h / 2 + sy * 50;
+      if (bx < 24 || bx + w > 1056) continue;
+      let d = 1e9;
+      for (let j = 1; j < P.length; j++) for (const [cx, cy] of [[bx, by], [bx + w, by], [bx, by + h], [bx + w, by + h], [bx + w / 2, by + h / 2]]) d = Math.min(d, segDist(cx, cy, P[j - 1], P[j]));
+      if (!best || d > best.d + 8) best = { d, bx, by, w, h };
+    }
+    return best;
+  }
+  function tag(o, box, txt, col, a = 1) {
+    if (a <= 0 || !box) return;
+    o.save(); o.globalAlpha = a;
+    o.font = `800 38px ${MONO}`; o.textBaseline = 'middle';
+    rr(o, box.bx, box.by, box.w, box.h, 14); o.fillStyle = 'rgba(14,8,24,0.88)'; o.fill();
+    o.lineWidth = 3; o.strokeStyle = col; o.stroke();
+    o.fillStyle = col; o.textAlign = 'left'; o.fillText(txt, box.bx + 16, box.by + box.h / 2 + 1);
+    o.restore();
+  }
+  // le nom de chaque point du rayon expliqué (le verre n'est nommé qu'à l'entrée)
+  const HERO_TAGS = HERO.map((q, i) => {
+    const t = q.ev === 4 || q.ev === 5 ? 'light!' : q.ev === 3 ? '' : q.obj === 2 ? 'mirror' : q.obj === 1 ? (i > 0 && HERO[i - 1].obj === 1 ? '' : 'glass') : q.obj === 0 ? 'floor' : q.obj >= 16 ? 'Pixel' : '';
+    return t;
+  });
+  let HERO_BOX = null; // calculé une fois (il faut un contexte pour mesurer le texte)
+
+  // ---------- une image ----------
+  async function render(T) {
+    T = ((T % C.DUR) + C.DUR) % C.DUR;
+    const [seg, u, d] = C.segAt(T);
+    const v = C.view(T);
+    const ri = idxOf(v.right), right = await shot(D.spp[ri]);
+    const left = v.split > 0 ? await shot(1) : null;
+    reset(ctx);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(right, 0, 0, 1080, 1920);
+    if (left) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, v.split, 1920); ctx.clip(); ctx.drawImage(left, 0, 0, 1080, 1920); ctx.restore(); }
+    reset(ctx);
+    divider(ctx, v.split);
+    overlays(ctx, T, seg, u, d, v, ri);
+  }
+
+  function hookTexts(o, a, split = 540) {
+    veil(o, 0.5 * a);
+    title(o, 'Same scene.', 205, 92, COL.white, a);
+    title(o, 'Only the number of rays changes.', 288, 50, COL.gold, a, 800);
+    // les deux pastilles suivent la ligne de partage
+    pill(o, Math.min(270, split / 2), 1180, '1 ray', 'per pixel', COL.cyan, a * clamp(split / 300));
+    pill(o, split + (1080 - split) / 2, 1180, '10,000 rays', 'per pixel', COL.gold, a * clamp((1080 - split) / 300));
+  }
+
+  // ---------- le compteur, en haut à gauche (loin du soleil) : rayons par pixel, bruit mesuré, temps de calcul ----------
+  function hud(o, ri, a, bump = 0) {
+    if (a <= 0) return;
+    const X = 80, n = D.spp[ri], k = D.noise[ri] / D.noise[0], pct = 100 * k;
+    o.save(); o.globalAlpha = a;
+    // une ombre douce derrière le bloc
+    o.save(); o.translate(340, 470); o.scale(1.8, 1);
+    const g = o.createRadialGradient(0, 0, 0, 0, 0, 230);
+    g.addColorStop(0, 'rgba(8,4,18,0.5)'); g.addColorStop(0.6, 'rgba(8,4,18,0.32)'); g.addColorStop(1, 'rgba(8,4,18,0)');
+    o.fillStyle = g; o.fillRect(-230, -230, 460, 460); o.restore();
+    o.textAlign = 'left'; o.textBaseline = 'alphabetic'; o.lineJoin = 'round';
+    o.shadowColor = 'rgba(0,0,0,0.55)'; o.shadowBlur = 14; o.shadowOffsetY = 3;
+    const txt = (s, x, y, font, col) => { o.font = font; o.lineWidth = 7; o.strokeStyle = 'rgba(10,5,20,0.7)'; o.strokeText(s, x, y); o.fillStyle = col; o.fillText(s, x, y); return o.measureText(s).width; };
+    txt('RAYS PER PIXEL', X, 350, `800 38px ${MONO}`, COL.soft);
+    o.save(); o.translate(X, 472); o.scale(1 + 0.08 * bump, 1 + 0.08 * bump);
+    txt(fmt(n), 0, 0, '900 122px Inter', COL.gold);
+    o.restore();
+    // le bruit : l'écart à l'image finale, en % de celui de l'image à 1 rayon
+    const wl = txt('NOISE', X, 545, `800 38px ${MONO}`, COL.soft), bx = X + wl + 18, bw = 270, by = 531;
+    o.shadowBlur = 0; o.shadowOffsetY = 0;
+    rr(o, bx, by - 15, bw, 30, 15); o.fillStyle = 'rgba(14,8,24,0.8)'; o.fill();
+    o.lineWidth = 2; o.strokeStyle = 'rgba(255,255,255,0.55)'; o.stroke();
+    const f = clamp(k);
+    rr(o, bx + 4, by - 11, Math.max(22, (bw - 8) * f), 22, 11); o.fillStyle = f > 0.3 ? COL.pink : f > 0.08 ? COL.gold : COL.green; o.fill();
+    o.shadowColor = 'rgba(0,0,0,0.55)'; o.shadowBlur = 14; o.shadowOffsetY = 3;
+    txt(pct >= 10 ? `${pct.toFixed(0)}%` : `${pct.toFixed(1)}%`, bx + bw + 16, 545, `800 40px ${MONO}`, '#ffffff');
+    // le vrai temps de calcul jusqu'à cette image (4 cœurs)
+    const wt = txt('RENDER TIME', X, 604, `800 38px ${MONO}`, COL.soft);
+    txt(dur(D.wall[ri]), X + wt + 22, 604, `800 40px ${MONO}`, '#ffffff');
+    o.restore();
+  }
+
+  function overlays(o, T, seg, u, d, v, ri) {
+    if (seg === 'hook') { hookTexts(o, 1, v.split); return; }
+    if (seg === 'wipe') { hookTexts(o, 1 - smooth(u / 0.45), v.split); return; }
+    if (seg === 'ray') { rayPart(o, u); return; }
+    if (seg === 'climb' || seg === 'final') {
+      const a = seg === 'climb' ? clamp(u / 0.25) : 1 - smooth((u - 0.6) / 0.3);
+      veil(o, 0.5);
+      title(o, 'More rays, less noise.', 205, 80, COL.white, a);
+      // le sursaut du compteur à chaque doublement, et à l'arrivée
+      const lg = Math.log2(D.spp[ri]);
+      const bump = seg === 'climb' ? (D.spp[ri] > 1 ? Math.exp(-(lg - Math.floor(lg)) * 6) : 0) : Math.exp(-u * 7);
+      hud(o, ri, a, bump);
+      if (seg === 'final') finalTexts(o, u, 1);
+      return;
+    }
+    // la boucle : le résultat s'efface, l'accroche revient (identique à la 1re image à la fin)
+    const b = 1 - smooth(u / 0.35);
+    if (b > 0) { veil(o, 0.5 * b); finalTexts(o, 9, b); }
+    hookTexts(o, smooth((u - 0.1) / 0.5), v.split);
+  }
+
+  // ---------- 2,9 – 7,0 s : un rayon, puis tous les autres ----------
+  function rayPart(o, u) {
+    dim(o, 0.38 * clamp(u / 0.3) * (1 - smooth((u - 3.7) / 0.35)));
+    veil(o, 0.5 * (1 - smooth((u - 3.75) / 0.3)));
+    // le rayon expliqué : le pixel s'allume, puis son trajet, un segment toutes les RAY.seg s
+    const P = HERO, n = P.length - 1, fade = 1 - smooth((u - RAY.heroOut) / 0.3);
+    if (fade > 0) {
+      const p0 = P[0], ring = easeOut((u - 0.05) / 0.45);
+      o.save(); o.globalAlpha = clamp(u / 0.15) * fade;
+      o.strokeStyle = COL.gold; o.lineWidth = 5; o.shadowColor = COL.gold; o.shadowBlur = 16;
+      const r = 11 + 48 * (1 - ring);
+      o.strokeRect(p0.x - r, p0.y - r, 2 * r, 2 * r);
+      o.restore();
+      const k = clamp((u - RAY.go) / RAY.seg, 0, n);
+      const head = drawRay(o, P, k, { alpha: fade });
+      if (head && k < n) spark(o, head[0], head[1], 48, 'rgba(255,207,74,0.8)', fade);
+      if (!HERO_BOX) HERO_BOX = P.map((q, i) => (HERO_TAGS[i] ? tagBox(o, P, i, HERO_TAGS[i]) : null));
+      for (let i = 0; i <= n; i++) {
+        const at = u - C.heroAt(i);
+        if (at < 0) continue;
+        const a = clamp(at / 0.12) * fade;
+        spark(o, P[i].x, P[i].y, 38, 'rgba(255,207,74,0.75)', a * Math.exp(-at * 2.5));
+        if (HERO_TAGS[i]) tag(o, HERO_BOX[i], HERO_TAGS[i], HERO_TAGS[i] === 'light!' ? COL.gold : COL.cyan, a);
+      }
+      const sunAt = u - C.heroAt(n);
+      if (sunAt >= 0 && P[n].ev === 4) spark(o, SUNXY[0], SUNXY[1], 170 * (1 + 0.12 * Math.sin(sunAt * 9)), 'rgba(255,220,140,0.75)', fade * clamp(sunAt / 0.1));
+    }
+    // la pluie : 30 autres pixels, chacun son trajet au hasard (couleur : ce qu'il a trouvé au bout)
+    const out = 1 - smooth((u - RAY.out) / 0.4);
+    for (let j = 1; j < RAYS.length; j++) {
+      const R = RAYS[j], t0 = C.rainT0(j), m = R.length - 1;
+      const kk = clamp((u - t0) / RAY.draw) * m;
+      const a = (1 - smooth((u - t0 - RAY.draw - RAY.hold) / RAY.fade)) * out * 0.9;
+      if (kk <= 0 || a <= 0) continue;
+      const col = endCol(R);
+      spark(o, R[0].x, R[0].y, 26, rgba(col, 0.8), a * Math.exp(-(u - t0) * 4));
+      drawRay(o, R, kk, { alpha: a, lw: 4, glow: 12, col });
+      if (R[m].ev === 4 && kk >= m) spark(o, SUNXY[0], SUNXY[1], 120, 'rgba(255,220,140,0.6)', a * Math.exp(-(u - t0 - RAY.draw) * 3));
+    }
+    // les textes par-dessus les rayons
+    title(o, 'Each pixel fires 1 ray.', 205, 80, COL.white, life(u, 0.0, 2.35));
+    title(o, 'It bounces until it finds light.', 288, 50, COL.gold, life(u, 0.85, 2.35), 800);
+    title(o, 'Every pixel: 1 random path.', 205, 80, COL.white, life(u, RAY.rain, 3.8, 0.25, 0.3));
+    title(o, 'Not enough → noise.', 288, 50, COL.pink, life(u, 3.0, 3.8, 0.25, 0.3), 800);
+  }
+
+  // ---------- la fin : ce qu'a coûté cette image, et ce que fait le temps réel ----------
+  function finalTexts(o, u, a) {
+    const wall = D.wall[D.wall.length - 1];
+    const a1 = clamp((u - 0.7) / 0.25) * a, a2 = clamp((u - 1.6) / 0.3) * a;
+    title(o, `${dur(wall)} for 1 frame.`, 205, 84, COL.white, a1);
+    title(o, '10,000 rays per pixel · 4 CPU cores', 288, 46, COL.gold, a1, 800);
+    if (a2 <= 0) return;
+    o.save(); o.globalAlpha = a2;
+    const y = 1365, sc = 0.94 + 0.06 * backOut((u - 1.6) / 0.35);
+    o.translate(540, y); o.scale(sc, sc); o.translate(-540, -y);
+    o.shadowColor = 'rgba(0,0,0,0.5)'; o.shadowBlur = 22; o.shadowOffsetY = 6;
+    rr(o, 70, y - 92, 940, 184, 26); o.fillStyle = 'rgba(14,8,24,0.84)'; o.fill();
+    o.shadowColor = 'transparent'; o.lineWidth = 4; o.strokeStyle = rgba(COL.cyan, 0.75); o.stroke();
+    o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    o.font = '800 48px Inter'; o.fillStyle = COL.white; o.fillText('Real-time ray tracing: ~1 ray per pixel.', 540, y - 14);
+    o.fillStyle = COL.cyan; o.fillText('A denoiser guesses the rest.', 540, y + 56);
+    o.restore();
+  }
+
+  window.__render = null;
+  const ready = Promise.all([document.fonts.load('900 84px Inter'), document.fonts.load('800 40px Inter'), document.fonts.load(`800 38px ${MONO}`), shot(1), shot(C.MAXSPP)]);
+  ready.then(() => {
+    if (FRAMES) { window.__render = render; window.__plan = Object.fromEntries(Object.entries(SEG).map(([k, [a]]) => [k, a])); return; }
+    const t0 = performance.now(), T0 = +(Q.get('t') ?? 0);
+    let busy = false;
+    const loop = async () => { if (!busy) { busy = true; await render(T0 + (performance.now() - t0) / 1000); busy = false; } requestAnimationFrame(loop); };
+    loop();
+    if (FILM) window.__mark && window.__mark('start');
+  });
+  window.__debug = { C, D, render, RAYS };
+})().catch((e) => { document.body.style.color = '#fff'; document.body.textContent = 'ERREUR : ' + e.message; console.error(e); });
+</script>
+</body>
+</html>
