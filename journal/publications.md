@@ -278,3 +278,5 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +3 h 09 (13/12 22h13, API) | YouTube | 907 | 14 | 0 | ? | ? | ? | ? |
 
 **Lecture (22h13)** : le meilleur départ mesuré à cet âge sur YouTube (907 vues à +3 h 09, contre 557 pour « un tweet » à +3 h 33 et 419 pour la vitrine à +3 h 55 ; « 50 years » n'a pas de relevé à +3 h), avec 1,5 % de j'aime : le 1er clip T démarre très bien.
+
+**Commentaire (13/12, ~22h40, Instagram d'après la capture)** : m_enis_1 : « unnoticable on autorun games but you have to make it lower for platformer games / i mean make the time lower ». C'est une remarque de joueur ou de développeur sur le réglage du coyote time (pas une critique), et le 1er vrai échange technique sur la série T. Réponse proposée : être d'accord, donner la vraie valeur du clip (fenêtre de 0,1 s, appui à 83 ms) et finir par une question.
