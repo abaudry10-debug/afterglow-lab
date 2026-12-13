@@ -226,3 +226,21 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 
 **TikTok (capture du 12/12, 21h59)** : les 6 premières vidéos sont toutes entre 500 et 540 vues (pixel 539, trou noir 519, musique 513, réveil 538, 3 modèles 519, vitrine 500) : TikTok leur a donné un premier lot de spectateurs puis s'est arrêté. Les 2 dernières (vallée ASCII 65, un tweet 43) n'ont même pas eu ce premier lot, alors que YouTube les place parmi les meilleures : le contenu n'est pas en cause, c'est la diffusion TikTok. À vérifier dans TikTok Studio : sources de trafic (« Pour toi » ou presque rien), et Paramètres → Compte → État du compte (restriction éventuelle).
 
+
+---
+
+## 2026-12-13 · « Same game, 50 years of graphics 🎮 (all drawn in code) » · IA (extra-21-A-50-ans)
+
+- **Heure** : YouTube 12h39 (Paris) ; TikTok et Instagram : heures à confirmer
+- **Fichier** : `extra-21-A-50-ans.mp4` (24,6 s)
+- **Ouverture** : directe (Pixel saute devant le soleil couchant + « Same game. / 50 years of graphics. »)
+- **Carte de fin** : non (boucle)
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +5 h 50 (18h31, API) | YouTube | 1 192 | 22 | 0 | ? | ? | ? | ? |
+| (17h46, capture) | TikTok | 71 | ? | ? | ? | ? | ? | ? |
+
+**Lecture (18h30)** : sur YouTube, de loin le meilleur départ de la chaîne (1 192 vues en < 6 h ; la vallée ASCII avait 848 à +9 h 30 ; 1,8 % de j'aime). Sur TikTok, 71 vues : 3e vidéo de suite sans le premier lot.
+
+**TikTok (capture du 13/12, 17h46)** : 50 years 71, un tweet 48 (43 la veille), vallée ASCII 70 (65), vitrine 501, 3 modèles 520, réveil 539, musique 514, trou noir 521, pixel 539. Les 6 premières ne bougent plus ; les 3 dernières sont bloquées sous 100 et ont pris ~5 vues en 20 h. Même ordre sur YouTube : ces 3 vidéos y sont les meilleures (983, 976, 1 192). La cause est donc la diffusion TikTok depuis le 12/12, pas le contenu. Pistes à vérifier (aucune donnée publique de TikTok, seulement des retours de créateurs) : une vidéo « non éligible au fil Pour toi » (bandeau dans l'analyse de la vidéo), la façon de publier (appli du téléphone ou ordinateur / outil tiers, fichier ré-enregistré), un rythme jugé trop rapide pour un compte de 3 jours.
