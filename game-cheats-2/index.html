@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games secretly cheat in YOUR favor — part 2</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0614; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="sprites.js"></script>
+<script src="sim.js"></script>
+<script src="art.js"></script>
+<script>
+// Le clip « Games secretly cheat in YOUR favor — part 2 » : quatre astuces de plus, chacune jouée deux fois avec les
+// mêmes entrées : en haut sans la triche, en bas avec. Entre les deux, la ligne de code qui change (le vrai code de sim.js).
+// En haut de chaque panneau, la variable que cette ligne lit (shots, hp, gravité, deaths), comme dans un débogueur.
+// ?film&frames : window.__render(T) dessine l'instant T (25 s) pour tools/film.mjs ; la fin raccorde au début.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return; // le son est rendu à part (clip/music.mjs)
+  const S = window.CHEAT, A = window.CHEAT_ART;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const backOut = (x) => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+
+  // ---------- mise en page (comme la partie 1) ----------
+  const PANELS = { off: { x: 24, y: 320, w: 1032, h: 560 }, on: { x: 24, y: 1014, w: 1032, h: 560 } };
+  const DIFF = { x: 24, y: 892, w: 1032, h: 110 };
+  const C = { red: '#ff4d6d', green: '#3ddc84', yellow: '#ffd25e', cyan: '#5ef0ff', gold: '#ffcf4a', ink: '#120b1e' };
+  const MONO = '"JetBrains Mono", monospace';
+  const TR = 0.34; // durée du glissement entre deux astuces
+
+  const RUNS = S.runAll();
+  const SEG = S.SEG;
+
+  // instant du clip (dans un segment) où la simulation passe s en avançant (le dernier passage)
+  const crossCache = new Map();
+  function uOf(seg, s) {
+    const key = seg.id + ':' + s.toFixed(5);
+    if (crossCache.has(key)) return crossCache.get(key);
+    let found = null;
+    const dur = seg.t1 - seg.t0;
+    let prev = seg.warp(0);
+    for (let u = 0.002; u <= dur + 1e-9; u += 0.002) {
+      const cur = seg.warp(u);
+      if (prev < s && cur >= s) found = u - 0.002 + (0.002 * (s - prev)) / (cur - prev);
+      prev = cur;
+    }
+    if (found === null && seg.warp(0) >= s && seg.warp(0.002) >= seg.warp(0)) found = -1; // déjà passé avant le segment
+    crossCache.set(key, found);
+    return found;
+  }
+  const ev = (R, type, k = 0) => R.events.filter((e) => e.type === type)[k];
+  const evs = (R, type) => R.events.filter((e) => e.type === type);
+
+  // ---------- les moments clés de chaque astuce (en temps de simulation) ----------
+  const K = {};
+  {
+    const t = RUNS.turret, b0on = t.on.bullets[0];
+    K.turret = { fire: ev(t.off, 'shot').t, hit: t.off.dead.t, whiz: b0on.nearT, start: t.sc.start, safe: ev(t.on, 'spark', 0).t, shots: t.sc.shots };
+    const l = RUNS.lasers, hurt = evs(l.off, 'hurt').map((e) => e.t);
+    let flag = null;
+    for (let i = 1; i <= l.on.n; i++) if (l.on.vx[i] === 0 && l.on.vx[i - 1] > 0) { flag = i * S.DT; break; }
+    K.lasers = { hurt, die: l.off.dead.t, flag };
+    const g = RUNS.gap, R = g.on;
+    let halfOn = null, halfOff = null;
+    for (let i = 0; i < R.n; i++) {
+      const half = !R.ground[i] && Math.abs(R.vy[i]) < 80;
+      if (half && halfOn === null) halfOn = i * S.DT;
+      if (!half && halfOn !== null && halfOff === null && i * S.DT > halfOn + 0.01) halfOff = i * S.DT;
+    }
+    K.gap = { press: ev(g.off, 'press').t, halfOn, halfOff, wall: ev(g.off, 'wall').t, fall: g.off.fell.t, land: ev(g.on, 'land').t };
+    const c = RUNS.crusher;
+    K.crusher = { offFall: ev(c.off, 'crush_fall').t, die: c.off.dead.t, offHold: ev(c.off, 'crush_hold').t, onShake: ev(c.on, 'crush_shake').t, onFall: ev(c.on, 'crush_fall').t, onHold: ev(c.on, 'crush_hold').t };
+  }
+
+  // ---------- le fond de la page ----------
+  function pageBackground(o) {
+    const g = o.createLinearGradient(0, 0, 0, 1920);
+    g.addColorStop(0, '#120a20'); g.addColorStop(0.5, '#0d0818'); g.addColorStop(1, '#0a0612');
+    o.fillStyle = g; o.fillRect(0, 0, 1080, 1920);
+    o.fillStyle = 'rgba(190,160,255,0.07)';
+    for (let y = 20; y < 1920; y += 40) for (let x = 20; x < 1080; x += 40) o.fillRect(x - 1, y - 1, 2, 2);
+  }
+  const rr = (o, x, y, w, h, r) => { o.beginPath(); o.roundRect(x, y, w, h, r); };
+
+  // ---------- une scène dans un panneau ----------
+  function worldToScreen(P, cam, wx, wy) { return [P.x + P.w / 2 + (wx - cam.cx) * cam.z, P.y + P.h / 2 + (wy - cam.cy) * cam.z]; }
+
+  function sky(o, P, cam) {
+    const zb = 6 + (cam.z - 6) * 0.22;
+    const hy = P.y + P.h / 2 + (0 - cam.cy) * zb + 2 * zb; // l'horizon du fond suit le sol, moins vite au zoom
+    const g = o.createLinearGradient(0, hy - 66 * zb, 0, hy);
+    g.addColorStop(0, '#170d33'); g.addColorStop(0.35, '#3b1a5a'); g.addColorStop(0.68, '#9a3d6e'); g.addColorStop(0.88, '#e8735f'); g.addColorStop(1, '#ffb070');
+    o.fillStyle = g; o.fillRect(P.x, P.y, P.w, P.h);
+    o.imageSmoothingEnabled = false;
+    for (const [sx, sy, k] of A.stars) {
+      const x = P.x + P.w / 2 + (sx - cam.cx * 0.04) * zb, y = hy + sy * zb;
+      if (x < P.x - 10 || x > P.x + P.w + 10 || y > hy - 38 * zb) continue;
+      o.fillStyle = `rgba(255,236,250,${0.25 + 0.5 * k})`; const sz = k > 0.8 ? zb : zb * 0.6; o.fillRect(Math.round(x), Math.round(y), sz, sz);
+    }
+    const sunX = P.x + P.w / 2 + (56 - cam.cx * 0.05) * zb, sunY = hy - 22 * zb, R = 15;
+    const glow = o.createRadialGradient(sunX, sunY, 0, sunX, sunY, 90 * zb);
+    glow.addColorStop(0, 'rgba(255,190,120,0.55)'); glow.addColorStop(0.3, 'rgba(255,140,110,0.18)'); glow.addColorStop(1, 'rgba(255,120,120,0)');
+    o.fillStyle = glow; o.fillRect(P.x, P.y, P.w, P.h);
+    for (let dy = -R; dy < R; dy++) {
+      const half = Math.floor(Math.sqrt(R * R - (dy + 0.5) ** 2));
+      if (dy > 6 && (dy % 5 === 0 || (dy > 14 && dy % 5 === 1))) continue;
+      o.fillStyle = dy < -8 ? '#fff1c4' : dy < 6 ? '#ffd38a' : '#ffad6e';
+      o.fillRect(Math.round(sunX - half * zb), Math.round(sunY + dy * zb), Math.ceil(2 * half * zb), Math.ceil(zb));
+    }
+    const cl = [[-130, -50, 0], [-10, -62, 1], [150, -46, 2], [300, -58, 0]];
+    for (const [cx0, cy0, i] of cl) {
+      const c = A.clouds[i], x = P.x + P.w / 2 + (cx0 - cam.cx * 0.08) * zb, y = hy + cy0 * zb;
+      o.drawImage(c, Math.round(x), Math.round(y), c.width * zb, c.height * zb);
+    }
+    const band = (img, par, base) => {
+      const w = img.width * zb, x0 = P.x + P.w / 2 - (cam.cx * par) * zb;
+      let x = ((x0 - P.x) % w + w) % w + P.x - w;
+      for (; x < P.x + P.w; x += w) o.drawImage(img, Math.round(x), Math.round(hy + base * zb - img.height * zb), w, img.height * zb);
+    };
+    band(A.far, 0.15, 5);
+    band(A.mid, 0.32, 4);
+    const gy = hy + 4 * zb;
+    const dg = o.createLinearGradient(0, gy, 0, gy + 60 * zb);
+    dg.addColorStop(0, '#2b1538'); dg.addColorStop(1, '#0b0512');
+    o.fillStyle = dg; o.fillRect(P.x, gy, P.w, P.y + P.h - gy);
+    return hy;
+  }
+
+  function dogPose(st) {
+    if (!st.ground) return 'jump';
+    if (!st.moving) return 'stand';
+    return Math.floor(st.phase / 7) % 2 ? 'run1' : 'run0';
+  }
+
+  // poussière au saut et à l'atterrissage (temps de simulation)
+  function dust(o, R, s) {
+    for (const e of R.events) {
+      if (e.type !== 'jump' && e.type !== 'land') continue;
+      const d = s - e.t;
+      if (d < 0 || d > 0.32) continue;
+      for (let k = 0; k < 6; k++) {
+        const side = k % 2 ? 1 : -1, sp = 18 + 22 * A.hash(k, Math.round(e.t * 1000), 3);
+        const x = e.x + side * (3 + sp * d), y = e.y - 1 - (26 + 18 * A.hash(k, 5, 7)) * d + 160 * d * d;
+        o.fillStyle = `rgba(255,214,170,${(1 - d / 0.32) * 0.85})`;
+        o.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, 1, 1);
+      }
+    }
+  }
+
+  // éclatement quand Pixel est touché (temps de simulation depuis le coup)
+  function burst(o, st, d) {
+    const k = d - 0.06;
+    A.dogPixels.forEach(([px, py, col], i) => {
+      if (i % 2) return;
+      const ang = A.hash(i, 1, 9) * Math.PI * 2, sp = 40 + 70 * A.hash(i, 2, 9);
+      const x = st.x - 8 + px + Math.cos(ang) * sp * k, y = st.y - 14 + py + (Math.sin(ang) * sp - 60) * k + 260 * k * k;
+      o.globalAlpha = clamp(1 - k / 0.55);
+      o.fillStyle = i % 4 ? col : '#ffffff'; o.fillRect(x, y, 1.6, 1.6);
+    });
+    o.globalAlpha = 1;
+  }
+
+  // ---------- les accessoires (en pixels de jeu, dans la transformation du monde) ----------
+  // la tourelle : le socle, le canon tourné vers la visée (recul au tir), la tête et son œil rouge
+  function turret(o, R, s, st) {
+    const T = S.TURRET, [px, py] = T.pivot;
+    o.drawImage(A.turretBase, T.x - 8, T.y - 7);
+    const ax = st.aimX - px, ay = st.aimY - py, d = Math.hypot(ax, ay) || 1, ux = ax / d, uy = ay / d;
+    let rec = 0;
+    for (const e of R.events) if (e.type === 'shot' && s >= e.t && s - e.t < 0.12) rec = Math.max(rec, 1 - (s - e.t) / 0.12);
+    const len = T.barrel - 2 * rec;
+    for (let k = 0; k <= len; k += 0.35) { const x = Math.round(px + ux * k), y = Math.round(py + uy * k); o.fillStyle = '#1c1726'; o.fillRect(x - 1, y - 1, 3, 3); }
+    for (let k = 0; k <= len - 0.6; k += 0.35) { const x = Math.round(px + ux * k), y = Math.round(py + uy * k); o.fillStyle = '#4a4560'; o.fillRect(x, y, 1, 1); o.fillStyle = '#8d8aa8'; o.fillRect(x, y - 1, 1, 1); }
+    o.drawImage(A.turretHead, px - 5, py - 4);
+    const ex = Math.round(px + ux * 2.6 - 1), ey = Math.round(py + uy * 2.6 - 1);
+    o.fillStyle = '#ff3355'; o.fillRect(ex, ey, 2, 2); o.fillStyle = '#ffd0da'; o.fillRect(ex, ey, 1, 1);
+  }
+  // les lasers : la borne et le rayon (plus vif au moment où il touche)
+  function lasers(o, L, R, s) {
+    L.lasers.forEach((gx, k) => {
+      const hit = R.events.find((e) => e.type === 'hurt' && e.gate === k), fl = hit && s >= hit.t && s - hit.t < 0.18 ? 1 - (s - hit.t) / 0.18 : 0;
+      const flick = 0.85 + 0.15 * Math.sin(s * 47 + k * 2.1);
+      o.fillStyle = `rgba(255,40,80,${(0.16 + 0.25 * fl) * flick})`; o.fillRect(gx - 2.5, -260, 5, 252);
+      o.fillStyle = `rgba(255,70,100,${(0.5 + 0.3 * fl) * flick})`; o.fillRect(gx - 1, -260, 2, 252);
+      o.fillStyle = `rgba(255,225,232,${0.92 * flick})`; o.fillRect(gx - 0.5, -260, 1, 252);
+      o.drawImage(A.emitter, gx - 3, -8);
+    });
+  }
+  // la presse : la tige, le bloc (il tremble avant de tomber)
+  function crusher(o, st) {
+    const Cr = S.CRUSH, ph = S.crushPhase(st.crushT);
+    let jx = 0, jy = 0;
+    if (ph.state === 'shake') { const a = 0.6 + 0.6 * (ph.k / Cr.shake); jx = Math.round(Math.sin(st.crushT * 97) * a); jy = Math.round(Math.sin(st.crushT * 131) * 0.6); }
+    const yb = st.crushY + jy, x0 = Cr.x0 + jx;
+    o.fillStyle = '#2a2438'; o.fillRect(x0 + 12, -400, 8, 400 + yb - Cr.h);
+    o.fillStyle = '#8a90ad'; o.fillRect(x0 + 13, -400, 2, 400 + yb - Cr.h);
+    o.fillStyle = '#5d6080'; o.fillRect(x0 + 15, -400, 4, 400 + yb - Cr.h);
+    o.drawImage(A.crusher, x0, yb - Cr.h);
+  }
+  // la poussière quand la presse frappe le sol
+  function slamDust(o, R, s) {
+    for (const e of R.events) {
+      if (e.type !== 'crush_hold') continue;
+      const d = s - e.t;
+      if (d < 0 || d > 0.45) continue;
+      for (let k = 0; k < 16; k++) {
+        const side = k % 2 ? 1 : -1, sp = 30 + 60 * A.hash(k, 3, 11), x0 = side > 0 ? S.CRUSH.x1 : S.CRUSH.x0;
+        const x = x0 + side * sp * d, y = -1 - (20 + 30 * A.hash(k, 4, 11)) * d + 120 * d * d;
+        o.fillStyle = `rgba(255,214,170,${(1 - d / 0.45) * 0.9})`;
+        o.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, 1.5, 1.5);
+      }
+    }
+  }
+
+  // une étiquette (puce arrondie, 1 ou 2 lignes), centrée en (x, y) ; rend sa boîte
+  function chip(o, x, y, lines, opt = {}) {
+    const a = opt.alpha ?? 1;
+    if (a <= 0) return;
+    const f1 = opt.size ?? 34, f2 = Math.round(f1 * 0.74);
+    o.save();
+    o.globalAlpha = a;
+    o.font = `800 ${f1}px ${MONO}`;
+    const w1 = o.measureText(lines[0].t).width;
+    o.font = `700 ${f2}px ${MONO}`;
+    const w2 = lines[1] ? o.measureText(lines[1].t).width : 0;
+    const w = Math.max(w1, w2) + 30, h = (lines[1] ? f1 + f2 + 26 : f1 + 18) + (opt.bar !== undefined ? 22 : 0);
+    let bx = x - w / 2, by = y - h / 2;
+    if (opt.bounds) { bx = clamp(bx, opt.bounds.x + 10, opt.bounds.x + opt.bounds.w - w - 10); by = clamp(by, opt.bounds.y + 76, opt.bounds.y + opt.bounds.h - h - 10); }
+    o.shadowColor = 'rgba(0,0,0,0.45)'; o.shadowBlur = 14; o.shadowOffsetY = 4;
+    rr(o, bx, by, w, h, 12); o.fillStyle = opt.bg ?? 'rgba(14,8,24,0.88)'; o.fill();
+    o.shadowColor = 'transparent';
+    if (opt.border) { o.lineWidth = 3; o.strokeStyle = opt.border; o.stroke(); }
+    o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.font = `800 ${f1}px ${MONO}`; o.fillStyle = lines[0].c ?? '#fff';
+    o.fillText(lines[0].t, bx + w / 2, by + (lines[1] ? 13 + f1 / 2 : h / 2 + 1));
+    if (lines[1]) { o.font = `700 ${f2}px ${MONO}`; o.fillStyle = lines[1].c ?? '#fff'; o.fillText(lines[1].t, bx + w / 2, by + 13 + f1 + 4 + f2 / 2); }
+    o.restore();
+    return { x: bx, y: by, w, h };
+  }
+
+  // la touche « JUMP » enfoncée
+  function keycap(o, x, y, du, ds) {
+    const end = Math.max(0.6, ds < 0.14 ? du + 0.2 : 0);
+    if (du < -0.05 || du > end) return;
+    const a = clamp(Math.min((du + 0.05) / 0.08, (end - du) / 0.2));
+    const press = ds >= 0 && ds < 0.09 ? 1 : 0;
+    o.save(); o.globalAlpha = a;
+    const w = 128, h = 58, bx = x - w / 2, by = y - h / 2 + press * 6;
+    rr(o, bx, y - h / 2 + 10, w, h, 12); o.fillStyle = '#2a2140'; o.fill();
+    rr(o, bx, by, w, h, 12); o.fillStyle = press ? C.yellow : '#e9e6f2'; o.fill();
+    if (press) { o.shadowColor = C.yellow; o.shadowBlur = 26; rr(o, bx, by, w, h, 12); o.fill(); o.shadowBlur = 0; }
+    o.fillStyle = '#1a1028'; o.font = `800 30px ${MONO}`; o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.fillText('JUMP', x, by + h / 2 + 1);
+    o.restore();
+  }
+
+  // ✓ ou ✗ dans un rond, avec un mot ; pop = avancée de l'apparition (0..1+)
+  function stamp(o, x, y, ok, word, pop) {
+    if (pop <= 0) return;
+    const sc = backOut(pop), a = clamp(pop * 3);
+    o.save(); o.globalAlpha = a; o.translate(x, y); o.scale(sc, sc);
+    const col = ok ? C.green : C.red;
+    o.shadowColor = col; o.shadowBlur = 24;
+    o.beginPath(); o.arc(0, 0, 44, 0, Math.PI * 2); o.fillStyle = col; o.fill();
+    o.shadowBlur = 0;
+    o.strokeStyle = '#ffffff'; o.lineWidth = 11; o.lineCap = 'round'; o.lineJoin = 'round';
+    o.beginPath();
+    if (ok) { o.moveTo(-19, 1); o.lineTo(-6, 15); o.lineTo(20, -14); }
+    else { o.moveTo(-15, -15); o.lineTo(15, 15); o.moveTo(15, -15); o.lineTo(-15, 15); }
+    o.stroke();
+    o.font = `800 34px ${MONO}`; o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.lineWidth = 7; o.strokeStyle = 'rgba(12,6,20,0.85)'; o.strokeText(word, 0, 76);
+    o.fillStyle = col; o.fillText(word, 0, 76);
+    o.restore();
+  }
+
+  // ---------- le contenu d'un panneau pour un segment à l'instant u ; dx = décalage pendant le glissement ----------
+  function drawPanel(o, side, seg, u, dx) {
+    const P = PANELS[side];
+    const key = seg.scen, run = RUNS[key], R = run[side];
+    const s = seg.warp(u);
+    let cam = seg.cam(u, s);
+    const st = S.stateAt(R, s);
+    const L = S.LEVELS[run.sc.level];
+    // la presse qui frappe secoue l'image
+    if (L.crusher) {
+      const hold = R.events.find((e) => e.type === 'crush_hold' && s >= e.t && s - e.t < 0.2);
+      if (hold) { const d = s - hold.t, a = 1.6 * (1 - d / 0.2); cam = { ...cam, cy: cam.cy + Math.sin(d * 90) * a, cx: cam.cx + Math.sin(d * 70) * a * 0.5 }; }
+    }
+    o.save();
+    rr(o, P.x, P.y, P.w, P.h, 18); o.clip();
+    o.translate(dx, 0);
+    sky(o, P, cam);
+    // le monde, en pixels de jeu
+    o.save();
+    o.imageSmoothingEnabled = false;
+    o.setTransform(cam.z, 0, 0, cam.z, P.x + dx + P.w / 2 - cam.cx * cam.z, P.y + P.h / 2 - cam.cy * cam.z);
+    const [OX, OY] = A.TERRAIN_ORIGIN;
+    o.drawImage(A.terrain[run.sc.level], -OX, -OY);
+    if (L.crate) o.drawImage(A.crate, L.crate.c * 16, L.crate.r * 16);
+    if (L.turret) turret(o, R, s, st);
+    if (L.lasers) lasers(o, L, R, s);
+    if (L.flag) o.drawImage(A.flag[Math.floor(s * 5) % 2], L.flag - 1, -29);
+    dust(o, R, s);
+    // Pixel (blanc un instant quand un laser le touche)
+    const hurt = R.events.find((e) => e.type === 'hurt' && s >= e.t && s - e.t < 0.1);
+    if (st.dead === null) o.drawImage((hurt && Math.floor((s - hurt.t) / 0.025) % 2 === 0 ? A.dogFlash : A.dog)[dogPose(st)], st.x - 8, st.y - 14);
+    else if (st.dead < 0.06) {
+      const fl = Math.floor(st.dead / 0.012) % 2;
+      o.drawImage(fl ? A.dogFlash.jump : A.dog[dogPose(st)], st.x - 8, st.y - 14);
+    } else burst(o, st, st.dead);
+    if (L.crusher) { crusher(o, st); slamDust(o, R, s); }
+    o.restore();
+    // surimpressions propres à chaque astuce
+    overlays(o, side, seg, u, s, st, cam, P, run);
+    o.restore();
+  }
+
+  // ---------- les surimpressions (en coordonnées d'écran) ----------
+  const SAFE_R = 100; // à droite du panneau du bas : les boutons des applis (j'aime, commentaires…)
+
+  // le viseur laser de la tourelle : du bout du canon jusqu'au point visé ; il clignote vite juste avant le tir
+  function laserSight(o, W2S, R, s, sc) {
+    for (const ts of sc.shots) {
+      if (s < ts - S.AIM_TIME || s > ts) continue;
+      if (R.dead && R.dead.t <= ts) continue;
+      const st = S.stateAt(R, s), [px, py] = S.TURRET.pivot;
+      const ax = st.aimX - px, ay = st.aimY - py, d = Math.hypot(ax, ay), ux = ax / d, uy = ay / d;
+      const [mx, my] = W2S(px + ux * S.TURRET.barrel, py + uy * S.TURRET.barrel), [ex, ey] = W2S(st.aimX, st.aimY);
+      const left = ts - s, on = clamp((s - (ts - S.AIM_TIME)) / 0.06);
+      const blink = left < 0.16 ? (Math.floor(left / 0.035) % 2 ? 0.35 : 1) : 1;
+      o.save();
+      o.globalAlpha = on;
+      o.lineCap = 'round';
+      o.strokeStyle = `rgba(255,40,80,${0.3 * blink})`; o.lineWidth = 12; o.beginPath(); o.moveTo(mx, my); o.lineTo(ex, ey); o.stroke();
+      o.strokeStyle = `rgba(255,110,135,${0.95 * blink})`; o.lineWidth = 4; o.beginPath(); o.moveTo(mx, my); o.lineTo(ex, ey); o.stroke();
+      const g = o.createRadialGradient(ex, ey, 0, ex, ey, 34);
+      g.addColorStop(0, `rgba(255,80,110,${0.95 * blink})`); g.addColorStop(1, 'rgba(255,40,80,0)');
+      o.fillStyle = g; o.fillRect(ex - 34, ey - 34, 68, 68);
+      o.fillStyle = `rgba(255,240,244,${blink})`; o.beginPath(); o.arc(ex, ey, 7, 0, Math.PI * 2); o.fill();
+      // le réticule : un cercle et 4 traits
+      const r = 22 + 6 * (1 - on);
+      o.strokeStyle = `rgba(255,120,140,${0.95 * blink})`; o.lineWidth = 3.5;
+      o.beginPath(); o.arc(ex, ey, r, 0, Math.PI * 2); o.stroke();
+      o.beginPath();
+      for (const [ux2, uy2] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { o.moveTo(ex + ux2 * (r - 8), ey + uy2 * (r - 8)); o.lineTo(ex + ux2 * (r + 9), ey + uy2 * (r + 9)); }
+      o.stroke();
+      o.restore();
+    }
+  }
+  // les balles, l'éclair au bout du canon, les étincelles
+  function bullets(o, W2S, R, s, cam) {
+    for (const e of R.events) {
+      if (e.type !== 'shot' || s < e.t || s - e.t > 0.05) continue;
+      const [px, py] = S.TURRET.pivot, ax = e.aimX - px, ay = e.aimY - py, d = Math.hypot(ax, ay), ux = ax / d, uy = ay / d;
+      const [mx, my] = W2S(px + ux * (S.TURRET.barrel + 1), py + uy * (S.TURRET.barrel + 1)), k = 1 - (s - e.t) / 0.05;
+      const g = o.createRadialGradient(mx, my, 0, mx, my, 9 * cam.z * k + 4);
+      g.addColorStop(0, `rgba(255,250,220,${k})`); g.addColorStop(0.4, `rgba(255,200,90,${0.8 * k})`); g.addColorStop(1, 'rgba(255,120,60,0)');
+      o.fillStyle = g; o.beginPath(); o.arc(mx, my, 9 * cam.z * k + 4, 0, Math.PI * 2); o.fill();
+    }
+    for (const { b, x, y } of S.bulletsAt(R, s)) {
+      const [sx, sy] = W2S(x, y), v = Math.hypot(b.vx, b.vy), tl = Math.min(14, (s - b.t0) * v);
+      const [tx, ty] = W2S(x - (b.vx / v) * tl, y - (b.vy / v) * tl);
+      const g = o.createLinearGradient(tx, ty, sx, sy);
+      g.addColorStop(0, 'rgba(255,170,60,0)'); g.addColorStop(1, 'rgba(255,214,120,0.9)');
+      o.strokeStyle = g; o.lineWidth = 2 * S.SHOT_R * cam.z * 0.9; o.lineCap = 'round';
+      o.beginPath(); o.moveTo(tx, ty); o.lineTo(sx, sy); o.stroke();
+      const gl = o.createRadialGradient(sx, sy, 0, sx, sy, 4 * cam.z);
+      gl.addColorStop(0, 'rgba(255,230,150,0.85)'); gl.addColorStop(1, 'rgba(255,150,60,0)');
+      o.fillStyle = gl; o.fillRect(sx - 4 * cam.z, sy - 4 * cam.z, 8 * cam.z, 8 * cam.z);
+      const h = S.SHOT_R * cam.z;
+      o.fillStyle = '#fff6d8'; o.fillRect(Math.round(sx - h), Math.round(sy - h), Math.round(2 * h), Math.round(2 * h));
+    }
+    for (const e of R.events) {
+      if ((e.type !== 'spark' && e.type !== 'bulletHit') || s < e.t || s - e.t > 0.3) continue;
+      const d = s - e.t, [sx, sy] = W2S(e.bx, e.by);
+      if (d < 0.06) {
+        const r = 6 * cam.z * (0.5 + d / 0.06), g = o.createRadialGradient(sx, sy, 0, sx, sy, r);
+        g.addColorStop(0, `rgba(255,250,220,${1 - d / 0.06})`); g.addColorStop(1, 'rgba(255,180,80,0)');
+        o.fillStyle = g; o.fillRect(sx - r, sy - r, 2 * r, 2 * r);
+      }
+      for (let k = 0; k < 10; k++) {
+        const ang = -Math.PI * (0.15 + 0.7 * A.hash(k, 7, Math.round(e.t * 1000))) + (e.type === 'spark' ? 0.25 : 0), sp = 50 + 80 * A.hash(k, 8, 3);
+        const x = e.bx + Math.cos(ang) * sp * d, y = e.by + Math.sin(ang) * sp * d + 200 * d * d;
+        const [px, py] = W2S(x, y);
+        o.fillStyle = `rgba(255,${200 + 40 * (k % 2)},120,${1 - d / 0.3})`; o.fillRect(px - cam.z * 0.5, py - cam.z * 0.5, cam.z, cam.z);
+      }
+    }
+  }
+  // les points de vie perdus, qui montent au-dessus de Pixel
+  function damageNumbers(o, W2S, R, s) {
+    for (const e of R.events) {
+      if (e.type !== 'hurt' || s < e.t || s - e.t > 0.9) continue;
+      const d = s - e.t, [x, y] = W2S(e.x, -20 - 22 * Math.sqrt(d / 0.9));
+      const a = clamp(d / 0.04) * (1 - smooth((d - 0.6) / 0.3));
+      o.save(); o.globalAlpha = a; o.textAlign = 'center'; o.textBaseline = 'middle';
+      o.font = `900 ${e.half ? 50 : 44}px ${MONO}`; o.lineWidth = 8; o.strokeStyle = 'rgba(12,6,20,0.9)';
+      const txt = `−${Math.round(e.dmg)}`;
+      o.strokeText(txt, x, y); o.fillStyle = e.half ? C.gold : C.red; o.fillText(txt, x, y);
+      o.restore();
+    }
+  }
+
+  // la « montre » du débogueur : la variable que lit la ligne de code, en haut au milieu du panneau
+  function watch(o, P, items, extra) {
+    o.save();
+    o.font = `700 28px ${MONO}`;
+    const parts = [];
+    for (const it of items) { parts.push({ t: it.name + ' = ', c: '#b9b2d6' }, { t: it.value, c: it.c ?? '#ffffff' }); if (it !== items[items.length - 1]) parts.push({ t: '  ', c: null }); }
+    const icon = extra?.skull ? 36 : 0;
+    const w = parts.reduce((a, p) => a + o.measureText(p.t).width, 0) + 40 + icon, h = 50 + (extra?.bar !== undefined ? 24 : 0);
+    const x0 = P.x + 296, y0 = P.y + 16;
+    rr(o, x0, y0, w, h, 16); o.fillStyle = 'rgba(10,6,20,0.8)'; o.fill();
+    o.lineWidth = 2; o.strokeStyle = extra?.border ?? 'rgba(200,190,240,0.35)'; o.stroke();
+    let x = x0 + 20;
+    if (icon) { o.imageSmoothingEnabled = false; o.drawImage(A.skull, x, y0 + 11, 28, 28); x += icon; }
+    o.textBaseline = 'middle'; o.textAlign = 'left';
+    for (const p of parts) { if (p.c) { o.fillStyle = p.c; o.fillText(p.t, x, y0 + 26); } x += o.measureText(p.t).width; }
+    if (extra?.bar !== undefined) {
+      const bx = x0 + 20, bw = w - 40, by = y0 + 50;
+      rr(o, bx, by, bw, 12, 6); o.fillStyle = 'rgba(255,255,255,0.14)'; o.fill();
+      const v = clamp(extra.bar), col = v > 0.6 ? C.green : v > 0.3 ? C.yellow : C.red;
+      if (v > 0) { rr(o, bx, by, Math.max(12, bw * v), 12, 6); o.fillStyle = col; o.fill(); }
+      if (extra.mark !== undefined) { o.fillStyle = C.gold; o.fillRect(bx + bw * extra.mark - 1.5, by - 5, 3, 22); }
+    }
+    o.restore();
+  }
+
+  function overlays(o, side, seg, u, s, st, cam, P, run) {
+    const W2S = (x, y) => worldToScreen(P, cam, x, y);
+    const id = seg.id, key = seg.scen, isOn = side === 'on';
+    const bounds = { x: P.x, y: P.y, w: P.w - SAFE_R, h: P.h };
+    const R = run[side];
+    // ✓ / ✗ : quand Pixel est touché, meurt, tombe ou arrive
+    let uStamp = 99;
+    const outcome = (okWord, badWord, failT, okT, failXY, okXY) => {
+      const t = isOn ? okT : failT;
+      if (t === null) return;
+      const ut = uOf(seg, t);
+      if (ut !== null) uStamp = ut;
+      if (s < t) return;
+      const [x, y] = isOn ? W2S(...okXY) : W2S(...failXY);
+      stamp(o, clamp(x, P.x + 70, P.x + P.w - SAFE_R - 60), clamp(y, P.y + 130, P.y + P.h - 120), isOn, isOn ? okWord : badWord, (u - ut) / 0.35);
+    };
+    // apparition / disparition d'une étiquette entre deux instants de la simulation (ou un instant du clip)
+    const life = (t0, fadeAt = 3.3, t1 = null, fade = 0.28) => {
+      const u0 = uOf(seg, t0);
+      if (u0 === null || s < t0) return 0;
+      let end = Math.min(fadeAt, uStamp - 0.05);
+      if (t1 !== null) { const u1 = uOf(seg, t1); if (u1 !== null) end = Math.min(end, u1); }
+      return clamp((u - u0) / 0.12) * (1 - smooth((u - end) / fade));
+    };
+    const at = (t) => S.stateAt(R, t);
+
+    if (key === 'turret') {
+      const k = K.turret;
+      laserSight(o, W2S, R, s, run.sc);
+      bullets(o, W2S, R, s, cam);
+      if (id !== 'end') outcome('SAFE', 'HIT', k.hit + 0.04, k.safe, [-30, -34], [40, -44]);
+      const shots = R.events.filter((e) => e.type === 'shot' && e.t <= s).length;
+      watch(o, P, [{ name: 'shots', value: String(shots), c: shots ? C.yellow : '#ffffff' }]);
+      if (id === 'turret') {
+        // le tir : où vise la tourelle
+        const a = life(k.fire - 0.072, 2.6, k.fire + 0.01, 0.16);
+        if (a > 0) {
+          const [x, y] = W2S(-30, isOn ? -31 : -7);
+          if (!isOn) chip(o, x + 330, y - 150, [{ t: 'AIMED AT YOU', c: C.red }, { t: 'aimY = dogY', c: '#ffffff' }], { alpha: a, bounds, size: 38, border: C.red });
+          else chip(o, x + 330, y + 95, [{ t: 'AIMED 24 px HIGH', c: C.green }, { t: 'first shot: shots === 0', c: '#ffffff' }], { alpha: a, bounds, size: 38, border: C.green });
+        }
+        // la balle passée : un avertissement
+        if (isOn) {
+          const a2 = life(k.whiz, 3.75);
+          if (a2 > 0) { const [x, y] = W2S(-30, -30); chip(o, x + 280, y - 60, [{ t: 'WARNING SHOT', c: C.green }, { t: 'now you know it’s there', c: '#ffffff' }], { alpha: a2, bounds, size: 36, border: C.green }); }
+        }
+      }
+    }
+
+    if (key === 'lasers') {
+      const k = K.lasers;
+      damageNumbers(o, W2S, R, s);
+      outcome('MADE IT', 'DEAD', k.die + 0.06, k.flag, [71, -36], [140, -44]);
+      const hp = Math.max(0, st.hp), low = isOn && hp < 30;
+      watch(o, P, [{ name: 'hp', value: String(Math.round(hp)), c: hp <= 0 ? C.red : low ? C.gold : hp < 30 ? C.red : '#ffffff' }], { bar: hp / 100, mark: isOn ? 0.3 : undefined, border: low ? C.gold : undefined });
+      if (id === 'lasers') {
+        const t3 = k.hurt[2];
+        const a = life(t3 - 0.06, 3.0, t3, 0.1);
+        if (a > 0) {
+          const [x, y] = W2S(62, -30);
+          if (!isOn) chip(o, x - 250, y - 70, [{ t: 'hp = 28', c: C.yellow }, { t: 'next hit: −36', c: '#ffffff' }], { alpha: a, bounds, size: 38, border: C.red });
+          else chip(o, x - 250, y - 70, [{ t: 'hp = 28 < 30', c: C.gold }, { t: 'next hit: only −18', c: '#ffffff' }], { alpha: a, bounds, size: 38, border: C.green });
+        }
+        if (isOn) {
+          const a2 = life(t3 + 0.004, 3.75);
+          if (a2 > 0) { const [x, y] = W2S(62, -30); chip(o, x - 250, y - 70, [{ t: 'HALF DAMAGE', c: C.gold }, { t: 'alive with 10 HP', c: '#ffffff' }], { alpha: a2, bounds, size: 38, border: C.green }); }
+        }
+      }
+    }
+
+    if (key === 'gap') {
+      const k = K.gap;
+      // la trajectoire depuis le saut (en bleu clair là où la gravité est divisée par 2)
+      if (s > k.press) {
+        for (let t = k.press; t <= s; t += 0.03) {
+          const p = at(t);
+          if (p.ground && t > k.press + 0.05) break;
+          const half = isOn && !p.ground && Math.abs(p.vy) < 80;
+          const [x, y] = W2S(p.x, p.y - 7);
+          o.fillStyle = half ? 'rgba(94,240,255,0.95)' : 'rgba(255,255,255,0.55)';
+          o.beginPath(); o.arc(x, y, half ? 6 : 4.5, 0, Math.PI * 2); o.fill();
+        }
+      }
+      const half = isOn && !st.ground && Math.abs(st.vy) < 80 && st.dead === null;
+      // la flèche de la gravité sous Pixel
+      if (!st.ground && !st.fell && s > k.press) {
+        const [x, y] = W2S(st.x, st.y + 2), len = (half ? 0.5 : 1) * 15 * cam.z;
+        o.save(); o.strokeStyle = half ? C.cyan : '#ffffff'; o.fillStyle = o.strokeStyle; o.lineWidth = 7; o.lineCap = 'round';
+        o.globalAlpha = 0.95;
+        o.beginPath(); o.moveTo(x, y); o.lineTo(x, y + len); o.stroke();
+        o.beginPath(); o.moveTo(x - 14, y + len - 4); o.lineTo(x + 14, y + len - 4); o.lineTo(x, y + len + 16); o.closePath(); o.fill();
+        o.font = `800 30px ${MONO}`; o.textAlign = 'left'; o.textBaseline = 'middle';
+        o.fillText(half ? 'G/2' : 'G', x + 22, y + len / 2 + 4);
+        o.restore();
+      }
+      keycapAt(o, W2S, seg, u, s, k.press, R, P);
+      outcome('MADE IT', 'FELL', k.fall, k.land, [40, -30], [86, -44]);
+      watch(o, P, [{ name: 'vy', value: String(Math.round(st.ground ? 0 : st.vy)) }, { name: 'gravity', value: half ? 'G / 2' : 'G', c: half ? C.cyan : '#ffffff' }], { border: half ? C.cyan : undefined });
+      if (id === 'gap') {
+        // l'étiquette sous le saut, dans le trou (rien n'y passe pendant qu'elle est là) : elle ne cache jamais Pixel
+        const a = life(k.halfOn, 2.9);
+        if (a > 0) {
+          const [x, y] = W2S(30, 6);
+          if (!isOn) chip(o, x, y, [{ t: 'gravity 100%', c: C.red }, { t: 'falls right away', c: '#ffffff' }], { alpha: a, bounds, size: 36, border: C.red });
+          else chip(o, x, y, [{ t: 'gravity 50%', c: C.cyan }, { t: 'near the top: floats', c: '#ffffff' }], { alpha: a, bounds, size: 36, border: C.cyan });
+        }
+      }
+    }
+
+    if (key === 'crusher') {
+      const k = K.crusher;
+      const deaths = S.DEATHS + (st.dead !== null ? 1 : 0), speed = isOn ? 0.7 : 1;
+      watch(o, P, [{ name: 'deaths', value: String(deaths), c: st.dead !== null ? C.red : C.yellow }, { name: 'speed', value: String(speed), c: isOn ? C.green : '#ffffff' }], { skull: true, border: isOn ? C.green : undefined });
+      outcome('MADE IT', 'DEAD', k.die + 0.06, k.onHold + 0.02, [46, -30], [108, -44]);
+      if (id === 'crusher') {
+        const a = life(k.offFall - 0.1, 2.6, null);
+        if (a > 0) {
+          const [x, y] = W2S(32, -50);
+          if (!isOn) chip(o, x - 250, y, [{ t: 'try #10', c: C.red }, { t: 'same speed as try #1', c: '#ffffff' }], { alpha: a, bounds, size: 38, border: C.red });
+          else chip(o, x - 250, y, [{ t: '9 deaths ≥ 5', c: C.green }, { t: 'everything at 70%', c: '#ffffff' }], { alpha: a, bounds, size: 38, border: C.green });
+        }
+      }
+    }
+  }
+  // la touche JUMP enfoncée, à gauche de Pixel au moment de l'appui
+  function keycapAt(o, W2S, seg, u, s, t, R, P) {
+    const u0 = uOf(seg, t);
+    if (u0 === null) return;
+    const p = S.stateAt(R, t), [x, y] = W2S(p.x, p.y - 8);
+    keycap(o, clamp(x - 210, P.x + 90, P.x + P.w - 200), clamp(y - 40, P.y + 140, P.y + P.h - 60), u - u0, s - t);
+  }
+
+  // ---------- le diff entre les panneaux ----------
+  const KW = new Set(['if', 'const', 'return']);
+  const FN = new Set(['abs', 'Math']);
+  function tokens(line) {
+    const out = [];
+    const re = /([A-Za-z_]\w*)|(\d+(?:\.\d+)?)|(\s+)|(===|<=|>=|&&|\|\||=>|-=|\+=|[^\sA-Za-z_\d])/g;
+    let m;
+    while ((m = re.exec(line))) {
+      if (m[1]) out.push({ t: m[1], c: KW.has(m[1]) ? '#d38cff' : FN.has(m[1]) ? '#6cb8ff' : '#eef0ff' });
+      else if (m[2]) out.push({ t: m[2], c: '#ffb36b' });
+      else if (m[3]) out.push({ t: m[3], c: null });
+      else out.push({ t: m[4], c: '#9aa0bb' });
+    }
+    return out;
+  }
+  function diffFlash(seg, u, which) {
+    // la ligne s'allume quand elle décide (instant du clip)
+    const times = {
+      turret: [K.turret.fire, K.turret.fire], lasers: [K.lasers.hurt[2], K.lasers.hurt[2]], gap: [K.gap.halfOn, K.gap.halfOn], crusher: [K.crusher.offFall, K.crusher.offFall],
+    }[seg.scen];
+    if (!times || seg.id === 'end' || seg.id === 'hook') return 0;
+    const uu = uOf(seg, times[which]);
+    if (uu === null || u < uu) return 0;
+    return Math.exp(-(u - uu) / 0.6);
+  }
+  function drawDiff(o, seg, u, dx, alpha = 1) {
+    const D = DIFF, tr = S.TRICKS[seg.scen];
+    o.save();
+    rr(o, D.x, D.y, D.w, D.h, 14); o.clip();
+    o.translate(dx, 0);
+    o.globalAlpha = alpha;
+    const lines = [{ sign: '−', code: tr.diff[0], bg: 'rgba(255,77,109,0.17)', mark: C.red }, { sign: '+', code: tr.diff[1], bg: 'rgba(61,220,132,0.16)', mark: C.green }];
+    let fs = 31;
+    o.font = `600 ${fs}px ${MONO}`;
+    const longest = Math.max(...lines.map((l) => o.measureText(l.code).width));
+    fs = Math.min(31, Math.floor((31 * (D.w - 104)) / longest));
+    lines.forEach((l, i) => {
+      const y = D.y + 7 + i * 48, h = 48;
+      const fl = diffFlash(seg, u, i);
+      o.fillStyle = l.bg; o.fillRect(D.x, y, D.w, h);
+      if (fl > 0) { o.fillStyle = i ? `rgba(61,220,132,${0.35 * fl})` : `rgba(255,77,109,${0.4 * fl})`; o.fillRect(D.x, y, D.w, h); }
+      o.fillStyle = l.mark; o.fillRect(D.x, y, 6, h);
+      o.font = `800 ${fs + 2}px ${MONO}`; o.textBaseline = 'middle'; o.fillStyle = l.mark; o.fillText(l.sign, D.x + 26, y + h / 2 + 1);
+      o.font = `600 ${fs}px ${MONO}`;
+      let x = D.x + 70;
+      for (const tk of tokens(l.code)) {
+        // les opérateurs de 2-3 signes (=== >= …) lettre par lettre : la police en ferait un seul signe (≥), pas le vrai code
+        for (const part of /^[=<>!&|+\-]{2,}$/.test(tk.t) ? [...tk.t] : [tk.t]) {
+          const w = o.measureText(part).width;
+          if (tk.c) { o.fillStyle = tk.c; o.fillText(part, x, y + h / 2 + 1); }
+          x += w;
+        }
+      }
+    });
+    o.restore();
+  }
+  function diffFrame(o) {
+    const D = DIFF;
+    rr(o, D.x, D.y, D.w, D.h, 14); o.fillStyle = '#0f0a19'; o.fill();
+    o.lineWidth = 2; o.strokeStyle = 'rgba(160,140,220,0.25)'; o.stroke();
+  }
+
+  // ---------- les titres ----------
+  function title(o, seg, u, dx, alpha) {
+    o.save(); o.translate(dx, 0); o.globalAlpha = alpha;
+    o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    o.shadowColor = 'rgba(0,0,0,0.5)'; o.shadowBlur = 18; o.shadowOffsetY = 4;
+    if (seg.id === 'hook') {
+      // « Games secretly cheat / in YOUR favor. » (comme la partie 1) + la pastille PART 2
+      o.font = `900 86px Inter`; o.fillStyle = '#ffffff'; o.fillText('Games secretly cheat', 540, 200);
+      const a = 'in ', hl = 'YOUR', b = ' favor.';
+      const wa = o.measureText(a).width, wh = o.measureText(hl).width, wb = o.measureText(b).width;
+      o.font = `900 46px Inter`;
+      const pill = 'PART 2', wp = o.measureText(pill).width + 40;
+      let x = 540 - (wa + wh + wb + 22 + wp) / 2;
+      o.textAlign = 'left'; o.font = `900 86px Inter`;
+      o.fillStyle = '#ffffff'; o.fillText(a, x, 292); x += wa;
+      o.fillStyle = C.gold; o.fillText(hl, x, 292); x += wh;
+      o.fillStyle = '#ffffff'; o.fillText(b, x, 292); x += wb + 22;
+      o.shadowColor = 'transparent';
+      rr(o, x, 228, wp, 70, 35); o.fillStyle = C.gold; o.fill();
+      o.font = `900 46px Inter`; o.fillStyle = '#1a1028'; o.textBaseline = 'middle'; o.fillText(pill, x + 20, 264);
+    } else if (seg.id === 'end') {
+      o.font = `900 86px Inter`; o.fillStyle = '#ffffff'; o.fillText('Still think it was', 540, 200);
+      o.fillStyle = C.gold; o.fillText('all skill?', 540, 292);
+    } else {
+      const tr = S.TRICKS[seg.scen];
+      o.font = `900 80px Inter`;
+      let num = `#${seg.n} `, wN = o.measureText(num).width, wT = o.measureText(tr.title).width;
+      const fsT = Math.min(80, Math.floor((80 * 990) / (wN + wT)));
+      o.font = `900 ${fsT}px Inter`; wN = o.measureText(num).width; wT = o.measureText(tr.title).width;
+      const x = 540 - (wN + wT) / 2;
+      o.textAlign = 'left';
+      o.fillStyle = C.gold; o.fillText(num, x, 196);
+      o.fillStyle = '#ffffff'; o.fillText(tr.title, x + wN, 196);
+      o.textAlign = 'center';
+      o.font = `700 48px Inter`; o.fillStyle = 'rgba(240,232,255,0.92)'; o.fillText(tr.sub, 540, 274);
+    }
+    o.restore();
+  }
+
+  // ---------- l'habillage fixe des panneaux ----------
+  function chrome(o, seg, u) {
+    for (const side of ['off', 'on']) {
+      const P = PANELS[side], col = side === 'on' ? C.green : C.red;
+      rr(o, P.x, P.y, P.w, P.h, 18); o.lineWidth = 4; o.strokeStyle = col + 'aa'; o.stroke();
+      const txt = side === 'on' ? 'CHEAT ON' : 'CHEAT OFF';
+      o.font = `800 30px ${MONO}`;
+      const w = o.measureText(txt).width + 70;
+      rr(o, P.x + 18, P.y + 16, w, 50, 25); o.fillStyle = col; o.fill();
+      o.strokeStyle = '#ffffff'; o.lineWidth = 5; o.lineCap = 'round'; o.lineJoin = 'round';
+      const ix = P.x + 44, iy = P.y + 41;
+      o.beginPath();
+      if (side === 'on') { o.moveTo(ix - 10, iy); o.lineTo(ix - 3, iy + 8); o.lineTo(ix + 10, iy - 8); }
+      else { o.moveTo(ix - 8, iy - 8); o.lineTo(ix + 8, iy + 8); o.moveTo(ix + 8, iy - 8); o.lineTo(ix - 8, iy + 8); }
+      o.stroke();
+      o.fillStyle = '#ffffff'; o.textBaseline = 'middle'; o.textAlign = 'left'; o.fillText(txt, P.x + 64, P.y + 42);
+    }
+    // la vitesse du temps (en haut à droite du panneau du haut)
+    if (seg.n) {
+      const v = S.speedAt(seg, u), P = PANELS.off;
+      let txt = null, col = '#ffffff';
+      if (v < -0.2) { txt = '◀◀ REWIND'; col = C.yellow; }
+      else if (v < 0.45) { txt = `SLOW-MO ×${v < 0.1 ? v.toFixed(2) : v.toFixed(1)}`; col = C.cyan; }
+      if (txt) {
+        o.font = `800 28px ${MONO}`;
+        const w = o.measureText(txt).width + 34;
+        rr(o, P.x + P.w - w - 18, P.y + 16, w, 50, 25); o.fillStyle = 'rgba(10,6,20,0.78)'; o.fill();
+        o.lineWidth = 3; o.strokeStyle = col; o.stroke();
+        o.fillStyle = col; o.textAlign = 'left'; o.textBaseline = 'middle'; o.fillText(txt, P.x + P.w - w - 1, P.y + 42);
+      }
+    }
+  }
+
+  // ---------- une image ----------
+  function content(o, seg, u, dx, alpha) {
+    drawPanel(o, 'off', seg, u, dx);
+    drawPanel(o, 'on', seg, u, dx);
+    drawDiff(o, seg, u, dx, alpha);
+    title(o, seg, u, dx, alpha);
+  }
+  function render(T) {
+    const { seg, u } = S.segAt(T);
+    o_reset(ctx);
+    pageBackground(ctx);
+    diffFrame(ctx);
+    const i = SEG.indexOf(seg);
+    if (i >= 2 && u < TR) {
+      // glissement : l'astuce précédente sort à gauche, la nouvelle entre par la droite
+      const prev = SEG[i - 1], k = smooth(u / TR);
+      content(ctx, prev, prev.t1 - prev.t0, -1080 * k, 1 - k);
+      content(ctx, seg, u, 1080 * (1 - k), k);
+    } else content(ctx, seg, u, 0, 1);
+    chrome(ctx, seg, u);
+  }
+  function o_reset(o) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.shadowBlur = 0; o.shadowColor = 'transparent'; }
+
+  window.__render = null;
+  const ready = document.fonts.load(`900 88px Inter`).then(() => Promise.all([document.fonts.load(`800 30px ${MONO}`), document.fonts.load(`600 30px ${MONO}`), document.fonts.load(`700 48px Inter`)]));
+  ready.then(() => {
+    if (FRAMES) { window.__render = render; window.__plan = Object.fromEntries(SEG.map((g) => [g.id, g.t0])); return; }
+    const t0 = performance.now();
+    const loop = () => { render(((performance.now() - t0) / 1000) % S.DUR); requestAnimationFrame(loop); };
+    loop();
+    if (FILM) window.__mark && window.__mark('start');
+  });
+  window.__debug = { K, RUNS, render };
+})();
+</script>
+</body>
+</html>
