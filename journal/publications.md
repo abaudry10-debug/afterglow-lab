@@ -267,6 +267,9 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | (14/12 00h36, capture) | TikTok | 84 | ? | ? | ? | ? | ? | ? | ? |
 | +23 h 50 (14/12 12h29, API) | YouTube | 3 313 | 36 | 0 | ? | ? | ? | ? |
 | (14/12 12h28, capture) | Instagram | 2 056 | ? | ? | ? | ? | ? | ? | ? |
+| +29 h 05 (14/12 17h46, API) | YouTube | 4 453 | 37 | 0 | ? | ? | ? | ? |
+| (14/12 17h45, capture) | Instagram | 2 225 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 17h45, capture) | TikTok | 85 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture (18h30)** : sur YouTube, de loin le meilleur départ de la chaîne (1 192 vues en < 6 h ; la vallée ASCII avait 848 à +9 h 30 ; 1,8 % de j'aime). Sur TikTok, 71 vues : 3e vidéo de suite sans le premier lot.
 
@@ -298,6 +301,9 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | (14/12 00h36, capture) | TikTok | 78 | ? | ? | ? | ? | ? | ? | ? |
 | +16 h 25 (14/12 12h29, API) | YouTube | 1 785 | 16 | 0 | ? | ? | ? | ? |
 | (14/12 12h28, capture) | Instagram | 22 900 | ? | ? | ? | ? | ? | ? | ? |
+| +22 h 42 (14/12 17h46, API) | YouTube | 1 909 | 19 | 0 | ? | ? | ? | ? |
+| (14/12 17h45, capture) | Instagram | 27 500 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 17h45, capture) | TikTok | 82 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture (22h13)** : le meilleur départ mesuré à cet âge sur YouTube (907 vues à +3 h 09, contre 557 pour « un tweet » à +3 h 33 et 419 pour la vitrine à +3 h 55 ; « 50 years » n'a pas de relevé à +3 h), avec 1,5 % de j'aime : le 1er clip T démarre très bien.
 
@@ -311,7 +317,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 
 ## 2026-12-14 · « AI learns to jump: generation 1 vs 1000 🤖 » · IA (extra-23-A-apprend-a-sauter)
 
-- **Heure** : à confirmer (midi du 14/12)
+- **Heure** : 12h34 (heure de l'API YouTube, 11:34 UTC)
 - **Fichier** : `extra-23-A-apprend-a-sauter.mp4` (25,0 s)
 - **Ouverture** : directe (100 Pixel au départ, déjà la pagaille + « AI learns to jump. » et GEN 1)
 - **Carte de fin** : non (boucle)
@@ -320,3 +326,11 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 - **Commentaire épinglé** : Which generation are you at in life? 1, 10, 80, 91 or 1000? 👇
 
 **Commentaire sur « Games secretly cheat » (14/12, ~10h30, Instagram)** : k_r_a_n_e_y : « The spike would be bs otherwise » (sans la boîte de collision réduite, mourir sur la pique serait injuste). Il approuve l'astuce n° 3. Réponse proposée : être d'accord, rappeler que les pixels ne se touchent pas, et finir par une question.
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +5 h 12 (14/12 17h46, API) | YouTube | 1 218 | 16 | 0 | ? | ? | ? | ? |
+| (14/12 17h45, capture) | Instagram | 890 | ? | ? | ? | ? | ? | ? | ? |
+| (14/12 17h45, capture) | TikTok | 257 | ? | ? | ? | ? | ? | ? | ? |
+
+**Lecture (14/12, 17h46)** : départ très rapide partout. YouTube : 1 218 vues en 5 h (les triches avaient 907 à +3 h ; 1,3 % de j'aime). Instagram : 890 en 5 h, le 3e Reel au-dessus des ~300 habituels. TikTok : 257, la 1re vidéo depuis le 12/12 qui dépasse 100 (blocage du compte peut-être en train de se lever, à confirmer sur la prochaine). Chaîne YouTube : 17 abonnés, 12 337 vues. Autres TikTok : tweet 48, vallée 70, vitrine 503, 3 modèles 520, réveil 540, musique 515. « Games secretly cheat » : 27,5 k sur Instagram mais 1 909 sur YouTube et 82 sur TikTok : l'explosion vient d'Instagram seul (partages probables, à vérifier dans les statistiques du Reel).
