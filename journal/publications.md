@@ -318,3 +318,5 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 - **Titre YouTube** : AI learns to jump: generation 1 vs 1000 🤖
 - **Légende TikTok / Instagram** : 100 robots, 1 tiny brain each, 1000 generations 🤖 Gen 10: too high. Gen 80: too low. Gen 91: the FIRST one makes it. Gen 1000: 89 out of 100. Real training, nothing faked. Which generation would you be? 😅 #ai #machinelearning #gamedev #pixelart #coding
 - **Commentaire épinglé** : Which generation are you at in life? 1, 10, 80, 91 or 1000? 👇
+
+**Commentaire sur « Games secretly cheat » (14/12, ~10h30, Instagram)** : k_r_a_n_e_y : « The spike would be bs otherwise » (sans la boîte de collision réduite, mourir sur la pique serait injuste). Il approuve l'astuce n° 3. Réponse proposée : être d'accord, rappeler que les pixels ne se touchent pas, et finir par une question.
