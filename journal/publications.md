@@ -306,3 +306,15 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 **Lecture (14/12, 00h35)** : sur Instagram, « Games secretly cheat » explose (5 499 vues en ~5 h 30, quand le meilleur Reel précédent plafonnait vers 330 ; « 50 years » y est aussi à 1 760) ; sur TikTok, 78 vues : le test est négatif, la 4e vidéo de suite reste sous 100, c'est la diffusion de tout le compte TikTok qui est freinée depuis le 12/12, pas le contenu.
 
 **Lecture (14/12, 12h29)** : les deux derniers clips continuent de monter fort : « 50 years » passe le plafond habituel sur YouTube (3 313, ×2,7 dans la nuit) et « Games secretly cheat » atteint 22,9 k sur Instagram (1 785 sur YouTube). Chaîne YouTube : 16 abonnés (+5), 9 860 vues. Conseil donné : publier quand même ce midi (extra-25, même veine).
+
+---
+
+## 2026-12-14 · « AI learns to jump: generation 1 vs 1000 🤖 » · IA (extra-23-A-apprend-a-sauter)
+
+- **Heure** : à confirmer (midi du 14/12)
+- **Fichier** : `extra-23-A-apprend-a-sauter.mp4` (25,0 s)
+- **Ouverture** : directe (100 Pixel au départ, déjà la pagaille + « AI learns to jump. » et GEN 1)
+- **Carte de fin** : non (boucle)
+- **Titre YouTube** : AI learns to jump: generation 1 vs 1000 🤖
+- **Légende TikTok / Instagram** : 100 robots, 1 tiny brain each, 1000 generations 🤖 Gen 10: too high. Gen 80: too low. Gen 91: the FIRST one makes it. Gen 1000: 89 out of 100. Real training, nothing faked. Which generation would you be? 😅 #ai #machinelearning #gamedev #pixelart #coding
+- **Commentaire épinglé** : Which generation are you at in life? 1, 10, 80, 91 or 1000? 👇
