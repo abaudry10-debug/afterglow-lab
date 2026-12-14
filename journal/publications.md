@@ -265,6 +265,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +9 h 34 (13/12 22h13, API) | YouTube | 1 227 | 24 | 0 | ? | ? | ? | ? |
 | (14/12 00h35, capture) | Instagram | 1 760 | ? | ? | ? | ? | ? | ? | ? |
 | (14/12 00h36, capture) | TikTok | 84 | ? | ? | ? | ? | ? | ? | ? |
+| +23 h 50 (14/12 12h29, API) | YouTube | 3 313 | 36 | 0 | ? | ? | ? | ? |
+| (14/12 12h28, capture) | Instagram | 2 056 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture (18h30)** : sur YouTube, de loin le meilleur départ de la chaîne (1 192 vues en < 6 h ; la vallée ASCII avait 848 à +9 h 30 ; 1,8 % de j'aime). Sur TikTok, 71 vues : 3e vidéo de suite sans le premier lot.
 
@@ -294,9 +296,13 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +3 h 09 (13/12 22h13, API) | YouTube | 907 | 14 | 0 | ? | ? | ? | ? |
 | (14/12 00h35, capture) | Instagram | 5 499 | ? | ? | ? | ? | ? | ? | ? |
 | (14/12 00h36, capture) | TikTok | 78 | ? | ? | ? | ? | ? | ? | ? |
+| +16 h 25 (14/12 12h29, API) | YouTube | 1 785 | 16 | 0 | ? | ? | ? | ? |
+| (14/12 12h28, capture) | Instagram | 22 900 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture (22h13)** : le meilleur départ mesuré à cet âge sur YouTube (907 vues à +3 h 09, contre 557 pour « un tweet » à +3 h 33 et 419 pour la vitrine à +3 h 55 ; « 50 years » n'a pas de relevé à +3 h), avec 1,5 % de j'aime : le 1er clip T démarre très bien.
 
 **Commentaire (13/12, ~22h40, Instagram d'après la capture)** : m_enis_1 : « unnoticable on autorun games but you have to make it lower for platformer games / i mean make the time lower ». C'est une remarque de joueur ou de développeur sur le réglage du coyote time (pas une critique), et le 1er vrai échange technique sur la série T. Réponse proposée : être d'accord, donner la vraie valeur du clip (fenêtre de 0,1 s, appui à 83 ms) et finir par une question.
 
 **Lecture (14/12, 00h35)** : sur Instagram, « Games secretly cheat » explose (5 499 vues en ~5 h 30, quand le meilleur Reel précédent plafonnait vers 330 ; « 50 years » y est aussi à 1 760) ; sur TikTok, 78 vues : le test est négatif, la 4e vidéo de suite reste sous 100, c'est la diffusion de tout le compte TikTok qui est freinée depuis le 12/12, pas le contenu.
+
+**Lecture (14/12, 12h29)** : les deux derniers clips continuent de monter fort : « 50 years » passe le plafond habituel sur YouTube (3 313, ×2,7 dans la nuit) et « Games secretly cheat » atteint 22,9 k sur Instagram (1 785 sur YouTube). Chaîne YouTube : 16 abonnés (+5), 9 860 vues. Conseil donné : publier quand même ce midi (extra-25, même veine).
