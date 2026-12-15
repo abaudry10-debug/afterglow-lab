@@ -49,7 +49,8 @@ async function report(params, optional = []) {
       const cols = j.columnHeaders.map((c) => c.name);
       return (j.rows ?? []).map((r) => Object.fromEntries(r.map((v, i) => [cols[i], v])));
     } catch (e) {
-      const drop = optional.find((m) => metrics.includes(m));
+      const named = /identifier \((\w+)\)/.exec(e.message)?.[1];
+      const drop = optional.includes(named) && metrics.includes(named) ? named : null;
       if (!drop) { console.warn(`  rapport ignoré (${params.dimensions ?? 'total'}) : ${e.message}`); return null; }
       console.warn(`  « ${drop} » refusée, on réessaie sans : ${e.message}`);
       metrics = metrics.filter((m) => m !== drop);
