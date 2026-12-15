@@ -14,4 +14,6 @@ Les idées et souhaits du moment de l'auteur ne sont pas des règles : n'ajouter
 **Chiffres YouTube automatiques** : `node tools/yt-stats.mjs` relève vues, j'aime et commentaires de chaque vidéo
 et les ajoute à `journal/youtube.csv` (la clé API est ajoutée par l'environnement cloud, jamais écrite dans le dépôt).
 Après un relevé, reporter les nouveaux chiffres dans `journal/publications.md` (repérer les vidéos par titre et date).
+**Statistiques YouTube Studio** (rétention, % regardé, partages, abonnés, sources de trafic, public) : relevées chaque jour par GitHub Actions
+(`tools/yt-analytics.mjs`, secrets GitHub YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN) dans `journal/analytics/` (`latest.md`, `latest.json`, `videos.csv`) : faire `git pull` avant de les lire.
 TikTok et Instagram : uniquement par captures.
