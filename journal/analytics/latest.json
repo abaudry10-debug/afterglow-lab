@@ -1,5 +1,5 @@
 {
- "releve_utc": "2026-12-15 22:54",
+ "releve_utc": "2026-12-15 22:55",
  "channel": {
   "title": "Afterglow Studio",
   "subscribers": "24",
@@ -313,7 +313,7 @@
    "published": "2026-12-15T10:55:47Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1341",
+    "viewCount": "1330",
     "likeCount": "16",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -435,7 +435,7 @@
    "published": "2026-12-14T18:23:46Z",
    "duration": "PT23S",
    "public": {
-    "viewCount": "1118",
+    "viewCount": "1116",
     "likeCount": "20",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -557,7 +557,7 @@
    "published": "2026-12-14T11:34:38Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1810",
+    "viewCount": "1809",
     "likeCount": "20",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -679,7 +679,7 @@
    "published": "2026-12-13T18:04:16Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "2650",
+    "viewCount": "2653",
     "likeCount": "24",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -688,6 +688,7 @@
    "stats": {
     "video": "vCRCO1u-LXA",
     "views": 1754,
+    "engagedViews": 848,
     "estimatedMinutesWatched": 301,
     "averageViewDuration": 19,
     "averageViewPercentage": 76,
@@ -1345,7 +1346,7 @@
    "published": "2026-12-13T11:39:11Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "5232",
+    "viewCount": "5237",
     "likeCount": "37",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -1354,6 +1355,7 @@
    "stats": {
     "video": "IJWIJFGlYTQ",
     "views": 3053,
+    "engagedViews": 1206,
     "estimatedMinutesWatched": 580,
     "averageViewDuration": 24,
     "averageViewPercentage": 99.35,
@@ -2025,6 +2027,7 @@
    "stats": {
     "video": "1AOXdBiR3cI",
     "views": 1038,
+    "engagedViews": 302,
     "estimatedMinutesWatched": 80,
     "averageViewDuration": 12,
     "averageViewPercentage": 50.03999999999999,
@@ -2691,6 +2694,7 @@
    "stats": {
     "video": "hORXlJO4LeQ",
     "views": 1081,
+    "engagedViews": 452,
     "estimatedMinutesWatched": 181,
     "averageViewDuration": 21,
     "averageViewPercentage": 78.14,
@@ -3362,6 +3366,7 @@
    "stats": {
     "video": "NFvlDlvXIhg",
     "views": 796,
+    "engagedViews": 253,
     "estimatedMinutesWatched": 65,
     "averageViewDuration": 11,
     "averageViewPercentage": 47.39,
@@ -4028,6 +4033,7 @@
    "stats": {
     "video": "u9gh48sETC0",
     "views": 637,
+    "engagedViews": 147,
     "estimatedMinutesWatched": 54,
     "averageViewDuration": 16,
     "averageViewPercentage": 57.330000000000005,
@@ -4699,6 +4705,7 @@
    "stats": {
     "video": "vfOfukmuHVQ",
     "views": 314,
+    "engagedViews": 81,
     "estimatedMinutesWatched": 22,
     "averageViewDuration": 12,
     "averageViewPercentage": 56.34,
@@ -5360,6 +5367,7 @@
    "stats": {
     "video": "UW-NuhAy-eQ",
     "views": 875,
+    "engagedViews": 268,
     "estimatedMinutesWatched": 80,
     "averageViewDuration": 14,
     "averageViewPercentage": 68.15,
@@ -6031,6 +6039,7 @@
    "stats": {
     "video": "CUj_oIiEwMY",
     "views": 1177,
+    "engagedViews": 402,
     "estimatedMinutesWatched": 137,
     "averageViewDuration": 17,
     "averageViewPercentage": 74.8,
@@ -6702,6 +6711,7 @@
    "stats": {
     "video": "4yFXQhaS6-Y",
     "views": 1307,
+    "engagedViews": 640,
     "estimatedMinutesWatched": 125,
     "averageViewDuration": 9,
     "averageViewPercentage": 81.38,
