@@ -126,6 +126,8 @@
   }
 
   const hook = document.getElementById('hook'), end = document.getElementById('end');
+  // ?tt : version TikTok (repost du 15/12) : seule l'accroche change
+  if (Q.has('tt')) { hook.children[0].textContent = 'Same jump.'; hook.children[1].textContent = '1976 → 2026.'; }
   function texts(T) {
     // l'accroche : affichée d'un coup à l'ouverture, revient en fondu juste avant la boucle
     let h = T < W.FF ? 1 : 0;

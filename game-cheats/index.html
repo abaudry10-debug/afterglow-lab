@@ -484,7 +484,7 @@
     o.textAlign = 'center'; o.textBaseline = 'alphabetic';
     o.shadowColor = 'rgba(0,0,0,0.5)'; o.shadowBlur = 18; o.shadowOffsetY = 4;
     if (seg.id === 'hook' || seg.id === 'end') {
-      const [a, b, hl] = seg.id === 'hook' ? ['Games secretly cheat', 'in YOUR favor.', 'YOUR'] : ['You never noticed.', 'That’s the point.', null];
+      const [a, b, hl] = seg.id === 'hook' ? (Q.has('tt') ? ['Same jump.', 'Only one falls.', 'one'] : ['Games secretly cheat', 'in YOUR favor.', 'YOUR']) : ['You never noticed.', 'That’s the point.', null];
       o.font = `900 86px Inter`; o.fillStyle = '#ffffff'; o.fillText(a, 540, 200);
       o.font = `900 86px Inter`;
       if (hl) {

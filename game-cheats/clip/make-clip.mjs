@@ -11,8 +11,11 @@ import { renderMusic, master, INFO, SR, N, DUR } from './music.mjs';
 const ROOT = '/home/user/afterglow-lab';
 const FILM = `${ROOT}/film/game-cheats`;
 const WAV = process.env.WAV ?? `${FILM}/music.wav`;
-const OUT = `${ROOT}/film/game-cheats-clip.mp4`;
-const EXPORT = '/home/user/vesper/tools/clips/out/export/extra-22-T-triches.mp4';
+// --tt : version TikTok (accroche ?tt, filmée dans film/game-cheats-tt), même son
+const TT = process.argv.includes('--tt');
+const VID = TT ? `${ROOT}/film/game-cheats-tt/video.mp4` : `${FILM}/video.mp4`;
+const OUT = `${ROOT}/film/game-cheats${TT ? '-tt' : ''}-clip.mp4`;
+const EXPORT = `/home/user/vesper/tools/clips/out/export/extra-22-T-triches${TT ? '-tiktok' : ''}.mp4`;
 mkdirSync(FILM, { recursive: true });
 
 function writeWav(path, l, r) {
@@ -67,8 +70,8 @@ if (process.argv.includes('--audio')) {
   process.exit(0);
 }
 
-if (!existsSync(`${FILM}/video.mp4`)) throw new Error("filmer d'abord : node tools/film.mjs game-cheats --frames …");
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${FILM}/video.mp4`, '-i', WAV,
+if (!existsSync(VID)) throw new Error("filmer d'abord : node tools/film.mjs game-cheats --frames …");
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', VID, '-i', WAV,
   '-map', '0:v', '-map', '1:a', '-t', String(DUR),
   '-vf', 'gradfun=1.6:24', // tramage léger : évite les bandes dans les dégradés du ciel
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p',

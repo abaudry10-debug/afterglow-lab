@@ -11,8 +11,11 @@ import { renderMusic, master, SR, N, DUR } from './music.mjs';
 const ROOT = '/home/user/afterglow-lab';
 const FILM = `${ROOT}/film/fifty-years`;
 const WAV = `${FILM}/music.wav`;
-const OUT = `${ROOT}/film/fifty-years-clip.mp4`;
-const EXPORT = '/home/user/vesper/tools/clips/out/export/extra-21-A-50-ans.mp4';
+// --tt : version TikTok (accroche ?tt, filmée dans film/fifty-years-tt), même son
+const TT = process.argv.includes('--tt');
+const VID = TT ? `${ROOT}/film/fifty-years-tt/video.mp4` : `${FILM}/video.mp4`;
+const OUT = `${ROOT}/film/fifty-years${TT ? '-tt' : ''}-clip.mp4`;
+const EXPORT = `/home/user/vesper/tools/clips/out/export/extra-21-A-50-ans${TT ? '-tiktok' : ''}.mp4`;
 mkdirSync(FILM, { recursive: true });
 
 function writeWav(path, l, r) {
@@ -64,8 +67,8 @@ if (process.argv.includes('--audio')) {
   process.exit(0);
 }
 
-if (!existsSync(`${FILM}/video.mp4`)) throw new Error("filmer d'abord : node tools/film.mjs fifty-years --frames …");
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${FILM}/video.mp4`, '-i', WAV,
+if (!existsSync(VID)) throw new Error("filmer d'abord : node tools/film.mjs fifty-years --frames …");
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', VID, '-i', WAV,
   '-map', '0:v', '-map', '1:a', '-t', String(DUR),
   '-vf', 'gradfun=1.6:24', // tramage léger : évite les bandes dans les dégradés du ciel de 2026
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p',
