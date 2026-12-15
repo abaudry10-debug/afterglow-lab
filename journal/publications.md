@@ -360,5 +360,8 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
 | +2 h 50 (14/12 22h13, API) | YouTube | 443 | 13 | 0 | ? | ? | ? | ? |
+| (15/12 10h14, capture) | TikTok | 273 | ? | ? | ? | ? | ? | ? | ? |
 
 **Lecture (14/12, 22h13)** : « 50 years » continue de monter (4 694, +241 en 4 h 30) et les triches passent 2 258 (+349) ; les rayons font 443 vues en 2 h 50 avec 2,9 % de j'aime, le meilleur taux depuis la vallée ASCII. Chaîne : 20 abonnés (+3).
+
+**TikTok (capture du 15/12, 10h14)** : rayons 273, l'IA apprend à sauter 261 (257 la veille), triches 82, 50 years 87, tweet 48, vallée 70, vitrine 503, 3 modèles 520, réveil 540. 2 vidéos de suite au-dessus de 250 : le blocage du compte semble levé, mais le premier lot reste à ~250–270 (contre ~500 avant le 12/12). Les 4 vidéos bloquées (tweet, vallée, 50 years, triches) n'ont pas bougé. L'auteur hésite à en reposter certaines.
