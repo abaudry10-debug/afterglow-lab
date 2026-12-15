@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same game. 6 lines of code apart.</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0614; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="sprites.js"></script>
+<script src="sim.js"></script>
+<script src="art.js"></script>
+<script>
+// Le clip « Same game. 6 lines of code apart. » : le même petit jeu dans deux panneaux, avec les mêmes appuis.
+// En haut, JUICE OFF : le jeu nu. En bas, JUICE ON : le moteur exécute, à chaque saut, caisse écrasée et atterrissage,
+// les lignes de code affichées entre les deux panneaux (sim.js : S.LINES, compilées et appelées telles quelles).
+// L'accroche montre les 6 lignes ensemble ; puis on les enlève et on les rajoute une par mesure ; puis tout ensemble au ralenti.
+// ?film&frames : window.__render(T) dessine l'instant T (25 s) pour tools/film.mjs ; la fin raccorde au début.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return; // le son est rendu à part (clip/music.mjs)
+  const S = window.JUICE, A = window.JUICE_ART;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const backOut = (x) => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const rr = (o, x, y, w, h, r) => { o.beginPath(); o.roundRect(x, y, w, h, r); };
+
+  // ---------- mise en page ----------
+  const PANELS = { off: { x: 24, y: 330, w: 1032, h: 552 }, on: { x: 24, y: 1022, w: 1032, h: 552 } };
+  const DIFF = { x: 24, y: 894, w: 1032, h: 116 };
+  const C = { red: '#ff4d6d', green: '#3ddc84', yellow: '#ffd25e', cyan: '#5ef0ff', gold: '#ffcf4a', ink: '#120b1e' };
+  const MONO = '"JetBrains Mono", monospace';
+  const TR = 0.34; // durée du glissement d'une scène à l'autre
+  const SAFE_R = 100; // à droite du panneau du bas : les boutons des applis (j'aime, commentaires…)
+  const SEG = S.SEG;
+
+  // les effets de chaque scène (panneau du bas), triés par sorte
+  const W = {};
+  for (const k in S.RUNS) {
+    const J = S.JUICE[k], by = (f) => J.fx.filter((x) => x.fx === f);
+    W[k] = { R: S.RUNS[k], J, squash: by('squash'), dust: by('dust'), shake: by('shake'), debris: by('debris'), sound: by('sound') };
+  }
+
+  // instant du clip (dans un segment) où l'horloge du panneau passe r en avançant (le dernier passage)
+  const crossCache = new Map();
+  function uOf(seg, r) {
+    const key = seg.id + ':' + r.toFixed(5);
+    if (crossCache.has(key)) return crossCache.get(key);
+    let found = null;
+    const dur = seg.t1 - seg.t0;
+    let prev = seg.warp(0);
+    for (let u = 0.002; u <= dur + 1e-9; u += 0.002) {
+      const cur = seg.warp(u);
+      if (prev < r && cur >= r) found = u - 0.002 + (0.002 * (r - prev)) / (cur - prev);
+      prev = cur;
+    }
+    if (found === null && seg.warp(0) >= r) found = -1; // déjà passé avant le segment
+    crossCache.set(key, found);
+    return found;
+  }
+
+  // ---------- le fond de la page ----------
+  function pageBackground(o) {
+    const g = o.createLinearGradient(0, 0, 0, 1920);
+    g.addColorStop(0, '#120a20'); g.addColorStop(0.5, '#0d0818'); g.addColorStop(1, '#0a0612');
+    o.fillStyle = g; o.fillRect(0, 0, 1080, 1920);
+    o.fillStyle = 'rgba(190,160,255,0.07)';
+    for (let y = 20; y < 1920; y += 40) for (let x = 20; x < 1080; x += 40) o.fillRect(x - 1, y - 1, 2, 2);
+  }
+
+  // ---------- le ciel, le soleil, les montagnes, les buissons ----------
+  function sky(o, P, cam) {
+    const zb = 6 + (cam.z - 6) * 0.22;
+    const hy = P.y + P.h / 2 + (0 - cam.cy) * zb + 2 * zb;
+    const g = o.createLinearGradient(0, hy - 66 * zb, 0, hy);
+    g.addColorStop(0, '#170d33'); g.addColorStop(0.35, '#3b1a5a'); g.addColorStop(0.68, '#9a3d6e'); g.addColorStop(0.88, '#e8735f'); g.addColorStop(1, '#ffb070');
+    o.fillStyle = g; o.fillRect(P.x, P.y, P.w, P.h);
+    o.imageSmoothingEnabled = false;
+    for (const [sx, sy, k] of A.stars) {
+      const x = P.x + P.w / 2 + (sx - cam.cx * 0.03) * zb, y = hy + sy * zb;
+      if (x < P.x - 10 || x > P.x + P.w + 10 || y > hy - 38 * zb) continue;
+      o.fillStyle = `rgba(255,236,250,${0.25 + 0.5 * k})`; const sz = k > 0.8 ? zb : zb * 0.6; o.fillRect(Math.round(x), Math.round(y), sz, sz);
+    }
+    const sunX = P.x + P.w / 2 + (64 - cam.cx * 0.04) * zb, sunY = hy - 22 * zb, R = 15;
+    const glow = o.createRadialGradient(sunX, sunY, 0, sunX, sunY, 90 * zb);
+    glow.addColorStop(0, 'rgba(255,190,120,0.55)'); glow.addColorStop(0.3, 'rgba(255,140,110,0.18)'); glow.addColorStop(1, 'rgba(255,120,120,0)');
+    o.fillStyle = glow; o.fillRect(P.x, P.y, P.w, P.h);
+    for (let dy = -R; dy < R; dy++) {
+      const half = Math.floor(Math.sqrt(R * R - (dy + 0.5) ** 2));
+      if (dy > 6 && (dy % 5 === 0 || (dy > 14 && dy % 5 === 1))) continue;
+      o.fillStyle = dy < -8 ? '#fff1c4' : dy < 6 ? '#ffd38a' : '#ffad6e';
+      o.fillRect(Math.round(sunX - half * zb), Math.round(sunY + dy * zb), Math.ceil(2 * half * zb), Math.ceil(zb));
+    }
+    const cl = [[-150, -50, 0], [-20, -62, 1], [140, -46, 2], [290, -58, 0], [430, -52, 1]];
+    for (const [cx0, cy0, i] of cl) {
+      const c = A.clouds[i], x = P.x + P.w / 2 + (cx0 - cam.cx * 0.07) * zb, y = hy + cy0 * zb;
+      if (x > P.x + P.w || x + c.width * zb < P.x) continue;
+      o.drawImage(c, Math.round(x), Math.round(y), c.width * zb, c.height * zb);
+    }
+    const band = (img, par, base) => {
+      const w = img.width * zb, x0 = P.x + P.w / 2 - (cam.cx * par) * zb;
+      let x = ((x0 - P.x) % w + w) % w + P.x - w;
+      for (; x < P.x + P.w; x += w) o.drawImage(img, Math.round(x), Math.round(hy + base * zb - img.height * zb), w, img.height * zb);
+    };
+    band(A.far, 0.15, 5);
+    band(A.mid, 0.3, 4);
+    const gy = hy + 4 * zb;
+    const dg = o.createLinearGradient(0, gy, 0, gy + 60 * zb);
+    dg.addColorStop(0, '#2b1538'); dg.addColorStop(1, '#0b0512');
+    o.fillStyle = dg; o.fillRect(P.x, gy, P.w, P.y + P.h - gy);
+    // les buissons, juste derrière l'herbe (au zoom du jeu)
+    const z = cam.z, img = A.near, w = img.width * z, h = img.height * z;
+    const by = P.y + P.h / 2 + (1 - cam.cy) * z, x0 = P.x + P.w / 2 - cam.cx * 0.55 * z;
+    let x = ((x0 - P.x) % w + w) % w + P.x - w;
+    for (; x < P.x + P.w; x += w) o.drawImage(img, Math.round(x), Math.round(by - h), Math.ceil(w), Math.ceil(h));
+  }
+
+  // ---------- les effets (en pixels de jeu, dans la transformation du monde) ----------
+  // squash(k) : Pixel s'écrase (k > 0) ou s'étire (k < 0), puis revient en oscillant (ressort amorti)
+  function squashAt(list, g) {
+    let q = 0;
+    for (const f of list) { const a = g - f.g; if (a < 0 || a > 0.6) continue; q += f.k * Math.exp(-a / 0.085) * Math.cos((2 * Math.PI * a) / 0.3); }
+    return clamp(q, -0.45, 0.55);
+  }
+  // shake(a) : la caméra tremble a px de jeu, en temps réel (elle tremble aussi pendant l'arrêt sur image)
+  function shakeAt(list, r) {
+    let x = 0, y = 0;
+    list.forEach((f, i) => {
+      const a = r - f.r;
+      if (a < 0 || a > 0.4) return;
+      const amp = f.a * Math.exp(-a / 0.075);
+      x += amp * Math.sin(a * 2 * Math.PI * 17 + 1.3 * i);
+      y += amp * 0.8 * Math.sin(a * 2 * Math.PI * 23 + 0.7 + 2.1 * i);
+    });
+    return [x, y];
+  }
+  // dust(x, y, m) : m petits nuages de poussière qui partent des deux côtés, montent un peu, s'effacent
+  function dustPuff(f, i, a) {
+    const side = i % 2 ? 1 : -1, h1 = A.hash(i, Math.round(f.g * 1000), 3), h2 = A.hash(i, 7, Math.round(f.g * 1000)), h3 = A.hash(i, 9, 5);
+    const L = 0.45 + 0.28 * h3;
+    if (a < 0 || a > L) return null;
+    const tau = 0.15, e = tau * (1 - Math.exp(-a / tau));
+    const x = f.x + side * (3 + 3 * h3) + side * (20 + 48 * h1) * e, y = f.y - 1 - (6 + 26 * h2) * e + 8 * a * a;
+    const k = a / L, rad = 1.1 + 3.1 * Math.sqrt(k) * (1 - 0.25 * k);
+    return { x, y: y - rad * 0.6, rad, al: 0.85 * (1 - k) ** 1.3, col: i % 3 ? '#fff0dc' : '#f6cfa8', side, h1 };
+  }
+  function dustFx(o, list, g) {
+    for (const f of list) {
+      if (g < f.g || g > f.g + 0.75) continue;
+      for (let i = 0; i < f.m; i++) {
+        const p = dustPuff(f, i, g - f.g);
+        if (!p) continue;
+        o.globalAlpha = p.al; o.fillStyle = p.col;
+        o.beginPath(); o.arc(p.x, p.y, p.rad, 0, Math.PI * 2); o.fill();
+      }
+    }
+    o.globalAlpha = 1;
+  }
+  // debris(crate, m) : la caisse éclate en morceaux de 4 × 4 (les vrais pixels de la caisse), qui tournent, rebondissent
+  // une fois sur le sol et s'effacent ; quelques échardes plus rapides
+  const GD = 640;
+  function flight(x, y, vx, vy, w, a, rest = -2) {
+    const disc = vy * vy - 2 * GD * (y - rest);
+    const t1 = (-vy + Math.sqrt(Math.max(0, disc))) / GD;
+    if (a < t1) return [x + vx * a, y + vy * a + 0.5 * GD * a * a, w * a];
+    const x1 = x + vx * t1, w1 = w * t1, vy1 = vy + GD * t1, b = a - t1;
+    const vyb = -0.32 * vy1, vxb = 0.5 * vx, wb = 0.45 * w, t2 = (-2 * vyb) / GD;
+    if (b < t2) return [x1 + vxb * b, rest + vyb * b + 0.5 * GD * b * b, w1 + wb * b];
+    const c = b - t2, slide = 0.12 * (1 - Math.exp(-c / 0.12));
+    return [x1 + vxb * t2 + vxb * slide, rest, w1 + wb * t2 + wb * slide];
+  }
+  function debrisPiece(f, j, a) {
+    const c = f.c, cx = c.x0 + 8, seed = c.k * 31 + 7;
+    const col = j % 4, row = Math.floor(j / 4) % 4, px = c.x0 + 4 * col + 2, py = -16 + 4 * row + 2;
+    const h1 = A.hash(j, seed, 1), h2 = A.hash(j, seed, 2), h3 = A.hash(j, seed, 3), h4 = A.hash(j, seed, 4);
+    const vx = (px - cx) * (7 + 6 * h1) + 22 + (h2 - 0.5) * 40, vy = -(105 + 95 * h3) + (row - 1.5) * 22;
+    const [x, y, ang] = flight(px, py, vx, vy, (h4 - 0.5) * 30, a);
+    return { x, y, ang, col, row };
+  }
+  function debrisFx(o, list, g) {
+    for (const f of list) {
+      const a = g - f.g;
+      if (a <= 0 || a > 1.25) continue;
+      const c = f.c, cx = c.x0 + 8, cy = -8, seed = c.k * 31 + 7;
+      o.globalAlpha = 1 - smooth((a - 0.85) / 0.4);
+      for (let j = 0; j < f.m; j++) {
+        const p = debrisPiece(f, j, a);
+        o.save(); o.translate(p.x, p.y); o.rotate(p.ang);
+        o.drawImage(A.crate, 4 * p.col, 4 * p.row, 4, 4, -2, -2, 4, 4);
+        o.restore();
+      }
+      for (let j = 0; j < 12; j++) { // les échardes
+        const h1 = A.hash(j, seed, 11), h2 = A.hash(j, seed, 12), h3 = A.hash(j, seed, 13);
+        if (a > 0.55 + 0.2 * h3) continue;
+        const vx = (h1 - 0.5) * 300 + 30, vy = -(150 + 120 * h2), [x, y, ang] = flight(cx + (h1 - 0.5) * 10, cy - 4, vx, vy, (h3 - 0.5) * 50, a, -0.5);
+        o.save(); o.translate(x, y); o.rotate(ang);
+        o.fillStyle = j % 2 ? '#f1c27d' : '#a46a3a'; o.fillRect(-1.5, -0.5, 3, 1);
+        o.restore();
+      }
+    }
+    o.globalAlpha = 1;
+  }
+  // Pixel, écrasé ou étiré autour de ses pieds
+  function pixel(o, st, q) {
+    const img = A.dog[S.pose(st)];
+    o.save(); o.translate(st.x, st.y);
+    if (q) o.scale(1 + 0.9 * q, 1 - q);
+    o.drawImage(img, -8, -14);
+    o.restore();
+  }
+
+  // ---------- une scène dans un panneau ----------
+  function drawPanel(o, side, seg, u, dx) {
+    const P = PANELS[side], w = W[seg.scen], R = w.R, on = side === 'on';
+    const r = seg.warp(u), g = on ? w.J.game(r) : r;
+    const st = S.stateAt(R, g);
+    let cam = seg.cam(u, st);
+    if (on) { const [sx, sy] = shakeAt(w.shake, r); cam = { ...cam, cx: cam.cx + sx, cy: cam.cy + sy }; }
+    o.save();
+    rr(o, P.x, P.y, P.w, P.h, 18); o.clip();
+    o.translate(dx, 0);
+    // pendant un glissement, chaque scène reste dans son cadre (les décors en mosaïque et le sol débordent sinon)
+    if (dx) { o.beginPath(); o.rect(P.x, P.y, P.w, P.h); o.clip(); }
+    sky(o, P, cam);
+    o.save();
+    o.imageSmoothingEnabled = false;
+    o.setTransform(cam.z, 0, 0, cam.z, P.x + dx + P.w / 2 - cam.cx * cam.z, P.y + P.h / 2 - cam.cy * cam.z);
+    o.drawImage(A.ground, A.GROUND.x0, A.GROUND.y0);
+    for (const c of R.crates) if (on ? g <= c.t + 1e-9 : g < c.t) o.drawImage(A.crate, c.x0, -16);
+    if (on) dustFx(o, w.dust, g);
+    pixel(o, st, on ? squashAt(w.squash, g) : 0);
+    if (on) debrisFx(o, w.debris, g);
+    o.restore();
+    overlays(o, side, seg, u, r, g, st, cam, P, w);
+    o.restore();
+  }
+
+  // ---------- les étiquettes (en coordonnées d'écran) ----------
+  function chip(o, x, y, lines, opt = {}) {
+    const a = opt.alpha ?? 1;
+    if (a <= 0) return null;
+    const f1 = opt.size ?? 34, f2 = Math.round(f1 * 0.74);
+    o.save();
+    o.globalAlpha = a;
+    o.font = `800 ${f1}px ${MONO}`;
+    const w1 = o.measureText(lines[0].t).width + (opt.icon ? f1 + 8 : 0);
+    o.font = `700 ${f2}px ${MONO}`;
+    const w2 = lines[1] ? o.measureText(lines[1].t).width : 0;
+    const w = Math.max(w1, w2) + 30, h = lines[1] ? f1 + f2 + 26 : f1 + 18;
+    let bx = x - w / 2, by = y - h / 2;
+    if (opt.bounds) { bx = clamp(bx, opt.bounds.x + 10, opt.bounds.x + opt.bounds.w - w - 10); by = clamp(by, opt.bounds.y + 76, opt.bounds.y + opt.bounds.h - h - 10); }
+    const sc = opt.pop !== undefined ? backOut(opt.pop) : 1;
+    o.translate(bx + w / 2, by + h / 2); o.scale(sc, sc); o.translate(-(bx + w / 2), -(by + h / 2));
+    o.shadowColor = 'rgba(0,0,0,0.45)'; o.shadowBlur = 14; o.shadowOffsetY = 4;
+    rr(o, bx, by, w, h, 12); o.fillStyle = opt.bg ?? 'rgba(14,8,24,0.88)'; o.fill();
+    o.shadowColor = 'transparent';
+    if (opt.border) { o.lineWidth = 3; o.strokeStyle = opt.border; o.stroke(); }
+    o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.font = `800 ${f1}px ${MONO}`; o.fillStyle = lines[0].c ?? '#fff';
+    const ty = by + (lines[1] ? 13 + f1 / 2 : h / 2 + 1);
+    if (opt.icon) { opt.icon(o, bx + 15 + f1 / 2, ty, f1 * 0.9, lines[0].c ?? '#fff'); o.textAlign = 'left'; o.fillText(lines[0].t, bx + 15 + f1 + 8, ty); }
+    else o.fillText(lines[0].t, bx + w / 2, ty);
+    if (lines[1]) { o.textAlign = 'center'; o.font = `700 ${f2}px ${MONO}`; o.fillStyle = lines[1].c ?? '#fff'; o.fillText(lines[1].t, bx + w / 2, by + 13 + f1 + 4 + f2 / 2); }
+    o.restore();
+    return { x: bx, y: by, w, h };
+  }
+  // un haut-parleur (pour qui regarde sans le son)
+  function speaker(o, x, y, s, col, waves = 1) {
+    o.save(); o.fillStyle = col; o.strokeStyle = col; o.lineCap = 'round';
+    o.beginPath(); o.moveTo(x - s * 0.45, y - s * 0.16); o.lineTo(x - s * 0.2, y - s * 0.16); o.lineTo(x + s * 0.08, y - s * 0.42); o.lineTo(x + s * 0.08, y + s * 0.42); o.lineTo(x - s * 0.2, y + s * 0.16); o.lineTo(x - s * 0.45, y + s * 0.16); o.closePath(); o.fill();
+    o.lineWidth = Math.max(2, s * 0.09);
+    for (let k = 0; k < 2; k++) { o.globalAlpha = clamp(waves * 1.6 - k * 0.5); o.beginPath(); o.arc(x + s * 0.12, y, s * (0.3 + 0.22 * k), -0.85, 0.85); o.stroke(); }
+    o.restore();
+  }
+  // un chronomètre (l'arrêt sur image) : le cadran se vide en 0,1 s
+  function stopwatch(o, x, y, s, col, left) {
+    o.save(); o.strokeStyle = col; o.fillStyle = col; o.lineWidth = Math.max(2, s * 0.1);
+    o.beginPath(); o.arc(x, y + s * 0.06, s * 0.4, 0, Math.PI * 2); o.stroke();
+    o.fillRect(x - s * 0.1, y - s * 0.5, s * 0.2, s * 0.12);
+    if (left > 0) { o.beginPath(); o.moveTo(x, y + s * 0.06); o.arc(x, y + s * 0.06, s * 0.3, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * left); o.closePath(); o.fill(); }
+    o.restore();
+  }
+  // un trait qui relie une étiquette à ce qu'elle montre
+  function leader(o, x0, y0, x1, y1, col, a) {
+    if (a <= 0) return;
+    o.save(); o.globalAlpha = a; o.strokeStyle = col; o.lineWidth = 3; o.setLineDash([2, 7]); o.lineCap = 'round';
+    o.beginPath(); o.moveTo(x0, y0); o.lineTo(x1, y1); o.stroke(); o.setLineDash([]);
+    o.fillStyle = col; o.beginPath(); o.arc(x1, y1, 6, 0, Math.PI * 2); o.fill();
+    o.restore();
+  }
+
+  // les lignes exécutées par le panneau du bas, avec l'instant du clip où chacune part
+  function runsIn(seg, w, k) {
+    return w.J.runs.filter((x) => k === undefined || x.k === k).map((x) => ({ ...x, u: uOf(seg, x.r) })).filter((x) => x.u !== null && x.u >= 0);
+  }
+  const W2Sof = (P, cam) => (x, y) => [P.x + P.w / 2 + (x - cam.cx) * cam.z, P.y + P.h / 2 + (y - cam.cy) * cam.z];
+
+  function overlays(o, side, seg, u, r, g, st, cam, P, w) {
+    if (side !== 'on') return;
+    const W2S = W2Sof(P, cam), bounds = { x: P.x, y: P.y, w: P.w - SAFE_R, h: P.h };
+    const R = w.R, ev = (x) => R.events.find((e) => Math.abs(e.t - (x.g ?? -9)) < 1e-9);
+    if (seg.n) {
+      const k = seg.n - 1;
+      // l'étiquette de la ligne qui vient d'être ajoutée, à chaque fois qu'elle tourne
+      for (const x of runsIn(seg, w, k)) {
+        const d = u - x.u;
+        if (d < 0 || d > 0.75) continue;
+        const e = R.events.find((q) => q.type === x.type && Math.abs(q.t + lagAt(w.J, q.t) - x.r) < 1e-6);
+        if (!e) continue;
+        const a = clamp(d / 0.06) * (1 - smooth((d - 0.55) / 0.2)), pop = d / 0.22;
+        let [ex, ey] = W2S(e.x, e.y);
+        const col = C.green;
+        if (k === 0) chip(o, ex + 170, ey - 190, [{ t: x.type === 'jump' ? 'STRETCH +30%' : 'SQUASH −45%', c: C.gold }], { alpha: a, bounds, size: 32, border: col, pop });
+        if (k === 1 && x.type !== 'jump') chip(o, ex + 190, ey - 150, [{ t: 'dust ×10', c: C.gold }], { alpha: a, bounds, size: 32, border: col, pop });
+        if (k === 2) {
+          // une impulsion : trois ondes rondes et rapides qui partent de l'événement
+          for (let i = 0; i < 3; i++) {
+            const q = (d - i * 0.08) / 0.4;
+            if (q < 0 || q > 1) continue;
+            o.save(); o.globalAlpha = 0.9 * (1 - q) ** 1.6; o.strokeStyle = C.cyan; o.lineWidth = 6 - 3.5 * q;
+            o.beginPath(); o.arc(ex, ey - 30, 22 + 210 * Math.sqrt(q), 0, Math.PI * 2); o.stroke();
+            o.restore();
+          }
+          chip(o, ex + 200, ey - 200, [{ t: `'${x.type}'`, c: C.cyan }], { alpha: a, bounds, size: 32, border: C.cyan, pop, icon: (o2, ix, iy, s, c) => speaker(o2, ix, iy, s, c, 1) });
+        }
+        if (k === 3) chip(o, ex + 220, ey - 210, [{ t: 'shake 4 px', c: C.gold }], { alpha: a, bounds, size: 32, border: col, pop });
+        if (k === 5) chip(o, ex + 230, ey - 200, [{ t: '16 pieces', c: C.gold }], { alpha: a, bounds, size: 32, border: col, pop });
+      }
+      // l'arrêt sur image : un chronomètre qui se vide pendant que le jeu est figé
+      if (k === 4) for (const f of w.J.freezes) {
+        const u0 = uOf(seg, f.r0), u1 = uOf(seg, f.r0 + f.d);
+        if (u0 === null || u0 < 0 || u < u0 || u > (u1 ?? 9) + 0.5) continue;
+        const left = clamp(1 - (r - f.r0) / f.d), a = clamp((u - u0) / 0.05) * (1 - smooth((u - (u1 ?? 9) - 0.25) / 0.25));
+        const [ex, ey] = W2S(st.x, st.y);
+        chip(o, ex + 240, ey - 200, [{ t: left > 0 ? `FROZEN ${(left * f.d).toFixed(2)} s` : 'GO!', c: left > 0 ? C.cyan : C.green }], { alpha: a, bounds, size: 34, border: C.cyan, icon: (o2, ix, iy, s, c) => stopwatch(o2, ix, iy, s, c, left) });
+      }
+    }
+    if (seg.id === 'final') finalLabels(o, seg, u, r, g, st, W2S, P, w, cam);
+  }
+  // le retard du panneau du bas sur celui du haut, à l'instant de jeu t (les arrêts sur image déjà passés)
+  function lagAt(J, t) { let acc = 0; for (const f of J.freezes) if (f.g < t - 1e-9) acc += f.d; return acc; }
+
+  // tout ensemble : au ralenti sur la 1re caisse, les 6 effets nommés un par un. Les effets d'ensemble (arrêt sur image,
+  // tremblement, son) en haut et à droite, sans trait ; les effets locaux reliés à ce qu'ils font (Pixel, un morceau
+  // de caisse, un nuage de poussière, suivis pendant qu'ils bougent). Rien ne passe sur le chemin de Pixel (la colonne
+  // de gauche, où la caméra le garde) ni sur la caisse suivante.
+  let PICK = null;
+  function finalPick(deb, dst) {
+    if (PICK) return PICK;
+    let j = 0, bj = -Infinity, i = 1, bi = -Infinity;
+    for (let q = 0; q < deb.m; q++) { const p = debrisPiece(deb, q, 0.15); if (p.x - 1.2 * p.y > bj) { bj = p.x - 1.2 * p.y; j = q; } }
+    for (let q = 0; q < dst.m; q++) { const p = dustPuff(dst, q, 0.15); if (p && p.side < 0 && p.h1 > bi) { bi = p.h1; i = q; } }
+    return (PICK = { j, i });
+  }
+  const FIN_LABELS = [
+    { d: 0.04, t: 'FREEZE 0.1 s', pos: [562, 120], icon: 'watch' },
+    { d: 0.12, t: 'SQUASH', pos: [96, 160], at: 'pixel' },
+    { d: 0.2, t: 'SHAKE', pos: [845, 120], jitter: true },
+    { d: 0.28, t: 'SOUND', pos: [835, 205], icon: 'speaker' },
+    { d: 0.48, t: 'DEBRIS', pos: [815, 290], at: 'debris' },
+    { d: 0.62, t: 'DUST', pos: [110, 430], at: 'dust' },
+  ];
+  function finalLabels(o, seg, u, r, g, st, W2S, P, w, cam, rects) {
+    const f0 = w.J.freezes[0], uA = uOf(seg, f0.r0), c = w.R.crates[0];
+    if (uA === null || u < uA) return;
+    const fade = 1 - smooth((u - 2.55) / 0.25);
+    if (fade <= 0) return;
+    const deb = w.debris.find((f) => f.c.k === c.k), dst = w.dust.find((f) => f.type === 'smash' && Math.abs(f.g - c.t) < 1e-9);
+    const pick = finalPick(deb, dst), a = Math.max(0, g - c.t);
+    const [sx, sy] = shakeAt(w.shake, r);
+    for (const l of FIN_LABELS) {
+      const d = u - uA - l.d;
+      if (d < 0) continue;
+      const al = clamp(d / 0.06) * fade;
+      let x = P.x + l.pos[0], y = P.y + l.pos[1];
+      if (l.jitter) { x -= sx * cam.z * 1.4; y -= sy * cam.z * 1.4; } // l'étiquette tremble avec l'image
+      let at = null;
+      if (l.at === 'pixel') at = W2S(st.x, st.y - 6);
+      if (l.at === 'debris') { const p = debrisPiece(deb, pick.j, a); at = W2S(p.x, p.y); }
+      if (l.at === 'dust') { const p = dustPuff(dst, pick.i, a); if (p) at = W2S(p.x, p.y); }
+      if (at) leader(o, x, y, at[0], at[1], C.gold, al * 0.9);
+      const left = l.icon === 'watch' ? clamp(1 - (r - f0.r0) / f0.d) : 0;
+      const box = chip(o, x, y, [{ t: l.t, c: C.gold }], { alpha: al, size: 34, border: C.gold, pop: d / 0.22,
+        icon: l.icon === 'speaker' ? (o2, ix, iy, s, col) => speaker(o2, ix, iy, s, col, 1) : l.icon === 'watch' ? (o2, ix, iy, s, col) => stopwatch(o2, ix, iy, s, col, left) : null });
+      if (rects && box) rects.push({ t: l.t, ...box });
+    }
+  }
+
+  // ---------- le code entre les panneaux ----------
+  const KW = new Set(['if']);
+  const FN = new Set(['squash', 'dust', 'play', 'shake', 'freeze', 'debris']);
+  function tokens(line) {
+    const out = [];
+    const re = /(\/\/.*$)|([A-Za-z_]\w*)|(\d+(?:\.\d+)?)|('[^']*')|(\s+)|(===|<=|>=|&&|\|\||=>|-=|\+=|[^\sA-Za-z_\d])/g;
+    let m;
+    while ((m = re.exec(line))) {
+      if (m[1]) out.push({ t: m[1], c: '#a9b4d8' });
+      else if (m[2]) out.push({ t: m[2], c: KW.has(m[2]) ? '#d38cff' : FN.has(m[2]) ? '#6cb8ff' : '#eef0ff' });
+      else if (m[3]) out.push({ t: m[3], c: '#ffb36b' });
+      else if (m[4]) out.push({ t: m[4], c: '#9be38a' });
+      else if (m[5]) out.push({ t: m[5], c: null });
+      else out.push({ t: m[6], c: '#9aa0bb' });
+    }
+    return out;
+  }
+  function codeLine(o, x, y, line, fs, chars = Infinity) {
+    o.font = `600 ${fs}px ${MONO}`; o.textBaseline = 'middle'; o.textAlign = 'left';
+    let n = 0;
+    for (const tk of tokens(line)) {
+      // les opérateurs de 2-3 signes lettre par lettre : la police en ferait un seul signe (≥), pas le vrai code
+      for (const part of /^[=<>!&|+\-]{2,}$/.test(tk.t) ? [...tk.t] : [tk.t]) {
+        const vis = part.slice(0, Math.max(0, chars - n));
+        n += part.length;
+        if (tk.c && vis) { o.fillStyle = tk.c; o.fillText(vis, x, y); }
+        x += o.measureText(vis).width;
+        if (vis.length < part.length) return x;
+      }
+    }
+    return x;
+  }
+  function drawDiff(o, seg, u, dx, alpha = 1) {
+    const D = DIFF, w = W[seg.scen];
+    o.save();
+    rr(o, D.x, D.y, D.w, D.h, 14); o.clip();
+    o.translate(dx, 0);
+    o.globalAlpha = alpha;
+    const y = D.y + 6, h = 54;
+    o.fillStyle = 'rgba(61,220,132,0.16)'; o.fillRect(D.x, y, D.w, h);
+    o.fillStyle = C.green; o.fillRect(D.x, y, 6, h);
+    if (seg.n) {
+      const L = S.LINES[seg.n - 1], k = seg.n - 1;
+      // la ligne s'écrit au début de la mesure, puis s'allume chaque fois qu'elle tourne
+      let fl = 0;
+      for (const x of runsIn(seg, w, k)) if (u >= x.u) fl = Math.max(fl, Math.exp(-(u - x.u) / 0.3));
+      if (fl > 0) { o.fillStyle = `rgba(61,220,132,${0.38 * fl})`; o.fillRect(D.x, y, D.w, h); }
+      o.font = `800 33px ${MONO}`; o.textBaseline = 'middle'; o.fillStyle = C.green; o.fillText('+', D.x + 26, y + h / 2 + 1);
+      const typed = Math.floor(L.code.length * clamp((u - 0.08) / 0.42));
+      const xe = codeLine(o, D.x + 70, y + h / 2 + 1, L.code, 33, typed);
+      if (typed < L.code.length || Math.floor(u / 0.27) % 2 === 0) { o.fillStyle = 'rgba(238,240,255,0.85)'; o.fillRect(xe + 2, y + 12, 3, h - 24); }
+    } else {
+      o.font = `800 33px ${MONO}`; o.textBaseline = 'middle'; o.fillStyle = C.green; o.fillText('+', D.x + 26, y + h / 2 + 1);
+      codeLine(o, D.x + 70, y + h / 2 + 1, '// 6 lines: squash, dust, play, shake, freeze, debris', 28);
+    }
+    // les 6 lignes : allumées quand elles sont écrites, et qui clignotent chaque fois qu'elles tournent
+    const n = S.linesAt(seg), py = D.y + 66, ph = 40, gap = 10, pw = (D.w - 24 - 5 * gap) / 6;
+    const runs = runsIn(seg, w);
+    S.LINES.forEach((L, i) => {
+      const x = D.x + 12 + i * (pw + gap), on = i < n, cur = seg.n && i === seg.n - 1;
+      const born = cur ? clamp((u - 0.5) / 0.25) : 1;
+      let fl = 0;
+      if (on) for (const q of runs) if (q.k === i && u >= q.u) fl = Math.max(fl, Math.exp(-(u - q.u) / 0.22));
+      o.save();
+      if (cur && born < 1) { const s = 0.85 + 0.15 * backOut(born); o.translate(x + pw / 2, py + ph / 2); o.scale(s, s); o.translate(-(x + pw / 2), -(py + ph / 2)); }
+      rr(o, x, py, pw, ph, 10);
+      o.fillStyle = on && born > 0 ? `rgba(61,220,132,${0.18 + 0.5 * fl})` : 'rgba(255,255,255,0.05)'; o.fill();
+      o.lineWidth = 2.5; o.strokeStyle = on && born > 0 ? (cur ? C.gold : 'rgba(61,220,132,0.8)') : 'rgba(255,255,255,0.14)'; o.stroke();
+      o.font = `800 22px ${MONO}`; o.textAlign = 'center'; o.textBaseline = 'middle';
+      o.fillStyle = on && born > 0 ? (fl > 0.4 ? '#ffffff' : cur ? C.gold : '#c9f5da') : 'rgba(255,255,255,0.3)';
+      o.fillText(L.pip, x + pw / 2, py + ph / 2 + 1);
+      o.restore();
+    });
+    o.restore();
+  }
+  function diffFrame(o) {
+    const D = DIFF;
+    rr(o, D.x, D.y, D.w, D.h, 14); o.fillStyle = '#0f0a19'; o.fill();
+    o.lineWidth = 2; o.strokeStyle = 'rgba(160,140,220,0.25)'; o.stroke();
+  }
+
+  // ---------- les titres ----------
+  function fitFont(o, weight, size, family, text, maxW) {
+    o.font = `${weight} ${size}px ${family}`;
+    const w = o.measureText(text).width;
+    if (w > maxW) { size = Math.floor((size * maxW) / w); o.font = `${weight} ${size}px ${family}`; }
+    return size;
+  }
+  function title(o, seg, u, dx, alpha) {
+    o.save(); o.translate(dx, 0); o.globalAlpha = alpha;
+    o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    o.shadowColor = 'rgba(0,0,0,0.5)'; o.shadowBlur = 18; o.shadowOffsetY = 4;
+    if (seg.id === 'hook') {
+      o.font = `900 104px Inter`; o.fillStyle = '#ffffff'; o.fillText('Same game.', 540, 192);
+      const a = '6 lines', b = ' of code apart.';
+      fitFont(o, 900, 76, 'Inter', a + b, 1000);
+      const wa = o.measureText(a).width, wb = o.measureText(b).width;
+      o.textAlign = 'left';
+      o.fillStyle = C.gold; o.fillText(a, 540 - (wa + wb) / 2, 290);
+      o.fillStyle = '#ffffff'; o.fillText(b, 540 - (wa + wb) / 2 + wa, 290);
+    } else if (seg.id === 'end') {
+      fitFont(o, 800, 66, 'Inter', 'You never see these lines.', 1000); o.fillStyle = '#ffffff'; o.fillText('You never see these lines.', 540, 184);
+      o.font = `900 104px Inter`; o.fillStyle = C.gold; o.fillText('You feel them.', 540, 296);
+    } else if (seg.id === 'final') {
+      o.font = `900 88px Inter`; o.fillStyle = '#ffffff';
+      const a = 'ALL ', b = '6', c = ' TOGETHER', wa = o.measureText(a).width, wb = o.measureText(b).width, wc = o.measureText(c).width;
+      let x = 540 - (wa + wb + wc) / 2; o.textAlign = 'left';
+      o.fillText(a, x, 196); x += wa; o.fillStyle = C.gold; o.fillText(b, x, 196); x += wb; o.fillStyle = '#ffffff'; o.fillText(c, x, 196);
+      o.textAlign = 'center'; o.font = `700 48px Inter`; o.fillStyle = 'rgba(240,232,255,0.92)'; o.fillText('Same jump. Same crates.', 540, 276);
+    } else {
+      const L = S.LINES[seg.n - 1];
+      if (seg.n > 1 && u < 0.3) { const k = backOut(u / 0.3); o.globalAlpha *= clamp(u / 0.12); o.translate(540, 196); o.scale(0.85 + 0.15 * k, 0.85 + 0.15 * k); o.translate(-540, -196); }
+      const num = `#${seg.n} `;
+      const fs = fitFont(o, 900, 84, 'Inter', num + L.title, 990);
+      const wN = o.measureText(num).width, wT = o.measureText(L.title).width, x = 540 - (wN + wT) / 2;
+      o.textAlign = 'left';
+      o.fillStyle = C.gold; o.fillText(num, x, 196);
+      o.fillStyle = '#ffffff'; o.fillText(L.title, x + wN, 196);
+      void fs;
+      o.textAlign = 'center';
+      o.font = `700 48px Inter`; o.fillStyle = 'rgba(240,232,255,0.92)'; o.fillText(L.sub, 540, 276);
+    }
+    o.restore();
+  }
+
+  // ---------- l'habillage fixe des panneaux ----------
+  function chrome(o, seg, u) {
+    for (const side of ['off', 'on']) {
+      const P = PANELS[side], on = side === 'on', col = on ? C.green : C.red;
+      rr(o, P.x, P.y, P.w, P.h, 18); o.lineWidth = 4; o.strokeStyle = col + 'aa'; o.stroke();
+      const txt = on ? (seg.n ? `JUICE ${seg.n}/6` : 'JUICE ON') : 'JUICE OFF';
+      o.font = `800 30px ${MONO}`;
+      const w = o.measureText(txt).width + 70;
+      rr(o, P.x + 18, P.y + 16, w, 50, 25); o.fillStyle = col; o.fill();
+      o.strokeStyle = '#ffffff'; o.lineWidth = 5; o.lineCap = 'round'; o.lineJoin = 'round';
+      const ix = P.x + 44, iy = P.y + 41;
+      o.beginPath();
+      if (on) { o.moveTo(ix - 10, iy); o.lineTo(ix - 3, iy + 8); o.lineTo(ix + 10, iy - 8); }
+      else { o.moveTo(ix - 8, iy - 8); o.lineTo(ix + 8, iy + 8); o.moveTo(ix + 8, iy - 8); o.lineTo(ix - 8, iy + 8); }
+      o.stroke();
+      o.fillStyle = '#ffffff'; o.textBaseline = 'middle'; o.textAlign = 'left'; o.fillText(txt, P.x + 64, P.y + 42);
+      // le son : un haut-parleur à côté de l'étiquette du bas dès que la ligne play() est écrite (muet en haut)
+      if (on && S.linesAt(seg) >= 3) {
+        const wv = W[seg.scen], r = seg.warp(u);
+        let lit = 0;
+        for (const s of wv.sound) { const a = r - s.r; if (a >= 0 && a < 0.35) lit = Math.max(lit, 1 - a / 0.35); }
+        const sx = P.x + 18 + w + 40;
+        rr(o, sx - 30, P.y + 16, 60, 50, 25); o.fillStyle = 'rgba(10,6,20,0.78)'; o.fill(); o.lineWidth = 3; o.strokeStyle = `rgba(94,240,255,${0.45 + 0.55 * lit})`; o.stroke();
+        speaker(o, sx, P.y + 41, 30, lit > 0.05 ? C.cyan : 'rgba(94,240,255,0.6)', 0.35 + lit);
+      }
+    }
+    // la vitesse du temps (en haut à droite du panneau du haut)
+    const v = S.speedAt(seg, u), P = PANELS.off;
+    if (v < 0.45) {
+      const txt = `SLOW-MO ×${v < 0.1 ? v.toFixed(2) : v.toFixed(2).replace(/0$/, '')}`, col = C.cyan;
+      o.font = `800 28px ${MONO}`;
+      const w = o.measureText(txt).width + 34;
+      rr(o, P.x + P.w - w - 18, P.y + 16, w, 50, 25); o.fillStyle = 'rgba(10,6,20,0.78)'; o.fill();
+      o.lineWidth = 3; o.strokeStyle = col; o.stroke();
+      o.fillStyle = col; o.textAlign = 'left'; o.textBaseline = 'middle'; o.fillText(txt, P.x + P.w - w - 1, P.y + 42);
+    }
+  }
+
+  // ---------- une image ----------
+  function content(o, seg, u, dx, alpha) {
+    drawPanel(o, 'off', seg, u, dx);
+    drawPanel(o, 'on', seg, u, dx);
+    drawDiff(o, seg, u, dx, alpha);
+    title(o, seg, u, dx, alpha);
+  }
+  function render(T) {
+    const { seg, u } = S.segAt(T);
+    o_reset(ctx);
+    pageBackground(ctx);
+    diffFrame(ctx);
+    const i = SEG.indexOf(seg), prev = SEG[(i + SEG.length - 1) % SEG.length];
+    let lab = [seg, u]; // l'habillage (JUICE n/6…) suit la scène qui occupe le plus le panneau
+    if (i > 0 && prev.scen !== seg.scen && u < TR) {
+      if (u < TR / 2) lab = [prev, prev.t1 - prev.t0];
+      // glissement : la scène précédente sort à gauche, la nouvelle entre par la droite
+      const k = smooth(u / TR);
+      content(ctx, prev, prev.t1 - prev.t0, -PANELS.on.w * k, 1 - k); // d'une largeur de panneau : les deux se suivent
+      content(ctx, seg, u, PANELS.on.w * (1 - k), k);
+      // la jointure : un mince espace, comme deux cartes qui glissent
+      const xs = PANELS.on.x + PANELS.on.w * (1 - k);
+      ctx.fillStyle = '#0d0818';
+      for (const R of [PANELS.off, PANELS.on, DIFF]) if (xs > R.x + 2 && xs < R.x + R.w - 2) ctx.fillRect(xs - 6, R.y, 12, R.h);
+    } else content(ctx, seg, u, 0, 1);
+    chrome(ctx, lab[0], lab[1]);
+  }
+  function o_reset(o) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.shadowBlur = 0; o.shadowColor = 'transparent'; }
+
+  window.__render = null;
+  const ready = document.fonts.load(`900 104px Inter`).then(() => Promise.all([document.fonts.load(`800 30px ${MONO}`), document.fonts.load(`600 30px ${MONO}`), document.fonts.load(`700 48px Inter`), document.fonts.load(`800 66px Inter`)]));
+  ready.then(() => {
+    if (FRAMES) { window.__render = render; window.__plan = Object.fromEntries(SEG.map((g) => [g.id, g.t0])); return; }
+    const t0 = performance.now();
+    const loop = () => { render(((performance.now() - t0) / 1000) % S.DUR); requestAnimationFrame(loop); };
+    loop();
+    if (FILM) window.__mark && window.__mark('start');
+  });
+  // contrôle (clip/check) : où sont les étiquettes du final, Pixel et les caisses, à l'instant T
+  function finalCheck(T) {
+    const { seg, u } = S.segAt(T);
+    if (seg.id !== 'final') return null;
+    const P = PANELS.on, w = W[seg.scen], r = seg.warp(u), g = w.J.game(r), st = S.stateAt(w.R, g);
+    let cam = seg.cam(u, st);
+    const [sx, sy] = shakeAt(w.shake, r); cam = { ...cam, cx: cam.cx + sx, cy: cam.cy + sy };
+    const W2S = W2Sof(P, cam), rects = [], oc = document.createElement('canvas').getContext('2d');
+    finalLabels(oc, seg, u, r, g, st, W2S, P, w, cam, rects);
+    const q = squashAt(w.squash, g), [x0, y0] = W2S(st.x - 8 * (1 + 0.9 * q), st.y - 14 * (1 - q)), [x1, y1] = W2S(st.x + 8 * (1 + 0.9 * q), st.y);
+    const crates = w.R.crates.filter((c) => g <= c.t + 1e-9).map((c) => { const [a0, b0] = W2S(c.x0, -16), [a1, b1] = W2S(c.x1, 0); return { k: c.k, x: a0, y: b0, w: a1 - a0, h: b1 - b0 }; });
+    return { rects, pixel: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, crates, safe: P.x + P.w - SAFE_R, panel: P };
+  }
+  window.__debug = { W, render, uOf, finalCheck };
+})();
+</script>
+</body>
+</html>
