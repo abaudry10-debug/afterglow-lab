@@ -8,7 +8,8 @@ Chaîne Afterglow Studio (@afterglowstudiodev) : YouTube Shorts, TikTok, Instagr
 - `journal/clips.md` : tous les clips produits et leur statut
 
 **Tenir le journal à jour** dès que l'auteur dit avoir publié ou envoie des chiffres (captures) :
-ajouter le post ou le relevé, puis noter toute décision nouvelle dans `decisions.md`. Committer et pousser aussitôt.
+ajouter le post ou le relevé, puis noter dans `decisions.md` ce qui a été décidé. Committer et pousser aussitôt.
+Les idées et souhaits du moment de l'auteur ne sont pas des règles : n'ajouter une règle que s'il le décide explicitement.
 
 **Chiffres YouTube automatiques** : `node tools/yt-stats.mjs` relève vues, j'aime et commentaires de chaque vidéo
 et les ajoute à `journal/youtube.csv` (la clé API est ajoutée par l'environnement cloud, jamais écrite dans le dépôt).
