@@ -365,3 +365,18 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 **Lecture (14/12, 22h13)** : « 50 years » continue de monter (4 694, +241 en 4 h 30) et les triches passent 2 258 (+349) ; les rayons font 443 vues en 2 h 50 avec 2,9 % de j'aime, le meilleur taux depuis la vallée ASCII. Chaîne : 20 abonnés (+3).
 
 **TikTok (capture du 15/12, 10h14)** : rayons 273, l'IA apprend à sauter 261 (257 la veille), triches 82, 50 years 87, tweet 48, vallée 70, vitrine 503, 3 modèles 520, réveil 540. 2 vidéos de suite au-dessus de 250 : le blocage du compte semble levé, mais le premier lot reste à ~250–270 (contre ~500 avant le 12/12). Les 4 vidéos bloquées (tweet, vallée, 50 years, triches) n'ont pas bougé. L'auteur hésite à en reposter certaines.
+
+## 2026-12-15 · « Zoom into 1 pixel 🔍 How deep does it go? » · Technique (extra-25-T-un-pixel)
+
+- **Heure** : 11h55 (heure de l'API YouTube, 10:55 UTC) ; Instagram vers 11h15 (d'après l'auteur, à confirmer)
+- **Fichier** : `extra-25-T-un-pixel.mp4` (24,0 s)
+- **Ouverture** : directe (paysage pixel art, un cercle jaune pulse sur une luciole + « Zoom into 1 pixel. / How deep does it go? »)
+- **Carte de fin** : non (boucle)
+- **Titre YouTube** : Zoom into 1 pixel 🔍 How deep does it go?
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +2 h 23 (15/12 14h18, API) | YouTube | 891 | 16 | 0 | ? | ? | ? | ? |
+
+**Lecture (15/12, 14h18)** : l'auteur trouve les chiffres pas exceptionnels (sans doute Instagram, pas de capture). Sur YouTube, c'est pourtant le 2e meilleur départ à cet âge (rayons 443 à +2 h 50, triches 907 à +3 h 09), avec 1,8 % de j'aime. Chaîne : 22 abonnés, 17 013 vues. Les deux clips « techniques purs » (rayons, pixel) restent loin de « 50 years » (5 239) et des triches (2 598 YouTube, 27,5 k Instagram), qui parlent de l'expérience du joueur.
+
