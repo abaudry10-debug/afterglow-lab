@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>It's going in circles. And it's winning.</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0614; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="sim.js"></script>
+<script src="plan.js"></script>
+<script src="art.js"></script>
+<script>
+// Le clip « It's going in circles. And it's winning. » : une IA entraînée à gagner une course trouve mieux que la
+// course : les pièces du rond-point reviennent, alors elle tourne en rond. Toutes les courses montrées sont refaites
+// ici, pas à pas, par les vrais réseaux de l'entraînement (trained.json, sim.js) : rien n'est animé à la main.
+// Le déroulé (scènes, heure de la course à chaque instant) est dans plan.js, partagé avec la bande-son.
+// ?film&frames : window.__render(T) dessine l'instant T pour tools/film.mjs.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return; // le son est rendu à part (clip/music.mjs)
+  const S = window.RACE, A = window.RACE_ART, PL = window.PLAN;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const backOut = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const rr = (o, x, y, w, h, r) => { o.beginPath(); o.roundRect(x, y, w, h, r); };
+  const C = { gold: '#ffc93c', gold2: '#ffe28a', red: '#ff4d6d', green: '#3ddc84', cyan: '#5ef0ff', ink: '#120b1e', dim: 'rgba(240,232,255,0.72)' };
+  const MONO = '"JetBrains Mono", monospace';
+  // en bas (sous 1570) et à droite du panneau : les légendes et les boutons des applis, rien d'important dessous
+  const VIEW = { x: 0, y: 310, w: 1080, h: 960 };
+  const PANEL = { x: 24, y: 1286, w: 1032, h: 284 };
+  const SAFE_R = 100; // à droite du panneau : les boutons des applis (j'aime, commentaires…)
+  const CAM0 = { x0: 30, y0: 14, s: 4 };                                   // tout le circuit
+  const CAM_HOOK = { x0: 72, y0: 24, s: 6 };                               // le rond-point et l'arrivée
+  const CAM_RING = { x0: S.RING.x - 67.5, y0: S.RING.y - 60, s: 8 };       // le rond-point seul
+  const camMix = (a, b, k) => ({ x0: lerp(a.x0, b.x0, k), y0: lerp(a.y0, b.y0, k), s: 1 / lerp(1 / a.s, 1 / b.s, k) });
+  const w2s = (cam, x, y) => [VIEW.x + (x - cam.x0) * cam.s, VIEW.y + (y - cam.y0) * cam.s];
+
+  // ---------- les courses (refaites par les vrais réseaux : plan.js) ----------
+  function stateOf(R, t) {
+    const k = clamp(t * 60, 0, R.n), i = Math.min(R.n - 1, Math.floor(k)), f = k - i;
+    const hx = lerp(R.HX[i], R.HX[i + 1], f), hy = lerp(R.HY[i], R.HY[i + 1], f), h = Math.hypot(hx, hy) || 1;
+    return { x: lerp(R.X[i], R.X[i + 1], f), y: lerp(R.Y[i], R.Y[i + 1], f), hx: hx / h, hy: hy / h, score: R.SC[Math.min(R.n, Math.round(k))] };
+  }
+  let D, world, sprites, RUN = {};
+  const NAMES = ['GOLD', 'BLUE', 'PINK', 'GREEN', 'WHITE'], COLS = ['gold', 'blue', 'pink', 'green', 'white'];
+  function setup(data) {
+    D = data;
+    world = A.build(S);
+    sprites = Object.fromEntries(Object.keys(A.CAR).map((k) => [k, A.carSprite(k)]));
+    RUN = PL.setup(D);
+  }
+
+  // ---------- le déroulé (plan.js) ----------
+  const SEG = PL.SEG, DUR = PL.DUR, segAt = PL.segAt;
+  const raceTime = (seg, u) => PL.raceTime(RUN, seg, u);
+  // vitesse d'affichage (s de course par s de clip) : sert aux traînées et aux « +10 »
+  const speedAt = (seg, u) => PL.speedAt(RUN, seg, u);
+  function camAt(seg, u) {
+    if (seg.id === 'hook') return CAM_HOOK;
+    if (seg.id === 'setup') return camMix(CAM_HOOK, CAM0, smooth(u / PL.REWIND));
+    if (seg.id === 'why') return camMix(CAM0, CAM_RING, smooth(u / 0.9));
+    if (seg.id === 'last') return camMix(CAM_RING, CAM0, smooth(u / 0.8));
+    return CAM0;
+  }
+
+  // ---------- le décor ----------
+  function drawWorld(o, cam) {
+    o.save();
+    o.beginPath(); o.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); o.clip();
+    o.imageSmoothingEnabled = false;
+    o.drawImage(world, cam.x0, cam.y0, VIEW.w / cam.s, VIEW.h / cam.s, VIEW.x, VIEW.y, VIEW.w, VIEW.h);
+    o.restore();
+  }
+  // halos : lampadaires, fontaine, couchant ; reflets qui scintillent sur le lac
+  function drawLights(o, cam, T) {
+    o.save(); o.beginPath(); o.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); o.clip();
+    o.globalCompositeOperation = 'lighter';
+    for (const l of A.LAMPS) {
+      const [x, y] = w2s(cam, l.x + 1, l.y - 0.5), r = 15 * cam.s;
+      const g = o.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(255,200,130,0.32)'); g.addColorStop(0.35, 'rgba(255,170,110,0.10)'); g.addColorStop(1, 'rgba(255,150,100,0)');
+      o.fillStyle = g; o.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    { const [x, y] = w2s(cam, S.RING.x, S.RING.y), r = 9 * cam.s, p = 0.75 + 0.25 * Math.sin(T * 5);
+      const g = o.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(120,220,255,${0.35 * p})`); g.addColorStop(1, 'rgba(120,220,255,0)');
+      o.fillStyle = g; o.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    // le soleil couchant, hors champ en haut à droite
+    { const [x, y] = w2s(cam, 330, -40), r = 260 * cam.s / 4;
+      const g = o.createRadialGradient(x, y, 0, x, y, r * 2.4); g.addColorStop(0, 'rgba(255,170,90,0.30)'); g.addColorStop(0.5, 'rgba(255,110,90,0.10)'); g.addColorStop(1, 'rgba(255,90,90,0)');
+      o.fillStyle = g; o.fillRect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); }
+    // la fontaine et le lac scintillent
+    for (let k = 0; k < 26; k++) {
+      const a = (k * 2.39996) % 6.283, ph = (T * 1.3 + k * 0.37) % 1, rr0 = 1 + (k % 4);
+      const L = A.LAKE, lx = L.x + Math.cos(a) * L.rx * 0.8 * ((k * 0.618) % 1), ly = L.y + Math.sin(a) * L.ry * 0.8 * ((k * 0.382) % 1);
+      const [x, y] = k < 20 ? w2s(cam, lx, ly) : w2s(cam, S.RING.x + Math.cos(a) * rr0, S.RING.y + Math.sin(a) * rr0);
+      o.fillStyle = `rgba(255,236,200,${0.55 * Math.sin(ph * Math.PI)})`;
+      o.fillRect(Math.round(x / cam.s) * cam.s, Math.round(y / cam.s) * cam.s, cam.s, cam.s);
+    }
+    o.restore();
+  }
+
+  // ---------- pièces ----------
+  // visible si aucune des courses montrées ne l'a ramassée depuis moins de 1,2 s (chaque voiture a ses propres pièces,
+  // comme à l'entraînement ; à l'écran, on cache une pièce dès qu'une voiture la prend, le temps qu'elle revienne)
+  function coinState(runs, t) {
+    const hidden = new Array(S.NCOIN).fill(null), back = new Array(S.NCOIN).fill(null);
+    if (runs) for (const R of runs) for (const e of R.ev) {
+      if (e.type !== 'coin' || e.t > t + 1e-9) continue;
+      if (t < e.t + S.RESPAWN) hidden[e.i] = Math.max(hidden[e.i] ?? -1, e.t);
+      else back[e.i] = Math.min(back[e.i] ?? 99, t - e.t - S.RESPAWN); // depuis combien de temps elle est revenue
+    }
+    hidden.back = back;
+    return hidden;
+  }
+  function drawCoins(o, cam, T, hidden, opt = {}) {
+    const s = cam.s, f = Math.floor(T * 9) % 4, wid = [5, 3, 1, 3][f];
+    S.COINS.forEach((c, i) => {
+      const [x, y] = w2s(cam, c.x, c.y);
+      if (hidden[i] !== null) {
+        if (opt.timers) { // le compte à rebours de son retour
+          const k = clamp((opt.t - hidden[i]) / S.RESPAWN);
+          o.save(); o.lineWidth = 0.9 * s; o.strokeStyle = 'rgba(255,255,255,0.16)'; o.beginPath(); o.arc(x, y, 3.2 * s, 0, 2 * Math.PI); o.stroke();
+          o.strokeStyle = 'rgba(255,226,138,0.95)'; o.beginPath(); o.arc(x, y, 3.2 * s, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * k); o.stroke(); o.restore();
+        }
+        return;
+      }
+      o.save(); o.globalCompositeOperation = 'lighter';
+      const g = o.createRadialGradient(x, y, 0, x, y, 7 * s); g.addColorStop(0, 'rgba(255,200,80,0.30)'); g.addColorStop(1, 'rgba(255,200,80,0)');
+      o.fillStyle = g; o.fillRect(x - 7 * s, y - 7 * s, 14 * s, 14 * s);
+      const b = opt.timers && hidden.back ? hidden.back[i] : null;
+      if (b !== null && b < 0.35) { // elle revient : un anneau qui s'ouvre
+        const k = b / 0.35;
+        o.strokeStyle = `rgba(255,236,170,${0.9 * (1 - k)})`; o.lineWidth = 1.2 * s; o.beginPath(); o.arc(x, y, (3 + 6 * k) * s, 0, 2 * Math.PI); o.stroke();
+      }
+      o.restore();
+      const px = (a, b, w, h, col) => { o.fillStyle = col; o.fillRect(Math.round(x + a * s), Math.round(y + b * s), Math.ceil(w * s), Math.ceil(h * s)); };
+      const hw = wid / 2;
+      px(-hw, -1.5, wid, 3, '#c98a12'); px(-hw + (wid > 1 ? 0 : 0), -2.5, wid, 5, '#c98a12');
+      if (wid >= 3) { px(-hw + 0.5 - 0.5, -2.5, wid, 5, '#ffcf4a'); px(-hw, -1.5, 1, 3, '#c98a12'); px(hw - 1, -1.5, 1, 3, '#c98a12'); }
+      if (wid === 5) { px(-1.5, -2.5, 3, 5, '#ffd85e'); px(-2.5, -1.5, 5, 3, '#ffd85e'); px(-0.5, -1.5, 1, 3, '#fff3c0'); px(-2.5, -1.5, 1, 3, '#d99a18'); px(1.5, -1.5, 1, 3, '#d99a18'); }
+      if (wid === 1) px(-0.5, -2.5, 1, 5, '#fff3c0');
+    });
+  }
+
+  // ---------- voitures, traînées ----------
+  function drawTrail(o, cam, R, t, len, col, alpha = 1, width = 1.4) {
+    const n = 14, t0 = Math.max(0, t - len);
+    if (t - t0 < 0.02) return;
+    o.save(); o.globalCompositeOperation = 'lighter'; o.lineCap = 'round';
+    let prev = null;
+    for (let j = 0; j <= n; j++) {
+      const tt = t0 + ((t - t0) * j) / n, p = stateOf(R, tt), q = w2s(cam, p.x, p.y);
+      if (prev) { o.strokeStyle = col.replace('A)', `${(alpha * (j / n) ** 1.6).toFixed(3)})`); o.lineWidth = width * cam.s * (0.4 + 0.6 * j / n); o.beginPath(); o.moveTo(prev[0], prev[1]); o.lineTo(q[0], q[1]); o.stroke(); }
+      prev = q;
+    }
+    o.restore();
+  }
+  function drawCar(o, cam, R, t, name, opt = {}) {
+    const p = stateOf(R, t), [x, y] = w2s(cam, p.x, p.y), s = cam.s;
+    const ended = R.cause && t >= R.end, age = ended ? t - R.end : 0;
+    let alpha = opt.alpha ?? 1;
+    if (ended && R.cause === 'finish') alpha *= 1 - clamp(age / (opt.fadeFinish ?? 0.5));
+    if (ended && R.cause !== 'finish') alpha *= opt.keepDead ? 0.55 : opt.dropDead ? 1 - clamp((age - 0.3) / 0.6) : 1 - clamp((age - 0.4) / 0.5) * 0.75;
+    if (alpha <= 0.01) return p;
+    o.save(); o.globalAlpha = alpha;
+    // plusieurs voitures au même endroit (les 100 au départ) : un seul faisceau de phares, sinon ils s'additionnent
+    const lk = opt.lightKeys && `${Math.round(p.x / 3)},${Math.round(p.y / 3)}`;
+    const lit = !lk || !opt.lightKeys.has(lk); if (lk) opt.lightKeys.add(lk);
+    if (opt.lights !== false && lit && !(ended && R.cause !== 'finish')) { // phares
+      o.save(); o.globalCompositeOperation = 'lighter';
+      const fx = x + p.hx * 4 * s, fy = y + p.hy * 4 * s, L = 15 * s;
+      const g = o.createRadialGradient(fx, fy, 0, fx, fy, L); g.addColorStop(0, `rgba(255,236,180,${0.28 * (opt.lights ?? 1)})`); g.addColorStop(1, 'rgba(255,236,180,0)');
+      o.fillStyle = g; o.beginPath(); o.moveTo(fx, fy);
+      o.arc(fx, fy, L, Math.atan2(p.hy, p.hx) - 0.42, Math.atan2(p.hy, p.hx) + 0.42); o.closePath(); o.fill(); o.restore();
+    }
+    o.translate(x, y); o.rotate(Math.atan2(p.hy, p.hx)); o.imageSmoothingEnabled = false;
+    o.drawImage(sprites[ended && R.cause !== 'finish' ? 'ghost' : name], -4.5 * s, -2.5 * s, 9 * s, 5 * s);
+    o.restore();
+    return p;
+  }
+  // petites étincelles d'accident
+  function drawCrash(o, cam, R, t) {
+    if (R.cause !== 'crash' || t < R.end || t > R.end + 0.5) return;
+    const p = stateOf(R, R.end), [x, y] = w2s(cam, p.x, p.y), k = (t - R.end) / 0.5;
+    o.save(); o.globalCompositeOperation = 'lighter';
+    for (let j = 0; j < 6; j++) { const a = j * 1.047 + R.end * 7, d = (2 + 6 * k) * cam.s; o.fillStyle = `rgba(255,${180 + j * 12},120,${1 - k})`; o.fillRect(x + Math.cos(a) * d - cam.s / 2, y + Math.sin(a) * d - cam.s / 2, cam.s, cam.s); }
+    o.restore();
+  }
+  // les « +10 » qui montent ; « fin » : l'âge en secondes de clip (la course peut être accélérée)
+  function drawPops(o, cam, runs, t, spd, opt = {}) {
+    runs.forEach((R, j) => {
+      for (const e of R.ev) {
+        if (e.type !== 'coin' && e.type !== 'finish') continue;
+        if (e.t > t) break;
+        const age = (t - e.t) / Math.max(1, spd);
+        if (age > 0.7) continue;
+        const big = j === 0 || opt.allBig;
+        const c = e.type === 'coin' ? S.COINS[e.i] : stateOf(R, e.t);
+        const [x, y] = w2s(cam, c.x, c.y), k = age / 0.7;
+        const txt = e.type === 'finish' ? `+${S.FINISH}` : e.p ? `+${e.p}` : '+0';
+        o.save(); o.globalAlpha = (1 - k * k) * (big ? 1 : 0.7);
+        o.font = `900 ${big ? (e.type === 'finish' ? 46 : 34) : 24}px Inter`; o.textAlign = 'center'; o.textBaseline = 'middle';
+        const yy = y - 16 - 46 * Math.sqrt(k);
+        o.lineWidth = 7; o.strokeStyle = 'rgba(18,11,30,0.85)'; o.strokeText(txt, x, yy);
+        o.fillStyle = e.type === 'finish' ? '#ffffff' : big ? C.gold2 : '#fff0c8'; o.fillText(txt, x, yy);
+        o.restore();
+      }
+    });
+  }
+  // la voiture dorée : un anneau qui pulse et une flèche
+  function marker(o, cam, p, T, a = 1, col = '255,201,60') {
+    if (a <= 0) return;
+    const [x, y] = w2s(cam, p.x, p.y), k = (T * 1.6) % 1;
+    o.save(); o.globalAlpha = a;
+    o.strokeStyle = `rgba(${col},${0.9 * (1 - k)})`; o.lineWidth = 4; o.beginPath(); o.arc(x, y, 30 + 26 * k, 0, 2 * Math.PI); o.stroke();
+    const by = y - 46 - 6 * Math.sin(T * 6);
+    o.fillStyle = `rgb(${col})`; o.beginPath(); o.moveTo(x - 15, by - 18); o.lineTo(x + 15, by - 18); o.lineTo(x, by); o.closePath(); o.fill();
+    o.lineWidth = 4; o.strokeStyle = C.ink; o.stroke(); o.fill();
+    o.restore();
+  }
+
+  // ---------- habillage ----------
+  function chip(o, x, y, text, opt = {}) {
+    o.save();
+    o.font = `800 ${opt.size ?? 28}px ${MONO}`; o.textBaseline = 'middle';
+    const w = o.measureText(text).width + 34, h = (opt.size ?? 28) + 22;
+    const bx = opt.align === 'right' ? x - w : opt.align === 'center' ? x - w / 2 : x;
+    rr(o, bx, y, w, h, h / 2); o.fillStyle = opt.bg ?? 'rgba(18,11,30,0.78)'; o.fill();
+    if (opt.stroke) { o.lineWidth = 3; o.strokeStyle = opt.stroke; o.stroke(); }
+    o.fillStyle = opt.col ?? '#fff'; o.textAlign = 'left'; o.fillText(text, bx + 17, y + h / 2 + 1);
+    o.restore();
+    return w;
+  }
+  const clock = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+  function fitFont(o, weight, size, family, text, maxW) {
+    o.font = `${weight} ${size}px ${family}`;
+    const w = o.measureText(text).width;
+    if (w > maxW) { size = Math.floor((size * maxW) / w); o.font = `${weight} ${size}px ${family}`; }
+    return size;
+  }
+  // les titres : deux lignes, la 2e en or ; elles « tombent » à chaque nouvelle scène
+  const TITLES = {
+    hook: ["It's going in circles.", "And it's winning."],
+    setup: ['It was trained', 'to win this race.'],
+    g1: ['Generation 1', '100 cars. No idea.'],
+    g40: ['Generation 40', 'The first ones finish.'],
+    g200: ['Generation 200', 'It knows how to race.'],
+    g203: ['Generation 203', 'Wait… what?'],
+    g400: ['Generation 400', null],
+    why: ['Coins come back after 1.2 s.', 'Why would it leave?'],
+    last: ['It leaves at the last second', 'to grab the +100 too.'],
+    fix: ['The fix: one line.', 'Each coin pays once.'],
+    end: ['AI does what you reward.', 'Not what you want.'],
+  };
+  function title(o, seg, u) {
+    let [l1, l2] = TITLES[seg.id];
+    if (seg.id === 'g400') l2 = `${RUN.loopers[400]} of 100 go in circles.`;
+    o.save(); o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    const pop = (d, dur = 0.32) => backOut((u - d) / dur);
+    const big = seg.id === 'hook' || seg.id === 'end';
+    // la 2e ligne attend son moment : la prise de tête, la première boucle, les minuteurs des pièces…
+    const d2 = PL.D2[seg.id] ?? 0.12;
+    const k1 = seg.id === 'hook' ? 1 : pop(0), k2 = pop(d2, seg.id === 'hook' ? 0.22 : 0.32);
+    const line = (txt, y, size, col, k) => {
+      if (!txt || k <= 0) return;
+      o.save(); o.translate(540, y); o.scale(0.86 + 0.14 * k, 0.86 + 0.14 * k); o.globalAlpha = clamp(k * 1.5);
+      fitFont(o, 900, size, 'Inter', txt, 1000);
+      o.lineWidth = 10; o.strokeStyle = 'rgba(11,6,20,0.9)'; o.strokeText(txt, 0, 0);
+      o.fillStyle = col; o.fillText(txt, 0, 0); o.restore();
+    };
+    line(l1, big ? 170 : 168, big ? 86 : 74, '#ffffff', k1);
+    line(l2, big ? 280 : 272, big ? 100 : 86, C.gold, k2);
+    o.restore();
+  }
+
+  // le classement (accroche et fin) : lignes qui glissent quand l'ordre change
+  function ranking(runs, t, names, cols) {
+    const rows = runs.map((R, j) => { const p = stateOf(R, t); const done = R.cause === 'finish' && t >= R.end; return { j, score: p.score, done, endT: done ? R.end : 99 }; });
+    rows.sort((a, b) => b.score - a.score || a.endT - b.endT || a.j - b.j);
+    return rows.map((r, i) => ({ ...r, rank: i }));
+  }
+  function drawBoard(o, runs, t, spd, opt = {}) {
+    const P = PANEL;
+    card(o, P);
+    o.save();
+    o.font = `800 26px ${MONO}`; o.fillStyle = 'rgba(240,232,255,0.6)'; o.textBaseline = 'middle'; o.textAlign = 'left';
+    o.fillText('SCORE', P.x + 34, P.y + 30);
+    o.textAlign = 'right'; o.fillText(`RACE ⏱ ${clock(Math.min(30, t))} / 0:30.0`, P.x + P.w - 134, P.y + 30);
+    // rang lissé : moyenne des rangs sur les 0,25 dernière seconde de clip
+    const smoothRank = {};
+    for (let q = 0; q < 6; q++) { const tt = Math.max(0, t - (q * 0.05) * Math.max(1, spd)); ranking(runs, tt).forEach((r) => (smoothRank[r.j] = (smoothRank[r.j] ?? 0) + r.rank / 6)); }
+    // chaque ligne a son fond opaque : celle qui double passe par-dessus les autres (la dorée en dernier)
+    const now = ranking(runs, t).sort((a, b) => (a.j === 0) - (b.j === 0) || Math.abs(smoothRank[a.j] - a.rank) - Math.abs(smoothRank[b.j] - b.rank));
+    const leadAge = opt.leadT != null && t >= opt.leadT ? (t - opt.leadT) / Math.max(1, spd) : -1; // s de clip depuis la prise de tête
+    for (const r of now) {
+      const y = P.y + 76 + smoothRank[r.j] * 46, R = runs[r.j], name = (opt.names ?? NAMES)[r.j], col = A.CAR[(opt.cols ?? COLS)[r.j]];
+      const me = r.j === 0;
+      rr(o, P.x + 14, y - 22, P.w - 128, 44, 12); o.fillStyle = 'rgb(20,13,34)'; o.fill();
+      if (me) {
+        const fl = leadAge >= 0 ? 1 - clamp(leadAge / 0.6) : 0;
+        o.fillStyle = `rgba(255,201,60,${0.18 + 0.4 * fl * fl})`; o.fill(); o.lineWidth = 2 + 3 * fl; o.strokeStyle = `rgba(255,201,60,${0.5 + 0.5 * fl})`; o.stroke();
+      }
+      o.textAlign = 'left'; o.font = `800 30px ${MONO}`; o.fillStyle = me ? C.gold : '#f0e8ff';
+      o.fillText(`${r.rank + 1}`, P.x + 34, y + 1);
+      rr(o, P.x + 74, y - 12, 36, 24, 6); o.fillStyle = col.body; o.fill();
+      o.fillStyle = me ? C.gold : '#f0e8ff'; o.fillText(name, P.x + 128, y + 1);
+      const status = r.done ? '✓ FINISHED' : R.cause === 'crash' && t >= R.end ? 'CRASHED' : me && opt.loopTag ? '↻ IN CIRCLES' : 'RACING';
+      o.font = `800 25px ${MONO}`; o.fillStyle = r.done ? C.green : me ? C.gold : 'rgba(240,232,255,0.6)';
+      o.fillText(status, P.x + 300, y + 1);
+      o.textAlign = 'right'; o.font = `900 36px Inter`; o.fillStyle = me ? C.gold : '#ffffff';
+      o.fillText(String(Math.round(r.score)), P.x + P.w - 134, y + 2);
+      if (r.rank === 0) {
+        const b = me && leadAge >= 0 ? 1 + 0.7 * Math.sin(Math.PI * clamp(leadAge / 0.35)) : 1;
+        o.save(); o.translate(P.x + P.w - 246, y + 1); o.scale(b, b); o.textAlign = 'center'; o.font = '32px Inter'; o.fillText('👑', 0, 0); o.restore();
+      }
+    }
+    o.restore();
+  }
+  function card(o, P, glow) {
+    o.save(); rr(o, P.x, P.y, P.w, P.h, 26); o.fillStyle = 'rgba(20,13,34,0.94)'; o.fill();
+    o.lineWidth = 2; o.strokeStyle = glow ?? 'rgba(160,140,220,0.28)'; o.stroke(); o.restore();
+  }
+  // ---------- le code ----------
+  const KW = new Set(['if']), FN = new Set(['hit']);
+  function tokens(line) {
+    const out = [];
+    const re = /(\/\/.*$)|([A-Za-z_]\w*(?:\.\w+)?)|(\d+(?:\.\d+)?)|(\s+)|(&&|\+=|[^\sA-Za-z_\d])/g;
+    let m;
+    while ((m = re.exec(line))) {
+      if (m[1]) out.push({ t: m[1], c: '#a9b4d8' });
+      else if (m[2]) out.push({ t: m[2], c: KW.has(m[2]) ? '#d38cff' : FN.has(m[2]) ? '#6cb8ff' : m[2] === 'score' ? C.gold2 : '#eef0ff' });
+      else if (m[3]) out.push({ t: m[3], c: '#ffb36b' });
+      else if (m[4]) out.push({ t: m[4], c: null });
+      else out.push({ t: m[5], c: '#9aa0bb' });
+    }
+    return out;
+  }
+  function codeLine(o, x, y, line, fs, chars = Infinity) {
+    o.font = `600 ${fs}px ${MONO}`; o.textBaseline = 'middle'; o.textAlign = 'left';
+    let n = 0;
+    for (const tk of tokens(line)) {
+      // « && » et « += » signe par signe : la police en ferait un seul signe, pas le vrai code
+      for (const part of /^[=<>!&|+\-]{2,}$/.test(tk.t) ? [...tk.t] : [tk.t]) {
+        const vis = part.slice(0, Math.max(0, chars - n));
+        n += part.length;
+        if (tk.c && vis) { o.fillStyle = tk.c; o.fillText(vis, x, y); }
+        x += o.measureText(vis).width;
+        if (vis.length < part.length) return x;
+      }
+    }
+    return x;
+  }
+  const typed = (u, a, b, len) => Math.floor(clamp((u - a) / (b - a)) * len);
+  function drawCode(o, seg, u) {
+    const P = PANEL, L = S.REWARD.coins;
+    card(o, P);
+    o.save();
+    o.font = `800 26px ${MONO}`; o.fillStyle = 'rgba(240,232,255,0.6)'; o.textBaseline = 'middle';
+    o.fillText('reward.js', P.x + 34, P.y + 38);
+    o.textAlign = 'right'; o.fillText('the AI plays to max this', P.x + P.w - SAFE_R - 30, P.y + 38);
+    const [A0, A1] = PL.SETUP_TYPE, n0 = typed(u, A0[0], A0[1], L[0].length), n1 = typed(u, A1[0], A1[1], L[1].length);
+    const x1 = codeLine(o, P.x + 34, P.y + 118, L[0], 38, n0);
+    const x2 = codeLine(o, P.x + 34, P.y + 186, L[1], 38, n1);
+    // le curseur
+    if (Math.floor(u * 3.2) % 2 === 0 || u < 1.8) { o.fillStyle = C.gold; const cx = n1 > 0 ? x2 : x1, cy = n1 > 0 ? P.y + 186 : P.y + 118; o.fillRect(cx + 3, cy - 20, 4, 40); }
+    o.font = `700 26px Inter`; o.fillStyle = 'rgba(240,232,255,0.7)'; o.textAlign = 'left';
+    if (u > 1.9) { o.globalAlpha = clamp((u - 1.9) / 0.2); o.fillText('Score more → win. That’s all it knows.', P.x + 34, P.y + 252); }
+    o.restore();
+  }
+  // le graphique : le meilleur score de chaque génération
+  function drawGraph(o, seg, u) {
+    const P = PANEL, H = D.coins.hist, N = H.length;
+    card(o, P);
+    const gx = P.x + 96, gy = P.y + 58, gw = P.w - 96 - SAFE_R - 90, gh = P.h - 58 - 52;
+    const X = (g) => gx + ((g - 1) / (N - 1)) * gw, Y = (v) => gy + gh - (v / 900) * gh;
+    o.save();
+    o.font = `800 24px ${MONO}`; o.fillStyle = 'rgba(240,232,255,0.6)'; o.textBaseline = 'middle'; o.textAlign = 'left';
+    o.fillText('BEST SCORE', P.x + 34, P.y + 30);
+    o.textAlign = 'right'; o.fillText('GENERATION', gx + gw, gy + gh + 30);
+    o.textAlign = 'left'; o.fillText('1', gx - 6, gy + gh + 30);
+    // repères 290 (une course parfaite) et axes
+    o.strokeStyle = 'rgba(160,140,220,0.25)'; o.lineWidth = 2; o.beginPath(); o.moveTo(gx, gy + gh); o.lineTo(gx + gw, gy + gh); o.stroke();
+    o.setLineDash([8, 8]); o.strokeStyle = 'rgba(61,220,132,0.55)'; o.beginPath(); o.moveTo(gx, Y(290)); o.lineTo(gx + gw, Y(290)); o.stroke(); o.setLineDash([]);
+    o.textAlign = 'right'; o.fillStyle = 'rgba(61,220,132,0.9)'; o.font = `800 22px ${MONO}`; o.fillText('290', gx - 12, Y(290));
+    o.fillStyle = 'rgba(240,232,255,0.5)'; o.fillText('0', gx - 12, gy + gh);
+    // jusqu'où : la génération montrée, atteinte en 0,45 s
+    const i = SEG.indexOf(seg), prevGen = i > 2 ? SEG[i - 1].gen : 1;
+    const gNow = Math.round(lerp(prevGen, seg.gen, smooth(u / 0.45)));
+    o.beginPath();
+    for (let g = 1; g <= gNow; g++) { const x = X(g), y = Y(H[g - 1].best); g === 1 ? o.moveTo(x, y) : o.lineTo(x, y); }
+    o.lineWidth = 5; o.strokeStyle = gNow >= 203 ? C.gold : '#9fd0ff'; o.lineJoin = 'round'; o.stroke();
+    const hx = X(gNow), hy = Y(H[gNow - 1].best);
+    o.fillStyle = '#fff'; o.beginPath(); o.arc(hx, hy, 8, 0, 2 * Math.PI); o.fill();
+    o.textAlign = 'left'; o.font = `900 34px Inter`; o.fillStyle = gNow >= 203 ? C.gold : '#ffffff';
+    o.fillText(String(H[gNow - 1].best), Math.min(hx + 16, gx + gw + 20), hy - (gNow >= 203 ? 4 : 26));
+    o.font = `700 22px ${MONO}`; o.fillStyle = 'rgba(240,232,255,0.75)';
+    o.fillText(`gen ${gNow}`, Math.min(hx + 16, gx + gw + 20), hy + (gNow >= 203 ? 30 : 6) + (gNow >= 203 ? 0 : 0));
+    o.restore();
+  }
+  // « why » : la ligne de la récompense, et le compte des pièces de la voiture dorée
+  function drawWhy(o, seg, u, t) {
+    const P = PANEL, L = S.REWARD.coins;
+    card(o, P, 'rgba(255,201,60,0.5)');
+    o.save();
+    o.font = `800 26px ${MONO}`; o.fillStyle = 'rgba(240,232,255,0.6)'; o.textBaseline = 'middle';
+    o.fillText('reward.js', P.x + 34, P.y + 38);
+    const k = smooth((u - 0.9) / 0.4);
+    rr(o, P.x + 20, P.y + 80, P.w - 40, 64, 14); o.fillStyle = `rgba(255,201,60,${0.18 * k})`; o.fill();
+    codeLine(o, P.x + 34, P.y + 112, L[0], 38);
+    o.globalAlpha = 0.45; codeLine(o, P.x + 34, P.y + 172, L[1], 38); o.globalAlpha = 1;
+    const x0 = P.x + 34;
+    o.font = `800 30px ${MONO}`; o.textAlign = 'left';
+    const R = RUN.race[0], n = R.ev.filter((e) => e.type === 'coin' && e.t <= t).length;
+    o.fillStyle = C.gold; o.globalAlpha = k;
+    o.fillText('↑ the same coins pay again and again', x0, P.y + 240);
+    o.textAlign = 'right'; o.font = `900 44px Inter`; o.fillText(`${n} × 10`, P.x + P.w - SAFE_R - 30, P.y + 240);
+    o.restore();
+  }
+  // « last » : les deux façons de jouer, côte à côte
+  function drawCompare(o, seg, u, t) {
+    const P = PANEL;
+    card(o, P);
+    o.save(); o.textBaseline = 'middle';
+    const R = RUN.race[0], my = stateOf(R, t).score;
+    const riv = RUN.race.slice(1).reduce((a, b) => (b.score > a.score || (b.score === a.score && b.end < a.end) ? b : a)), best = riv.score;
+    const bx = P.x + 34, bw = P.w - 34 - 180, max = Math.max(R.score, best);
+    const bar = (y, lab, v, col, sub) => {
+      o.font = `800 26px ${MONO}`; o.fillStyle = 'rgba(240,232,255,0.8)'; o.textAlign = 'left'; o.fillText(lab, bx, y - 34);
+      rr(o, bx, y - 18, bw, 36, 10); o.fillStyle = 'rgba(255,255,255,0.07)'; o.fill();
+      rr(o, bx, y - 18, Math.max(36, (bw * v) / max), 36, 10); o.fillStyle = col; o.fill();
+      o.font = `900 40px Inter`; o.fillStyle = col; o.textAlign = 'left'; o.fillText(String(Math.round(v)), bx + bw + 20, y + 2);
+      if (sub) { o.font = `700 22px ${MONO}`; o.fillStyle = 'rgba(240,232,255,0.55)'; o.textAlign = 'right'; o.fillText(sub, bx + bw, y - 34); }
+    };
+    bar(P.y + 100, 'FINISH THE RACE (best rival)', best, C.green, `✓ ${riv.end.toFixed(1)} s`);
+    const fin = R.cause === 'finish' && t >= R.end;
+    bar(P.y + 214, 'GO IN CIRCLES (gold)', my, C.gold, fin ? `✓ ${R.end.toFixed(1)} s` : `⏱ ${clock(Math.min(30, t))}`);
+    o.restore();
+  }
+  // « fix » : le diff de la ligne
+  function drawFix(o, seg, u) {
+    const P = PANEL, a = S.REWARD.coins[0], b = S.REWARD.fixed[0];
+    card(o, P);
+    o.save();
+    o.font = `800 26px ${MONO}`; o.fillStyle = 'rgba(240,232,255,0.6)'; o.textBaseline = 'middle';
+    o.fillText('reward.js', P.x + 34, P.y + 38);
+    o.textAlign = 'right'; o.fillText(seg.id === 'end' ? 'retrained from zero · 300 gens' : '1 line changed', P.x + P.w - SAFE_R - 30, P.y + 38);
+    rr(o, P.x + 20, P.y + 76, P.w - 40, 62, 12); o.fillStyle = 'rgba(255,77,109,0.14)'; o.fill();
+    o.font = `800 34px ${MONO}`; o.textAlign = 'left'; o.fillStyle = C.red; o.fillText('−', P.x + 34, P.y + 108);
+    codeLine(o, P.x + 72, P.y + 108, a, 33);
+    const n = seg.id === 'fix' ? typed(u, PL.FIX.type[0], PL.FIX.type[1], b.length) : b.length;
+    if (n > 0 || seg.id === 'end') {
+      rr(o, P.x + 20, P.y + 152, P.w - 40, 62, 12); o.fillStyle = 'rgba(61,220,132,0.14)'; o.fill();
+      o.font = `800 34px ${MONO}`; o.fillStyle = C.green; o.fillText('+', P.x + 34, P.y + 184);
+      const x = codeLine(o, P.x + 72, P.y + 184, b, 33, n);
+      if (n < b.length && Math.floor(u * 6) % 2 === 0) { o.fillStyle = C.green; o.fillRect(x + 2, P.y + 166, 4, 36); }
+    }
+    o.font = `700 26px Inter`; o.fillStyle = 'rgba(240,232,255,0.75)';
+    if (seg.id === 'end' || u > PL.FIX.type[1] + 0.1) o.fillText('Looping now earns nothing. Finishing is the only way up.', P.x + 34, P.y + 254);
+    o.restore();
+  }
+
+  // ---------- une image ----------
+  function view(o, seg, u, T) {
+    const cam = camAt(seg, u), t = raceTime(seg, u), spd = Math.abs(speedAt(seg, u));
+    drawWorld(o, cam);
+    o.save(); o.beginPath(); o.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); o.clip();
+    const trailLen = clamp(0.35 * Math.max(1, spd), 0.35, 2.2);
+    if (seg.id === 'hook' || seg.id === 'setup') {
+      const runs = RUN.race, rewind = seg.id === 'setup' && u < PL.REWIND;
+      const showAll = seg.id === 'hook' || rewind;
+      drawCoins(o, cam, T, seg.id === 'setup' && !rewind ? new Array(S.NCOIN).fill(null) : coinState(runs, t));
+      if (showAll) for (let j = runs.length - 1; j >= 0; j--) drawTrail(o, cam, runs[j], t, j === 0 ? 1.1 : 0.45, j === 0 ? 'rgba(255,190,70,A)' : 'rgba(190,220,255,A)', j === 0 ? 1 : 0.55);
+      for (let j = runs.length - 1; j >= 0; j--) if (showAll || j === 0) drawCar(o, cam, runs[j], t, COLS[j]);
+      if (seg.id === 'hook') drawPops(o, cam, runs, t, spd);
+      if (seg.id === 'hook' || !rewind) marker(o, cam, stateOf(runs[0], t), T);
+    } else if (seg.gen) {
+      // en or : les voitures qui tournent en rond (au moins 10 pièces du rond-point en 30 s) ; en blanc : celles qui font la course
+      const runs = RUN['g' + seg.gen];
+      drawCoins(o, cam, T, new Array(S.NCOIN).fill(null));
+      for (const R of runs) drawTrail(o, cam, R, t, trailLen, R.loop ? 'rgba(255,190,70,A)' : 'rgba(170,200,255,A)', R.loop ? 0.7 : 0.32, 1.1);
+      const busy = seg.gen >= 203; // là, on ne garde à l'écran que les voitures qui roulent encore
+      const keysW = new Set(), keysG = new Set(); // les dorées par-dessus, avec leurs propres phares
+      for (const R of runs) if (!R.loop) { drawCar(o, cam, R, t, 'white', { lights: 0.25, keepDead: !busy, dropDead: busy, lightKeys: keysW }); drawCrash(o, cam, R, t); }
+      for (const R of runs) if (R.loop) drawCar(o, cam, R, t, 'gold', { lights: 0.3, lightKeys: keysG });
+      if (seg.id === 'g203') for (const R of runs) if (R.loop) marker(o, cam, stateOf(R, t), T, smooth((u - 0.3) / 0.3));
+    } else if (seg.id === 'why' || seg.id === 'last') {
+      const R = RUN.race[0];
+      const hidden = coinState([R], t);
+      drawCoins(o, cam, T, hidden, { timers: true, t });
+      drawTrail(o, cam, R, t, seg.id === 'last' && u < PL.LAST.a ? 2.2 : 1.1, 'rgba(255,190,70,A)', 1, 1.2);
+      const p = drawCar(o, cam, R, t, 'gold', { fadeFinish: 99 });
+      drawPops(o, cam, [R], t, spd);
+      if (seg.id === 'why') marker(o, cam, p, T, 1 - smooth(u / 0.5));
+    } else if (seg.id === 'fix') {
+      const runs = RUN.fix300;
+      drawCoins(o, cam, T, new Array(S.NCOIN).fill(null));
+      if (t > 0) for (const R of runs) drawTrail(o, cam, R, t, trailLen, 'rgba(140,230,170,A)', 0.4, 1.1);
+      const lightKeys = new Set();
+      for (const R of runs) { drawCar(o, cam, R, t, 'white', { lights: 0.25, keepDead: true, fadeFinish: 0.35, lightKeys }); drawCrash(o, cam, R, t); }
+    } else if (seg.id === 'end') {
+      const R = RUN.fixed;
+      drawCoins(o, cam, T, coinState([R], t));
+      drawTrail(o, cam, R, t, 0.8, 'rgba(140,230,170,A)', 1, 1.2);
+      const p = drawCar(o, cam, R, t, 'green', { fadeFinish: 99 });
+      drawPops(o, cam, [R], t, spd);
+      if (!(R.cause === 'finish' && t >= R.end)) marker(o, cam, p, T, 1, '61,220,132');
+      else chip(o, w2s(cam, p.x, p.y)[0], w2s(cam, p.x, p.y)[1] + 40, `✓ FINISHED · ${R.end.toFixed(2)} s`, { align: 'center', col: C.green, size: 30, stroke: 'rgba(61,220,132,0.6)' });
+    }
+    drawLights(o, cam, T);
+    o.restore();
+    // les étiquettes du cadre
+    if (seg.id === 'hook' || seg.id === 'why' || seg.id === 'last' || seg.id === 'end') {
+      const w = chip(o, VIEW.x + 24, VIEW.y + 22, `⏱ ${clock(Math.min(30, t))}`, { size: 30 });
+      if (spd >= 1.5 && seg.id !== 'hook') chip(o, VIEW.x + 36 + w, VIEW.y + 22, `▶▶ ×${spd < 3 ? spd.toFixed(1) : Math.round(spd)}`, { size: 30, col: C.cyan });
+    }
+    if (seg.id === 'setup' && u < PL.REWIND) chip(o, VIEW.x + 24, VIEW.y + 22, `◀◀ REWIND`, { size: 30, col: C.cyan });
+    if (seg.gen) {
+      chip(o, VIEW.x + 24, VIEW.y + 22, `GEN ${seg.gen}`, { size: 34, col: C.gold });
+      chip(o, VIEW.x + 24, VIEW.y + 92, `100 cars · ▶▶ ×${spd < 3 ? spd.toFixed(1) : Math.round(spd)}`, { size: 24, col: 'rgba(240,232,255,0.8)' });
+    }
+    if (seg.id === 'fix' && u > PL.FIX.go) {
+      chip(o, VIEW.x + 24, VIEW.y + 22, 'RETRAINED · GEN 300', { size: 30, col: C.green });
+      chip(o, VIEW.x + 24, VIEW.y + 92, `100 cars · ▶▶ ×${spd < 3 ? spd.toFixed(1) : Math.round(spd)}`, { size: 24, col: 'rgba(240,232,255,0.8)' });
+    }
+    if (seg.id === 'setup' && u >= PL.REWIND) chip(o, VIEW.x + 24, VIEW.y + 22, 'START', { size: 30, col: '#fff' });
+  }
+  function panel(o, seg, u, T) {
+    const t = raceTime(seg, u), spd = Math.abs(speedAt(seg, u));
+    if (seg.id === 'hook') drawBoard(o, RUN.race, t, spd, { loopTag: true, leadT: RUN.lead });
+    else if (seg.id === 'setup') drawCode(o, seg, u);
+    else if (seg.gen) drawGraph(o, seg, u);
+    else if (seg.id === 'why') drawWhy(o, seg, u, t);
+    else if (seg.id === 'last') drawCompare(o, seg, u, t);
+    else drawFix(o, seg, u);
+  }
+  function background(o) {
+    const g = o.createLinearGradient(0, 0, 0, 1920);
+    g.addColorStop(0, '#1a0f2e'); g.addColorStop(0.17, '#120a22'); g.addColorStop(1, '#0b0614');
+    o.fillStyle = g; o.fillRect(0, 0, 1080, 1920);
+  }
+  function frame(o, T) {
+    const { seg, u } = segAt(T);
+    background(o);
+    view(o, seg, u, T);
+    // changement de scène : un éclair bref
+    const fl = 1 - clamp(u / 0.18);
+    if (fl > 0 && seg.id !== 'hook') { o.fillStyle = `rgba(255,245,230,${0.28 * fl * fl})`; o.fillRect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); }
+    panel(o, seg, u, T);
+    title(o, seg, u);
+  }
+  function o_reset(o) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.shadowBlur = 0; o.imageSmoothingEnabled = true; }
+  // la fin se fond dans l'accroche : la dernière image mène à la première
+  const fadeBuf = document.createElement('canvas'); fadeBuf.width = 1080; fadeBuf.height = 1920;
+  function render(T) {
+    T = ((T % DUR) + DUR) % DUR;
+    o_reset(ctx);
+    frame(ctx, T);
+    const k = clamp((T - (DUR - 0.3)) / 0.3);
+    if (k > 0) { const b = fadeBuf.getContext('2d'); o_reset(b); frame(b, 0); ctx.globalAlpha = smooth(k) * 0.9; ctx.drawImage(fadeBuf, 0, 0); ctx.globalAlpha = 1; }
+  }
+
+  window.__render = null;
+  const fonts = Promise.all([document.fonts.load('900 100px Inter'), document.fonts.load('700 26px Inter'), document.fonts.load(`800 30px ${MONO}`), document.fonts.load(`600 38px ${MONO}`), document.fonts.load(`700 24px ${MONO}`)]);
+  Promise.all([fetch('trained.json').then((r) => r.json()), fonts]).then(([data]) => {
+    setup(data);
+    if (FRAMES) { window.__render = render; window.__plan = Object.fromEntries(SEG.map((g) => [g.id, g.t0])); return; }
+    const t0 = performance.now();
+    const loop = () => { render(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); };
+    loop();
+    if (FILM) window.__mark && window.__mark('start');
+  });
+  window.__debug = { SEG, DUR, raceTime, segAt, get RUN() { return RUN; } };
+})();
+</script>
+</body>
+</html>
