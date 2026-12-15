@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'journal', 'analytics');
-const { YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN } = process.env;
+const [YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN] = ['YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN'].map((k) => (process.env[k] ?? '').trim());
 if (!YT_CLIENT_ID || !YT_CLIENT_SECRET || !YT_REFRESH_TOKEN) {
   console.error('Il manque YT_CLIENT_ID, YT_CLIENT_SECRET ou YT_REFRESH_TOKEN.');
   process.exit(1);
