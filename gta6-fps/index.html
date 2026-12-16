@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Why can't GTA 6 run at 60 FPS? (Afterglow Studio)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="plan.js"></script>
+<script>
+// Illustration animée + schéma (méthode M2) : aucune image du jeu, une ville de bord de mer dessinée par nous, en plein jour.
+// En haut la ville, en bas le temps de processeur d'une image. Ce qui est documenté (30 i/s partout, processeur trop juste
+// selon Rockstar) et ce qui est illustratif (la taille des blocs) : README.md. L'écran marque l'illustration.
+// La page se dessine à l'instant t : window.__render(t) (filmée par tools/film.mjs --frames).
+const P = window.PLAN, C = P.CUE;
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const W = 1080, H = 1920;
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const sm = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeOut = (v) => 1 - (1 - clamp(v)) ** 3;
+const back = (v) => { v = clamp(v); const s = 1.9; return 1 + (s + 1) * (v - 1) ** 3 + s * (v - 1) ** 2; };
+const pop = (T, t0, d = 0.25) => back((T - t0) / d);
+const fade = (T, t0, d = 0.2) => clamp((T - t0) / d);
+
+const FONT = '"Inter Display", "Inter", sans-serif';
+const COL = {
+  bg: '#f4f1ea', ink: '#14161f', ink2: '#5f6270', mark: '#ffd23f', red: '#e8334a', green: '#16a34a',
+  track: '#e3ded3', white: '#ffffff',
+};
+
+// ───────────────────────── texte ─────────────────────────
+function text(s, X, Y, size, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 900} ${size}px ${FONT}`;
+  x.textAlign = o.align ?? 'center'; x.textBaseline = o.base ?? 'alphabetic';
+  x.fillStyle = o.color ?? COL.ink;
+  x.globalAlpha = clamp(o.alpha ?? 1);
+  if (o.scale !== undefined && o.scale !== 1) { x.translate(X, Y); x.scale(o.scale, o.scale); x.fillText(s, 0, 0); }
+  else x.fillText(s, X, Y);
+  x.restore();
+}
+// une ligne dont certains mots sont surlignés : [['run at ', null], ['60 FPS?', 'mark']]
+function rich(parts, X, Y, size, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 900} ${size}px ${FONT}`;
+  const w = parts.reduce((s, [t]) => s + x.measureText(t).width, 0);
+  x.translate(X, Y);
+  if (o.scale !== undefined) x.scale(o.scale, o.scale);
+  let cx = -w / 2;
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.globalAlpha = clamp(o.alpha ?? 1);
+  for (const [t, c] of parts) {
+    const tw = x.measureText(t).width;
+    if (c === 'mark' || c === 'red') {
+      x.fillStyle = c === 'mark' ? COL.mark : COL.red;
+      x.beginPath(); x.roundRect(cx - 14, -size * 0.84, tw + 28, size * 1.06, 16); x.fill();
+      x.fillStyle = c === 'mark' ? COL.ink : COL.white;
+    } else x.fillStyle = c ?? COL.ink;
+    x.fillText(t, cx, 0); cx += tw;
+  }
+  x.restore();
+}
+function pill(s, X, Y, size, bg, fg, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 800} ${size}px ${FONT}`;
+  const w = x.measureText(s).width + size * 1.1, h = size * 1.6;
+  const L = o.align === 'left' ? X : o.align === 'right' ? X - w : X - w / 2;
+  x.globalAlpha = clamp(o.alpha ?? 1);
+  if (o.scale !== undefined) { x.translate(L + w / 2, Y); x.scale(o.scale, o.scale); x.translate(-(L + w / 2), -Y); }
+  x.fillStyle = bg; x.beginPath(); x.roundRect(L, Y - h / 2, w, h, h / 2); x.fill();
+  x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, L + w / 2, Y + size * 0.05);
+  x.restore();
+  return w;
+}
+
+// ───────────────────────── la ville (dessinée en code, en plein jour) ─────────────────────────
+const CX = 60, CY = 560, CW = 960, CH = 540; // le cadre de la ville
+const GROUND = 960;                          // pied des immeubles = haut du trottoir
+let seed = 6012026;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const PASTEL = ['#ffb3c7', '#ffd9a0', '#a8ead5', '#fff1a8', '#c8c2ff', '#ffc4a3', '#b9e6ff'];
+const TRIM = ['#ff7aa2', '#ffb347', '#3fc1a5', '#f2c94c', '#8f84ff', '#ff8a5b', '#5ab8f0'];
+const BUILD = [];
+for (let bx = 330, k = 0; bx < CX + CW + 40; k++) {
+  const w = 110 + Math.floor(rnd() * 70), h = 170 + Math.floor(rnd() * 170);
+  BUILD.push({ x: bx, w, h, c: PASTEL[k % PASTEL.length], t: TRIM[k % TRIM.length], top: Math.floor(rnd() * 3) });
+  bx += w + 6 + Math.floor(rnd() * 14);
+}
+const FAR = [];
+for (let bx = 300; bx < CX + CW + 40;) { const w = 50 + rnd() * 60; FAR.push({ x: bx, w, h: 180 + rnd() * 230, d: rnd() }); bx += w + 4 + rnd() * 20; }
+const ISLAND = []; for (let k = 0; k < 9; k++) ISLAND.push({ x: 70 + k * 26 + rnd() * 10, w: 18 + rnd() * 14, h: 20 + rnd() * 50, d: rnd() });
+const CARS = [];
+const CARC = ['#e8334a', '#1e88e5', '#fbc02d', '#ffffff', '#43a047', '#8e24aa', '#ff7043', '#263238', '#00acc1', '#f06292'];
+for (let k = 0; k < 10; k++) CARS.push({ lane: k % 2, x0: rnd() * 1300, v: (k % 2 ? -1 : 1) * (150 + rnd() * 90), c: CARC[k], w: 104 + rnd() * 26, d: rnd() });
+const PEDS = [];
+const SHIRT = ['#ff4f79', '#14b8a6', '#ffa41b', '#6d5efc', '#1e88e5', '#ffffff', '#43a047', '#f06292', '#ffd23f', '#ff7043', '#00acc1', '#8e24aa', '#e8334a', '#263238', '#9ccc65', '#ff8a65'];
+const SKIN = ['#f1c7a5', '#d9a17c', '#a8714f', '#7a4a32', '#e8b48f'];
+for (let k = 0; k < 16; k++) PEDS.push({ x0: rnd() * 1200, v: (rnd() < 0.5 ? -1 : 1) * (38 + rnd() * 34), c: SHIRT[k], s: SKIN[k % 5], row: k % 3, ph: rnd() * 6, d: rnd() });
+const PALMS = [{ x: 150, h: 230, s: 1 }, { x: 262, h: 190, s: -1 }, { x: 610, h: 170, s: 1 }, { x: 930, h: 200, s: -1 }];
+
+const wrapX = (v, span) => ((v % span) + span) % span;
+
+function palm(p, T, phys, shadow) {
+  const sway = Math.sin(T * 1.9 + p.x) * 0.10 * phys + Math.sin(T * 4.3 + p.x * 2) * 0.03 * phys;
+  const baseY = p.x < 300 ? 925 : GROUND + 6;
+  if (shadow) { x.save(); x.globalAlpha = 0.22 * shadow; x.fillStyle = '#1a2238'; x.beginPath(); x.ellipse(p.x + 40, baseY + 4, 70, 9, 0, 0, 7); x.fill(); x.restore(); }
+  x.save(); x.translate(p.x, baseY);
+  x.strokeStyle = '#9a6b45'; x.lineWidth = 13; x.lineCap = 'round';
+  const tx = p.s * 26 + Math.sin(sway) * p.h * 0.5, ty = -p.h;
+  x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(p.s * 4, -p.h * 0.55, tx, ty); x.stroke();
+  x.strokeStyle = '#7d5435'; x.lineWidth = 3;
+  for (let k = 1; k < 8; k++) { const q = k / 8; const px = (1 - q) ** 2 * 0 + 2 * (1 - q) * q * p.s * 4 + q * q * tx, py = 2 * (1 - q) * q * (-p.h * 0.55) + q * q * ty; x.beginPath(); x.moveTo(px - 6, py); x.lineTo(px + 6, py + 3); x.stroke(); }
+  x.translate(tx, ty);
+  for (let k = 0; k < 7; k++) {
+    const a = -Math.PI / 2 + (k - 3) * 0.55 + sway * 2.2 + Math.sin(T * 3 + k) * 0.05 * phys, len = 92 + (k % 2) * 18;
+    x.fillStyle = k % 2 ? '#2e9e57' : '#24874a';
+    x.beginPath(); x.moveTo(0, 0);
+    const ex = Math.cos(a) * len, ey = Math.sin(a) * len + len * 0.45 * Math.abs(Math.cos(a));
+    x.quadraticCurveTo(Math.cos(a - 0.25) * len * 0.6, Math.sin(a - 0.25) * len * 0.6 - 12, ex, ey);
+    x.quadraticCurveTo(Math.cos(a + 0.25) * len * 0.6, Math.sin(a + 0.25) * len * 0.6, 0, 0); x.fill();
+  }
+  x.fillStyle = '#6b4a2f'; x.beginPath(); x.arc(0, 4, 9, 0, 7); x.fill();
+  x.restore();
+}
+function car(cx, cy, w, col, dir, T, bob, shadow) {
+  const h = 30, y = cy + bob;
+  if (shadow) { x.save(); x.globalAlpha = 0.3 * shadow; x.fillStyle = '#10162a'; x.beginPath(); x.ellipse(cx + 10 * dir, cy + 17, w * 0.58, 8, 0, 0, 7); x.fill(); x.restore(); }
+  x.save(); x.translate(cx, y); if (dir < 0) x.scale(-1, 1);
+  x.fillStyle = col; x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, 10); x.fill();
+  x.beginPath(); x.roundRect(-w * 0.28, -h / 2 - 20, w * 0.5, 24, [12, 14, 0, 0]); x.fill();
+  x.fillStyle = '#bfe8ff'; x.beginPath(); x.roundRect(-w * 0.22, -h / 2 - 15, w * 0.18, 15, 4); x.fill(); x.beginPath(); x.roundRect(-w * 0.0, -h / 2 - 15, w * 0.17, 15, 4); x.fill();
+  x.fillStyle = '#ffe9a0'; x.fillRect(w / 2 - 7, -6, 6, 7);
+  x.fillStyle = '#ff6b6b'; x.fillRect(-w / 2 + 1, -6, 5, 7);
+  x.fillStyle = 'rgba(0,0,0,0.14)'; x.fillRect(-w / 2, 4, w, 3);
+  x.restore();
+  for (const wx of [-w * 0.3, w * 0.3]) { x.fillStyle = '#1b1d24'; x.beginPath(); x.arc(cx + wx, cy + 15, 10, 0, 7); x.fill(); x.fillStyle = '#9aa0ab'; x.beginPath(); x.arc(cx + wx, cy + 15, 4, 0, 7); x.fill(); }
+}
+function ped(px, py, p, T, shadow) {
+  const step = Math.sin(T * 9 * Math.abs(p.v) / 55 + p.ph), dir = Math.sign(p.v);
+  if (shadow) { x.save(); x.globalAlpha = 0.25 * shadow; x.fillStyle = '#10162a'; x.beginPath(); x.ellipse(px + 8, py + 2, 15, 4, 0, 0, 7); x.fill(); x.restore(); }
+  x.strokeStyle = '#2b2f3a'; x.lineWidth = 5; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(px, py - 16); x.lineTo(px + step * 7, py); x.moveTo(px, py - 16); x.lineTo(px - step * 7, py); x.stroke();
+  x.fillStyle = p.c; x.beginPath(); x.roundRect(px - 8, py - 38, 16, 24, 6); x.fill();
+  if (p.c === '#ffffff') { x.strokeStyle = 'rgba(0,0,0,0.15)'; x.lineWidth = 1.5; x.stroke(); }
+  x.fillStyle = p.s; x.beginPath(); x.arc(px + dir * 1.5, py - 46 - Math.abs(step) * 1.5, 7.5, 0, 7); x.fill();
+}
+
+// vis = { traffic, crowds, physics, world } de 0 à 1 ; shadow de 0 à 1
+function city(T, vis, shadow, hud) {
+  x.save();
+  x.beginPath(); x.roundRect(CX, CY, CW, CH, 34); x.clip();
+  // ciel de plein midi
+  const g = x.createLinearGradient(0, CY, 0, 930); g.addColorStop(0, '#4fb8ff'); g.addColorStop(1, '#d4f1ff');
+  x.fillStyle = g; x.fillRect(CX, CY, CW, CH);
+  // soleil
+  const sg = x.createRadialGradient(940, 640, 10, 940, 640, 160); sg.addColorStop(0, 'rgba(255,255,230,0.95)'); sg.addColorStop(0.25, 'rgba(255,246,190,0.6)'); sg.addColorStop(1, 'rgba(255,246,190,0)');
+  x.fillStyle = sg; x.fillRect(780, CY, 300, 260);
+  x.fillStyle = '#fffbe3'; x.beginPath(); x.arc(940, 640, 42, 0, 7); x.fill();
+  // nuages
+  x.fillStyle = 'rgba(255,255,255,0.9)';
+  for (const [cx0, cy0, s] of [[200, 640, 1], [560, 610, 0.8], [760, 700, 0.6]]) {
+    const cx1 = cx0 + ((T * 6 * s) % 60);
+    x.beginPath(); x.arc(cx1, cy0, 26 * s, 0, 7); x.arc(cx1 + 30 * s, cy0 - 12 * s, 32 * s, 0, 7); x.arc(cx1 + 66 * s, cy0, 24 * s, 0, 7); x.rect(cx1, cy0, 66 * s, 24 * s); x.fill();
+  }
+  // la mer (à gauche) et l'île au loin
+  x.fillStyle = '#17b6c8'; x.fillRect(CX, 880, 360, 60);
+  const wv = vis.physics;
+  x.strokeStyle = `rgba(255,255,255,${0.25 + 0.45 * wv})`; x.lineWidth = 3;
+  for (let k = 0; k < 6; k++) { const yy = 890 + k * 8, off = wrapX(T * (30 + k * 9) * (0.15 + 0.85 * wv) + k * 40, 80); x.beginPath(); for (let xx = CX - 80 + off; xx < 420; xx += 80) { x.moveTo(xx, yy); x.lineTo(xx + 30, yy); } x.stroke(); }
+  // le monde lointain (WORLD : chargé au loin, apparaît par bandes)
+  const wd = vis.world;
+  if (wd > 0) {
+    for (const b of ISLAND) { const k = clamp(wd * 1.6 - b.d * 0.6); if (k <= 0) continue; x.fillStyle = `rgba(120,150,180,${0.75 * k})`; x.fillRect(b.x, 880 - b.h * easeOut(k), b.w, b.h * easeOut(k)); }
+    for (const b of FAR) {
+      const k = clamp(wd * 1.6 - b.d * 0.6); if (k <= 0) continue;
+      const hh = b.h * easeOut(k);
+      x.fillStyle = `rgba(150,178,206,${0.95 * k})`; x.fillRect(b.x, GROUND - 120 - hh, b.w, hh + 120);
+      x.fillStyle = `rgba(255,255,255,${0.35 * k})`;
+      for (let yy = GROUND - 110 - hh; yy < GROUND - 130; yy += 18) x.fillRect(b.x + 6, yy, b.w - 12, 5);
+    }
+  }
+  // la plage
+  x.fillStyle = '#f3dcae'; x.beginPath(); x.moveTo(CX, 940); x.lineTo(330, 930); x.lineTo(330, 1100); x.lineTo(CX, 1100); x.fill();
+  // les immeubles art déco (toujours là : le décor de base)
+  for (const b of BUILD) {
+    const top = GROUND - b.h;
+    if (shadow) { x.save(); x.globalAlpha = 0.18 * shadow; x.fillStyle = '#10162a'; x.beginPath(); x.moveTo(b.x + b.w, top + 20); x.lineTo(b.x + b.w + 26, top + 40); x.lineTo(b.x + b.w + 26, GROUND); x.lineTo(b.x + b.w, GROUND); x.fill(); x.restore(); }
+    x.fillStyle = b.c; x.fillRect(b.x, top, b.w, b.h);
+    x.fillStyle = b.t;
+    if (b.top === 0) { x.fillRect(b.x + b.w * 0.3, top - 26, b.w * 0.4, 26); x.fillRect(b.x + b.w * 0.42, top - 48, b.w * 0.16, 22); }
+    else if (b.top === 1) { x.beginPath(); x.roundRect(b.x - 4, top - 14, b.w + 8, 18, 6); x.fill(); }
+    else { x.beginPath(); x.moveTo(b.x + 8, top); x.lineTo(b.x + b.w / 2, top - 34); x.lineTo(b.x + b.w - 8, top); x.fill(); }
+    x.fillRect(b.x, top + 24, b.w, 7); x.fillRect(b.x + b.w / 2 - 3, top + 31, 6, b.h - 31);
+    x.fillStyle = 'rgba(40,90,140,0.55)';
+    for (let yy = top + 46; yy < GROUND - 40; yy += 34) for (let xx = b.x + 12; xx < b.x + b.w - 20; xx += 30) if (Math.abs(xx + 9 - (b.x + b.w / 2)) > 10) { x.beginPath(); x.roundRect(xx, yy, 18, 20, [8, 8, 2, 2]); x.fill(); }
+    x.fillStyle = 'rgba(255,255,255,0.6)'; x.fillRect(b.x + b.w / 2 - 16, GROUND - 34, 32, 34);
+  }
+  // les palmiers
+  for (const p of PALMS) palm(p, T, vis.physics, shadow);
+  // trottoir, route, trottoir
+  x.fillStyle = '#e9ddcb'; x.fillRect(330, GROUND, CW, 30);
+  x.fillStyle = '#d5c7b2'; x.fillRect(330, GROUND + 28, CW, 4);
+  x.fillStyle = '#3b404c'; x.fillRect(CX, 992, CW, 76);
+  x.fillStyle = '#f5f0e6'; for (let xx = CX + 10; xx < CX + CW; xx += 70) x.fillRect(xx, 1028, 38, 5);
+  x.fillStyle = '#e9ddcb'; x.fillRect(CX, 1068, CW, 40);
+  // les passants (CROWDS)
+  const cr = vis.crowds;
+  if (cr > 0) for (const p of PEDS) {
+    if (p.d > cr * 1.15) continue;
+    const span = 1100, px = CX - 70 + wrapX(p.x0 + p.v * T, span);
+    if (p.row === 2) { if (px > 300) ped(px, 1094, p, T, shadow); }
+    else if (px > 335) ped(px, GROUND + 22 + p.row * 6, p, T, shadow);
+  }
+  // le ballon de plage (PHYSICS)
+  if (vis.physics > 0) {
+    const ph = vis.physics, per = 0.9, tt = (T % per) / per, hgt = 4 * tt * (1 - tt) * 120;
+    const bx = 150 + Math.sin(T * 0.7) * 60, by = 1040 - hgt;
+    if (shadow) { x.save(); x.globalAlpha = 0.25 * shadow; x.fillStyle = '#10162a'; x.beginPath(); x.ellipse(bx + 10, 1062, 22 - hgt * 0.06, 5, 0, 0, 7); x.fill(); x.restore(); }
+    x.save(); x.globalAlpha = ph; x.translate(bx, by); x.rotate(T * 3);
+    const cols = ['#e8334a', '#ffffff', '#1e88e5', '#ffffff', '#ffd23f', '#ffffff'];
+    for (let k = 0; k < 6; k++) { x.fillStyle = cols[k]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 20, k * Math.PI / 3, (k + 1) * Math.PI / 3); x.fill(); }
+    x.restore();
+  }
+  // la circulation (TRAFFIC)
+  const tr = vis.traffic;
+  if (tr > 0) for (const c of CARS) {
+    if (c.d > tr * 1.15) continue;
+    const span = 1300, cx = CX - 120 + wrapX(c.x0 + c.v * T, span);
+    const bob = vis.physics * Math.sin(T * 11 + c.x0) * 1.6;
+    car(cx, c.lane ? 1050 : 1012, c.w, c.c, Math.sign(c.v), T, bob, shadow);
+  }
+  // le compteur d'images et l'étiquette de la console
+  if (hud) {
+    pill(hud.console, CX + 26, CY + 44, 26, 'rgba(20,22,31,0.82)', '#ffffff', { align: 'left' });
+    if (hud.fps) pill(hud.fps, CX + CW - 26, CY + 44, 30, hud.fpsBg ?? 'rgba(20,22,31,0.82)', hud.fpsFg ?? COL.mark, { align: 'right', scale: hud.fpsScale ?? 1, weight: 900 });
+  }
+  x.restore();
+  // cadre
+  x.save(); x.strokeStyle = COL.ink; x.lineWidth = 6; x.beginPath(); x.roundRect(CX, CY, CW, CH, 34); x.stroke(); x.restore();
+}
+
+// ───────────────────────── la barre : le temps de processeur d'une image ─────────────────────────
+const BX = 90, BW = 900, BY = 1250, BH = 96, MSMAX = 36;
+const mx = (ms) => BX + (ms / MSMAX) * BW;
+function blockMs(T) { // la taille actuelle de chaque bloc (ms)
+  const id = P.segAt(T).id;
+  return P.BLOCKS.map((b) => {
+    if (id === 'hook') return b.ms;
+    if (id === 'budget') return 0;
+    if (id === 'fill') return b.ms * easeOut((T - C[b.id]) / P.GROW);
+    const k = id === 'pro' ? sm((T - C.shrink0) / (C.shrink1 - C.shrink0)) : 1;
+    return b.ms * lerp(1, P.PRO_SPEEDUP, k);
+  });
+}
+function bar(T, o = {}) {
+  const ms = blockMs(T), total = ms.reduce((a, b) => a + b, 0);
+  if (!o.noTitle) text('CPU TIME FOR ONE FRAME', BX, BY - 26, 30, { align: 'left', weight: 800, color: COL.ink2 });
+  // la piste
+  x.fillStyle = COL.track; x.beginPath(); x.roundRect(BX, BY, BW, BH, 18); x.fill();
+  // le budget de 60 i/s, hachuré quand on le regarde
+  if (o.budget) {
+    x.save(); x.globalAlpha = o.budget; x.fillStyle = 'rgba(255,210,63,0.45)'; x.beginPath(); x.roundRect(BX, BY, mx(P.MS60) - BX, BH, [18, 0, 0, 18]); x.fill(); x.restore();
+  }
+  // les blocs
+  x.save(); x.beginPath(); x.roundRect(BX, BY, BW, BH, 18); x.clip();
+  let acc = 0;
+  P.BLOCKS.forEach((b, k) => {
+    const w = (ms[k] / MSMAX) * BW; if (w < 0.5) { acc += ms[k]; return; }
+    const L = mx(acc);
+    x.fillStyle = b.color; x.fillRect(L, BY, w, BH);
+    x.fillStyle = 'rgba(255,255,255,0.25)'; x.fillRect(L, BY, w, 10);
+    x.fillStyle = 'rgba(0,0,0,0.12)'; x.fillRect(L + w - 3, BY, 3, BH);
+    acc += ms[k];
+  });
+  // ce qui dépasse 16,7 ms : hachures rouges qui défilent
+  if (total > P.MS60 + 0.05) {
+    const L = mx(P.MS60), R = mx(total), pulse = 0.55 + 0.25 * Math.sin(T * 10);
+    x.save(); x.beginPath(); x.rect(L, BY, R - L, BH); x.clip();
+    x.strokeStyle = `rgba(232,51,74,${pulse})`; x.lineWidth = 9;
+    const off = (T * 60) % 26;
+    for (let xx = L - BH + off; xx < R + BH; xx += 26) { x.beginPath(); x.moveTo(xx, BY + BH); x.lineTo(xx + BH, BY); x.stroke(); }
+    x.restore();
+    x.strokeStyle = COL.red; x.lineWidth = 5; x.strokeRect(L, BY + 2.5, R - L - 2.5, BH - 5);
+  }
+  x.restore();
+  // les noms des blocs, par-dessus les hachures
+  acc = 0;
+  P.BLOCKS.forEach((b, k) => {
+    const w = (ms[k] / MSMAX) * BW, L = mx(acc);
+    if (w > 100) text(b.label, L + w / 2, BY + BH / 2 + 11, 30, { color: '#fff', weight: 900, alpha: clamp((w - 100) / 30) });
+    acc += ms[k];
+  });
+  // la tête de lecture (le temps qui passe pendant une image)
+  if (o.head !== undefined) {
+    const hx = mx(o.head);
+    x.fillStyle = COL.ink; x.fillRect(hx - 3, BY - 10, 6, BH + 20);
+    x.beginPath(); x.moveTo(hx - 12, BY - 22); x.lineTo(hx + 12, BY - 22); x.lineTo(hx, BY - 8); x.fill();
+  }
+  // les deux limites
+  const lim = [[P.MS60, '60 FPS', '16.7 ms', o.x60 ?? 0], [P.MS30, '30 FPS', '33.3 ms', o.ok30 ?? 0]];
+  for (const [m, a, b, state] of lim) {
+    const X = mx(m);
+    x.save(); x.strokeStyle = COL.ink; x.lineWidth = 5; x.setLineDash([12, 9]);
+    x.beginPath(); x.moveTo(X, BY - 16); x.lineTo(X, BY + BH + 16); x.stroke(); x.restore();
+    text(b, X, BY + BH + 52, 32, { weight: 800, color: COL.ink });
+    const tag = a + (state > 0 ? (m === P.MS60 ? '  ✗' : '  ✓') : '');
+    const bg = state > 0 ? (m === P.MS60 ? COL.red : COL.green) : COL.ink;
+    pill(tag, X, BY + BH + 104, 34, bg, '#fff', { weight: 900, scale: state > 0 ? lerp(1.35, 1, clamp(state)) : 1 });
+  }
+  if (o.illus) text('ILLUSTRATION · block sizes are not measured data', W / 2, BY + BH + 178, 26, { weight: 700, color: COL.ink2, alpha: o.illus });
+  return total;
+}
+
+// ───────────────────────── fond et scènes ─────────────────────────
+function background() {
+  x.fillStyle = COL.bg; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(20,22,31,0.06)';
+  for (let yy = 30; yy < H; yy += 48) for (let xx = 30; xx < W; xx += 48) x.fillRect(xx, yy, 3, 3);
+}
+const ALL = { traffic: 1, crowds: 1, physics: 1, world: 1 };
+const NONE = { traffic: 0, crowds: 0, physics: 0, world: 0 };
+
+function sceneHook(T) {
+  city(T, ALL, 0, { console: 'GTA 6 · PS5', fps: '30 FPS' });
+  bar(T, { x60: 1, ok30: 0 });
+  rich([['Why can’t GTA 6', null]], W / 2, 330, 96);
+  rich([['run at ', null], ['60 FPS?', 'mark']], W / 2, 448, 96);
+  if (T >= C.notEven) pill('Not even on PS5 Pro.', W / 2, 1150, 38, COL.red, '#fff', { weight: 900, scale: pop(T, C.notEven, 0.25) });
+}
+function sceneBudget(T) {
+  city(T, NONE, 0, { console: 'GTA 6 · PS5', fps: '60 FPS?', fpsFg: '#ffffff' });
+  // la tête de lecture : une image = 16,7 ms (montrée très au ralenti : un balayage en 0,62 s)
+  const per = 0.62, s = T - C.sweep0;
+  const head = s >= 0 ? (s % per) / per * P.MS60 : undefined;
+  bar(T, { budget: fade(T, C.ms, 0.3), head });
+  if (s >= 0) {
+    const kk = (s % per) / per; // éclair à chaque nouvelle image
+    if (kk < 0.18) { x.save(); x.globalAlpha = (1 - kk / 0.18) * 0.5; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(CX, CY, CW, CH, 34); x.fill(); x.restore(); }
+    text('SLOWED DOWN ×36', BX + BW, BY - 26, 26, { align: 'right', weight: 800, color: COL.ink2 });
+  }
+  const a1 = 1 - fade(T, C.city - 0.12, 0.12), a2 = fade(T, C.city, 0.15);
+  if (a1 > 0) {
+    text('60 FPS = a new frame every', W / 2, 300, 62, { alpha: a1 * fade(T, 3.0, 0.12) });
+    if (T >= C.ms) rich([['16.7 ms', 'mark']], W / 2, 452, 132, { alpha: a1, scale: pop(T, C.ms, 0.25) });
+  }
+  if (a2 > 0) {
+    text('In those 16.7 ms, the CPU', W / 2, 300, 62, { alpha: a2 });
+    rich([['runs the ', null], ['WHOLE', 'mark'], [' city.', null]], W / 2, 436, 92, { alpha: a2, scale: lerp(0.9, 1, easeOut((T - C.city) / 0.25)) });
+  }
+}
+function sceneFill(T) {
+  const ms = blockMs(T);
+  const vis = {}; P.BLOCKS.forEach((b, k) => (vis[b.id] = clamp(ms[k] / b.ms)));
+  const over = T >= C.over, fit = T >= C.fit;
+  city(T, vis, 0, { console: 'GTA 6 · PS5', fps: over ? '30 FPS' : '60 FPS?', fpsFg: over ? COL.mark : '#ffffff', fpsScale: over ? pop(T, C.over, 0.3) : 1 });
+  bar(T, { x60: over ? clamp((T - C.over) / 0.25) || 0.001 : 0, ok30: fit ? clamp((T - C.fit) / 0.25) || 0.001 : 0, illus: fade(T, C.traffic, 0.3) });
+  // l'étiquette de chaque couche qui arrive, dans la ville
+  P.BLOCKS.forEach((b, k) => {
+    const t0 = C[b.id], age = T - t0;
+    if (age < 0 || age > 1.25) return;
+    const al = clamp(age / 0.12) * clamp((1.25 - age) / 0.2);
+    pill('+ ' + b.label, W / 2, CY + CH / 2 - 40, 48, b.color, '#fff', { weight: 900, alpha: al, scale: pop(T, t0, 0.22) });
+  });
+  if (!over) {
+    text('Every frame, it has to update', W / 2, 310, 62, { alpha: fade(T, 7.0, 0.15) });
+    rich([['ALL', 'mark'], [' of this:', null]], W / 2, 432, 92, { alpha: fade(T, 7.0, 0.15) });
+  } else if (!fit) {
+    rich([['Too much city', null]], W / 2, 330, 100, { scale: pop(T, C.over, 0.25) });
+    rich([['for ', null], ['16.7 ms.', 'red']], W / 2, 452, 100, { scale: pop(T, C.over + 0.08, 0.25) });
+  } else {
+    text('It fits in 33.3 ms…', W / 2, 320, 80, { scale: pop(T, C.fit, 0.25) });
+    rich([['so: ', null], ['30 FPS.', 'mark']], W / 2, 446, 100, { scale: pop(T, C.fit + 0.08, 0.25) });
+  }
+}
+function meter(label, Y, k, note, col, al) {
+  x.save(); x.globalAlpha = clamp(al);
+  text(label, 150, Y + 14, 46, { align: 'left', alpha: al });
+  x.fillStyle = COL.track; x.beginPath(); x.roundRect(270, Y - 18, 420, 40, 20); x.fill();
+  x.fillStyle = col; x.beginPath(); x.roundRect(270, Y - 18, Math.max(40, 420 * k), 40, 20); x.fill();
+  x.restore();
+  text(note, 712, Y + 12, 34, { align: 'left', weight: 900, color: col, alpha: al });
+}
+function scenePro(T) {
+  const sh = fade(T, C.gpu + 0.35, 0.4);
+  city(T, ALL, sh, { console: 'GTA 6 · PS5 PRO', fps: '30 FPS' });
+  if (sh > 0 && T < C.cpu) pill('+ RAY-TRACED SHADOWS', W / 2, CY + CH / 2 - 40, 44, COL.ink, COL.mark, { weight: 900, alpha: sh * clamp((C.cpu - T) / 0.2), scale: pop(T, C.gpu + 0.35, 0.25) });
+  const still = T >= C.still;
+  bar(T, { x60: 1, ok30: 1, illus: 1, noTitle: still });
+  if (still) pill('STILL OVER 16.7 ms', mx(P.MS60), BY - 40, 34, COL.red, '#fff', { weight: 900, scale: pop(T, C.still, 0.25) });
+  text('The PS5 Pro upgrade:', W / 2, 296, 62, { alpha: fade(T, 13.6, 0.12) });
+  meter('GPU', 380, lerp(0.42, 0.98, easeOut((T - C.gpu) / 0.6)), 'MUCH STRONGER', COL.green, fade(T, C.gpu - 0.15, 0.15));
+  meter('CPU', 470, lerp(0.42, 0.48, easeOut((T - C.cpu) / 0.6)), 'SLIGHTLY FASTER', COL.red, fade(T, C.cpu - 0.15, 0.15));
+}
+function sceneEnd(T) {
+  city(T, ALL, 1, { console: 'GTA 6 · PS5 PRO', fps: '30 FPS' });
+  bar(T, { x60: 1, ok30: 1, illus: 1 });
+  // la phrase de Rockstar (documentée), sur la ville
+  const qa = fade(T, C.quote, 0.25);
+  x.save(); x.globalAlpha = qa * 0.93; x.fillStyle = COL.ink; x.beginPath(); x.roundRect(CX + 30, CY + 70, CW - 60, CH - 140, 28); x.fill(); x.restore();
+  const qs = lerp(0.94, 1, easeOut((T - C.quote) / 0.3));
+  const lines = ['“[The PS5 Pro’s CPU] is not', 'powerful enough to run the', 'game’s complex simulation at', 'higher frame rates.”'];
+  lines.forEach((l, k) => text(l, W / 2, CY + 172 + k * 66, 50, { color: '#fff', weight: 800, alpha: qa, scale: qs }));
+  text('ROCKSTAR GAMES, TO KOTAKU · NOV 2026', W / 2, CY + CH - 110, 28, { color: COL.mark, weight: 800, alpha: fade(T, C.quote + 0.4, 0.25) });
+  if (T < C.ask) {
+    text('Rockstar’s own answer:', W / 2, 330, 72, { alpha: fade(T, 17.6, 0.15) });
+    rich([['the ', null], ['CPU', 'red'], [' is the limit.', null]], W / 2, 450, 86, { alpha: fade(T, C.quote + 0.5, 0.15), scale: pop(T, C.quote + 0.5, 0.25) });
+  } else {
+    rich([['60 FPS', 'mark']], W / 2, 330, 104, { scale: pop(T, C.ask, 0.25) });
+    rich([['or a living city?', null]], W / 2, 450, 92, { scale: pop(T, C.ask + 0.12, 0.25) });
+    pill('Pick one in the comments', W / 2, 1150, 36, COL.ink, '#fff', { weight: 800, scale: pop(T, C.ask + 0.5, 0.25) });
+  }
+  text('Sources: Rockstar (Kotaku), Digital Foundry', W / 2, 1560, 26, { weight: 700, color: COL.ink2, alpha: fade(T, C.quote, 0.3) });
+}
+
+window.__plan = { start: 0, ...C };
+window.__render = (T) => {
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  background();
+  const id = P.segAt(T).id;
+  if (id === 'hook') sceneHook(T);
+  else if (id === 'budget') sceneBudget(T);
+  else if (id === 'fill') sceneFill(T);
+  else if (id === 'pro') scenePro(T);
+  else sceneEnd(T);
+  // éclair rouge quand la barre passe la limite des 60 i/s
+  const fl = Math.max(0, 1 - Math.abs(T - C.over) / 0.12);
+  if (fl > 0) { x.fillStyle = `rgba(232,51,74,${fl * 0.22})`; x.fillRect(0, 0, W, H); }
+};
+if (!location.search.includes('frames') && !location.search.includes('audioonly')) {
+  const t0 = performance.now();
+  const loop = () => { window.__render(((performance.now() - t0) / 1000) % P.DUR); requestAnimationFrame(loop); };
+  document.fonts.ready.then(loop);
+} else {
+  document.fonts.load(`900 100px ${FONT}`).then(() => document.fonts.load(`800 30px ${FONT}`)).then(() => document.fonts.load(`700 30px ${FONT}`)).then(() => window.__render(0));
+}
+</script>
+</body>
+</html>
