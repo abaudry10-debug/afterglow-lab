@@ -4,7 +4,13 @@ on:
   schedule:
     - cron: '17 5 * * *'    # chaque jour vers 6h (Paris)
     - cron: '17 17 * * *'   # et vers 18h (Paris)
-  workflow_dispatch: {}     # bouton « Run workflow » dans l'onglet Actions
+    - cron: '47 6 * * 1'    # le lundi vers 8h (Paris) : veille des sujets proches
+  workflow_dispatch:        # bouton « Run workflow » dans l'onglet Actions
+    inputs:
+      veille:
+        description: 'Relever aussi la veille des sujets proches (~3 000 unités de quota)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,10 +31,18 @@ jobs:
         run: node tools/yt-analytics.mjs
       - name: Bilan des accroches
         run: node tools/hook-report.mjs
+      - name: Veille des sujets proches
+        if: github.event.schedule == '47 6 * * 1' || inputs.veille
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: node tools/veille-niches.mjs
       - name: Commit
         run: |
           git config user.name "stats-bot"
           git config user.email "stats-bot@users.noreply.github.com"
-          git add journal/analytics
+          git add journal/analytics journal/veille
           git diff --cached --quiet || git commit -m "Journal : relevé YouTube Analytics"
           git pull --rebase -q && git push -q
