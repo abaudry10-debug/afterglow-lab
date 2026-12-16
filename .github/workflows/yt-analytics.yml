@@ -11,6 +11,10 @@ on:
         description: 'Relever aussi la veille des sujets proches (~3 000 unités de quota)'
         type: boolean
         default: false
+      reutiliser:
+        description: 'Veille : reprendre les recherches du dernier relevé (presque sans quota)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,6 +42,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          REUTILISER: ${{ inputs.reutiliser && '1' || '' }}
         run: node tools/veille-niches.mjs
       - name: Commit
         run: |
