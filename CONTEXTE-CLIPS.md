@@ -16,7 +16,7 @@
   - **A** : IA et code génératif ;
   - **N** : Nested ;
   - **T** : technique, « comment les jeux marchent ». Ton impersonnel, jamais « I asked AI ».
-- **Nom des fichiers :** `extra-NN-S-titre-court.mp4`. Dernier en date : `extra-28-A-ia-triche`.
+- **Nom des fichiers :** `extra-NN-S-titre-court.mp4`. Dernier en date : `extra-31-T-fallout-train`.
 
 ## 2. Ce qui marche (chiffres réels, décembre 2026)
 
@@ -65,6 +65,7 @@
   - `clip/check.mjs --page` : vérifications automatiques ;
   - `clip/make-clip.mjs` : assemblage.
 - **Filmer :** `node tools/film.mjs <dossier> --out film/<nom> --seconds <durée> --size 1080x1920 --frames`.
+  - Dans une session cloud sans le dépôt Vesper, ajouter `CLIPS_TOOLS=/opt/node-tools/package.json` devant (c'est là qu'est Playwright).
 - **Assembler :** volume −14 LUFS, crête ≤ −1 dBTP, AAC 256k.
   - Pour un clip en boucle qui s'ouvre sur un choc, utiliser le « pré-roulage AAC » de `game-juice/clip/make-clip.mjs`.
   - L'export final va dans `/home/user/vesper/tools/clips/out/export/`. Le dossier `film/` n'est pas versionné.
@@ -98,5 +99,13 @@ Tout est en anglais ; les explications à l'auteur sont en français.
 - **« This image is a game »** : une image de bruit coloré dont les pixels sont le code d'un jeu, décodé et lancé à la fin.
 - **« Which one is the AI? »** : un humain et une IA jouent, réponse à la fin. Il faut une vraie partie jouée par l'auteur.
 - **« 13 years of waiting »** : la même rue la nuit sous la pluie, rendue avec la technique de 2013 puis celle de 2026.
-- **Triches partie 3** : la poursuite qui rattrape toujours (rubber banding).
+- ~~**Triches partie 3** : la poursuite qui rattrape toujours (rubber banding).~~ Fait le 16/12 : `extra-29-T-rubber-band` (dossier `rubber-band/`).
 - **« Lag »** : le même saut à 0, 50, 150 et 300 ms de ping, puis l'astuce qui le cache.
+
+## 8. Stratégie du 16/12 (décidée par l'auteur ; complète ce qui précède)
+
+Lire d'abord `journal/decisions.md`, section « Stratégie éditoriale » : 4 piliers (secrets de jeux connus ~40 %, phénomènes vécus ~25 %,
+expériences visuelles ~20 %, histoires et coulisses ~15 %), 6 méthodes (M1 simulation … M6 médias autorisés), variété obligatoire
+(jamais le même trio pilier + méthode + accroche deux fois de suite, code à l'écran dans ~1/3 des clips au plus). Pixel, le crépuscule,
+le rembobinage, OFF/ON, la boucle et le lo-fi 96 BPM sont désormais des options. Les jeux commerciaux peuvent être nommés dès la 1re
+image, avec des faits sourcés seulement. Exemple de clip M2 sans code : `fallout-train/`.

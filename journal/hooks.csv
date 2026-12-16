@@ -1,4 +1,4 @@
-video_id,clip,publie,serie,pilier,methode,forme_accroche,ouverture,texte_accroche,hypothese_testee
+video_id,clip,publie,serie,pilier,methode,forme_accroche,ouverture,texte_accroche,hypothese_testee,ig_media_id
 4yFXQhaS6-Y,01-V-pixel,2026-12-09,V,,M1,je-fabrique,lente,"I draw every pixel of my game in code",
 CUj_oIiEwMY,extra-01-A-trou-noir-v4,2026-12-09,A,,M1,ia-demande,directe,"I asked AI to put a black hole in a paddle game",
 UW-NuhAy-eQ,09-A-musique-v2,2026-12-10,A,,M1,ia-demande,directe,"My game's music is 100% code. Listen.",accroche qui demande le son

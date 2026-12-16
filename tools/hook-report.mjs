@@ -1,7 +1,8 @@
 // Bilan des accroches : croise journal/hooks.csv (ce que chaque clip a tenté) avec journal/analytics/latest.json
 // (ce que YouTube Analytics a mesuré) et écrit journal/analytics/hooks.md (+ hooks.json).
 //   node tools/hook-report.mjs
-// Lancé par GitHub Actions juste après tools/yt-analytics.mjs. Aucun accès réseau : il lit seulement des fichiers.
+// Lancé par GitHub Actions juste après tools/yt-analytics.mjs et tools/ig-insights.mjs. Aucun accès réseau : il lit seulement des fichiers.
+// Instagram : section à part, à partir de journal/analytics/instagram-latest.json (s'il existe).
 //
 // Ce qu'on mesure pour une accroche (YouTube Shorts) :
 //   restés      = vues engagées / vues : la part qui n'a pas balayé au début (proche de « ont continué de regarder »)
@@ -118,6 +119,39 @@ if (tested.length) {
 const missing = rows.filter((r) => !r.reg);
 if (missing.length) md.push('## Vidéos à enregistrer dans journal/hooks.csv', '', ...missing.map((r) => `- ${r.id} · ${r.published} · ${r.title}`), '');
 
+// Instagram (si tools/ig-insights.mjs a déjà tourné) : chaque Reel relié à son clip par la colonne ig_media_id de hooks.csv.
+// Pas de courbe de rétention ici : l'accroche se lit sur « balayés 3 s » (plus bas = mieux), le corps sur le visionnage moyen,
+// et le partage (le ressort d'Instagram) sur les partages pour 1 000 vues. Chiffres cumulés : comparer à âge égal (colonne Âge).
+const igFile = join(dir, 'instagram-latest.json');
+let igRows = [];
+if (existsSync(igFile)) {
+  const ig = JSON.parse(readFileSync(igFile, 'utf8'));
+  const byIg = Object.fromEntries(registry.filter((r) => r.ig_media_id).map((r) => [r.ig_media_id, r]));
+  const relIg = new Date(ig.releve_utc.replace(' ', 'T') + 'Z');
+  igRows = ig.reels.map((m) => {
+    const s = m.stats ?? {};
+    const skip = s.reels_skip_rate == null ? null : s.reels_skip_rate > 1 ? s.reels_skip_rate / 100 : s.reels_skip_rate;
+    return {
+      id: m.id, published: m.published?.slice(0, 10), age: +((relIg - new Date(m.published)) / 864e5).toFixed(1), caption: m.caption,
+      views: s.views ?? null, skip, watch: s.ig_reels_avg_watch_time == null ? null : s.ig_reels_avg_watch_time / 1000,
+      sharesK: s.views ? ((s.shares ?? 0) / s.views) * 1000 : null, savesK: s.views ? ((s.saved ?? 0) / s.views) * 1000 : null,
+      commentsK: s.views ? ((s.comments ?? m.comments_count ?? 0) / s.views) * 1000 : null, reg: byIg[m.id] ?? null,
+    };
+  });
+  const old = igRows.filter((r) => r.age >= 3);
+  const im = Object.fromEntries(['views', 'skip', 'watch', 'sharesK', 'savesK', 'commentsK'].map((k) => [k, median(old.map((r) => r[k]))]));
+  const markLow = (x, m) => (x == null || m == null ? '' : x < m * 0.9 ? ' ▲' : x > m * 1.1 ? ' ▼' : ''); // balayés : plus bas = mieux
+  md.push('## Instagram', '', `Relevé Instagram du ${ig.releve_utc} UTC. Connexion Instagram : ${ig.token}`, '',
+    `Repères (médiane des ${old.length} Reels de 3 jours et plus) : vues ${f(im.views)}, balayés 3 s ${pc(im.skip)}, visionnage moyen ${f(im.watch, 1)} s, partages pour 1 000 vues ${f(im.sharesK, 1)}, enregistrements pour 1 000 vues ${f(im.savesK, 1)}, commentaires pour 1 000 vues ${f(im.commentsK, 1)}.`,
+    '▲ / ▼ : meilleur / moins bon que la médiane de plus de 10 % (pour « balayés 3 s », ▲ veut dire moins de balayés).', '',
+    '| Publié | Âge (j) | Clip | Forme d\'accroche | Vues | Balayés 3 s | Visionnage moy. (s) | Partages /1 000 | Enreg. /1 000 | Comm. /1 000 |',
+    '|---|---|---|---|---|---|---|---|---|---|',
+    ...igRows.map((r) => `| ${r.published} | ${f(r.age, 1)} | ${r.reg?.clip ?? `**à relier** (${String(r.caption ?? '').split('\n')[0].replace(/\|/g, '/').slice(0, 50)})`} | ${r.reg?.forme_accroche || '?'} | ${f(r.views)}${mark(r.views, im.views)} | ${pc(r.skip)}${markLow(r.skip, im.skip)} | ${f(r.watch, 1)}${mark(r.watch, im.watch)} | ${f(r.sharesK, 1)}${mark(r.sharesK, im.sharesK)} | ${f(r.savesK, 1)}${mark(r.savesK, im.savesK)} | ${f(r.commentsK, 1)}${mark(r.commentsK, im.commentsK)} |`), '');
+  const loose = igRows.filter((r) => !r.reg);
+  if (loose.length) md.push('Reels à relier à leur clip (mettre leur identifiant dans la colonne `ig_media_id` de `journal/hooks.csv`) :', '',
+    ...loose.map((r) => `- ${r.id} · ${r.published} · ${String(r.caption ?? '').split('\n')[0].slice(0, 80)}`), '');
+}
+
 writeFileSync(join(dir, 'hooks.md'), md.join('\n'));
-writeFileSync(join(dir, 'hooks.json'), JSON.stringify({ releve_utc: latest.releve_utc, medianes: med, videos: rows }, null, 1));
+writeFileSync(join(dir, 'hooks.json'), JSON.stringify({ releve_utc: latest.releve_utc, medianes: med, videos: rows, instagram: igRows }, null, 1));
 console.log(md.join('\n'));

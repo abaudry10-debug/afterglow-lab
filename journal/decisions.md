@@ -4,6 +4,31 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 
 ## Règles en vigueur
 
+### Stratégie éditoriale (16/12, décidée par l'auteur ; complète les règles ci-dessous, ne les remplace pas)
+
+- **Identité** : la programmation est un moyen de fabrication, pas le sujet de la chaîne. Public visé : gaming large.
+- **4 piliers** (part visée des clips) : 1) secrets des jeux auxquels on joue (~40 % : jeux connus, anecdotes, bugs, mécaniques cachées) ;
+  2) phénomènes que vit le joueur (~25 % : gacha, chance, lag, difficulté, matchmaking, frustration) ; 3) expériences visuelles qui évoluent
+  (~20 % : comparaisons, échelles, statistiques, transformations) ; 4) histoires et coulisses (~15 % : développement, histoire, Vesper de temps en temps).
+- **Vesper** : un atout de crédibilité, pas le sujet central : au plus ~1 clip sur 10.
+- **6 méthodes**, choisies selon le concept (jamais la simulation maison par habitude) : M1 simulation maison ; M2 illustration ou animation
+  narrative sans code à l'écran ; M3 données et graphiques ; M4 vrai moteur de jeu libre filmé automatiquement ; M5 capture de gameplay
+  par l'auteur (~15 min d'intervention au plus) ; M6 médias officiels ou séquences autorisées, droits vérifiés.
+- **Variété** : deux clips consécutifs ne partagent pas le même trio pilier + méthode + forme d'accroche ; code à l'écran dans ~1/3 des clips
+  au plus ; Pixel, décor crépusculaire, rembobinage, comparaison OFF/ON et boucle sont facultatifs ; le son se choisit selon le sujet.
+  La variété doit être éditoriale et visuelle, pas cosmétique.
+- **Jeux connus** (priorité) : le nom du jeu peut apparaître dès le début. Ne jamais inventer une mécanique ou une explication technique ;
+  toujours distinguer fait documenté, estimation de la communauté et simulation illustrative, et citer la source.
+- **rubber-band (extra-29) et elevator (extra-30)** : productions terminées, à ne pas refaire ; les publier espacées par des clips d'autres
+  formats ; leurs chiffres et réglages ne sont pas ceux de jeux commerciaux et ne doivent pas être présentés comme tels.
+- **Push et publication** : rien n'est poussé sur GitHub ni publié sans l'accord explicite de l'auteur (son brief l'emporte sur le
+  « committer et pousser aussitôt » de CLAUDE.md, qui reste valable une fois l'accord donné).
+- Points de l'existant que cette stratégie **assouplit** (sans les effacer) : « sans affirmer comment un jeu commercial est codé »
+  (CONTEXTE-CLIPS.md §3) devient « seulement ce qu'une source documente, en le signalant » ; la palette crépuscule, Pixel, le fond
+  lo-fi 96 BPM et la boucle de préférence (CONTEXTE-CLIPS.md §1 et §4) deviennent des options, pas un gabarit.
+
+### Rythme, son, ouverture (règles antérieures, toujours en vigueur)
+
 - **Rythme** (par compte, toutes séries confondues : V Vesper, A « I asked AI… », N Nested, T technique « comment les jeux marchent ») :
   - TikTok et YouTube Shorts : 2 posts/jour au plus — 19h le clip du calendrier, ~12h30 (ou le soir, ≥ 4 h d'écart) un clip en plus.
   - Instagram : jusqu'à 2 Reels/jour tant que le compte est petit (quelques heures d'écart). Pas de pénalité connue ; le seul risque est que deux Reels se partagent le petit public de test (les abonnés). À resserrer si un Reel semble prendre des vues à l'autre.
@@ -38,7 +63,27 @@ Peu d'études sérieuses : surtout des blogs d'outils qui se citent entre eux. L
 
 - **16/12 (après-midi)** — L'auteur demande une recherche des contenus proches de la chaîne (ce qui marche, ce qui n'est pas saturé) pour en faire **un indicateur de plus** dans le choix des prochains clips, dont Claude juge le poids par rapport aux autres. Fait : `tools/veille-niches.mjs` (relevé YouTube chaque lundi dans le même workflow, `journal/veille/niches.md`), première étude `journal/veille/etude-2026-12-16.md`, étape 5 ajoutée à l'étape 1 de `journal/amelioration-continue.md`. Poids : nos propres chiffres d'abord, la veille départage. Constats du 16/12 (YouTube, 60 jours) : ouverts = GTA 6 (vague du moment), cartes à l'échelle, « les jeux te mentent » animé, évolution des graphismes, pixel art narratif ; faibles = gacha/pity (le n° 1 de l'audit), Doom, et nos sujets « code » (made in code, génération procédurale).
 - **16/12 (matin)** — L'auteur décide que l'**amélioration continue** fait partie du processus : chaque clip teste une hypothèse, les statistiques YouTube Studio sont relevées automatiquement (2 fois par jour), un bilan des accroches compare chaque clip à la médiane de la chaîne, et les enseignements nourrissent le clip suivant. Méthode : `journal/amelioration-continue.md` ; registre `journal/hooks.csv` ; bilan `journal/analytics/hooks.md` ; enseignements `journal/enseignements.md` (des constats, pas des règles). Connexion durable : publier l'appli Google (le jeton du mode Test expire vers le 22/12), voir `journal/youtube-connexion.md`.
+- **16/12 (12h30)** — L'auteur décide de **connecter Instagram** comme YouTube Studio, pour suivre les statistiques des Reels
+  automatiquement (`tools/ig-insights.mjs`, même workflow, guide `journal/instagram-connexion.md`). L'API officielle (compte créateur)
+  donne vues, partages, enregistrements, « balayés 3 s » et visionnage moyen, pas la courbe de rétention. TikTok reste par captures :
+  son API ne donne que les compteurs pour un compte personnel ou créateur.
+- **16/12 (midi)** — Fait : **extra-32-T-gacha-pity** (« You're not unlucky. You're being counted. »), concept n° 1 de l'audit éditorial, lancé par
+  l'auteur après la fusion de la PR 1. Pilier 2 / M3 / accroche « progression » / nouveau gabarit **D** (chiffre officiel → ce qu'il cache → preuve
+  par les données) : diffère du clip précédent (Fallout 3 : pilier 1, M2, affirmation) sur les trois. Faits : taux officiels de Genshin Impact
+  (0,6 % de base, 1,6 % consolidé, garantie au 90e vœu) ; soft pity au 74e et +6 points par vœu = **estimation de joueurs** (Cgg, ~25 M de vœux, 2021),
+  signalée comme telle à l'écran ; l'histogramme est une simulation signalée. Contrôle : le modèle des joueurs redonne le 1,6 % officiel.
+  Hypothèse testée : une question de vécu à la fin (« What's your worst pity? », reprise en commentaire épinglé) fait commenter.
+  Conseil de publication : pas juste après rubber-band (même pilier 2).
+- **16/12 (matin)** — Fait : **extra-31-T-fallout-train** (« This train isn't a train. »), 1er clip de la nouvelle stratégie, demandé par
+  l'auteur (concept corrigé par lui : l'audit proposait la version « PNJ qui porte le train comme un chapeau », qui est fausse).
+  Pilier 1 / M2 / accroche « affirmation paradoxale » / nouveau gabarit R (rumeur → démenti → révélation) : tranche avec rubber-band
+  et elevator (pilier 2 et 3, M1, Pixel, code, OFF/ON, rembobinage). Faits vérifiés dans PC Gamer (22/07/2015, éditeur GECK), Kotaku et
+  GameSkinny ; ce qui est dessiné est signalé comme illustration à l'écran. À juger sur les restés et le % regardé contre extra-29 / 30 :
+  c'est le 1er test d'un jeu commercial nommé dès l'image 0. Conseil de publication : intercaler ce clip entre rubber-band et elevator.
+- **16/12 (matin)** — Fait : **extra-30-T-elevator** (« Why are game elevators SO slow? »), produit dans une autre session ; dossier
+  `elevator/` repris de la copie partagée pour que le journal soit complet. Audit éditorial du 16/12 ajouté : `journal/audit-editorial-2026-12-16.md`.
 
+- **16/12 (matin)** — Fait : **extra-29-T-rubber-band** (« The car behind you is cheating »), 1er clip produit de bout en bout sur le brief « Autonomous Video Producer » de l'auteur (choix du sujet laissé à Claude). Choisi parmi 5 concepts (rubber banding, compteur de malchance, ping, traversée de mur, IA qui met en pause) pour le meilleur rapport potentiel / temps : phénomène vécu par le joueur, accroche-question à laquelle la fin répond, progression comptée (écart, multiplicateurs), révélation tardive (« ça t'aide aussi » puis avec / sans la ligne), question d'avis à la fin (l'audit montre que les commentaires viennent du débat). Simulation réelle, tête-à-queue scriptés et réglages (0,25 par seconde de retard) signalés dans `rubber-band/README.md`. À juger contre extra-22 / 26 (triches) et 28 (IA qui triche) sur les restés, la rétention à mi-vidéo et les partages Instagram.
 - **15/12 (soir)** — Fait : **extra-28-A-ia-triche** (« It's going in circles. And it's winning. »), la piste n° 1 de la liste du soir, demandée par l'auteur : l'accroche pose une question (pourquoi tourner en rond fait gagner ?), la fin y répond (la récompense était trouée ; une ligne la corrige). Vrai entraînement, rien de truqué. À comparer à extra-23 (« AI learns to jump », l'autre clip A d'IA) sur les restés et le % regardé.
 - **15/12 (soir)** — Nouvelles pistes avec question ouverte : 1) **l'IA qui triche** (une voiture entraînée tourne en rond au lieu de courir et gagne quand même : elle a trouvé une faille dans ses points ; vrai entraînement), 2) **pourquoi saute-t-il dans le mur ?** (gestes absurdes, puis il traverse le mur grâce à l'arrondi des positions), 3) **cette image est un jeu** (une image de bruit coloré dont les pixels sont le code d'un jeu, décodé et lancé à la fin), 4) **lequel est l'IA ?** (un humain et une IA jouent, réponse à la fin ; il faut une vraie partie jouée par l'auteur), 5) **13 years of waiting** reformulé en question.
 - **15/12 (soir)** — « Open world is a lie » écarté par l'auteur : il veut une idée qui parle vraiment à beaucoup, qui intrigue, avec un visuel fort (existante ou non). Proposé : 1) **« 13 years of waiting »** : la même rue la nuit sous la pluie, rendue avec la technique de 2013 puis celle de 2026 (reflets, lumière, foule), suite directe de « 50 years » (notre meilleur YouTube) collée à la tendance GTA 6 ; 2) **« This city didn't exist 20 seconds ago »** : une ville générée par le code sous nos yeux ; 3) **« Every dot has a life »** : 1 000 habitants qui vivent une journée en accéléré.
