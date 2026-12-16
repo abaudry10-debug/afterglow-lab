@@ -14,6 +14,12 @@ Les idées et souhaits du moment de l'auteur ne sont pas des règles : n'ajouter
 **Chiffres YouTube automatiques** : `node tools/yt-stats.mjs` relève vues, j'aime et commentaires de chaque vidéo
 et les ajoute à `journal/youtube.csv` (la clé API est ajoutée par l'environnement cloud, jamais écrite dans le dépôt).
 Après un relevé, reporter les nouveaux chiffres dans `journal/publications.md` (repérer les vidéos par titre et date).
-**Statistiques YouTube Studio** (rétention, % regardé, partages, abonnés, sources de trafic, public) : relevées chaque jour par GitHub Actions
+**Statistiques YouTube Studio** (rétention, % regardé, partages, abonnés, sources de trafic, public) : relevées 2 fois par jour par GitHub Actions
 (`tools/yt-analytics.mjs`, secrets GitHub YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN) dans `journal/analytics/` (`latest.md`, `latest.json`, `videos.csv`) : faire `git pull` avant de les lire.
 TikTok et Instagram : uniquement par captures.
+
+**Boucle d'amélioration continue** (décidée par l'auteur le 16/12, fait partie du processus) : suivre `journal/amelioration-continue.md`.
+Avant un clip, lire `journal/analytics/hooks.md` et `journal/enseignements.md` et choisir une hypothèse à tester ;
+à la publication, enregistrer la vidéo dans `journal/hooks.csv` ; quand un clip devient jugeable, mettre à jour `journal/enseignements.md`.
+Connexion à YouTube Studio et réparation : `journal/youtube-connexion.md`. Relevé immédiat :
+`gh api -X POST repos/abaudry10-debug/afterglow-lab/actions/workflows/yt-analytics.yml/dispatches -f ref=main`, puis `git pull`.

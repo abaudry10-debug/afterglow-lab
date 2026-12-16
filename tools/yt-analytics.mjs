@@ -27,14 +27,28 @@ const tok = await (await fetch('https://oauth2.googleapis.com/token', {
   headers: { 'content-type': 'application/x-www-form-urlencoded' },
   body: new URLSearchParams({ client_id: YT_CLIENT_ID, client_secret: YT_CLIENT_SECRET, refresh_token: YT_REFRESH_TOKEN, grant_type: 'refresh_token' }),
 })).json();
-if (!tok.access_token) { console.error('Échec du jeton OAuth :', JSON.stringify(tok)); process.exit(1); }
+if (!tok.access_token) {
+  console.error('Échec du jeton OAuth :', JSON.stringify(tok));
+  if (tok.error === 'invalid_grant') console.error('Le jeton de renouvellement a expiré ou a été révoqué : refaire l\'étape 3 de journal/youtube-connexion.md.');
+  process.exit(1);
+}
 const auth = { authorization: `Bearer ${tok.access_token}` };
+// Durée de vie du jeton de renouvellement : Google ne l'indique que s'il est limité (appli en mode « Test » : 7 jours).
+const left = tok.refresh_token_expires_in;
+const token = left
+  ? `⚠️ jeton LIMITÉ, il expire dans ${(left / 86400).toFixed(1)} jours (appli Google en mode Test) : voir journal/youtube-connexion.md`
+  : 'jeton permanent (aucune date d\'expiration annoncée par Google)';
+console.log(`Connexion YouTube : ${token}`);
 
+// Requête GET ; on réessaie 2 fois les erreurs passagères de Google (5xx).
 async function get(url, params) {
-  const r = await fetch(`${url}?${new URLSearchParams(params)}`, { headers: auth });
-  const j = await r.json();
-  if (!r.ok) throw new Error(`${r.status} ${j.error?.message ?? JSON.stringify(j)}`);
-  return j;
+  for (let essai = 1; ; essai++) {
+    const r = await fetch(`${url}?${new URLSearchParams(params)}`, { headers: auth });
+    const j = await r.json();
+    if (r.ok) return j;
+    if (r.status >= 500 && essai < 3) { await new Promise((ok) => setTimeout(ok, 2000 * essai)); continue; }
+    throw new Error(`${r.status} ${j.error?.message ?? JSON.stringify(j)}`);
+  }
 }
 const data = (path, p) => get(`https://www.googleapis.com/youtube/v3/${path}`, p);
 
@@ -76,8 +90,8 @@ for (let i = 0; i < ids.length; i += 50) {
 console.log(`${ch.snippet.title} : ${ids.length} vidéos`);
 
 // 3. Chiffres par vidéo (cumul depuis la publication).
-const MAIN = 'views,engagedViews,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,dislikes,comments,shares,subscribersGained,subscribersLost,playlistAdds';
-const perVideo = await report({ dimensions: 'video', metrics: MAIN, sort: '-views', maxResults: 200 }, ['engagedViews', 'playlistAdds', 'dislikes']) ?? [];
+const MAIN = 'views,engagedViews,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,dislikes,comments,shares,subscribersGained,subscribersLost';
+const perVideo = await report({ dimensions: 'video', metrics: MAIN, sort: '-views', maxResults: 200 }, ['engagedViews', 'dislikes']) ?? [];
 const byId = Object.fromEntries(perVideo.map((r) => [r.video, r]));
 
 // 4. Détail de chaque vidéo : courbe de rétention, sources de trafic, vues par jour.
@@ -104,17 +118,18 @@ const channel = {
 // 6. Écriture.
 mkdirSync(outDir, { recursive: true });
 const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
-writeFileSync(join(outDir, 'latest.json'), JSON.stringify({ releve_utc: stamp, channel, videos }, null, 1));
+writeFileSync(join(outDir, 'latest.json'), JSON.stringify({ releve_utc: stamp, token, channel, videos }, null, 1));
 
 const n = (x, d = 0) => (x == null ? '?' : Number(x).toFixed(d));
 // Rétention aux moments clés (ratio de la durée : 0 = début, 1 = fin ; > 1 possible pour les boucles).
 const at = (ret, r) => { if (!ret?.length) return '?'; const p = ret.reduce((a, b) => (Math.abs(b.elapsedVideoTimeRatio - r) < Math.abs(a.elapsedVideoTimeRatio - r) ? b : a)); return `${Math.round(p.audienceWatchRatio * 100)} %`; };
 const md = [
   `# YouTube Analytics — relevé du ${stamp} UTC`, '',
-  `Chaîne : ${channel.subscribers} abonnés, ${channel.views} vues. Les chiffres d'Analytics ont 1 à 2 jours de retard.`, '',
-  '| Publiée | Titre | Vues | Vues engagées | % regardé | Durée moy. (s) | Rétention 10 % / 50 % / 90 % | Partages | J\'aime | Comm. | Abonnés + | 1re source |',
-  '|---|---|---|---|---|---|---|---|---|---|---|---|',
-  ...videos.map((v) => { const s = v.stats ?? {}; return `| ${v.published?.slice(0, 16).replace('T', ' ')} | ${v.title} | ${n(s.views)} | ${n(s.engagedViews)} | ${n(s.averageViewPercentage, 1)} | ${n(s.averageViewDuration)} | ${at(v.retention, 0.1)} / ${at(v.retention, 0.5)} / ${at(v.retention, 0.9)} | ${n(s.shares)} | ${n(s.likes)} | ${n(s.comments)} | ${n(s.subscribersGained)} | ${v.traffic?.[0]?.insightTrafficSourceType ?? '?'} |`; }),
+  `Chaîne : ${channel.subscribers} abonnés, ${channel.views} vues. Les chiffres d'Analytics ont 1 à 3 jours de retard ; « Vues (direct) » est le compteur public, à jour.`, '',
+  `Connexion YouTube : ${token}`, '',
+  '| Publiée | Titre | Vues (direct) | Vues | Vues engagées | % regardé | Durée moy. (s) | Rétention 10 % / 50 % / 90 % | Partages | J\'aime | Comm. | Abonnés + | 1re source |',
+  '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+  ...videos.map((v) => { const s = v.stats ?? {}; return `| ${v.published?.slice(0, 16).replace('T', ' ')} | ${v.title} | ${n(v.public?.viewCount)} | ${n(s.views)} | ${n(s.engagedViews)} | ${n(s.averageViewPercentage, 1)} | ${n(s.averageViewDuration)} | ${at(v.retention, 0.1)} / ${at(v.retention, 0.5)} / ${at(v.retention, 0.9)} | ${n(s.shares)} | ${n(s.likes)} | ${n(s.comments)} | ${n(s.subscribersGained)} | ${v.traffic?.[0]?.insightTrafficSourceType ?? '?'} |`; }),
   '',
 ];
 writeFileSync(join(outDir, 'latest.md'), md.join('\n'));
