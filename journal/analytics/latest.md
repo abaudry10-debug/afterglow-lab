@@ -1,4 +1,4 @@
-# YouTube Analytics — relevé du 2026-12-16 10:31 UTC
+# YouTube Analytics — relevé du 2026-12-16 11:34 UTC
 
 Chaîne : 24 abonnés, 20978 vues. Les chiffres d'Analytics ont 1 à 3 jours de retard ; « Vues (direct) » est le compteur public, à jour.
 
@@ -6,12 +6,13 @@ Connexion YouTube : jeton permanent (aucune date d'expiration annoncée par Goog
 
 | Publiée | Titre | Vues (direct) | Vues | Vues engagées | % regardé | Durée moy. (s) | Rétention 10 % / 50 % / 90 % | Partages | J'aime | Comm. | Abonnés + | 1re source |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16 10:53 | Why are game elevators SO slow? 🛗 | 0 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-15 16:31 | Games secretly cheat in your favor — Part 2 🎮 | 1716 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-15 10:55 | Zoom into 1 pixel 🔍 How deep does it go? | 1377 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-15 10:55 | Zoom into 1 pixel 🔍 How deep does it go? | 1376 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-14 18:23 | 1 ray per pixel vs 10,000 ✨ | 1220 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-14 11:34 | AI learns to jump: generation 1 vs 1000 🤖 | 1811 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-13 18:04 | Games secretly cheat in your favor 🎮 | 2711 | 1754 | 848 | 76.0 | 19 | 123 % / 69 % / 45 % | 1 | 15 | 0 | 0 | SHORTS |
-| 2026-12-13 11:39 | Same game, 50 years of graphics 🎮 (all drawn in code) | 5263 | 3053 | 1206 | 99.3 | 24 | 143 % / 94 % / 73 % | 1 | 32 | 1 | 7 | SHORTS |
+| 2026-12-14 11:34 | AI learns to jump: generation 1 vs 1000 🤖 | 1810 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-13 18:04 | Games secretly cheat in your favor 🎮 | 2713 | 1754 | 848 | 76.0 | 19 | 123 % / 69 % / 45 % | 1 | 15 | 0 | 0 | SHORTS |
+| 2026-12-13 11:39 | Same game, 50 years of graphics 🎮 (all drawn in code) | 5264 | 3053 | 1206 | 99.3 | 24 | 143 % / 94 % / 73 % | 1 | 32 | 1 | 7 | SHORTS |
 | 2026-12-12 17:40 | A whole world in 270 characters of code 🌄 | 1077 | 1038 | 302 | 50.0 | 12 | 110 % / 41 % / 21 % | 0 | 13 | 1 | 2 | SHORTS |
 | 2026-12-12 11:30 | I asked AI to paint a landscape using only letters 🌄 | 1146 | 1081 | 452 | 78.1 | 21 | 139 % / 70 % / 46 % | 0 | 27 | 1 | 0 | SHORTS |
 | 2026-12-11 17:15 | I'm making this game alone: ruins, tools, puzzles and a sky that burns 🔥 | 810 | 794 | 253 | 47.4 | 11 | 111 % / 36 % / 19 % | 0 | 6 | 1 | 0 | SHORTS |

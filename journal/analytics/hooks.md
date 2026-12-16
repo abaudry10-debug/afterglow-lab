@@ -1,4 +1,4 @@
-# Bilan des accroches — relevé du 2026-12-16 10:31 UTC
+# Bilan des accroches — relevé du 2026-12-16 11:34 UTC
 
 Généré par `tools/hook-report.mjs` (ne pas modifier à la main). Méthode et boucle : `journal/amelioration-continue.md`.
 
@@ -13,6 +13,7 @@ Repères (médiane des 6 vidéos jugées) : restés 31 %, rétention à 3 s 114 
 
 | Publiée | Clip | Forme d'accroche | Texte d'accroche | Restés | Rét. 3 s | Perf. 3 s | Rét. 50 % | % regardé | Abonnés /1 000 | Vues J0–J2 | Vues | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16 | **à enregistrer** (Why are game elevators SO slow? 🛗) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-15 | extra-26-T-triches-2 | affirmation | Games secretly cheat / in YOUR favor. (PART 2) | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-15 | extra-25-T-un-pixel | question | Zoom into 1 pixel. / How deep does it go? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-14 | extra-24-T-rayons | comparaison | Same scene. / Only the number of rays changes. | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
@@ -48,3 +49,7 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 - **extra-20-A-un-tweet** — « un beau 1er plan suffit » → trop tôt (3.7 j)
 - **extra-16-A-un-bouton** — « question de quiz pour faire commenter » → accroche faible (restés 23 %, perf. 3 s 0,34, rét. 50 % 54 %)
 - **09-A-musique-v2** — « accroche qui demande le son » → accroche moyenne (restés 31 %, perf. 3 s 0,38, rét. 50 % 67 %)
+
+## Vidéos à enregistrer dans journal/hooks.csv
+
+- dKMFiQzMMRg · 2026-12-16 · Why are game elevators SO slow? 🛗
