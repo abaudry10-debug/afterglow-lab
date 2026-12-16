@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why are game elevators SO slow?</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0614; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="sprites.js"></script>
+<script src="sim.js"></script>
+<script src="plan.js"></script>
+<script src="art.js"></script>
+<script>
+// Le clip « Why are game elevators SO slow? » : l'ascenseur est un écran de chargement. Le chargement par blocs, la
+// mémoire, la cabine et Pixel sont simulés par sim.js ; rien n'est animé à la main. Le déroulé est dans plan.js.
+// ?film&frames : window.__render(T) dessine l'instant T pour tools/film.mjs.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return; // le son est rendu à part (clip/music.mjs)
+  const S = window.LIFT, A = window.LIFT_ART, PL = window.PLAN;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const backOut = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const rr = (o, x, y, w, h, r) => { o.beginPath(); o.roundRect(x, y, w, h, r); };
+  const C = { gold: '#ffc93c', gold2: '#ffe28a', red: '#ff4d6d', green: '#3ddc84', orange: '#ff9a4a', violet: '#a78bfa', dim: 'rgba(240,232,255,0.62)', voidc: '#07040e' };
+  const MONO = '"JetBrains Mono", monospace';
+  const VIEW = { x: 0, y: 330, w: 1080, h: 960 };
+  const PANEL = { x: 24, y: 1310, w: 1032, h: 260 };   // tout finit avant y = 1570 (légendes des applis en dessous)
+  const SAFE_R = 110;                                   // à droite : les boutons des applis
+  const POP = 0.16;                                     // l'apparition d'un bloc (s)
+
+  let RUN, WC, wg;
+  function setup() {
+    A.buildWorld(); A.buildWalls();
+    RUN = PL.setup();
+    WC = A.mk(S.W, S.H); wg = WC.getContext('2d');
+  }
+
+  // ---------- la caméra : centre (cx, cy) en pixels de jeu, et grossissement s ----------
+  const FULLCAM = { cx: S.W / 2, cy: S.H / 2 - 4, s: Math.min(VIEW.w / S.W, VIEW.h / S.H) };
+  const camMix = (a, b, k) => ({ cx: lerp(a.cx, b.cx, k), cy: lerp(a.cy, b.cy, k), s: 1 / lerp(1 / a.s, 1 / b.s, k) });
+  const hookCam = (R, t) => ({ cx: S.CAB.x + S.CAB.w / 2 + 4, cy: S.cabY(R, t) - 28, s: 6.2 });
+  const doorCam = { cx: 408, cy: 116, s: 3.0 };
+  function fastCam(R, t) {
+    const p = S.pixel(R, t);
+    if (t < R.tOpen) return { cx: 390, cy: clamp(S.cabY(R, t) - 40, 140, 420), s: 2.6 };
+    if (p.mode === 2) { const k = smooth((t - R.tFall) / 0.6); return { cx: lerp(clamp(p.x + 20, 390, 520), clamp(p.x, 390, 560), k), cy: lerp(clamp(p.y - 40, 140, 470), clamp(p.y - 10, 140, 520), k), s: lerp(2.6, 3.4, k) }; }
+    return { cx: clamp(p.x + 20, 390, 520), cy: clamp(p.y - 40, 140, 470), s: 2.6 };
+  }
+  function camAt(seg, u) {
+    const ride = PL.rideAt(seg, u), R = RUN[ride.run], d = seg.t1 - seg.t0;
+    switch (seg.id) {
+      case 'hook': return hookCam(R, ride.t);
+      case 'xray': return camMix(hookCam(R, ride.t), FULLCAM, smooth((u - 0.2) / 1.3));
+      case 'arrive': return camMix(FULLCAM, doorCam, smooth(u / 0.7));
+      case 'fast': {
+        if (u < PL.REW) return doorCam;
+        return camMix(doorCam, fastCam(R, ride.t), smooth((u - PL.REW) / 0.5));
+      }
+      case 'end': {
+        const a = d - PL.REW_END;
+        const from = fastCam(RUN.fast, PL.T_FAST_END);
+        if (u < a) return camMix(from, FULLCAM, smooth(u / 1.4));
+        return camMix(FULLCAM, hookCam(RUN.real, PL.T0), smooth((u - a) / PL.REW_END));
+      }
+    }
+    return FULLCAM;
+  }
+  const w2s = (cam, x, y) => [VIEW.x + VIEW.w / 2 + (x - cam.cx) * cam.s, VIEW.y + VIEW.h / 2 + (y - cam.cy) * cam.s];
+
+  // ---------- le monde, bloc par bloc ----------
+  function chunkState(c, r, t) {
+    const a = S.chunkLoadT(c, r), b = S.chunkUnloadT(c, r);
+    if (t >= b + POP) return { k: 0 };                         // libéré
+    if (t >= b) return { k: 1 - (t - b) / POP, out: true };    // en train de partir
+    if (t < a) return { k: 0 };                                // pas encore lu
+    if (t < a + POP) return { k: (t - a) / POP, in: true };    // en train d'arriver
+    return { k: 1 };
+  }
+  function composeWorld(t) {
+    wg.globalAlpha = 1; wg.fillStyle = C.voidc; wg.fillRect(0, 0, S.W, S.H);
+    const st = [];
+    for (let r = 0; r < S.ROWS; r++) for (let c = 0; c < S.COLS; c++) {
+      const s = chunkState(c, r, t), x = c * S.CH, y = r * S.CH;
+      st.push({ c, r, ...s });
+      if (s.k <= 0) continue;
+      if (s.in) { const h = Math.max(1, Math.round(S.CH * s.k)); wg.drawImage(A.world, x, y, S.CH, h, x, y, S.CH, h); }
+      else if (s.out) { wg.globalAlpha = s.k; wg.drawImage(A.world, x, y, S.CH, S.CH, x, y, S.CH, S.CH); wg.globalAlpha = 1; }
+      else wg.drawImage(A.world, x, y, S.CH, S.CH, x, y, S.CH, S.CH);
+    }
+    return st;
+  }
+  function drawWorld(o, cam, t, walls) {
+    const st = composeWorld(t);
+    o.save(); o.beginPath(); o.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); o.clip();
+    o.fillStyle = C.voidc; o.fillRect(VIEW.x, VIEW.y, VIEW.w, VIEW.h);
+    // le vide hors du monde : la même grille
+    const [ox, oy] = w2s(cam, 0, 0);
+    o.imageSmoothingEnabled = false;
+    o.drawImage(WC, ox, oy, S.W * cam.s, S.H * cam.s);
+    // la grille des blocs qui manquent, et l'éclat de ceux qui arrivent
+    if (walls < 1) {
+      o.save(); o.globalAlpha = 1 - walls;
+      const cs = S.CH * cam.s;
+      o.lineWidth = Math.max(1, cam.s * 0.5);
+      for (let r = -4; r < S.ROWS + 8; r++) for (let c = -2; c < S.COLS + 2; c++) {
+        const inside = r >= 0 && r < S.ROWS && c >= 0 && c < S.COLS;
+        const s = inside ? st[r * S.COLS + c] : { k: 0 };
+        const x = ox + c * cs, y = oy + r * cs;
+        if (x > VIEW.w || y > VIEW.y + VIEW.h || x + cs < 0 || y + cs < VIEW.y) continue;
+        if (s.k <= 0) {
+          o.strokeStyle = 'rgba(150,120,230,0.20)'; o.strokeRect(x + 2, y + 2, cs - 4, cs - 4);
+          // une petite croix au centre : « rien ici »
+          const m = cs * 0.08; o.strokeStyle = 'rgba(150,120,230,0.16)';
+          o.beginPath(); o.moveTo(x + cs / 2 - m, y + cs / 2 - m); o.lineTo(x + cs / 2 + m, y + cs / 2 + m); o.moveTo(x + cs / 2 + m, y + cs / 2 - m); o.lineTo(x + cs / 2 - m, y + cs / 2 + m); o.stroke();
+        } else if (s.in) {
+          o.strokeStyle = `rgba(255,170,80,${0.9 * (1 - s.k)})`; o.lineWidth = Math.max(2, cam.s); o.strokeRect(x + 1, y + 1, cs - 2, cs - 2);
+          o.fillStyle = `rgba(255,190,110,${0.35 * (1 - s.k)})`; o.fillRect(x, y, cs, cs);
+          o.lineWidth = Math.max(1, cam.s * 0.5);
+        } else if (s.out) {
+          o.strokeStyle = `rgba(167,139,250,${0.9 * s.k})`; o.strokeRect(x + 1, y + 1, cs - 2, cs - 2);
+        }
+      }
+      o.restore();
+    }
+    o.restore();
+  }
+  function drawWalls(o, cam, a) {
+    if (a <= 0) return;
+    o.save(); o.beginPath(); o.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); o.clip();
+    o.globalAlpha = a; o.imageSmoothingEnabled = false;
+    const [ox, oy] = w2s(cam, 0, -100);
+    o.drawImage(A.walls, ox, oy, A.walls.width * cam.s, A.walls.height * cam.s);
+    // le numéro de chaque étage, peint sur le mur
+    o.font = `900 ${Math.round(16 * cam.s)}px Inter`; o.textAlign = 'right'; o.textBaseline = 'alphabetic';
+    for (const [name, fy] of S.FLOORS) {
+      const [x, y] = w2s(cam, S.CAB.x - 36, fy - 6);
+      o.fillStyle = 'rgba(255,207,74,0.85)'; o.fillText(name, x, y);
+    }
+    o.restore();
+  }
+
+  // ---------- la cabine et Pixel ----------
+  function drawCabin(o, cam, R, t, T) {
+    const y1 = S.cabY(R, t), y0 = y1 - S.CAB.h, x0 = S.CAB.x, x1 = x0 + S.CAB.w, s = cam.s;
+    const [X0, Y0] = w2s(cam, x0, y0), [X1, Y1] = w2s(cam, x1, y1);
+    o.save(); o.beginPath(); o.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); o.clip();
+    // le câble
+    const [cx, cy0] = w2s(cam, x0 + S.CAB.w / 2, 74);
+    o.fillStyle = '#7a6a96'; o.fillRect(cx - s * 0.5, cy0, s, Y0 - cy0);
+    // l'intérieur, éclairé
+    const g = o.createLinearGradient(0, Y0, 0, Y1); g.addColorStop(0, '#5a4478'); g.addColorStop(1, '#3a2a56');
+    o.fillStyle = g; o.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
+    o.fillStyle = 'rgba(255,226,170,0.16)'; o.beginPath(); o.moveTo(X0 + 10 * s, Y0 + 3 * s); o.lineTo(X1 - 10 * s, Y0 + 3 * s); o.lineTo(X1 - 2 * s, Y1); o.lineTo(X0 + 2 * s, Y1); o.fill();
+    o.fillStyle = '#ffe9b8'; o.fillRect(X0 + 12 * s, Y0 + 2 * s, (S.CAB.w - 24) * s, s);    // la lampe
+    o.fillStyle = '#2a1f3c'; o.fillRect(X0 + 3 * s, Y0 + 4 * s, 4 * s, 4 * s);              // le haut-parleur
+    o.fillStyle = '#4a3a62'; o.fillRect(X0 + 4 * s, Y0 + 5 * s, 2 * s, 2 * s);
+    // cadre
+    o.strokeStyle = '#8a76b0'; o.lineWidth = 2 * s; o.strokeRect(X0, Y0, X1 - X0, Y1 - Y0);
+    o.fillStyle = '#2a1f3c'; o.fillRect(X0 - s, Y1, X1 - X0 + 2 * s, 2 * s); // plancher
+    // la porte (côté droit) : remonte quand elle s'ouvre
+    const d = S.door(R, t), dh = (Y1 - Y0) * (1 - smooth(d));
+    o.fillStyle = '#9a86c2'; o.fillRect(X1 - 2 * s, Y0, 3 * s, dh);
+    o.fillStyle = '#c8b8e8'; o.fillRect(X1 - 2 * s, Y0, s, dh);
+    o.restore();
+    return { X0, Y0, X1, Y1 };
+  }
+  function pixelPose(R, t, seg) {
+    const p = S.pixel(R, t);
+    if (p.mode === 1) return Math.floor(t / 0.075) % 2 ? 'run0' : 'run1';
+    if (p.mode === 2) return 'jump';
+    if (p.mode === 0 && (seg.id === 'hook' || seg.id === 'xray')) return Math.floor(t / 0.3125) % 2 ? 'run0' : 'stand'; // il tape du pied
+    return 'stand';
+  }
+  function drawPixel(o, cam, R, t, seg) {
+    const p = S.pixel(R, t), sp = A.dog[pixelPose(R, t, seg)], s = cam.s;
+    const [x, y] = w2s(cam, p.x, p.y);
+    o.save(); o.beginPath(); o.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); o.clip();
+    o.imageSmoothingEnabled = false;
+    o.translate(x, y - 7 * s);
+    if (p.mode === 2) o.rotate(Math.min(1.2, (t - R.tFall) * 1.4) * 0.9);
+    o.drawImage(sp, -8 * s, -7 * s, 16 * s, 16 * s);
+    o.restore();
+    return { x, y: y - 14 * s, mode: p.mode };
+  }
+  function chip(o, x, y, text, opt = {}) {
+    o.save();
+    const size = opt.size ?? 28;
+    o.font = `800 ${size}px ${MONO}`; o.textBaseline = 'middle';
+    const w = o.measureText(text).width + 30, h = size + 20;
+    const bx = opt.align === 'right' ? x - w : opt.align === 'center' ? x - w / 2 : x;
+    o.globalAlpha = opt.alpha ?? 1;
+    if (opt.scale && opt.scale !== 1) { o.translate(bx + w / 2, y + h / 2); o.scale(opt.scale, opt.scale); o.translate(-(bx + w / 2), -(y + h / 2)); }
+    rr(o, bx, y, w, h, h / 2); o.fillStyle = opt.bg ?? 'rgba(18,11,30,0.86)'; o.fill();
+    if (opt.stroke) { o.lineWidth = 3; o.strokeStyle = opt.stroke; o.stroke(); }
+    o.fillStyle = opt.col ?? '#fff'; o.textAlign = 'left'; o.fillText(text, bx + 15, y + h / 2 + 1);
+    o.restore();
+    return w;
+  }
+  // la musique d'ascenseur : des notes qui montent du haut-parleur (on la « voit » sans le son)
+  function notes(o, cab, s, T, a) {
+    if (a <= 0) return;
+    o.save(); o.font = `900 ${Math.round(7 * s)}px Inter`; o.textAlign = 'center'; o.textBaseline = 'middle';
+    for (let i = 0; i < 4; i++) {
+      const ph = ((T / 1.25 + i / 4) % 1), x = cab.X0 + 5 * s + Math.sin(ph * 6 + i) * 4 * s + ph * 6 * s, y = cab.Y0 + 4 * s - ph * 26 * s;
+      o.globalAlpha = a * Math.sin(Math.PI * ph) * 0.9; o.fillStyle = i % 2 ? C.gold2 : '#ffffff';
+      o.fillText(i % 2 ? '♪' : '♫', x, y);
+    }
+    o.restore();
+  }
+
+  // ---------- les titres ----------
+  function fitFont(o, weight, size, family, text, maxW) {
+    o.font = `${weight} ${size}px ${family}`;
+    const w = o.measureText(text).width;
+    if (w > maxW) { size = Math.floor((size * maxW) / w); o.font = `${weight} ${size}px ${family}`; }
+    return size;
+  }
+  const pctAtOpen = () => Math.round(RUN.fast.doorPct * 100);
+  function titles(seg) {
+    return {
+      hook: ['Why are game elevators', 'SO slow?'],
+      xray: ["It's not an elevator.", "It's a loading screen."],
+      arrive: ['Doors open at 100%.', 'Not a second before.'],
+      fast: [`What if it were ${S.FAST}× faster?`, "You'd fall out of the world."],
+      end: ['Elevators. Corridors. Cracks.', 'Loading screens in disguise.'],
+    }[seg.id];
+  }
+  // la 2e ligne attend son moment (s dans la scène)
+  const D2 = () => ({ hook: 0, xray: 1.25, arrive: 0.9, fast: PL.clipTimeOf(PL.seg('fast'), RUN.fast.tFall, 'fast') - PL.seg('fast').t0 + 0.05, end: 1.25 });
+  let d2;
+  function title(o, seg, u) {
+    const [l1, l2] = titles(seg);
+    o.save(); o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    const pop = (d, dur = 0.3) => backOut((u - d) / dur);
+    const k1 = seg.id === 'hook' ? 1 : pop(0.05 + (seg.id === 'fast' ? PL.REW : 0)), k2 = seg.id === 'hook' ? 1 : pop(d2[seg.id]);
+    const line = (txt, y, size, col, k) => {
+      if (!txt || k <= 0) return;
+      o.save(); o.translate(540, y); o.scale(0.86 + 0.14 * k, 0.86 + 0.14 * k); o.globalAlpha = clamp(k * 1.5);
+      fitFont(o, 900, size, 'Inter', txt, 1000);
+      o.lineWidth = 10; o.strokeStyle = 'rgba(11,6,20,0.9)'; o.strokeText(txt, 0, 0);
+      o.fillStyle = col; o.fillText(txt, 0, 0); o.restore();
+    };
+    const big = seg.id === 'hook';
+    line(l1, big ? 168 : 168, big ? 84 : 74, '#ffffff', k1);
+    line(l2, big ? 290 : 276, big ? 128 : 84, seg.id === 'fast' ? C.red : C.gold, k2);
+    o.restore();
+  }
+
+  // ---------- le panneau : le chargement en chiffres ----------
+  function card(o, P, glow) {
+    o.save(); rr(o, P.x, P.y, P.w, P.h, 26); o.fillStyle = 'rgba(20,13,34,0.94)'; o.fill();
+    o.lineWidth = 2; o.strokeStyle = glow ?? 'rgba(160,140,220,0.28)'; o.stroke(); o.restore();
+  }
+  function bar(o, x, y, w, h, parts) {
+    rr(o, x, y - h / 2, w, h, h / 2); o.fillStyle = 'rgba(255,255,255,0.07)'; o.fill();
+    o.save(); rr(o, x, y - h / 2, w, h, h / 2); o.clip();
+    let cx = x;
+    for (const [k, col] of parts) { o.fillStyle = col; o.fillRect(cx, y - h / 2, w * k, h); cx += w * k; }
+    o.restore();
+  }
+  function panel(o, seg, u, T) {
+    const P = PANEL, ride = PL.rideAt(seg, u), R = RUN[ride.run], t = Math.max(0, ride.t);
+    const show = seg.id === 'hook' ? 0 : seg.id === 'xray' ? clamp((u - 1.0) / 0.35) : 1;
+    const doorsOpen = S.door(R, t) > 0;
+    const pct = S.loaded2(t) / S.N2, inMem = S.inMem1(t) / S.N1, full = S.memFull(t);
+    const badOpen = R.fast && doorsOpen && seg.id !== 'end';
+    card(o, P, badOpen ? 'rgba(255,77,109,0.6)' : doorsOpen ? 'rgba(61,220,132,0.5)' : show ? 'rgba(255,201,60,0.35)' : null);
+    o.save(); o.textBaseline = 'middle';
+    // en-tête : l'étage et le temps de trajet
+    const hy = P.y + 44;
+    const cabFloor = S.floorAt(S.cabY(R, t));
+    o.font = `800 28px ${MONO}`; o.textAlign = 'left'; o.fillStyle = C.dim;
+    o.fillText(`ELEVATOR · FLOOR ${cabFloor}${S.cabY(R, t) > S.FLOOR2 + 0.5 ? ' ▲' : ''}`, P.x + 34, hy);
+    o.textAlign = 'right'; o.fillStyle = '#ffffff'; o.font = `800 28px ${MONO}`;
+    const rideT = Math.min(t, R.tOpen);
+    o.fillText(`RIDE ${rideT.toFixed(1)} s`, P.x + P.w - SAFE_R - 20, hy);
+    o.strokeStyle = 'rgba(160,140,220,0.22)'; o.lineWidth = 2; o.beginPath(); o.moveTo(P.x + 24, P.y + 74); o.lineTo(P.x + P.w - 24, P.y + 74); o.stroke();
+    if (show <= 0) {
+      // dans l'accroche : rien que le chrono du trajet, en grand
+      o.textAlign = 'center'; o.font = `900 92px ${MONO}`; o.fillStyle = C.gold2;
+      o.fillText(`${t.toFixed(1)} s`, P.x + (P.w - SAFE_R) / 2 + 20, P.y + 158);
+      o.font = `800 24px ${MONO}`; o.fillStyle = C.dim; o.fillText('AND COUNTING…', P.x + (P.w - SAFE_R) / 2 + 20, P.y + 222);
+      o.restore(); return;
+    }
+    o.globalAlpha = show;
+    const lx = P.x + 34, bx = P.x + 300, bw = P.w - SAFE_R - 20 - bx - 120, vx = P.x + P.w - SAFE_R - 20;
+    const row = (y, label, k, col, val, valCol) => {
+      o.font = `800 24px ${MONO}`; o.textAlign = 'left'; o.fillStyle = 'rgba(240,232,255,0.78)'; o.fillText(label, lx, y);
+      bar(o, bx, y, bw, 22, [[k, col]]);
+      o.font = `900 28px ${MONO}`; o.textAlign = 'right'; o.fillStyle = valCol ?? '#fff'; o.fillText(val, vx, y);
+    };
+    row(P.y + 104, 'NEXT LEVEL', pct, C.orange, `${Math.floor(pct * 100)}%`, pct >= 1 ? C.green : C.orange);
+    row(P.y + 146, 'OLD LEVEL', inMem, C.violet, `${Math.round(inMem * 100)}%`, C.violet);
+    // la mémoire : les deux niveaux côte à côte, et la place libre
+    o.font = `800 24px ${MONO}`; o.textAlign = 'left'; o.fillStyle = 'rgba(240,232,255,0.78)'; o.fillText('MEMORY', lx, P.y + 188);
+    const a1 = S.inMem1(t) / S.MEM, a2 = S.loaded2(t) / S.MEM;
+    bar(o, bx, P.y + 188, bw, 22, [[a1, C.violet], [a2, C.orange]]);
+    o.font = `900 26px ${MONO}`; o.textAlign = 'right';
+    const blink = full && Math.floor(T * 4) % 2 === 0;
+    o.fillStyle = full ? (blink ? C.red : 'rgba(255,77,109,0.55)') : 'rgba(240,232,255,0.7)';
+    o.fillText(full ? 'FULL' : `${Math.round((a1 + a2) * 100)}%`, vx, P.y + 188);
+    // les portes
+    o.font = `900 26px ${MONO}`; o.textAlign = 'left';
+    let dt, dc;
+    if (!doorsOpen) { dt = ride.run === 'fast' ? 'DOORS: OPEN ON ARRIVAL' : 'DOORS: LOCKED UNTIL 100%'; dc = ride.run === 'fast' ? C.orange : C.red; }
+    else if (ride.run === 'fast') { dt = `DOORS OPENED AT ${pctAtOpen()}%`; dc = C.red; }
+    else { dt = 'DOORS: OPEN'; dc = C.green; }
+    o.fillStyle = dc; o.fillText(dt, lx, P.y + 230);
+    o.restore();
+  }
+
+  // ---------- l'image ----------
+  function background(o) {
+    const g = o.createLinearGradient(0, 0, 0, 1920);
+    g.addColorStop(0, '#1a0f2e'); g.addColorStop(0.17, '#120a22'); g.addColorStop(1, '#0b0614');
+    o.fillStyle = g; o.fillRect(0, 0, 1080, 1920);
+  }
+  function view(o, seg, u, T) {
+    const ride = PL.rideAt(seg, u), R = RUN[ride.run], t = Math.max(0, ride.t);
+    const cam = camAt(seg, u), walls = PL.walls(seg, u);
+    drawWorld(o, cam, t, walls);
+    drawWalls(o, cam, walls);
+    const cab = drawCabin(o, cam, R, t, T);
+    const pix = drawPixel(o, cam, R, t, seg);
+    // la musique d'ascenseur pendant le trajet normal
+    const riding = ride.run === 'real' && t < R.D && !ride.rew;
+    notes(o, cab, cam.s, T, riding ? 1 : 0);
+    // l'impatience : « … » au-dessus de Pixel dans l'accroche
+    if (seg.id === 'hook' || (seg.id === 'xray' && u < 1.2)) {
+      const k = seg.id === 'hook' ? 1 : 1 - clamp((u - 0.8) / 0.4);
+      const dots = 1 + Math.floor((T / 0.42) % 3);
+      chip(o, pix.x + 4 * cam.s, pix.y - 24 * cam.s, '•'.repeat(dots).padEnd(3, ' '), { align: 'center', size: 30, alpha: k, bg: 'rgba(255,255,255,0.92)', col: '#1a0f2e' });
+    }
+    // les étiquettes des deux niveaux, quand on voit tout
+    const lab = seg.id === 'xray' ? clamp((u - 1.2) / 0.3) : seg.id === 'end' ? clamp((u - 1.2) / 0.3) * (1 - clamp((u - (seg.t1 - seg.t0 - PL.REW_END)) / 0.2)) : 0;
+    if (lab > 0) {
+      const [lx2, ly2] = w2s(cam, 24, 14), [lx1, ly1] = w2s(cam, 24, 300);
+      chip(o, lx2, ly2, S.loaded2(t) >= S.N2 ? 'LEVEL 2 · LOADED' : 'LEVEL 2 · LOADING', { size: 28, alpha: lab, col: C.orange, stroke: C.orange });
+      chip(o, lx1, ly1, S.inMem1(t) <= 0 ? 'LEVEL 1 · GONE' : 'LEVEL 1 · UNLOADING', { size: 28, alpha: lab, col: C.violet, stroke: C.violet });
+    }
+    // les portes : à 100 %, ou trop tôt
+    if (!ride.rew && S.door(R, t) > 0 && (seg.id === 'arrive' || seg.id === 'fast')) {
+      const k = backOut((t - R.tOpen) / 0.3);
+      const [dx, dy] = w2s(cam, S.DOOR_X + 2, S.FLOOR2 - S.CAB.h - 8);
+      if (seg.id === 'arrive') chip(o, dx, dy - 60, '100% ✓', { size: 30, col: C.green, stroke: C.green, scale: 0.8 + 0.2 * k, alpha: clamp(k) });
+      else chip(o, dx, dy - 60, `${pctAtOpen()}% LOADED`, { size: 30, col: C.red, stroke: C.red, scale: 0.8 + 0.2 * k, alpha: clamp(k) });
+    }
+    if (seg.id === 'fast' && !ride.rew && R.tFall !== null && t >= R.tFall) {
+      const k = backOut((t - R.tFall - 0.15) / 0.3);
+      chip(o, 540, VIEW.y + VIEW.h - 110, 'NOTHING LOADED HERE', { align: 'center', size: 32, col: '#fff', stroke: C.red, bg: 'rgba(120,20,40,0.9)', scale: 0.8 + 0.2 * k, alpha: clamp(k) });
+    }
+    // la fin : le niveau finit de charger… sans lui
+    if (seg.id === 'end' && !ride.rew && t >= S.TLOAD) {
+      const k = backOut((t - S.TLOAD) / 0.3);
+      chip(o, 540, VIEW.y + VIEW.h - 120, `100% LOADED · ${(S.TLOAD - RUN.fast.tOpen).toFixed(1)} s TOO LATE`, { align: 'center', size: 32, col: C.gold2, stroke: C.gold, scale: 0.8 + 0.2 * k, alpha: clamp(k) });
+    }
+    // les rembobinages
+    if (ride.rew) {
+      const d = seg.id === 'fast' ? PL.REW : PL.REW_END, a = seg.id === 'fast' ? 0 : seg.t1 - seg.t0 - PL.REW_END;
+      const k = Math.sin(Math.PI * clamp((u - a) / d));
+      o.save(); o.globalAlpha = 0.35 * k; o.fillStyle = '#2a1a5a'; o.fillRect(VIEW.x, VIEW.y, VIEW.w, VIEW.h);
+      o.globalAlpha = 0.25 * k; o.fillStyle = '#ffffff';
+      for (let y = VIEW.y + ((u * 900) % 24); y < VIEW.y + VIEW.h; y += 24) o.fillRect(0, y, 1080, 2);
+      o.restore();
+      chip(o, 540, VIEW.y + VIEW.h / 2 - 40, '◀◀  REWIND', { align: 'center', size: 40, alpha: k, col: '#fff' });
+    }
+    // un liseré autour de la vue
+    o.save(); o.strokeStyle = 'rgba(160,140,220,0.25)'; o.lineWidth = 2; o.strokeRect(VIEW.x + 1, VIEW.y + 1, VIEW.w - 2, VIEW.h - 2); o.restore();
+  }
+  function frame(o, T) {
+    const { seg, u } = PL.segAt(T);
+    background(o);
+    view(o, seg, u, T);
+    const fl = 1 - clamp(u / 0.16);
+    if (fl > 0 && (seg.id === 'xray' || seg.id === 'arrive')) { o.fillStyle = `rgba(255,245,230,${0.22 * fl * fl})`; o.fillRect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); }
+    panel(o, seg, u, T);
+    title(o, seg, u);
+  }
+  function o_reset(o) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.shadowBlur = 0; o.imageSmoothingEnabled = true; }
+  function render(T) {
+    T = ((T % PL.DUR) + PL.DUR) % PL.DUR;
+    o_reset(ctx);
+    frame(ctx, T);
+  }
+
+  window.__render = null;
+  const fonts = Promise.all([document.fonts.load('900 100px Inter'), document.fonts.load(`800 30px ${MONO}`), document.fonts.load(`700 30px ${MONO}`), document.fonts.load(`900 30px ${MONO}`)]);
+  fonts.then(() => {
+    setup(); d2 = D2();
+    if (FRAMES) { window.__render = render; window.__plan = Object.fromEntries(PL.SEG.map((g) => [g.id, g.t0])); return; }
+    const t0 = performance.now();
+    const loop = () => { render(((performance.now() - t0) / 1000) % PL.DUR); requestAnimationFrame(loop); };
+    loop();
+    if (FILM) window.__mark && window.__mark('start');
+  });
+  window.__debug = { PL, get RUN() { return RUN; } };
+})();
+</script>
+</body>
+</html>

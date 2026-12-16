@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The car behind you is cheating</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0614; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="sim.js"></script>
+<script src="plan.js"></script>
+<script src="art.js"></script>
+<script>
+// Le clip « The car behind you is cheating » : le rubber banding en une ligne de code. Les deux courses (avec et sans
+// la ligne) sont simulées par sim.js, pas à pas ; rien n'est animé à la main. Le déroulé est dans plan.js.
+// ?film&frames : window.__render(T) dessine l'instant T pour tools/film.mjs.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return; // le son est rendu à part (clip/music.mjs)
+  const S = window.BAND, A = window.BAND_ART, PL = window.PLAN;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const backOut = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const rr = (o, x, y, w, h, r) => { o.beginPath(); o.roundRect(x, y, w, h, r); };
+  const C = { gold: '#ffc93c', gold2: '#ffe28a', red: '#ff4d6d', green: '#3ddc84', ink: '#120b1e', dim: 'rgba(240,232,255,0.62)' };
+  const CARC = { gold: '#ffc93c', pink: '#ff6fa8', blue: '#4aa8ff', green: '#58e08a' };
+  const MONO = '"JetBrains Mono", monospace';
+  const VIEW = { x: 0, y: 330, w: 1080, h: 960 };
+  const PANEL = { x: 24, y: 1310, w: 1032, h: 260 };   // tout finit avant y = 1570 (légendes des applis en dessous)
+  const SAFE_R = 110;                                   // à droite : les boutons des applis
+
+  let world, sprites, RUN;
+  function setup() {
+    world = A.build(S);
+    sprites = Object.fromEntries(Object.keys(A.CAR).map((k) => [k, A.carSprite(k)]));
+    RUN = PL.setup();
+  }
+  const raceOf = (seg) => RUN[seg.race];
+
+  // ---------- caméra ----------
+  const FULL = { x0: 0, y0: 0, s: 4 };
+  const ZOOM = 4.8;
+  const posOf = (R, j, t) => { const st = S.state(R, j, t); return S.pose(st.d, S.CARS[j].lane); };
+  function camTarget(seg, u) {
+    if (seg.id === 'off' || seg.id === 'on') return FULL;
+    const R = raceOf(seg), t = PL.raceTime(seg, u);
+    let other = 1;
+    if (seg.id === 'you') { // YOU et la voiture de tête
+      other = [1, 2, 3].find((j) => S.state(R, j, t).rank === 1) ?? 1;
+      if (S.state(R, 0, t).rank === 1) other = [1, 2, 3].find((j) => S.state(R, j, t).rank === 2);
+    }
+    const a = posOf(R, 0, t), b = posOf(R, other, t);
+    const fx = (a.x + b.x) / 2, fy = (a.y + b.y) / 2, w = VIEW.w / ZOOM, h = VIEW.h / ZOOM;
+    return { x0: clamp(fx - w / 2, 0, S.W - w), y0: clamp(fy - h / 2, 0, S.H - h), s: ZOOM };
+  }
+  // la caméra suit sa cible ; à chaque scène, elle part de là où la précédente l'a laissée
+  const camMix = (a, b, k) => ({ x0: lerp(a.x0, b.x0, k), y0: lerp(a.y0, b.y0, k), s: 1 / lerp(1 / a.s, 1 / b.s, k) });
+  function camAt(seg, u) {
+    const i = PL.SEG.indexOf(seg);
+    if (seg.id === 'hook' || i === 0) return camTarget(seg, u);
+    const prev = PL.SEG[i - 1], from = camTarget(prev, prev.t1 - prev.t0 - 1e-6);
+    return camMix(from, camTarget(seg, u), smooth(u / 0.45));
+  }
+  const w2s = (cam, x, y) => [VIEW.x + (x - cam.x0) * cam.s, VIEW.y + (y - cam.y0) * cam.s];
+
+  // ---------- le décor ----------
+  function drawWorld(o, cam) {
+    o.save(); o.beginPath(); o.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); o.clip();
+    o.imageSmoothingEnabled = false;
+    o.drawImage(world, cam.x0, cam.y0, VIEW.w / cam.s, VIEW.h / cam.s, VIEW.x, VIEW.y, VIEW.w, VIEW.h);
+    o.globalCompositeOperation = 'lighter';
+    for (const l of A.LAMPS) {
+      const [x, y] = w2s(cam, l.x + 1, l.y - 0.5), r = 15 * cam.s;
+      const g = o.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(255,200,130,0.30)'); g.addColorStop(0.35, 'rgba(255,170,110,0.09)'); g.addColorStop(1, 'rgba(255,150,100,0)');
+      o.fillStyle = g; o.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    o.restore();
+  }
+
+  // ---------- les voitures ----------
+  function drawCars(o, cam, R, t, spd, opt = {}) {
+    o.save(); o.beginPath(); o.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); o.clip();
+    const s = cam.s, out = [];
+    // traînées : plus la voiture est poussée par la ligne, plus elle brille
+    if (spd > 0) for (let j = 0; j < 4; j++) {
+      const st = S.state(R, j, t), boost = clamp((st.m - 1) / 0.45), col = CARC[S.CARS[j].col];
+      o.save(); o.globalCompositeOperation = 'lighter'; o.lineCap = 'round';
+      const N = 12, span = 0.42;
+      for (let k = 0; k < N; k++) {
+        const ta = t - (span * k) / N, tb = t - (span * (k + 1)) / N;
+        if (tb < 0) break;
+        const pa = posOf(R, j, ta), pb = posOf(R, j, tb);
+        const [xa, ya] = w2s(cam, pa.x, pa.y), [xb, yb] = w2s(cam, pb.x, pb.y);
+        const a = (1 - k / N) * (0.10 + 0.55 * boost) * (opt.trail ?? 1);
+        o.strokeStyle = col; o.globalAlpha = a; o.lineWidth = (2.2 + 2.6 * boost) * s * (1 - k / N * 0.6);
+        o.beginPath(); o.moveTo(xa, ya); o.lineTo(xb, yb); o.stroke();
+      }
+      o.restore();
+    }
+    for (let j = 0; j < 4; j++) {
+      const st = S.state(R, j, t), p = S.pose(st.d, S.CARS[j].lane), [x, y] = w2s(cam, p.x, p.y);
+      let ang = Math.atan2(p.hy, p.hx);
+      if (st.spin > 0) ang += smooth(st.spin) * Math.PI * 2 * 1.25;
+      // phares
+      o.save(); o.globalCompositeOperation = 'lighter';
+      const hx = Math.cos(ang), hy = Math.sin(ang), fx = x + hx * 4 * s, fy = y + hy * 4 * s, L = 15 * s;
+      const g = o.createRadialGradient(fx, fy, 0, fx, fy, L); g.addColorStop(0, 'rgba(255,236,180,0.26)'); g.addColorStop(1, 'rgba(255,236,180,0)');
+      o.fillStyle = g; o.beginPath(); o.moveTo(fx, fy); o.arc(fx, fy, L, ang - 0.42, ang + 0.42); o.closePath(); o.fill();
+      // la poussée : un halo de la couleur de la voiture
+      const boost = clamp((st.m - 1.08) / 0.4);
+      if (boost > 0 && spd > 0) {
+        const r = (10 + 6 * boost) * s, gg = o.createRadialGradient(x, y, 0, x, y, r);
+        gg.addColorStop(0, `rgba(255,120,200,${0.35 * boost})`); gg.addColorStop(1, 'rgba(255,120,200,0)');
+        o.fillStyle = gg; o.fillRect(x - r, y - r, 2 * r, 2 * r);
+      }
+      o.restore();
+      // fumée du tête-à-queue
+      if (st.spin > 0) {
+        o.save();
+        for (let k = 0; k < 7; k++) {
+          const a = k * 0.9 + st.spin * 6, d = (2 + st.spin * 9 + k) * s * 0.8, r = (2.5 + st.spin * 4) * s;
+          o.fillStyle = `rgba(220,210,235,${0.22 * (1 - st.spin * 0.6)})`;
+          o.beginPath(); o.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r, 0, 7); o.fill();
+        }
+        o.restore();
+      }
+      o.save(); o.translate(x, y); o.rotate(ang); o.imageSmoothingEnabled = false;
+      o.drawImage(sprites[S.CARS[j].col], -4.5 * s, -2.5 * s, 9 * s, 5 * s);
+      o.restore();
+      out.push({ j, x, y, st });
+    }
+    o.restore();
+    return out;
+  }
+  function chip(o, x, y, text, opt = {}) {
+    o.save();
+    const size = opt.size ?? 28;
+    o.font = `800 ${size}px ${MONO}`; o.textBaseline = 'middle';
+    const w = o.measureText(text).width + 30, h = size + 20;
+    const bx = opt.align === 'right' ? x - w : opt.align === 'center' ? x - w / 2 : x;
+    o.globalAlpha = opt.alpha ?? 1;
+    if (opt.scale && opt.scale !== 1) { o.translate(bx + w / 2, y + h / 2); o.scale(opt.scale, opt.scale); o.translate(-(bx + w / 2), -(y + h / 2)); }
+    rr(o, bx, y, w, h, h / 2); o.fillStyle = opt.bg ?? 'rgba(18,11,30,0.82)'; o.fill();
+    if (opt.stroke) { o.lineWidth = 3; o.strokeStyle = opt.stroke; o.stroke(); }
+    o.fillStyle = opt.col ?? '#fff'; o.textAlign = 'left'; o.fillText(text, bx + 15, y + h / 2 + 1);
+    o.restore();
+    return w;
+  }
+  const multCol = (m) => (m > 1.3 ? C.red : m > 1.1 ? '#ff9a5a' : m > 1.02 ? C.gold2 : '#ffffff');
+  const fmtM = (m) => `×${m.toFixed(2)}`;
+  // les étiquettes au-dessus des voitures
+  function tags(o, seg, u, cars, t) {
+    const R = raceOf(seg);
+    const list = [];
+    const show = seg.id === 'xray' ? clamp((u - PL.REW - 0.25) / 0.25) : seg.id === 'you' ? clamp((u - PL.REW - 0.2) / 0.25) : 0;
+    for (const { j, x, y, st } of cars) {
+      if (y < VIEW.y + 20 || y > VIEW.y + VIEW.h - 10 || x < 0 || x > 1080) continue;
+      const me = j === 0;
+      let txt = null, col = '#fff', stroke = null, al = 1, sc = 1;
+      if (show > 0 && (seg.id === 'xray' || me)) {
+        txt = (me ? 'YOU ' : '') + fmtM(st.m); col = me && seg.id === 'you' ? multCol(st.m) : multCol(st.m);
+        stroke = st.m > 1.3 ? C.red : me ? C.gold : null; al = show; sc = 0.85 + 0.15 * backOut(show);
+        if (seg.id === 'you' && !me) txt = null;
+      } else if (me) { txt = 'YOU'; col = C.gold; stroke = C.gold; }
+      else if (seg.id === 'hook' && j === 1) { txt = `+${st.gap.toFixed(1)}s`; col = '#ffd0e4'; stroke = 'rgba(255,111,168,0.9)'; }
+      if (seg.id === 'you' && me && show > 0) { txt = 'YOU ' + fmtM(st.m); }
+      if (!txt) continue;
+      list.push({ x, y: y - 30 * (cam.s / 4) - 52, txt, opt: { align: 'center', col, stroke, alpha: al, scale: sc, size: 26 } });
+    }
+    // les étiquettes ne se chevauchent pas : de haut en bas, chacune pousse la suivante
+    list.sort((a, b) => a.y - b.y);
+    o.save(); o.font = `800 26px ${MONO}`;
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i]; a.w = o.measureText(a.txt).width + 30;
+      for (let k = 0; k < i; k++) {
+        const b = list[k];
+        if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 6 && a.y < b.y + 52) a.y = b.y + 52;
+      }
+    }
+    o.restore();
+    for (const a of list) chip(o, a.x, a.y, a.txt, a.opt);
+  }
+  let cam = FULL;
+
+  // ---------- les titres ----------
+  function fitFont(o, weight, size, family, text, maxW) {
+    o.font = `${weight} ${size}px ${family}`;
+    const w = o.measureText(text).width;
+    if (w > maxW) { size = Math.floor((size * maxW) / w); o.font = `${weight} ${size}px ${family}`; }
+    return size;
+  }
+  function titles(seg) {
+    const on = RUN.on.fin, off = RUN.off.fin;
+    const pink = Math.round((S.state(RUN.on, 1, PL.XRAY.a).m - 1) * 100);
+    const winOff = (Math.min(...off.slice(1)) - off[0]).toFixed(1);
+    const spreadOn = (Math.max(...on) - Math.min(...on)).toFixed(1);
+    return {
+      hook: ['The car behind you', 'is cheating.'],
+      xray: ['Same car. Same engine.', `+${pink}% speed. In secret.`],
+      you: ['But when YOU crash…', '…it cheats for YOU.'],
+      off: ['Delete that one line:', `you win by ${winOff} s. Alone.`],
+      on: ['Put it back:', `all 4 within ${spreadOn} s.`],
+      end: ['Every race feels close.', 'Fair… or cheating?'],
+    }[seg.id];
+  }
+  // la 2e ligne attend son moment (s dans la scène)
+  const D2 = { hook: 0, xray: 0.95, you: 1.6, off: 1.15, on: 1.2, end: 1.2 };
+  function title(o, seg, u) {
+    const [l1, l2] = titles(seg);
+    o.save(); o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    const pop = (d, dur = 0.3) => backOut((u - d) / dur);
+    const k1 = seg.id === 'hook' ? 1 : pop(0.05), k2 = seg.id === 'hook' ? 1 : pop(D2[seg.id]);
+    const line = (txt, y, size, col, k) => {
+      if (!txt || k <= 0) return;
+      o.save(); o.translate(540, y); o.scale(0.86 + 0.14 * k, 0.86 + 0.14 * k); o.globalAlpha = clamp(k * 1.5);
+      fitFont(o, 900, size, 'Inter', txt, 1000);
+      o.lineWidth = 10; o.strokeStyle = 'rgba(11,6,20,0.9)'; o.strokeText(txt, 0, 0);
+      o.fillStyle = col; o.fillText(txt, 0, 0); o.restore();
+    };
+    const big = seg.id === 'hook';
+    line(l1, big ? 172 : 168, big ? 92 : 74, '#ffffff', k1);
+    line(l2, big ? 288 : 276, big ? 112 : 86, C.gold, k2);
+    o.restore();
+  }
+
+  // ---------- le panneau : la ligne de code et le classement ----------
+  function card(o, P, glow) {
+    o.save(); rr(o, P.x, P.y, P.w, P.h, 26); o.fillStyle = 'rgba(20,13,34,0.94)'; o.fill();
+    o.lineWidth = 2; o.strokeStyle = glow ?? 'rgba(160,140,220,0.28)'; o.stroke(); o.restore();
+  }
+  function tokens(line) {
+    const out = [], re = /(\/\/.*$)|([A-Za-z_]\w*)|(\d+(?:\.\d+)?)|(\s+)|([^\sA-Za-z_\d])/g;
+    let m;
+    while ((m = re.exec(line))) {
+      if (m[1]) out.push({ t: m[1], c: '#a9b4d8' });
+      else if (m[2]) out.push({ t: m[2], c: m[2] === 'speed' ? C.gold2 : m[2] === 'gap' ? '#ff9ac4' : '#eef0ff' });
+      else if (m[3]) out.push({ t: m[3], c: '#ffb36b' });
+      else if (m[4]) out.push({ t: m[4], c: null });
+      else out.push({ t: m[5], c: '#9aa0bb' });
+    }
+    return out;
+  }
+  function codeLine(o, x, y, line, fs, chars = Infinity, mono = null) {
+    o.font = `700 ${fs}px ${MONO}`; o.textBaseline = 'middle'; o.textAlign = 'left';
+    let n = 0;
+    for (const tk of tokens(line)) for (const part of [...tk.t].length > 1 && /^[*=+]+$/.test(tk.t) ? [...tk.t] : [tk.t]) {
+      const vis = part.slice(0, Math.max(0, chars - n)); n += part.length;
+      if (tk.c && vis) { o.fillStyle = mono ?? tk.c; o.fillText(vis, x, y); }
+      x += o.measureText(vis).width;
+      if (vis.length < part.length) return x;
+    }
+    return x;
+  }
+  const typed = (u, a, b, len) => Math.floor(clamp((u - a) / (b - a)) * len);
+  function lapOf(R, t) { const st = S.state(R, 0, t); return Math.min(S.LAPS, Math.max(1, Math.floor(Math.max(...[0, 1, 2, 3].map((j) => S.state(R, j, t).d)) / S.LEN) + 1)); }
+  function panel(o, seg, u, T) {
+    const P = PANEL, R = raceOf(seg), t = PL.raceTime(seg, u);
+    const showM = seg.id !== 'hook';
+    card(o, P, seg.id === 'off' ? 'rgba(255,77,109,0.55)' : showM ? 'rgba(255,201,60,0.35)' : null);
+    o.save();
+    // l'en-tête : le classement en direct, puis la ligne de code
+    const hy = P.y + 44;
+    if (seg.id === 'hook') {
+      o.font = `800 26px ${MONO}`; o.fillStyle = C.dim; o.textBaseline = 'middle'; o.textAlign = 'left';
+      o.fillText(`LIVE · LAP ${lapOf(R, t)}/${S.LAPS}`, P.x + 34, hy);
+    } else {
+      const L = S.LINE;
+      let chars = Infinity;
+      if (seg.id === 'xray') chars = typed(u, 1.0, 1.75, L.length);
+      const x0 = P.x + 34;
+      if (seg.id === 'off') {
+        const k = clamp((u - 0.15) / 0.35);
+        const x1 = codeLine(o, x0, hy, '// ' + L, 30, Infinity, 'rgba(169,180,216,0.55)');
+        o.strokeStyle = C.red; o.lineWidth = 4; o.beginPath(); o.moveTo(x0 - 6, hy); o.lineTo(x0 - 6 + (x1 - x0 + 12) * k, hy); o.stroke();
+        o.font = `800 24px ${MONO}`; o.fillStyle = C.red; o.textAlign = 'left'; o.globalAlpha = k; o.fillText('DELETED', Math.min(x1 + 18, P.x + P.w - SAFE_R - 120), hy);
+      } else {
+        const x1 = codeLine(o, x0, hy, L, 30, chars);
+        if (seg.id === 'xray' && chars < L.length && Math.floor(u * 3) % 2 === 0) { o.fillStyle = C.gold; o.fillRect(x1 + 2, hy - 18, 14, 36); }
+        if (seg.id === 'on') { o.font = `800 24px ${MONO}`; o.fillStyle = C.green; o.textAlign = 'left'; o.globalAlpha = clamp(u / 0.3); o.fillText('BACK ON', Math.min(x1 + 18, P.x + P.w - SAFE_R - 120), hy); }
+      }
+    }
+    o.globalAlpha = 1;
+    o.strokeStyle = 'rgba(160,140,220,0.22)'; o.lineWidth = 2; o.beginPath(); o.moveTo(P.x + 24, P.y + 80); o.lineTo(P.x + P.w - 24, P.y + 80); o.stroke();
+    // les 4 lignes du classement
+    const fin = R.fin, done = fin.map((f) => f >= 0 && f <= t), best = Math.min(...fin.filter((f, j) => done[j]));
+    const rows = [0, 1, 2, 3].map((j) => ({ j, st: S.state(R, j, t) })).sort((a, b) => a.st.rank - b.st.rank);
+    const mk = showM ? clamp((u - (seg.id === 'xray' ? 1.9 : 0)) / 0.3) : 0;
+    rows.forEach((r, i) => {
+      const y = P.y + 110 + i * 42, me = r.j === 0, car = S.CARS[r.j];
+      o.textBaseline = 'middle';
+      if (me) { rr(o, P.x + 16, y - 20, P.w - 32 - SAFE_R + 30, 40, 12); o.fillStyle = 'rgba(255,201,60,0.12)'; o.fill(); }
+      o.font = `800 28px ${MONO}`; o.textAlign = 'left'; o.fillStyle = me ? C.gold : 'rgba(240,232,255,0.7)';
+      o.fillText(`P${i + 1}`, P.x + 34, y + 1);
+      o.fillStyle = CARC[car.col]; rr(o, P.x + 100, y - 9, 30, 18, 5); o.fill();
+      o.font = `800 28px ${MONO}`; o.fillStyle = me ? C.gold : '#f0e8ff'; o.fillText(car.name, P.x + 146, y + 1);
+      // l'écart : en direct, puis le temps d'arrivée
+      let gap = r.st.rank === 1 ? 'LEADER' : `+${r.st.gap.toFixed(2)}s`;
+      if (done[r.j]) gap = fin[r.j] === best ? 'WINNER' : `+${(fin[r.j] - best).toFixed(2)}s`;
+      o.textAlign = 'left'; o.fillStyle = done[r.j] && fin[r.j] === best ? C.green : 'rgba(240,232,255,0.82)';
+      o.fillText(gap, P.x + 330, y + 1);
+      // le coup de pouce de la ligne
+      if (mk > 0) {
+        o.globalAlpha = mk; o.textAlign = 'right';
+        const m = seg.id === 'off' ? 1 : r.st.m;
+        o.fillStyle = seg.id === 'off' ? 'rgba(240,232,255,0.45)' : multCol(m);
+        o.font = `900 30px ${MONO}`; o.fillText(fmtM(m), P.x + P.w - SAFE_R - 20, y + 1);
+        o.globalAlpha = 1;
+      }
+    });
+    if (mk > 0) { o.font = `800 20px ${MONO}`; o.fillStyle = 'rgba(240,232,255,0.45)'; o.textAlign = 'right'; o.globalAlpha = mk; o.fillText('SPEED BOOST', P.x + P.w - SAFE_R - 20, P.y + 60); }
+    o.restore();
+  }
+
+  // ---------- l'image ----------
+  function background(o) {
+    const g = o.createLinearGradient(0, 0, 0, 1920);
+    g.addColorStop(0, '#1a0f2e'); g.addColorStop(0.17, '#120a22'); g.addColorStop(1, '#0b0614');
+    o.fillStyle = g; o.fillRect(0, 0, 1080, 1920);
+  }
+  function view(o, seg, u, T) {
+    const R = raceOf(seg), t = PL.raceTime(seg, u), spd = PL.speedAt(seg, u);
+    cam = camAt(seg, u);
+    drawWorld(o, cam);
+    const hold = seg.id === 'xray' && u >= PL.REW && u < PL.REW + PL.XRAY.hold;
+    const cars = drawCars(o, cam, R, t, PL.rewinding(seg, u) ? -1 : hold ? 1 : spd);
+    if (seg.id === 'off' || seg.id === 'on') {
+      // ON / OFF, en haut de la vue
+      const on = seg.race === 'on';
+      chip(o, 40, VIEW.y + 26, on ? 'RUBBER BAND: ON' : 'RUBBER BAND: OFF', { size: 26, col: on ? C.green : C.red, stroke: on ? C.green : C.red });
+    }
+    tags(o, seg, u, cars, t);
+    // le rembobinage
+    if (PL.rewinding(seg, u)) {
+      const k = Math.sin(Math.PI * clamp(u / PL.REW));
+      o.save(); o.globalAlpha = 0.35 * k; o.fillStyle = '#2a1a5a'; o.fillRect(VIEW.x, VIEW.y, VIEW.w, VIEW.h);
+      o.globalAlpha = 0.25 * k; o.fillStyle = '#ffffff';
+      for (let y = VIEW.y + ((u * 900) % 24); y < VIEW.y + VIEW.h; y += 24) o.fillRect(0, y, 1080, 2);
+      o.restore();
+      chip(o, 540, VIEW.y + VIEW.h / 2 - 40, '◀◀  REWIND', { align: 'center', size: 40, alpha: k, col: '#fff' });
+    }
+  }
+  function frame(o, T) {
+    const { seg, u } = PL.segAt(T);
+    background(o);
+    view(o, seg, u, T);
+    const fl = 1 - clamp(u / 0.16);
+    if (fl > 0 && seg.id !== 'hook' && seg.id !== 'end') { o.fillStyle = `rgba(255,245,230,${0.22 * fl * fl})`; o.fillRect(VIEW.x, VIEW.y, VIEW.w, VIEW.h); }
+    panel(o, seg, u, T);
+    title(o, seg, u);
+  }
+  function o_reset(o) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.shadowBlur = 0; o.imageSmoothingEnabled = true; }
+  function render(T) {
+    T = ((T % PL.DUR) + PL.DUR) % PL.DUR;
+    o_reset(ctx);
+    frame(ctx, T);
+  }
+
+  window.__render = null;
+  const fonts = Promise.all([document.fonts.load('900 100px Inter'), document.fonts.load(`800 30px ${MONO}`), document.fonts.load(`700 30px ${MONO}`), document.fonts.load(`900 30px ${MONO}`)]);
+  fonts.then(() => {
+    setup();
+    if (FRAMES) { window.__render = render; window.__plan = Object.fromEntries(PL.SEG.map((g) => [g.id, g.t0])); return; }
+    const t0 = performance.now();
+    const loop = () => { render(((performance.now() - t0) / 1000) % PL.DUR); requestAnimationFrame(loop); };
+    loop();
+    if (FILM) window.__mark && window.__mark('start');
+  });
+  window.__debug = { PL, get RUN() { return RUN; } };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fallout 3 — the train is your arm (Afterglow Studio)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="plan.js"></script>
+<script>
+// Illustration animée originale (méthode M2) : rien n'est tiré du jeu. Le wagon, le personnage et le tunnel sont
+// dessinés ici, en formes simples. La page se dessine à l'instant t : window.__render(t) (filmée par tools/film.mjs).
+// Faits montrés (voir README.md) : PC Gamer, Phil Savage, 22/07/2015, en ouvrant le jeu dans l'éditeur GECK.
+const P = window.PLAN, C = P.CUE;
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const W = 1080, H = 1920;
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const sm = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeOut = (v) => 1 - (1 - clamp(v)) ** 3;
+const back = (v) => { v = clamp(v); const s = 1.9; return 1 + (s + 1) * (v - 1) ** 3 + s * (v - 1) ** 2; };
+const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+
+const FONT = '"Inter Display", "Inter", sans-serif';
+const MONO = '"JetBrains Mono", monospace';
+const COL = {
+  ink: '#0e1418', wall: '#1a2328', wall2: '#212c33', band: '#2a363e', lamp: '#ffd27a',
+  body: '#c7cbc2', body2: '#a9aea6', roof: '#7f857e', stripe: '#c2482f', win: '#ffd88a', dark: '#2b3237',
+  bp: '#0c2f57', bpGrid: 'rgba(120,180,255,0.13)', bpLine: '#e8f1ff', bpDim: 'rgba(232,241,255,0.45)',
+  yellow: '#ffc93c', red: '#e5392f', green: '#3ed08f', white: '#f4f1ea',
+};
+
+// ───────────────────────── texte ─────────────────────────
+function text(s, X, Y, size, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 900} ${size}px ${o.mono ? MONO : FONT}`;
+  x.textAlign = o.align ?? 'center'; x.textBaseline = 'alphabetic';
+  if (o.shadow !== false) { x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 18; x.shadowOffsetY = 4; }
+  x.fillStyle = o.color ?? COL.white;
+  x.globalAlpha = o.alpha ?? 1;
+  x.fillText(s, X, Y);
+  x.restore();
+}
+// une ligne avec des mots en couleur : [['You are ', '#fff'], ['YOUR', yellow]]
+function rich(parts, X, Y, size, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 900} ${size}px ${FONT}`;
+  const w = parts.reduce((s, [t]) => s + x.measureText(t).width, 0);
+  let cx = X - w / 2;
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 18; x.shadowOffsetY = 4;
+  for (const [t, c] of parts) { x.fillStyle = c ?? COL.white; x.fillText(t, cx, Y); cx += x.measureText(t).width; }
+  x.restore();
+}
+function badge(label, X, Y, color, o = {}) {
+  x.save();
+  x.font = `800 ${o.size ?? 30}px ${FONT}`;
+  const w = x.measureText(label).width + 40, h = (o.size ?? 30) + 22;
+  const X0 = o.align === 'left' ? X : X - w / 2;
+  x.fillStyle = color; x.beginPath(); x.roundRect(X0, Y - h / 2, w, h, h / 2); x.fill();
+  x.fillStyle = o.ink ?? '#0b0f12'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(label, X0 + w / 2, Y + 2);
+  x.restore();
+}
+// le bandeau du haut (jeu nommé dès l'image 0) et la mention en bas (illustration, source)
+function chrome(T) {
+  badge('FALLOUT 3  ·  BROKEN STEEL', W / 2, 168, COL.yellow, { size: 30 });
+  text('Original illustration · not game footage · Source: PC Gamer, 2015', W / 2 - 10, 1548, 24, { weight: 600, alpha: 0.6, shadow: false });
+}
+// voile sombre derrière les titres, pour qu'ils se lisent sur n'importe quel fond
+function topShade(a = 0.75) {
+  const g = x.createLinearGradient(0, 0, 0, 640);
+  g.addColorStop(0, `rgba(5,8,10,${a})`); g.addColorStop(1, 'rgba(5,8,10,0)');
+  x.fillStyle = g; x.fillRect(0, 0, W, 640);
+}
+
+// ───────────────────────── le wagon (vue de côté, avance vers la droite) ─────────────────────────
+// (x0, y0) = coin bas-gauche de la caisse ; L = longueur ; style 'color' ou 'line' (plan bleu)
+function trainShape(L, Hh) {
+  const p = new Path2D(), nose = Hh * 0.55, r = 26;
+  p.moveTo(r, -Hh);
+  p.lineTo(L - nose, -Hh);
+  p.quadraticCurveTo(L - nose * 0.25, -Hh, L, -Hh * 0.45);
+  p.lineTo(L, -10);
+  p.quadraticCurveTo(L, 0, L - 10, 0);
+  p.lineTo(10, 0); p.quadraticCurveTo(0, 0, 0, -10);
+  p.lineTo(0, -Hh + r); p.quadraticCurveTo(0, -Hh, r, -Hh);
+  p.closePath();
+  return p;
+}
+function drawTrain(x0, y0, L, o = {}) {
+  const Hh = L * 0.36, style = o.style ?? 'color', T = o.t ?? 0;
+  x.save(); x.translate(x0, y0);
+  const shape = trainShape(L, Hh);
+  // bogies et roues
+  const wheels = [L * 0.14, L * 0.26, L * 0.70, L * 0.82];
+  if (style === 'color') {
+    x.fillStyle = '#15191c';
+    for (const bx of [L * 0.2, L * 0.76]) { x.beginPath(); x.roundRect(bx - L * 0.11, -6, L * 0.22, 30, 8); x.fill(); }
+    for (const wx of wheels) {
+      x.fillStyle = '#30363a'; x.beginPath(); x.arc(wx, 26, L * 0.04, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#596166'; x.lineWidth = 3; x.beginPath();
+      const a = -T * 40; x.moveTo(wx + Math.cos(a) * L * 0.03, 26 + Math.sin(a) * L * 0.03); x.lineTo(wx - Math.cos(a) * L * 0.03, 26 - Math.sin(a) * L * 0.03); x.stroke();
+    }
+    // caisse
+    const g = x.createLinearGradient(0, -Hh, 0, 0);
+    g.addColorStop(0, COL.body); g.addColorStop(0.75, COL.body2); g.addColorStop(1, '#8d928b');
+    x.fillStyle = g; x.fill(shape);
+    x.save(); x.clip(shape);
+    x.fillStyle = COL.roof; x.fillRect(0, -Hh, L, Hh * 0.12);
+    x.fillStyle = COL.stripe; x.fillRect(0, -Hh * 0.36, L, Hh * 0.09);
+    x.fillStyle = 'rgba(0,0,0,0.18)'; x.fillRect(0, -Hh * 0.27, L, 4);
+    // rouille
+    for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(110,70,40,${0.06 + hash(i) * 0.07})`; x.beginPath(); x.ellipse(hash(i + 3) * L, -hash(i + 7) * Hh * 0.22, 14 + hash(i + 1) * 26, 4 + hash(i + 2) * 6, 0, 0, Math.PI * 2); x.fill(); }
+    x.restore();
+    // fenêtres éclairées + portes
+    const wy = -Hh * 0.8, wh = Hh * 0.33;
+    for (let i = 0; i < 5; i++) {
+      const wx = L * 0.08 + i * L * 0.155;
+      if (i === 2) { x.fillStyle = COL.dark; x.beginPath(); x.roundRect(wx - 4, wy - 6, L * 0.11, Hh * 0.74, 6); x.fill(); x.fillStyle = COL.win; x.globalAlpha = 0.85; x.beginPath(); x.roundRect(wx + 6, wy + 4, L * 0.09, wh * 0.8, 4); x.fill(); x.globalAlpha = 1; continue; }
+      x.fillStyle = COL.win; x.beginPath(); x.roundRect(wx, wy, L * 0.11, wh, 8); x.fill();
+      x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(wx + 8, wy + 6, L * 0.02, wh - 12);
+    }
+    // pare-brise et phare
+    x.fillStyle = '#29343b'; x.beginPath(); x.moveTo(L - Hh * 0.5, wy); x.lineTo(L - Hh * 0.16, wy); x.lineTo(L - 6, -Hh * 0.47); x.lineTo(L - Hh * 0.5, -Hh * 0.47); x.closePath(); x.fill();
+    x.fillStyle = '#fff6d8'; x.beginPath(); x.arc(L - 14, -Hh * 0.2, 13, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(0,0,0,0.35)'; x.lineWidth = 4; x.stroke(shape);
+  } else {
+    // version plan technique : traits clairs, remplissage léger
+    x.fillStyle = o.fill ?? 'rgba(180,215,255,0.10)'; x.fill(shape);
+    x.strokeStyle = o.color ?? COL.bpLine; x.lineWidth = o.lw ?? 4; x.stroke(shape);
+    x.lineWidth = 2.5;
+    for (let i = 0; i < 5; i++) { const wx = L * 0.08 + i * L * 0.155; x.beginPath(); x.roundRect(wx, -Hh * 0.8, L * 0.11, Hh * 0.33, 8); x.stroke(); }
+    x.beginPath(); x.moveTo(0, -Hh * 0.36); x.lineTo(L, -Hh * 0.36); x.moveTo(0, -Hh * 0.27); x.lineTo(L, -Hh * 0.27); x.stroke();
+    for (const wx of wheels) { x.beginPath(); x.arc(wx, 22, L * 0.04, 0, Math.PI * 2); x.stroke(); }
+  }
+  x.restore();
+}
+
+// ───────────────────────── le tunnel (la caméra suit le wagon) ─────────────────────────
+// box = zone de dessin {X, Y, w, h} ; d = distance parcourue (px) ; s = échelle
+function drawTunnel(box, d, T, o = {}) {
+  const { X, Y, w, h } = box, s = o.scale ?? 1;
+  x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); x.translate(X, Y);
+  // mur du fond
+  const g = x.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#0a0f12'); g.addColorStop(0.35, COL.wall); g.addColorStop(0.8, COL.wall2); g.addColorStop(1, '#0b0f11');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const floor = h * 0.74;
+  // bandes de béton et câbles (défilent moins vite : un peu de profondeur)
+  x.fillStyle = COL.band; x.fillRect(0, floor - 260 * s, w, 14 * s);
+  x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 5 * s;
+  for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(0, floor - (330 + k * 18) * s); x.lineTo(w, floor - (330 + k * 18) * s); x.stroke(); }
+  // piliers + lampes
+  const step = 470 * s, off = ((d * s * 0.9) % step + step) % step;
+  for (let px = -off - step; px < w + step; px += step) {
+    x.fillStyle = '#141b1f'; x.fillRect(px, 0, 70 * s, floor);
+    x.fillStyle = 'rgba(255,255,255,0.03)'; x.fillRect(px + 8 * s, 0, 10 * s, floor);
+    const ly = floor - 420 * s;
+    const lg = x.createRadialGradient(px + 35 * s, ly, 0, px + 35 * s, ly, 170 * s);
+    lg.addColorStop(0, 'rgba(255,210,122,0.55)'); lg.addColorStop(1, 'rgba(255,210,122,0)');
+    x.fillStyle = lg; x.fillRect(px - 150 * s, ly - 170 * s, 370 * s, 340 * s);
+    x.fillStyle = COL.lamp; x.beginPath(); x.roundRect(px + 15 * s, ly - 10 * s, 40 * s, 20 * s, 6 * s); x.fill();
+  }
+  // sol, rails, traverses
+  x.fillStyle = '#0d1214'; x.fillRect(0, floor, w, h - floor);
+  const ss = 90 * s, so = ((d * s) % ss + ss) % ss;
+  x.fillStyle = '#2a2622';
+  for (let px = -so; px < w + ss; px += ss) x.fillRect(px, floor + 34 * s, 46 * s, 16 * s);
+  x.fillStyle = '#7a7f82'; x.fillRect(0, floor + 26 * s, w, 9 * s);
+  x.fillStyle = 'rgba(255,230,180,0.25)'; x.fillRect(0, floor + 26 * s, w, 2 * s);
+  // traînées de vitesse
+  if (o.speedLines !== false) {
+    for (let i = 0; i < 18; i++) {
+      const ly = (hash(i) * 0.75 + 0.05) * h, len = (160 + hash(i + 9) * 340) * s;
+      const lx = w - (((d * s * (1.3 + hash(i + 4)) + hash(i + 2) * 3000) % (w + len * 2))) + len;
+      x.strokeStyle = `rgba(255,235,200,${0.05 + hash(i + 5) * 0.08})`; x.lineWidth = (2 + hash(i + 6) * 3) * s;
+      x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx + len, ly); x.stroke();
+    }
+  }
+  // le wagon, au centre, qui vibre un peu
+  const L = (o.trainL ?? 860) * s, tx = w / 2 - L / 2 + (o.trainDX ?? 0) * s;
+  const shake = Math.sin(T * 63) * 2.2 * s + Math.sin(T * 37) * 1.4 * s;
+  // faisceau du phare
+  const by = floor - L * 0.36 * 0.2 + shake, bx = tx + L - 10 * s;
+  const beam = x.createLinearGradient(bx, 0, bx + 600 * s, 0);
+  beam.addColorStop(0, 'rgba(255,244,210,0.45)'); beam.addColorStop(1, 'rgba(255,244,210,0)');
+  x.fillStyle = beam; x.beginPath(); x.moveTo(bx, by - 8 * s); x.lineTo(bx + 600 * s, by - 120 * s); x.lineTo(bx + 600 * s, by + 120 * s); x.lineTo(bx, by + 8 * s); x.fill();
+  drawTrain(tx, floor + shake, L, { t: T });
+  // étincelles aux roues
+  for (let i = 0; i < 14; i++) {
+    const ph = (T * 3.1 + hash(i)) % 1, sx = tx + L * (hash(i + 11) > 0.5 ? 0.14 : 0.82) - ph * 260 * s, sy = floor + 30 * s - ph * (30 + hash(i) * 50) * s + ph * ph * 120 * s;
+    x.fillStyle = `rgba(255,${180 + hash(i) * 60},90,${(1 - ph) * 0.9})`; x.fillRect(sx, sy, 5 * s, 3 * s);
+  }
+  x.restore();
+  return { floor: Y + floor, trainX: X + tx, trainL: L };
+}
+
+// ───────────────────────── le plan bleu ─────────────────────────
+function blueprint(a = 1) {
+  x.save(); x.globalAlpha = a;
+  x.fillStyle = COL.bp; x.fillRect(0, 0, W, H);
+  x.strokeStyle = COL.bpGrid; x.lineWidth = 1;
+  for (let gx = 0; gx <= W; gx += 40) { x.beginPath(); x.moveTo(gx + 0.5, 0); x.lineTo(gx + 0.5, H); x.stroke(); }
+  for (let gy = 0; gy <= H; gy += 40) { x.beginPath(); x.moveTo(0, gy + 0.5); x.lineTo(W, gy + 0.5); x.stroke(); }
+  x.strokeStyle = 'rgba(120,180,255,0.22)'; x.lineWidth = 2;
+  for (let gx = 0; gx <= W; gx += 200) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
+  for (let gy = 0; gy <= H; gy += 200) { x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
+  x.restore();
+}
+// le personnage, de dos (sa droite = à droite de l'écran), en traits ; armHidden 0..1 : l'avant-bras droit disparaît
+function figure(cx, top, sc, o = {}) {
+  const lw = 5 * sc, c = o.color ?? COL.bpLine;
+  x.save(); x.translate(cx, top); x.scale(sc, sc);
+  x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = c; x.lineWidth = lw / sc;
+  x.fillStyle = 'rgba(180,215,255,0.12)';
+  // tête
+  x.beginPath(); x.arc(0, 60, 52, 0, Math.PI * 2); x.fill(); x.stroke();
+  // torse
+  const torso = new Path2D('M -80 130 Q 0 112 80 130 L 72 330 Q 0 345 -72 330 Z');
+  x.fill(torso); x.stroke(torso);
+  // jambes
+  x.beginPath(); x.moveTo(-40, 335); x.lineTo(-48, 520); x.moveTo(40, 335); x.lineTo(48, 520); x.stroke();
+  x.beginPath(); x.moveTo(-48, 520); x.lineTo(-78, 528); x.moveTo(48, 520); x.lineTo(78, 528); x.stroke();
+  // bras gauche (à gauche de l'écran)
+  x.beginPath(); x.moveTo(-82, 140); x.lineTo(-110, 250); x.lineTo(-104, 345); x.stroke();
+  x.beginPath(); x.arc(-104, 360, 16, 0, Math.PI * 2); x.stroke();
+  // bras droit : le haut reste, l'avant-bras et la main s'effacent (remplacés par le wagon)
+  x.beginPath(); x.moveTo(82, 140); x.lineTo(118, 235); x.stroke();
+  const hid = o.armHidden ?? 0;
+  if (hid < 1) {
+    x.globalAlpha = 1 - hid;
+    x.beginPath(); x.moveTo(118, 235); x.lineTo(150, 320); x.stroke();
+    x.beginPath(); x.arc(156, 336, 16, 0, Math.PI * 2); x.stroke();
+    x.globalAlpha = 1;
+  }
+  if (hid > 0) { // le contour en pointillés : « bras caché »
+    x.globalAlpha = hid * 0.8; x.setLineDash([10, 10]); x.lineWidth = 3;
+    x.beginPath(); x.moveTo(118, 235); x.lineTo(150, 320); x.stroke();
+    x.beginPath(); x.arc(156, 336, 16, 0, Math.PI * 2); x.stroke();
+    x.setLineDash([]); x.globalAlpha = 1;
+  }
+  x.restore();
+  // la position de la main droite, en coordonnées écran
+  return { hand: [cx + 156 * sc, top + 336 * sc], elbow: [cx + 118 * sc, top + 235 * sc] };
+}
+// une flèche de légende
+function callout(x1, y1, x2, y2, label, o = {}) {
+  x.save(); x.strokeStyle = o.color ?? COL.yellow; x.fillStyle = o.color ?? COL.yellow; x.lineWidth = 4;
+  x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+  x.beginPath(); x.arc(x2, y2, 8, 0, Math.PI * 2); x.fill();
+  x.font = `800 ${o.size ?? 34}px ${FONT}`; x.textAlign = o.align ?? 'left'; x.textBaseline = 'middle';
+  x.fillText(label, x1 + (o.align === 'right' ? -14 : 14), y1);
+  x.restore();
+}
+// l'icône caméra (une petite caméra de cinéma)
+function camIcon(cx, cy, sc, a = 1) {
+  x.save(); x.translate(cx, cy); x.scale(sc, sc); x.globalAlpha = a;
+  x.strokeStyle = COL.yellow; x.fillStyle = 'rgba(255,201,60,0.18)'; x.lineWidth = 4;
+  x.beginPath(); x.roundRect(-50, -28, 80, 56, 10); x.fill(); x.stroke();
+  x.beginPath(); x.moveTo(30, -14); x.lineTo(58, -28); x.lineTo(58, 28); x.lineTo(30, 14); x.closePath(); x.fill(); x.stroke();
+  x.beginPath(); x.arc(-32, -44, 16, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.arc(4, -44, 16, 0, Math.PI * 2); x.stroke();
+  x.restore();
+}
+
+// ───────────────────────── les scènes ─────────────────────────
+const dist = (T) => T * P.SPEED; // distance parcourue (la course ne s'arrête jamais, sauf l'arrêt sur image de la rumeur)
+const FULL = { X: 0, Y: 380, w: W, h: 1150 };
+
+function sceneHook(T) {
+  drawTunnel(FULL, dist(T), T);
+  topShade(0.85);
+  text('This train', W / 2, 360, 112);
+  rich([["isn't a ", COL.white], ['train', COL.yellow], ['.', COL.white]], W / 2, 486, 112);
+}
+
+function sceneMyth(T) {
+  const u = T - P.SEG[1].t0;
+  // la course se fige à l'entrée (arrêt sur image), la caméra s'éloigne et monte : on voit sous le sol
+  const frozenD = dist(C.freeze);
+  const k = sm(u / 0.7);
+  const box = { X: 0, Y: lerp(380, 300, k), w: W, h: 1150 };
+  const s = lerp(1, 0.86, k);
+  // le tunnel en haut (figé), puis le sous-sol en coupe
+  const tun = drawTunnel(box, frozenD, C.freeze, { scale: s, speedLines: false, trainDX: 0 });
+  const fy = tun.floor;
+  x.save();
+  x.beginPath(); x.rect(0, fy + 60 * s, W, 640); x.clip();
+  const eg = x.createLinearGradient(0, fy, 0, fy + 600);
+  eg.addColorStop(0, '#3a2c22'); eg.addColorStop(1, '#1d1611'); x.fillStyle = eg; x.fillRect(0, fy, W, 700);
+  for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(0,0,0,${0.15 + hash(i) * 0.2})`; x.beginPath(); x.ellipse(hash(i + 1) * W, fy + 80 + hash(i + 2) * 500, 6 + hash(i + 3) * 18, 4 + hash(i + 4) * 8, 0, 0, Math.PI * 2); x.fill(); }
+  x.restore();
+  // le « PNJ » de la rumeur : sous le wagon, qui court, le wagon posé sur la tête
+  const a = sm((u - 0.5) / 0.4);
+  if (a > 0) {
+    const cx = tun.trainX + tun.trainL * 0.5, head = fy + 40 * s;
+    // la cavité où il court
+    x.save(); x.globalAlpha = a;
+    x.strokeStyle = 'rgba(255,255,255,0.55)'; x.setLineDash([14, 12]); x.lineWidth = 3;
+    x.beginPath(); x.roundRect(cx - 170, head - 4, 340, 400, 30); x.stroke();
+    x.strokeStyle = COL.yellow; x.lineWidth = 5; x.beginPath(); x.moveTo(cx, head + 6); x.lineTo(cx, fy - 10); x.stroke(); x.setLineDash([]);
+    // silhouette qui court (jambes qui bougent : il « court » même si l'image est figée, pour la blague)
+    const ph = u * 9;
+    x.strokeStyle = '#f0e6d8'; x.fillStyle = '#f0e6d8'; x.lineCap = 'round'; x.lineWidth = 18;
+    x.save(); x.translate(cx, head); x.scale(1.05, 1.05); x.translate(-cx, -head);
+    const hx = cx, hy = head + 40;
+    x.beginPath(); x.arc(hx, hy, 34, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.moveTo(hx, hy + 30); x.lineTo(hx - 8, hy + 170); x.stroke(); // torse penché
+    const leg = (p, side) => { const sw = Math.sin(ph + p) * 0.9; x.beginPath(); x.moveTo(hx - 8, hy + 170); x.lineTo(hx - 8 + Math.sin(sw) * 80, hy + 250); x.lineTo(hx - 8 + Math.sin(sw) * 80 + (side ? -30 : 30) * Math.cos(sw), hy + 330); x.stroke(); };
+    leg(0, 0); leg(Math.PI, 1);
+    const arm = (p) => { const sw = Math.sin(ph + p) * 1.1; x.beginPath(); x.moveTo(hx - 4, hy + 60); x.lineTo(hx - 4 + Math.sin(sw) * 70, hy + 130); x.stroke(); };
+    arm(Math.PI); arm(0);
+    x.restore();
+    // les « mains » qui tiennent le chapeau
+    x.restore();
+    // l'étiquette du chapeau
+    x.save(); x.globalAlpha = a;
+    callout(cx + 240, fy - 420 * s, cx + 150, fy - 250 * s, '"a hat"', { color: COL.white, size: 44 });
+    x.restore();
+  }
+  topShade(0.9);
+  badge('THE 2015 RUMOR', W / 2, 250, COL.white, { size: 30 });
+  text('An NPC runs under the map,', W / 2, 360, 66);
+  text('wearing the train as a hat.', W / 2, 446, 66);
+  // tampon FALSE
+  if (T >= C.stamp) {
+    const v = (T - C.stamp) / 0.18, sc = v < 1 ? lerp(2.2, 1, easeOut(v)) : 1;
+    x.save(); x.translate(W / 2, 1240); x.rotate(-0.16); x.scale(sc, sc); x.globalAlpha = clamp(v * 1.5);
+    x.strokeStyle = COL.red; x.lineWidth = 14; x.beginPath(); x.roundRect(-300, -100, 600, 200, 22); x.stroke();
+    x.font = `900 150px ${FONT}`; x.fillStyle = COL.red; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('FALSE', 0, 10);
+    x.restore();
+  }
+}
+
+function sceneReveal(T) {
+  const u = T - C.wipe;
+  // le plan bleu balaie l'écran de gauche à droite (0,35 s) par-dessus la rumeur figée
+  const wv = sm(u / 0.35);
+  if (wv < 1) { x.save(); sceneMyth(C.wipe - 0.001); x.restore(); }
+  x.save(); x.beginPath(); x.rect(0, 0, W * wv, H); x.clip();
+  blueprint();
+  const fig = figure(470, 720, 1.45, { armHidden: sm((T - C.snap) / 0.25) });
+  // le wagon arrive (C.fly) et se verrouille sur la main droite (C.snap)
+  const L = 640, Hh = L * 0.36;
+  const hx = fig.hand[0], hy = fig.hand[1];
+  const tx = hx - L * 0.62, ty = hy + Hh * 0.5; // bas-gauche de la caisse : le wagon est centré un peu à gauche de la main
+  if (T < C.fly) {
+    // la carte de l'objet, avant l'arrivée du wagon : le wagon flotte à droite, en petit
+    const fl = Math.sin(T * 3) * 8;
+    drawTrain(600, 1240 + fl, 300, { style: 'line', color: COL.bpLine, lw: 3 });
+  } else {
+    const k = clamp((T - C.fly) / (C.snap - C.fly));
+    const kx = back(k), sc = lerp(300 / L, 1, sm(k));
+    const sx = lerp(600, tx, kx), sy = lerp(1240, ty, sm(k));
+    const shake = T >= C.snap ? Math.sin((T - C.snap) * 80) * 10 * Math.exp(-(T - C.snap) * 9) : 0;
+    x.save(); x.translate(sx + shake, sy); x.scale(sc, sc);
+    drawTrain(0, 0, L, { style: 'line', color: T >= C.snap ? COL.yellow : COL.bpLine, lw: 5, fill: 'rgba(12,47,87,0.92)' });
+    x.restore();
+    if (T >= C.snap) { // l'éclair du verrouillage
+      const f = Math.exp(-(T - C.snap) * 7);
+      x.save(); x.globalAlpha = f * 0.8; x.strokeStyle = COL.yellow; x.lineWidth = 6;
+      x.beginPath(); x.arc(hx, hy, 40 + (1 - f) * 140, 0, Math.PI * 2); x.stroke(); x.restore();
+    }
+  }
+  topShade(0.55);
+  if (T < C.snap) {
+    badge('WHAT IT REALLY IS', W / 2, 250, COL.green, { size: 30 });
+    if (T >= C.armor) {
+      text("It's not a vehicle.", W / 2, 370, 80);
+      rich([["It's ", COL.white], ['ARMOR', COL.yellow], ['.', COL.white]], W / 2, 484, 100);
+    }
+  } else {
+    badge('WHAT IT REALLY IS', W / 2, 250, COL.green, { size: 30 });
+    text("Equipped on", W / 2, 370, 92);
+    rich([['YOUR', COL.yellow], [' right arm.', COL.white]], W / 2, 484, 100);
+    const a = sm((T - C.snap - 0.5) / 0.3);
+    if (a > 0) {
+      x.save(); x.globalAlpha = a;
+      callout(930, 830, fig.elbow[0] + 6, fig.elbow[1] + 10, 'arm: hidden', { color: COL.white, size: 34, align: 'right' });
+      x.restore();
+    }
+  }
+  // la carte de l'objet (le vrai nom de l'objet dans les fichiers du jeu, relevé par PC Gamer)
+  if (T >= C.armor) {
+    x.save();
+    x.fillStyle = 'rgba(5,20,40,0.85)'; x.strokeStyle = COL.bpDim; x.lineWidth = 3;
+    x.beginPath(); x.roundRect(90, 1390, 820, 118, 18); x.fill(); x.stroke();
+    x.font = `700 30px ${MONO}`; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillStyle = COL.bpDim; x.fillText('ITEM', 120, 1428); x.fillText('TYPE', 120, 1474);
+    x.fillStyle = COL.white; x.fillText('DLC03MetroCarArmor', 240, 1428);
+    x.fillStyle = COL.yellow; x.fillText('Armor · arm piece', 240, 1474);
+    x.restore();
+  }
+  x.restore();
+  if (wv < 1) { x.fillStyle = COL.yellow; x.fillRect(W * wv - 6, 0, 12, H); }
+}
+
+function sceneCamera(T) {
+  const u = T - P.SEG[3].t0;
+  blueprint();
+  // l'écran « ce que tu vois » : le tunnel en couleur, le trajet qui défile
+  const scr = { X: 110, Y: 610, w: 770, h: 470 };
+  const vis = sm((T - C.step3 + 0.1) / 0.3);
+  x.save();
+  x.fillStyle = '#05080a'; x.beginPath(); x.roundRect(scr.X - 14, scr.Y - 14, scr.w + 28, scr.h + 28, 22); x.fill();
+  x.strokeStyle = COL.bpLine; x.lineWidth = 4; x.stroke();
+  x.restore();
+  if (vis > 0) {
+    // le trajet commence au step 3 (la caméra se met en route)
+    const run = Math.max(0, T - C.step3);
+    drawTunnel(scr, run * P.SPEED * sm(run / 0.6), T, { scale: 0.42, trainL: 760 });
+    x.save(); x.globalAlpha = 1 - vis; x.fillStyle = '#05080a'; x.fillRect(scr.X, scr.Y, scr.w, scr.h); x.restore();
+  } else {
+    // avant : le personnage avec son wagon au bras, immobile dans le noir
+    x.save(); x.beginPath(); x.rect(scr.X, scr.Y, scr.w, scr.h); x.clip();
+    const on = sm((T - C.step2) / 0.25);
+    const f = figure(scr.X + 300, scr.Y + 70, 0.62, { armHidden: on, color: 'rgba(232,241,255,0.9)' });
+    if (T >= C.step1) {
+      const L = 560 * 0.62, Hh = L * 0.36;
+      x.save(); x.globalAlpha = on;
+      drawTrain(f.hand[0] - L * 0.38, f.hand[1] + Hh * 0.5, L, { style: 'line', color: COL.yellow, lw: 3 });
+      x.restore();
+    }
+    x.restore();
+  }
+  text('WHAT YOU SEE', scr.X, scr.Y - 34, 28, { align: 'left', weight: 800, color: COL.bpDim, shadow: false });
+  // la caméra et son trajet en pointillés, au-dessus de l'écran
+  if (T >= C.step3) {
+    const k = sm((T - C.step3) / 2.2);
+    x.save(); x.strokeStyle = COL.yellow; x.setLineDash([12, 12]); x.lineWidth = 3; x.globalAlpha = 0.8;
+    x.beginPath(); x.moveTo(170, 1180); x.lineTo(860, 1180); x.stroke(); x.restore();
+    camIcon(lerp(190, 840, k), 1180, 0.9);
+  }
+  // les 3 étapes
+  const steps = [
+    [C.step1, '1', 'You board the train.'],
+    [C.step2, '2', 'The game equips it on your arm.'],
+    [C.step3, '3', 'A camera animation plays the ride.'],
+  ];
+  steps.forEach(([t0, n, s], i) => {
+    const y = 1270 + i * 84, on = T >= t0, cur = on && (i === 2 || T < steps[i + 1][0]);
+    x.save(); x.globalAlpha = on ? 1 : 0.3;
+    x.fillStyle = cur ? COL.yellow : 'rgba(232,241,255,0.25)';
+    x.beginPath(); x.arc(130, y, 30, 0, Math.PI * 2); x.fill();
+    x.font = `900 34px ${FONT}`; x.fillStyle = cur ? '#0b0f12' : COL.white; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, 130, y + 2);
+    x.font = `800 40px ${FONT}`; x.textAlign = 'left'; x.fillStyle = COL.white; x.fillText(s, 186, y + 2);
+    x.restore();
+  });
+  topShade(0.55);
+  badge('HOW THE RIDE WORKS', W / 2, 250, COL.green, { size: 30 });
+  text('The ride?', W / 2, 370, 92);
+  text('A camera animation.', W / 2, 484, 92, { color: COL.yellow });
+}
+
+function sceneEnd(T) {
+  drawTunnel(FULL, dist(T), T);
+  topShade(0.85);
+  text("You're not riding", W / 2, 360, 104);
+  text('the train.', W / 2, 480, 104);
+  if (T >= C.wear) {
+    x.save(); x.fillStyle = 'rgba(5,8,10,0.55)'; x.fillRect(0, 560, W, 190); x.restore();
+    rich([["You're ", COL.white], ['WEARING', COL.yellow], [' it.', COL.white]], W / 2, 696, 104);
+  }
+}
+
+window.__plan = { start: 0, ...C };
+window.__render = (T) => {
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.fillStyle = COL.ink; x.fillRect(0, 0, W, H);
+  const id = P.segAt(T).id;
+  if (id === 'hook') sceneHook(T);
+  else if (id === 'myth') sceneMyth(T);
+  else if (id === 'reveal') sceneReveal(T);
+  else if (id === 'camera') sceneCamera(T);
+  else sceneEnd(T);
+  // coupe franche au retour dans le tunnel : un éclair blanc très court
+  const fl = Math.max(0, 1 - Math.abs(T - C.back) / 0.08);
+  if (fl > 0) { x.fillStyle = `rgba(255,255,255,${fl * 0.6})`; x.fillRect(0, 0, W, H); }
+  chrome(T);
+};
+if (!location.search.includes('frames') && !location.search.includes('audioonly')) {
+  const t0 = performance.now();
+  const loop = () => { window.__render(((performance.now() - t0) / 1000) % P.DUR); requestAnimationFrame(loop); };
+  document.fonts.ready.then(loop);
+} else {
+  document.fonts.load(`900 100px ${FONT}`).then(() => document.fonts.load(`700 30px ${MONO}`)).then(() => window.__render(0));
+}
+</script>
+</body>
+</html>
