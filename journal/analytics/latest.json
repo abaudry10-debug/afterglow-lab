@@ -1,5 +1,5 @@
 {
- "releve_utc": "2026-12-16 15:40",
+ "releve_utc": "2026-12-16 15:57",
  "token": "jeton permanent (aucune date d'expiration annoncée par Google)",
  "channel": {
   "title": "Afterglow Studio",
@@ -192,8 +192,8 @@
    "published": "2026-12-16T10:53:34Z",
    "duration": "PT24S",
    "public": {
-    "viewCount": "1009",
-    "likeCount": "7",
+    "viewCount": "1029",
+    "likeCount": "6",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -314,7 +314,7 @@
    "published": "2026-12-15T16:31:26Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1759",
+    "viewCount": "1758",
     "likeCount": "6",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -802,8 +802,8 @@
    "published": "2026-12-13T18:04:16Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "2713",
-    "likeCount": "24",
+    "viewCount": "2718",
+    "likeCount": "25",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -1469,7 +1469,7 @@
    "published": "2026-12-13T11:39:11Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "5270",
+    "viewCount": "5272",
     "likeCount": "37",
     "dislikeCount": "0",
     "favoriteCount": "0",
