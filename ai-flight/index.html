@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick a bird. Only 1 makes it. (Afterglow Studio)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="sim.js"></script>
+<script src="plan.js"></script>
+<script src="art.js"></script>
+<script>
+// « Pick a bird. Only 1 makes it. » : 100 oiseaux pilotés chacun par un petit réseau de neurones, la génération 11
+// d'un vrai entraînement (train.mjs → trained.json), la première où un oiseau passe les 50 portes. Une seule course,
+// du début à la fin, refaite ici pas à pas par les vrais réseaux (sim.js, plan.js) : rien n'est animé à la main.
+// La carte du « cerveau » est calculée à chaque image : pour chaque point de l'écran, ce que le réseau ferait si
+// l'oiseau était là (orange : battre des ailes, bleu : attendre).
+// La page se dessine à l'instant T : window.__render(T) (filmée image par image par tools/film.mjs --frames).
+const S = window.FLIGHT, P = window.PLAN, A = window.ART;
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const W = 1080, H = 1920;
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const sm = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const back = (v) => { v = clamp(v); const s = 1.9; return 1 + (s + 1) * (v - 1) ** 3 + s * (v - 1) ** 2; };
+const FONT = '"Inter Display", "Inter", sans-serif';
+const GOLD = '#ffd25e', ORANGE = '#ff8a3d', BLUE = '#46b4ff', RED = '#ff5a6a';
+let R = null;
+const seg = (id) => P.seg(id);
+
+// ───────────────────────── texte ─────────────────────────
+// une ligne dont certains mots sont colorés : [['Only ', null], ['1', GOLD], [' makes it.', null]]
+function rich(parts, X, Y, size, o = {}) {
+  x.save();
+  x.font = `900 ${size}px ${FONT}`; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  const w = parts.reduce((s, [t]) => s + x.measureText(t).width, 0);
+  const sc = o.scale ?? 1;
+  x.translate(X, Y); x.scale(sc, sc);
+  let cx = -w / 2;
+  x.globalAlpha = o.alpha ?? 1;
+  x.lineJoin = 'round'; x.lineWidth = size * 0.16; x.strokeStyle = 'rgba(5,3,20,0.85)';
+  for (const [t] of parts) { x.strokeText(t, cx, 0); cx += x.measureText(t).width; }
+  cx = -w / 2;
+  for (const [t, c] of parts) { x.fillStyle = c ?? '#ffffff'; if (c) { x.shadowColor = c; x.shadowBlur = 24; } else x.shadowBlur = 0; x.fillText(t, cx, 0); cx += x.measureText(t).width; }
+  x.restore();
+}
+const pop = (T, t0, d = 0.22) => back((T - t0) / d);
+// les deux lignes du haut ; chaque ligne : [début, fin, parties] ; la 1re ligne en y = 150, la 2e en y = 262
+const TITLES = [];
+function titles(T) {
+  for (const [t0, t1, row, parts, size] of TITLES) {
+    if (T < t0 || T >= t1) continue;
+    const a = clamp((t1 - T) / 0.12), sc = t0 <= 0 ? 1 : pop(T, t0);
+    rich(parts, W / 2, row === 0 ? 150 : 268, size ?? 96, { alpha: a, scale: sc });
+  }
+}
+
+// ───────────────────────── le cerveau peint ─────────────────────────
+const MAPW = 108, MAPH = 128, MAP = document.createElement('canvas'); MAP.width = MAPW; MAP.height = MAPH;
+const mctx = MAP.getContext('2d'), mimg = mctx.createImageData(MAPW, MAPH);
+const inp = new Float64Array(3);
+function paintBrain(o, w, scroll, alpha, wipe) {
+  const ch = (S.BOTTOM - S.TOP) / MAPH, cw = W / MAPW;
+  for (let j = 0; j < MAPH; j++) for (let i = 0; i < MAPW; i++) {
+    const sx = (i + 0.5) * cw, sy = S.TOP + (j + 0.5) * ch, wx = sx + scroll;
+    S.inputs(wx, sy, inp); const out = S.think(w, inp), k = 4 * (j * MAPW + i);
+    const a = clamp(Math.abs(out) * 1.4) * 0.75 + 0.1;
+    if (out > 0) { mimg.data[k] = 255; mimg.data[k + 1] = 120; mimg.data[k + 2] = 50; } else { mimg.data[k] = 40; mimg.data[k + 1] = 150; mimg.data[k + 2] = 255; }
+    mimg.data[k + 3] = sx < wipe ? 255 * a : 0;
+  }
+  mctx.putImageData(mimg, 0, 0);
+  o.save(); o.globalAlpha = alpha * 0.42; o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high';
+  o.drawImage(MAP, 0, S.TOP, W, S.BOTTOM - S.TOP); o.restore();
+  // la frontière : là où le réseau change d'avis
+  o.save(); o.globalCompositeOperation = 'lighter'; o.fillStyle = `rgba(255,255,255,${0.9 * alpha})`;
+  for (let sx = 2; sx < Math.min(W, wipe); sx += 5) {
+    let prev = null;
+    for (let sy = S.TOP; sy <= S.BOTTOM; sy += 3) {
+      S.inputs(sx + scroll, sy, inp); const s = S.think(w, inp) > 0;
+      if (prev !== null && s !== prev) { o.fillRect(sx - 3, sy - 3, 6, 6); o.fillStyle = `rgba(255,240,220,${0.25 * alpha})`; o.fillRect(sx - 4, sy - 12, 8, 24); o.fillStyle = `rgba(255,255,255,${0.9 * alpha})`; }
+      prev = s;
+    }
+  }
+  // la ligne de balayage
+  if (wipe < W) { const g = o.createLinearGradient(wipe - 40, 0, wipe + 4, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${0.8 * alpha})`); o.fillStyle = g; o.fillRect(wipe - 40, S.TOP, 44, S.BOTTOM - S.TOP); }
+  o.restore();
+}
+
+// ───────────────────────── les yeux : les 2 nombres que voit l'oiseau ─────────────────────────
+function eyes(o, r, scroll, a) {
+  const b = R.birds[R.winner], [bx, by] = A.birdPos(b, r), wx = S.BX + S.V * r;
+  const gi = S.nextGate(wx); if (gi < 0) return;
+  const g = S.GATES[gi], ex = g.x + S.GW - scroll, dx = Math.round(g.x + S.GW - wx), dy = Math.round(g.c - by);
+  o.save(); o.globalAlpha = a; o.lineCap = 'round';
+  // distance jusqu'à la sortie de la porte
+  o.strokeStyle = '#ffffff'; o.lineWidth = 5; o.setLineDash([2, 14]);
+  o.beginPath(); o.moveTo(bx + 40, by); o.lineTo(ex, by); o.stroke();
+  // hauteur de l'ouverture
+  o.strokeStyle = GOLD; o.beginPath(); o.moveTo(ex, by); o.lineTo(ex, g.c); o.stroke(); o.setLineDash([]);
+  o.fillStyle = GOLD; o.beginPath(); o.arc(ex, g.c, 11, 0, 6.283); o.fill();
+  o.strokeStyle = 'rgba(255,210,94,0.5)'; o.lineWidth = 3; o.beginPath(); o.arc(ex, g.c, 22, 0, 6.283); o.stroke();
+  // les nombres, dans des pastilles
+  const pill = (t, X, Y, col) => { o.font = `900 46px ${FONT}`; const tw = o.measureText(t).width; o.fillStyle = 'rgba(8,5,25,0.85)'; o.beginPath(); o.roundRect(X - tw / 2 - 18, Y - 34, tw + 36, 64, 18); o.fill();
+    o.strokeStyle = col; o.lineWidth = 3; o.stroke(); o.fillStyle = col; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(t, X, Y); };
+  pill(`→ ${dx}`, (bx + 40 + ex) / 2, by + (dy > 0 ? -52 : 52), '#ffffff');
+  pill(`${dy < 0 ? '↑' : '↓'} ${Math.abs(dy)}`, Math.min(ex + 92, W - 110), (by + g.c) / 2, GOLD);
+  o.restore();
+}
+
+// ───────────────────────── l'interface ─────────────────────────
+function hud(T, r, o2 = {}) {
+  const alive = R.aliveAt(r), b = R.birds[R.winner];
+  const lead = Math.max(...R.birds.filter((q) => !(q.cause && q.cause !== 'finish' && r >= q.end)).map((q) => q.gates.filter((t) => t <= r).length), 0);
+  x.save();
+  // ALIVE (à gauche) et GATE (à droite), juste sous le plafond
+  x.textBaseline = 'alphabetic';
+  x.font = `800 26px ${FONT}`; x.fillStyle = 'rgba(220,225,255,0.75)'; x.textAlign = 'left'; x.fillText('ALIVE', 44, 378);
+  const flash = R.events.some((e) => e.type === 'crash' && T >= e.T && T < e.T + 0.18);
+  x.font = `900 76px ${FONT}`; x.fillStyle = alive === 1 ? GOLD : flash ? RED : '#ffffff'; x.fillText(String(alive), 40, 448);
+  x.font = `800 26px ${FONT}`; x.fillStyle = 'rgba(220,225,255,0.75)'; x.textAlign = 'right'; x.fillText('GATE', W - 44, 378);
+  x.font = `900 76px ${FONT}`; x.fillStyle = '#ffffff'; x.fillText(`${Math.min(50, lead + 1)}`, W - 128, 448);
+  x.font = `800 40px ${FONT}`; x.fillStyle = 'rgba(220,225,255,0.6)'; x.fillText('/50', W - 40, 448);
+  // GEN 11 au centre
+  x.textAlign = 'center'; x.font = `800 26px ${FONT}`; x.fillStyle = 'rgba(220,225,255,0.75)'; x.fillText('GENERATION', W / 2, 378);
+  x.font = `900 60px ${FONT}`; x.fillStyle = '#ffffff'; x.fillText(String(o2.gen ?? P.GEN), W / 2, 440);
+  // la barre de progression : 50 portes
+  const x0 = 60, x1 = W - 60, y = 306;
+  for (let k = 0; k < 50; k++) { const px = lerp(x0, x1, (k + 0.5) / 50); const on = k < lead;
+    x.fillStyle = k === 48 && o2.wall ? RED : k === 49 ? (on ? GOLD : 'rgba(255,210,94,0.45)') : on ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.2)';
+    x.fillRect(px - 6, y - 7, 12, 14); }
+  if (o2.wall) { const px = lerp(x0, x1, 48.5 / 50); x.strokeStyle = RED; x.lineWidth = 4; x.beginPath(); x.arc(px, y, 20 + 4 * Math.sin(T * 12), 0, 6.283); x.stroke(); }
+  x.restore();
+}
+// le bouton : s'allume à chaque battement de l'oiseau suivi
+function button(T, r, a) {
+  const b = R.birds[R.winner], since = P.sinceFlap(b, r) / Math.max(0.3, P.speedAt(T)), on = since < 0.12;
+  const X = W - 150, Y = 560;
+  x.save(); x.globalAlpha = a;
+  x.fillStyle = on ? ORANGE : 'rgba(20,12,40,0.85)'; x.shadowColor = ORANGE; x.shadowBlur = on ? 40 : 0;
+  x.beginPath(); x.arc(X, Y, 62, 0, 6.283); x.fill(); x.shadowBlur = 0;
+  x.strokeStyle = ORANGE; x.lineWidth = 5; x.stroke();
+  x.font = `900 32px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = on ? '#1a0b00' : ORANGE; x.fillText('FLAP', X, Y + 1);
+  x.font = `800 24px ${FONT}`; x.fillStyle = 'rgba(230,230,255,0.8)'; x.fillText('1 button', X, Y + 92);
+  x.restore();
+}
+
+// ───────────────────────── le clip ─────────────────────────
+let BRAIN_T = {};
+function setup(D) {
+  R = P.setup(D);
+  const b = R.birds[R.winner];
+  R.gate49 = P.clipTimeOf(b.gates[48]);  // l'instant où le gagnant passe la porte 49
+  R.finishT = P.clipTimeOf(b.end);
+  R.crash49 = P.clipTimeOf(P.CRASH49);
+  const sb = seg('brain').t0, B = P.BEAT;
+  BRAIN_T = { wipe0: sb, wipe1: sb + 2 * B, g1: sb + 6 * B, g4: sb + 8 * B, g11: sb + 10 * B, out: seg('brain').t1 };
+  const E = seg('eyes').t0, Wl = seg('wall').t0, Sl = seg('slow').t0, Fi = seg('finish').t0, En = seg('end').t0;
+  TITLES.push(
+    [0, E - 0.1, 0, [['Pick a bird.', null]]],
+    [0, E - 0.1, 1, [['Only ', null], ['1', GOLD], [' makes it.', null]]],
+    [E, sb - 0.05, 0, [['Each bird is an AI.', null]], 84],
+    [E + 2 * B, sb - 0.05, 1, [['It sees ', null], ['2 numbers.', GOLD]], 84],
+    [sb, BRAIN_T.g1 - 0.05, 0, [['This is its brain.', null]], 84],
+    [sb + 2 * B, BRAIN_T.g1 - 0.05, 1, [['Orange', ORANGE], [' = flap.', null]], 84],
+    [BRAIN_T.g1, seg('brain').t1 - 0.05, 0, [['It took 11 generations', null]], 76],
+    [BRAIN_T.g11, seg('brain').t1 - 0.05, 1, [['to draw ', null], ['that line.', '#ffffff']], 84],
+    [Wl, Sl - 0.05, 0, [['Gate ', null], ['49', RED], ['.', null]], 96],
+    [Wl + 2 * B, Sl - 0.05, 1, [['Gens 4 to 10 got stuck here.', null]], 66],
+    [Sl, R.crash49 - 0.02, 0, [['7 left.', null]], 96],
+    [R.crash49, R.gate49 - 0.02, 0, [['6 crash at once.', RED]], 90],
+    [R.gate49, En + 3 * B - 0.05, 0, [['ONLY 1.', GOLD]], 120],
+    [R.finishT, En + 3 * B - 0.05, 1, [['Was it yours?', null]], 84],
+    [En + 3 * B, P.DUR + 1, 0, [['It never saw the game.', null]], 80],
+    [En + 3 * B + 0.25, P.DUR + 1, 1, [['Just ', null], ['2 numbers.', GOLD]], 84],
+  );
+}
+// les meilleurs de chaque génération montrés dans le cerveau : la porte où ils sont morts
+const brainOf = (gen) => R.brains.find((q) => q.gen === gen);
+
+function frame(T, target = x) {
+  const { seg: g } = P.segAt(T);
+  const r = P.raceTime(T), scroll = P.scroll(r);
+  // la caméra : on s'approche de la porte 49 pendant le ralenti
+  const zw = sm((T - seg('wall').t0 - 0.5) / 2.5) * (1 - sm((T - R.finishT + 0.6) / 1.4));
+  const g49 = S.GATES[48];
+  const cam = { z: 1 + 0.2 * zw, cx: lerp(W / 2, S.BX + 160, zw), cy: lerp(H / 2, 820, zw) };
+  // la secousse : au crash des 6
+  const sk = T > R.crash49 ? Math.exp(-(T - R.crash49) * 6) * 18 : 0;
+  // les oiseaux pâlis : pendant les yeux et le cerveau, on suit le gagnant
+  const dimK = sm((T - seg('eyes').t0) / 0.3) * (1 - sm((T - seg('wall').t0) / 0.4));
+  // le cerveau
+  let map = null;
+  if (T >= BRAIN_T.wipe0 && T < BRAIN_T.out) {
+    const gen = T < BRAIN_T.g1 ? P.GEN : T < BRAIN_T.g4 ? 1 : T < BRAIN_T.g11 ? 4 : P.GEN;
+    const wipe = T < BRAIN_T.g1 ? lerp(0, W + 50, sm((T - BRAIN_T.wipe0) / (BRAIN_T.wipe1 - BRAIN_T.wipe0))) : W + 50;
+    const a = clamp((BRAIN_T.out - T) / 0.35);
+    const flick = [BRAIN_T.g1, BRAIN_T.g4, BRAIN_T.g11].some((t) => T >= t && T < t + 0.06) ? 0.25 : 1;
+    map = (o, rr, sc) => paintBrain(o, brainOf(gen).w, sc, a * flick, wipe);
+  }
+  x.save();
+  A.draw(x, r, { R, T, cam, map, dim: 0.65 * dimK, focus: dimK > 0.01 || T > R.gate49 ? R.winner : -1, shakeX: sk * Math.sin(T * 90), shakeY: sk * Math.cos(T * 77), highlight: T > seg('wall').t0 && T < R.finishT ? 48 : -1 });
+  // les yeux
+  const ea = clamp((T - seg('eyes').t0 - 2 * P.BEAT + 0.2) / 0.25) * clamp((BRAIN_T.wipe0 - T) / 0.2);
+  if (ea > 0) eyes(x, r, scroll, ea);
+  x.restore();
+  // l'étiquette de génération dans le cerveau
+  if (T >= BRAIN_T.g1 && T < BRAIN_T.out) {
+    const gen = T < BRAIN_T.g4 ? 1 : T < BRAIN_T.g11 ? 4 : P.GEN, t0 = T < BRAIN_T.g4 ? BRAIN_T.g1 : T < BRAIN_T.g11 ? BRAIN_T.g4 : BRAIN_T.g11;
+    const q = brainOf(gen), sc = pop(T, t0, 0.2), a = clamp((BRAIN_T.out - T) / 0.3);
+    x.save(); x.globalAlpha = a; x.translate(W / 2, 1180); x.scale(sc, sc);
+    x.fillStyle = 'rgba(8,5,25,0.82)'; x.beginPath(); x.roundRect(-270, -86, 540, 170, 30); x.fill();
+    x.strokeStyle = gen === P.GEN ? GOLD : 'rgba(255,255,255,0.5)'; x.lineWidth = 4; x.stroke();
+    x.textAlign = 'center'; x.font = `900 76px ${FONT}`; x.fillStyle = gen === P.GEN ? GOLD : '#ffffff'; x.fillText(`GEN ${gen}`, 0, 0);
+    x.font = `800 36px ${FONT}`; x.fillStyle = 'rgba(230,230,255,0.85)'; x.fillText(gen === P.GEN ? 'makes it to the end' : `dies at gate ${q.gate}`, 0, 56);
+    x.restore();
+  }
+  // l'éclair rouge du crash des 6
+  if (T > R.crash49 && T < R.crash49 + 0.35) { x.save(); x.globalAlpha = 0.28 * (1 - (T - R.crash49) / 0.35); x.fillStyle = RED; x.fillRect(0, 0, W, H); x.restore(); }
+  hud(T, r, { wall: T > seg('wall').t0 && T < R.gate49 + 0.3 });
+  const ba = clamp((T - seg('eyes').t0 - 2 * P.BEAT) / 0.25) * clamp((BRAIN_T.wipe0 - T) / 0.2);
+  if (ba > 0) button(T, r, ba);
+  titles(T);
+  // le grand éclat de l'arrivée
+  if (T > R.finishT && T < R.finishT + 1.2) {
+    const u = T - R.finishT, [bx, by] = A.birdPos(R.birds[R.winner], r);
+    x.save(); x.globalCompositeOperation = 'lighter';
+    x.globalAlpha = clamp(1 - u / 1.2); x.drawImage(A.WHITE_GLOW, bx - 300 - u * 300, by - 300 - u * 300, 600 + u * 600, 600 + u * 600);
+    for (let k = 0; k < 40; k++) { const a = (k / 40) * 6.283, sp = 300 + (k % 5) * 120, px = bx + Math.cos(a) * sp * u, py = by + Math.sin(a) * sp * u + 300 * u * u;
+      x.fillStyle = `hsla(${40 + (k % 4) * 12},100%,${70 + (k % 3) * 8}%,${clamp(1 - u)})`; x.fillRect(px - 4, py - 4, 8, 8); }
+    x.restore();
+  }
+  // la couronne du gagnant
+  if (T > R.gate49 + 0.1) {
+    const [bx, by] = A.birdPos(R.birds[R.winner], r), k = pop(T, R.gate49 + 0.1, 0.3);
+    x.save(); x.translate(bx, by - 62); x.scale(k, k); x.fillStyle = GOLD; x.shadowColor = GOLD; x.shadowBlur = 20;
+    x.beginPath(); x.moveTo(-26, 14); x.lineTo(-30, -14); x.lineTo(-13, 0); x.lineTo(0, -20); x.lineTo(13, 0); x.lineTo(30, -14); x.lineTo(26, 14); x.closePath(); x.fill(); x.restore();
+  }
+}
+
+// la boucle : les 0,4 dernières secondes se fondent dans la première image
+const LOOPBUF = document.createElement('canvas'); LOOPBUF.width = W; LOOPBUF.height = H;
+function render(T) {
+  T = Math.max(0, Math.min(P.DUR - 1e-6, T));
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  frame(T);
+  const k = sm((T - (P.DUR - 0.4)) / 0.4);
+  if (k > 0) {
+    const save = x; const lb = LOOPBUF.getContext('2d');
+    lb.drawImage(cv, 0, 0); frame(0);
+    x.save(); x.globalAlpha = 1 - k; x.drawImage(LOOPBUF, 0, 0); x.restore();
+  }
+}
+
+const Q = new URLSearchParams(location.search);
+if (!Q.has('audioonly')) {
+  Promise.all([fetch('trained.json').then((r) => r.json()), document.fonts.load(`900 100px ${FONT}`), document.fonts.load(`800 30px ${FONT}`)]).then(([D]) => {
+    A.init(); setup(D);
+    window.__plan = { start: 0 };
+    window.__render = render;
+    window.__R = R;
+    if (!Q.has('frames') && !Q.has('film')) { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % P.DUR); requestAnimationFrame(loop); }; loop(); }
+    else render(Q.has('t') ? +Q.get('t') : 0);
+  });
+}
+</script>
+</body>
+</html>
