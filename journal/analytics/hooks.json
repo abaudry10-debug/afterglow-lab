@@ -1,5 +1,5 @@
 {
- "releve_utc": "2026-12-16 12:41",
+ "releve_utc": "2026-12-16 12:43",
  "medianes": {
   "restes": 0.3124627563871896,
   "ret3": 1.1412,
@@ -243,7 +243,7 @@
    "id": "hORXlJO4LeQ",
    "title": "I asked AI to paint a landscape using only letters 🌄",
    "published": "2026-12-12",
-   "age": 4,
+   "age": 4.1,
    "dur": 28,
    "mature": false,
    "views": 1081,
@@ -267,7 +267,7 @@
     "texte_accroche": "I asked AI to paint a landscape using only letters.",
     "hypothese_testee": ""
    },
-   "verdict": "trop tôt (4 j)"
+   "verdict": "trop tôt (4.1 j)"
   },
   {
    "id": "NFvlDlvXIhg",

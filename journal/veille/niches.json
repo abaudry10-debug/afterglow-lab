@@ -1,5 +1,5 @@
 {
- "releve_utc": "2026-12-16 12:42",
+ "releve_utc": "2026-12-16 12:44",
  "fenetre_jours": 60,
  "seuils": {
   "PETITE": 100000,
@@ -9,238 +9,13 @@
  },
  "resultats": [
   {
-   "q": "video game secrets you never noticed",
-   "pilier": 1,
-   "n": 50,
-   "demande": 389717.5,
-   "partGros": 0.10843555295950155,
-   "percees": 3,
-   "chainesPercees": 3,
-   "chaines": 45,
-   "verdict": "disputé",
-   "exemples": [
-    {
-     "id": "kGVEaWM9uog",
-     "titre": "5 Interesting Things You Missed in Cyberpunk",
-     "chaine": "Beyond The Path",
-     "chaineId": "UCP7dmXk1i2QOK6CaVL9rSTg",
-     "publie": "2026-11-18",
-     "vues": 843012,
-     "abonnes": 27900
-    },
-    {
-     "id": "3UEPd7P5Z-s",
-     "titre": "5 GTA 6 Secrets Players Found On Day 1 🔍",
-     "chaine": "Loredonia",
-     "chaineId": "UCiLF9qJ6XrygFKlHKDqDweA",
-     "publie": "2026-11-18",
-     "vues": 402925,
-     "abonnes": 4260
-    },
-    {
-     "id": "FIXitNL_qUk",
-     "titre": "Rockstar's Craziest Details You Missed Before GTA VI #7",
-     "chaine": "NinjaPlay",
-     "chaineId": "UC8YWe8zJ2is_-xQIhycuD4w",
-     "publie": "2026-11-14",
-     "vues": 335372,
-     "abonnes": 58300
-    }
-   ],
-   "top": [
-    {
-     "id": "hLd3FXfp0F8",
-     "titre": "🦑 Squid Game’s Darkest Secrets You Never Noticed! 😱🔥 #SquidGame #Shorts",
-     "chaine": "𝑺𝒂𝒊𝒎𝒐𝒏 𝒀𝑻 𝟏𝟎𝟎𝑲",
-     "chaineId": "UClYzurOpfxkJIXKc1a0xBsA",
-     "publie": "2026-10-22",
-     "vues": 1168099,
-     "abonnes": 147000
-    },
-    {
-     "id": "kGVEaWM9uog",
-     "titre": "5 Interesting Things You Missed in Cyberpunk",
-     "chaine": "Beyond The Path",
-     "chaineId": "UCP7dmXk1i2QOK6CaVL9rSTg",
-     "publie": "2026-11-18",
-     "vues": 843012,
-     "abonnes": 27900
-    },
-    {
-     "id": "dNCq0idxRvg",
-     "titre": "Gossip Stone SECRETS You MISSED (Ocarina of Time)",
-     "chaine": "PhillyBeatzU",
-     "chaineId": "UCHJgLYD96B0g1gtJO8BI3JA",
-     "publie": "2026-11-10",
-     "vues": 605934,
-     "abonnes": 779000
-    }
-   ]
-  },
-  {
-   "q": "game developers trick players",
-   "pilier": 1,
-   "n": 50,
-   "demande": 590749,
-   "partGros": 0.26950566917877977,
-   "percees": 7,
-   "chainesPercees": 7,
-   "chaines": 49,
-   "verdict": "ouvert",
-   "exemples": [
-    {
-     "id": "_BuQfqh0sO8",
-     "titre": "The Game Put His Play in the Trailer 😭🔥",
-     "chaine": "LKMotivation",
-     "chaineId": "UCsPBxCHVCKAL50OFHFKf-UA",
-     "publie": "2026-10-18",
-     "vues": 18987134,
-     "abonnes": 54200
-    },
-    {
-     "id": "2r4rgP4GJn8",
-     "titre": "MW4 Developers Made This JUST to Trick You",
-     "chaine": "PLAY TALES",
-     "chaineId": "UCMSlM5d8ahv2NSIXJNd1X-g",
-     "publie": "2026-10-22",
-     "vues": 1183259,
-     "abonnes": 10500
-    },
-    {
-     "id": "740as1IjJPg",
-     "titre": "100% Real Cheat Codes 💥 Indian Bike Driving 3D New Update + Latest Plugin Cheat Codes 🤯",
-     "chaine": "IBD3D GAMING ",
-     "chaineId": "UCBWbXminKBi9v4e2P1ve0RA",
-     "publie": "2026-11-24",
-     "vues": 670698,
-     "abonnes": 9550
-    },
-    {
-     "id": "8yKrkN9ZN8M",
-     "titre": "The trick games use so you NEVER get lost 👀",
-     "chaine": "Twin Cape Games",
-     "chaineId": "UCWm_PEalA_xQP74t9N8E8EQ",
-     "publie": "2026-11-05",
-     "vues": 196528,
-     "abonnes": 359
-    }
-   ],
-   "top": [
-    {
-     "id": "_BuQfqh0sO8",
-     "titre": "The Game Put His Play in the Trailer 😭🔥",
-     "chaine": "LKMotivation",
-     "chaineId": "UCsPBxCHVCKAL50OFHFKf-UA",
-     "publie": "2026-10-18",
-     "vues": 18987134,
-     "abonnes": 54200
-    },
-    {
-     "id": "dXB062piDu4",
-     "titre": "GTA 6 NEW ZEALAND TRICK EXPLAINED #shorts",
-     "chaine": "jacobweeby",
-     "chaineId": "UCRFSF9WS_g0wqm32kjJ-jNw",
-     "publie": "2026-11-05",
-     "vues": 9055684,
-     "abonnes": 2380000
-    },
-    {
-     "id": "cTx408adG7g",
-     "titre": "WHO PLAYS GTA 6 FIRST ? 😳",
-     "chaine": "Satishh GO VIRAL",
-     "chaineId": "UC64RKhCz40TMqmdSQCAWV3g",
-     "publie": "2026-11-17",
-     "vues": 3747676,
-     "abonnes": 101000
-    }
-   ]
-  },
-  {
-   "q": "hidden game mechanics explained",
-   "pilier": 1,
-   "n": 48,
-   "demande": 894815.5,
-   "partGros": 0.09443086692943328,
-   "percees": 8,
-   "chainesPercees": 8,
-   "chaines": 47,
-   "verdict": "ouvert",
-   "exemples": [
-    {
-     "id": "wSMNsz5WM7M",
-     "titre": "GTA 6 Glitch Makes Donnie Stand Back Up",
-     "chaine": "Kalynax",
-     "chaineId": "UCMcJo06TgrdDoM2FBRtVMmw",
-     "publie": "2026-11-27",
-     "vues": 3106934,
-     "abonnes": 13500
-    },
-    {
-     "id": "HXd8C4velds",
-     "titre": "Hidden Free Fire Game Mechanics Every Esports Player Should Know | free fire fact #freefire",
-     "chaine": "NINE X SHORTS ",
-     "chaineId": "UCagyuFzDo2Wip6XELl88r5Q",
-     "publie": "2026-10-27",
-     "vues": 1003945,
-     "abonnes": 10100
-    },
-    {
-     "id": "MzJRZsQoRhs",
-     "titre": "GTA 6: 25 Things You Need to Know (The Game Never Tells You)",
-     "chaine": "The Game Difference",
-     "chaineId": "UCskoCdGTTQ7SRIRAYum6c7A",
-     "publie": "2026-11-21",
-     "vues": 722349,
-     "abonnes": 1160
-    },
-    {
-     "id": "-PLiA3PPf3s",
-     "titre": "3 HIDDEN TRICKS in GTA 6! (Secret Features)",
-     "chaine": "Viceprint",
-     "chaineId": "UCIROI3W3eWRlfwa_cBvHlhw",
-     "publie": "2026-11-21",
-     "vues": 631237,
-     "abonnes": 10100
-    }
-   ],
-   "top": [
-    {
-     "id": "wSMNsz5WM7M",
-     "titre": "GTA 6 Glitch Makes Donnie Stand Back Up",
-     "chaine": "Kalynax",
-     "chaineId": "UCMcJo06TgrdDoM2FBRtVMmw",
-     "publie": "2026-11-27",
-     "vues": 3106934,
-     "abonnes": 13500
-    },
-    {
-     "id": "MIUsT6WVQKk",
-     "titre": "16 Years of League NEVER knew Kalista could do this",
-     "chaine": "TheGlacierr",
-     "chaineId": "UCN7x-gVHN_AO0DMtBWMxN3Q",
-     "publie": "2026-10-23",
-     "vues": 2660444,
-     "abonnes": 316000
-    },
-    {
-     "id": "wCVoCpDZmwU",
-     "titre": "Cod3Breaker Puzzle Explained 🤔",
-     "chaine": "Sarix",
-     "chaineId": "UCxy6pfD6wXpof8nTdaMdS7w",
-     "publie": "2026-10-28",
-     "vues": 2404462,
-     "abonnes": 467000
-    }
-   ]
-  },
-  {
    "q": "GTA 6 details",
    "pilier": 1,
    "n": 50,
    "demande": 18961793.5,
-   "partGros": 0.30875092922662695,
-   "percees": 22,
-   "chainesPercees": 20,
+   "partGros": 0.32112936415289267,
+   "percees": 21,
+   "chainesPercees": 19,
    "chaines": 43,
    "verdict": "ouvert",
    "exemples": [
@@ -288,7 +63,7 @@
      "chaine": "Kuldeep Singhania Shorts",
      "chaineId": "UCnYKRFQRndE3Wq1eLRQLfWw",
      "publie": "2026-11-15",
-     "vues": 56633574,
+     "vues": 56633966,
      "abonnes": 17800000
     },
     {
@@ -297,7 +72,7 @@
      "chaine": "Game Forensics",
      "chaineId": "UC0fa7jE9MkzMwDHzr6V9eYQ",
      "publie": "2026-11-24",
-     "vues": 28028511,
+     "vues": 28029160,
      "abonnes": 136000
     },
     {
@@ -312,11 +87,89 @@
    ]
   },
   {
+   "q": "GTA 6 map",
+   "pilier": 1,
+   "n": 49,
+   "demande": 8364593.5,
+   "partGros": 0.47826524630131956,
+   "percees": 23,
+   "chainesPercees": 20,
+   "chaines": 38,
+   "verdict": "ouvert",
+   "exemples": [
+    {
+     "id": "NFAGH-Yt3-k",
+     "titre": "GTA 5 vs GTA 6: How Much Of The Map Is Actually Empty?!",
+     "chaine": "VicePulse",
+     "chaineId": "UC0x6S18IiuQnyRPDdYSfRjg",
+     "publie": "2026-11-15",
+     "vues": 6434005,
+     "abonnes": 7360
+    },
+    {
+     "id": "9hxDcOcePXI",
+     "titre": "What Happens If You Try to Leave the GTA 6 Map? #shorts #shortsfeed #shortsvideo #gta6",
+     "chaine": "Creepy Gamer",
+     "chaineId": "UCKZCVMDJpfiCiyEB_MbvvmA",
+     "publie": "2026-11-20",
+     "vues": 6207975,
+     "abonnes": 34300
+    },
+    {
+     "id": "6TfN4d2f28A",
+     "titre": "How Many Rockstar Maps Fit Inside GTA 6?!",
+     "chaine": "VicePulse",
+     "chaineId": "UC0x6S18IiuQnyRPDdYSfRjg",
+     "publie": "2026-11-13",
+     "vues": 6075103,
+     "abonnes": 7360
+    },
+    {
+     "id": "DF_EvFIG7uE",
+     "titre": "Honest map of Leonida is way too real #Share #Gaming",
+     "chaine": "Path of Pain",
+     "chaineId": "UCkJR_VnvRWJmFwt-7RxCESA",
+     "publie": "2026-12-01",
+     "vues": 5548661,
+     "abonnes": 95900
+    }
+   ],
+   "top": [
+    {
+     "id": "-s2nf0iD-eg",
+     "titre": "Map of all GTA 6 Players",
+     "chaine": "GelNox",
+     "chaineId": "UC_MY4n95Q-2cQm4NmCoX5Yw",
+     "publie": "2026-11-21",
+     "vues": 29431482,
+     "abonnes": 1770000
+    },
+    {
+     "id": "bpHpXic_LOQ",
+     "titre": "Walking Across The Entire Map In GTA 6!",
+     "chaine": "MrBeast Gaming",
+     "chaineId": "UCIPPMRA040LQr5QPyJEbmXA",
+     "publie": "2026-11-22",
+     "vues": 27950200,
+     "abonnes": 63700000
+    },
+    {
+     "id": "QSU1iLAkFlI",
+     "titre": "GTA 6 users map: #memes",
+     "chaine": "Hazax",
+     "chaineId": "UC6pqhi-QqKOjNOh35ezlcsw",
+     "publie": "2026-11-27",
+     "vues": 9509822,
+     "abonnes": 144000
+    }
+   ]
+  },
+  {
    "q": "Minecraft facts",
    "pilier": 1,
    "n": 50,
-   "demande": 1958591.5,
-   "partGros": 0.04420373564723013,
+   "demande": 1958600,
+   "partGros": 0.04420300686058065,
    "percees": 24,
    "chainesPercees": 21,
    "chaines": 32,
@@ -328,7 +181,7 @@
      "chaine": "ZubMC",
      "chaineId": "UCmB5LzvB4Gx5ji2-bgUj_-w",
      "publie": "2026-11-15",
-     "vues": 4024138,
+     "vues": 4024149,
      "abonnes": 33900
     },
     {
@@ -337,7 +190,7 @@
      "chaine": "SCENEUP",
      "chaineId": "UCCu7xqqi8K136qoZ1LDmvag",
      "publie": "2026-11-21",
-     "vues": 3577402,
+     "vues": 3577693,
      "abonnes": 9000
     },
     {
@@ -346,7 +199,7 @@
      "chaine": "Explained Using Minecraft",
      "chaineId": "UCY45tEqqsru8RV7Jw2ricxA",
      "publie": "2026-11-16",
-     "vues": 2451345,
+     "vues": 2451372,
      "abonnes": 5430
     },
     {
@@ -355,7 +208,7 @@
      "chaine": "youbuild3Dcity",
      "chaineId": "UCSWp_-p49l5-g0NofuRRpoQ",
      "publie": "2026-11-12",
-     "vues": 1642182,
+     "vues": 1642189,
      "abonnes": 9800
     }
    ],
@@ -375,7 +228,7 @@
      "chaine": "ZubMC",
      "chaineId": "UCmB5LzvB4Gx5ji2-bgUj_-w",
      "publie": "2026-11-15",
-     "vues": 4024138,
+     "vues": 4024149,
      "abonnes": 33900
     },
     {
@@ -384,7 +237,7 @@
      "chaine": "SCENEUP",
      "chaineId": "UCCu7xqqi8K136qoZ1LDmvag",
      "publie": "2026-11-21",
-     "vues": 3577402,
+     "vues": 3577693,
      "abonnes": 9000
     }
    ]
@@ -393,8 +246,8 @@
    "q": "Pokemon game facts",
    "pilier": 1,
    "n": 50,
-   "demande": 324437.5,
-   "partGros": 0.223398360032496,
+   "demande": 324427.5,
+   "partGros": 0.2233998799734172,
    "percees": 8,
    "chainesPercees": 6,
    "chaines": 30,
@@ -406,7 +259,7 @@
      "chaine": "ian",
      "chaineId": "UCD8ZFkc6Hbtf4GPjML4dbRQ",
      "publie": "2026-10-22",
-     "vues": 1095349,
+     "vues": 1095344,
      "abonnes": 10000
     },
     {
@@ -424,7 +277,7 @@
      "chaine": "Logan Plays Official",
      "chaineId": "UCJbr_P2mJiT8b06sJM2B-0w",
      "publie": "2026-11-05",
-     "vues": 303223,
+     "vues": 303235,
      "abonnes": 4450
     },
     {
@@ -444,7 +297,7 @@
      "chaine": "ian",
      "chaineId": "UCD8ZFkc6Hbtf4GPjML4dbRQ",
      "publie": "2026-10-22",
-     "vues": 1095349,
+     "vues": 1095344,
      "abonnes": 10000
     },
     {
@@ -462,7 +315,7 @@
      "chaine": "Makeshift Project",
      "chaineId": "UC0ts7Wbbn24bo8TaRuu1Xig",
      "publie": "2026-11-05",
-     "vues": 498363,
+     "vues": 498362,
      "abonnes": 2570000
     }
    ]
@@ -471,11 +324,11 @@
    "q": "Zelda game design",
    "pilier": 1,
    "n": 50,
-   "demande": 761890,
-   "partGros": 0.03441222258543528,
-   "percees": 17,
-   "chainesPercees": 12,
-   "chaines": 42,
+   "demande": 674517,
+   "partGros": 0.03768489847212866,
+   "percees": 16,
+   "chainesPercees": 11,
+   "chaines": 40,
    "verdict": "ouvert",
    "exemples": [
     {
@@ -484,17 +337,8 @@
      "chaine": "J03LTE0N",
      "chaineId": "UCQJYSnlvit8yTCLB81nYAqg",
      "publie": "2026-12-04",
-     "vues": 2857278,
+     "vues": 2857426,
      "abonnes": 18000
-    },
-    {
-     "id": "XWtcqxkcjdw",
-     "titre": "Princess Ruto's Glow Up Is Actually CRAZY 🤯 #ocarinaoftime",
-     "chaine": "Adimou Gaming",
-     "chaineId": "UCWNV-uV8ceUDDwHKDi7fw3A",
-     "publie": "2026-11-09",
-     "vues": 1361707,
-     "abonnes": 38200
     },
     {
      "id": "ee3saMEYt9Y",
@@ -502,7 +346,7 @@
      "chaine": "The Game Display",
      "chaineId": "UCe6SwTIAp-gwXHHm9hGcxAA",
      "publie": "2026-11-05",
-     "vues": 720519,
+     "vues": 720515,
      "abonnes": 48200
     },
     {
@@ -513,6 +357,15 @@
      "publie": "2026-11-16",
      "vues": 628519,
      "abonnes": 4080
+    },
+    {
+     "id": "n5gNpX0mzNk",
+     "titre": "A Majora's Mask Remake IS (Probably) COMING!!!  #zelda #gaming #nintendo",
+     "chaine": "LinkedWolf",
+     "chaineId": "UCnNZ86KydktkTiJ0Sd1T-SQ",
+     "publie": "2026-11-12",
+     "vues": 559172,
+     "abonnes": 15600
     }
    ],
    "top": [
@@ -522,7 +375,7 @@
      "chaine": "J03LTE0N",
      "chaineId": "UCQJYSnlvit8yTCLB81nYAqg",
      "publie": "2026-12-04",
-     "vues": 2857278,
+     "vues": 2857426,
      "abonnes": 18000
     },
     {
@@ -535,13 +388,13 @@
      "abonnes": 672000
     },
     {
-     "id": "XWtcqxkcjdw",
-     "titre": "Princess Ruto's Glow Up Is Actually CRAZY 🤯 #ocarinaoftime",
-     "chaine": "Adimou Gaming",
-     "chaineId": "UCWNV-uV8ceUDDwHKDi7fw3A",
-     "publie": "2026-11-09",
-     "vues": 1361707,
-     "abonnes": 38200
+     "id": "z4Hs1jwCHBo",
+     "titre": "Nintendo has PERFECTED ReDeads in Ocarina of Time Remake",
+     "chaine": "KnightPohtaytoe",
+     "chaineId": "UC4HY8WkC48ZZkHqJFaDeABg",
+     "publie": "2026-11-11",
+     "vues": 918074,
+     "abonnes": 212000
     }
    ]
   },
@@ -549,8 +402,8 @@
    "q": "Fallout facts",
    "pilier": 1,
    "n": 50,
-   "demande": 238171.5,
-   "partGros": 0.01945324883576138,
+   "demande": 238177,
+   "partGros": 0.01945300971267614,
    "percees": 7,
    "chainesPercees": 3,
    "chaines": 21,
@@ -624,6 +477,350 @@
    ]
   },
   {
+   "q": "Skyrim facts",
+   "pilier": 1,
+   "n": 50,
+   "demande": 112237.5,
+   "partGros": 0,
+   "percees": 0,
+   "chainesPercees": 0,
+   "chaines": 31,
+   "verdict": "verrouillé",
+   "exemples": [],
+   "top": [
+    {
+     "id": "hMoAnC1K624",
+     "titre": "Dark Souls 1 Fun Facts?!?",
+     "chaine": "ZeeVoke",
+     "chaineId": "UCcPM4H1PFsXDpT8p9B4F9hg",
+     "publie": "2026-12-10",
+     "vues": 341552,
+     "abonnes": 140000
+    },
+    {
+     "id": "NZJClTDGxPI",
+     "titre": "Skyrim - Relatable and Funny pt456",
+     "chaine": "Doofz",
+     "chaineId": "UC6BN0oBPjr4qWkFtCqBLQKw",
+     "publie": "2026-10-17",
+     "vues": 189322,
+     "abonnes": 49200
+    },
+    {
+     "id": "FOGWBkvcko4",
+     "titre": "🛡️ Skyrim Guards Say This Only Once #skyrim #oblivion",
+     "chaine": "GameShortsSphere",
+     "chaineId": "UC2GPr5lULcWzv-Zm8dexeSw",
+     "publie": "2026-10-22",
+     "vues": 160085,
+     "abonnes": 128000
+    }
+   ]
+  },
+  {
+   "q": "video game secrets you never noticed",
+   "pilier": 1,
+   "n": 50,
+   "demande": 389717.5,
+   "partGros": 0.10843383183127892,
+   "percees": 3,
+   "chainesPercees": 3,
+   "chaines": 45,
+   "verdict": "disputé",
+   "exemples": [
+    {
+     "id": "kGVEaWM9uog",
+     "titre": "5 Interesting Things You Missed in Cyberpunk",
+     "chaine": "Beyond The Path",
+     "chaineId": "UCP7dmXk1i2QOK6CaVL9rSTg",
+     "publie": "2026-11-18",
+     "vues": 843033,
+     "abonnes": 27900
+    },
+    {
+     "id": "3UEPd7P5Z-s",
+     "titre": "5 GTA 6 Secrets Players Found On Day 1 🔍",
+     "chaine": "Loredonia",
+     "chaineId": "UCiLF9qJ6XrygFKlHKDqDweA",
+     "publie": "2026-11-18",
+     "vues": 402925,
+     "abonnes": 4260
+    },
+    {
+     "id": "FIXitNL_qUk",
+     "titre": "Rockstar's Craziest Details You Missed Before GTA VI #7",
+     "chaine": "NinjaPlay",
+     "chaineId": "UC8YWe8zJ2is_-xQIhycuD4w",
+     "publie": "2026-11-14",
+     "vues": 335372,
+     "abonnes": 58300
+    }
+   ],
+   "top": [
+    {
+     "id": "hLd3FXfp0F8",
+     "titre": "🦑 Squid Game’s Darkest Secrets You Never Noticed! 😱🔥 #SquidGame #Shorts",
+     "chaine": "𝑺𝒂𝒊𝒎𝒐𝒏 𝒀𝑻 𝟏𝟎𝟎𝑲",
+     "chaineId": "UClYzurOpfxkJIXKc1a0xBsA",
+     "publie": "2026-10-22",
+     "vues": 1168099,
+     "abonnes": 147000
+    },
+    {
+     "id": "kGVEaWM9uog",
+     "titre": "5 Interesting Things You Missed in Cyberpunk",
+     "chaine": "Beyond The Path",
+     "chaineId": "UCP7dmXk1i2QOK6CaVL9rSTg",
+     "publie": "2026-11-18",
+     "vues": 843033,
+     "abonnes": 27900
+    },
+    {
+     "id": "dNCq0idxRvg",
+     "titre": "Gossip Stone SECRETS You MISSED (Ocarina of Time)",
+     "chaine": "PhillyBeatzU",
+     "chaineId": "UCHJgLYD96B0g1gtJO8BI3JA",
+     "publie": "2026-11-10",
+     "vues": 605934,
+     "abonnes": 779000
+    }
+   ]
+  },
+  {
+   "q": "hidden game mechanics explained",
+   "pilier": 1,
+   "n": 48,
+   "demande": 894847,
+   "partGros": 0.09443294258337753,
+   "percees": 8,
+   "chainesPercees": 8,
+   "chaines": 47,
+   "verdict": "ouvert",
+   "exemples": [
+    {
+     "id": "wSMNsz5WM7M",
+     "titre": "GTA 6 Glitch Makes Donnie Stand Back Up",
+     "chaine": "Kalynax",
+     "chaineId": "UCMcJo06TgrdDoM2FBRtVMmw",
+     "publie": "2026-11-27",
+     "vues": 3106944,
+     "abonnes": 13500
+    },
+    {
+     "id": "HXd8C4velds",
+     "titre": "Hidden Free Fire Game Mechanics Every Esports Player Should Know | free fire fact #freefire",
+     "chaine": "NINE X SHORTS ",
+     "chaineId": "UCagyuFzDo2Wip6XELl88r5Q",
+     "publie": "2026-10-27",
+     "vues": 1004008,
+     "abonnes": 10100
+    },
+    {
+     "id": "MzJRZsQoRhs",
+     "titre": "GTA 6: 25 Things You Need to Know (The Game Never Tells You)",
+     "chaine": "The Game Difference",
+     "chaineId": "UCskoCdGTTQ7SRIRAYum6c7A",
+     "publie": "2026-11-21",
+     "vues": 722349,
+     "abonnes": 1160
+    },
+    {
+     "id": "-PLiA3PPf3s",
+     "titre": "3 HIDDEN TRICKS in GTA 6! (Secret Features)",
+     "chaine": "Viceprint",
+     "chaineId": "UCIROI3W3eWRlfwa_cBvHlhw",
+     "publie": "2026-11-21",
+     "vues": 631239,
+     "abonnes": 10100
+    }
+   ],
+   "top": [
+    {
+     "id": "wSMNsz5WM7M",
+     "titre": "GTA 6 Glitch Makes Donnie Stand Back Up",
+     "chaine": "Kalynax",
+     "chaineId": "UCMcJo06TgrdDoM2FBRtVMmw",
+     "publie": "2026-11-27",
+     "vues": 3106944,
+     "abonnes": 13500
+    },
+    {
+     "id": "MIUsT6WVQKk",
+     "titre": "16 Years of League NEVER knew Kalista could do this",
+     "chaine": "TheGlacierr",
+     "chaineId": "UCN7x-gVHN_AO0DMtBWMxN3Q",
+     "publie": "2026-10-23",
+     "vues": 2660450,
+     "abonnes": 316000
+    },
+    {
+     "id": "wCVoCpDZmwU",
+     "titre": "Cod3Breaker Puzzle Explained 🤔",
+     "chaine": "Sarix",
+     "chaineId": "UCxy6pfD6wXpof8nTdaMdS7w",
+     "publie": "2026-10-28",
+     "vues": 2404462,
+     "abonnes": 467000
+    }
+   ]
+  },
+  {
+   "q": "game developers trick players",
+   "pilier": 1,
+   "n": 50,
+   "demande": 590749,
+   "partGros": 0.26949511604958293,
+   "percees": 7,
+   "chainesPercees": 7,
+   "chaines": 49,
+   "verdict": "ouvert",
+   "exemples": [
+    {
+     "id": "_BuQfqh0sO8",
+     "titre": "The Game Put His Play in the Trailer 😭🔥",
+     "chaine": "LKMotivation",
+     "chaineId": "UCsPBxCHVCKAL50OFHFKf-UA",
+     "publie": "2026-10-18",
+     "vues": 18987134,
+     "abonnes": 54200
+    },
+    {
+     "id": "2r4rgP4GJn8",
+     "titre": "MW4 Developers Made This JUST to Trick You",
+     "chaine": "PLAY TALES",
+     "chaineId": "UCMSlM5d8ahv2NSIXJNd1X-g",
+     "publie": "2026-10-22",
+     "vues": 1183305,
+     "abonnes": 10500
+    },
+    {
+     "id": "740as1IjJPg",
+     "titre": "100% Real Cheat Codes 💥 Indian Bike Driving 3D New Update + Latest Plugin Cheat Codes 🤯",
+     "chaine": "IBD3D GAMING ",
+     "chaineId": "UCBWbXminKBi9v4e2P1ve0RA",
+     "publie": "2026-11-24",
+     "vues": 670698,
+     "abonnes": 9550
+    },
+    {
+     "id": "8yKrkN9ZN8M",
+     "titre": "The trick games use so you NEVER get lost 👀",
+     "chaine": "Twin Cape Games",
+     "chaineId": "UCWm_PEalA_xQP74t9N8E8EQ",
+     "publie": "2026-11-05",
+     "vues": 196528,
+     "abonnes": 359
+    }
+   ],
+   "top": [
+    {
+     "id": "_BuQfqh0sO8",
+     "titre": "The Game Put His Play in the Trailer 😭🔥",
+     "chaine": "LKMotivation",
+     "chaineId": "UCsPBxCHVCKAL50OFHFKf-UA",
+     "publie": "2026-10-18",
+     "vues": 18987134,
+     "abonnes": 54200
+    },
+    {
+     "id": "dXB062piDu4",
+     "titre": "GTA 6 NEW ZEALAND TRICK EXPLAINED #shorts",
+     "chaine": "jacobweeby",
+     "chaineId": "UCRFSF9WS_g0wqm32kjJ-jNw",
+     "publie": "2026-11-05",
+     "vues": 9055684,
+     "abonnes": 2380000
+    },
+    {
+     "id": "cTx408adG7g",
+     "titre": "WHO PLAYS GTA 6 FIRST ? 😳",
+     "chaine": "Satishh GO VIRAL",
+     "chaineId": "UC64RKhCz40TMqmdSQCAWV3g",
+     "publie": "2026-11-17",
+     "vues": 3747678,
+     "abonnes": 101000
+    }
+   ]
+  },
+  {
+   "q": "video games lie to you",
+   "pilier": 1,
+   "n": 50,
+   "demande": 2619076,
+   "partGros": 0.2723653079127096,
+   "percees": 8,
+   "chainesPercees": 8,
+   "chaines": 47,
+   "verdict": "ouvert",
+   "exemples": [
+    {
+     "id": "VQueugcW4Zw",
+     "titre": "Yes This is Why You Should Lie #callofduty #shorts #gaming",
+     "chaine": "Iraq Lobster",
+     "chaineId": "UC59WyBlo74KdCy1i7ZO03tQ",
+     "publie": "2026-10-18",
+     "vues": 4681376,
+     "abonnes": 97600
+    },
+    {
+     "id": "1fi4lDEfQcU",
+     "titre": "The Survivors Who Were Living a Lie #gaming",
+     "chaine": "Epixio",
+     "chaineId": "UCvysQIi63CrkA30wFVP0nfQ",
+     "publie": "2026-10-31",
+     "vues": 4159135,
+     "abonnes": 44100
+    },
+    {
+     "id": "W8ae25vrZgY",
+     "titre": "Why dual wielding in video games is a massive lie ⚔️ #uselessfacts #animation",
+     "chaine": "Useless Truths",
+     "chaineId": "UCuUw8HtVLY5sVPzgDWwCaqQ",
+     "publie": "2026-10-18",
+     "vues": 3921347,
+     "abonnes": 33300
+    },
+    {
+     "id": "iq__VjWdVFY",
+     "titre": "Games That End With A Lie",
+     "chaine": "Perfectly Normal Gaming",
+     "chaineId": "UCPGwMw7H8xZeDbZmGD0l7Wg",
+     "publie": "2026-11-01",
+     "vues": 2674522,
+     "abonnes": 13100
+    }
+   ],
+   "top": [
+    {
+     "id": "_1ugoIkdHn4",
+     "titre": "roblox singleplayer is a LIE⁉️",
+     "chaine": "Electracy",
+     "chaineId": "UCl4kvacTslHxoz27xxIFc8Q",
+     "publie": "2026-10-24",
+     "vues": 7514480,
+     "abonnes": 2320000
+    },
+    {
+     "id": "VQueugcW4Zw",
+     "titre": "Yes This is Why You Should Lie #callofduty #shorts #gaming",
+     "chaine": "Iraq Lobster",
+     "chaineId": "UC59WyBlo74KdCy1i7ZO03tQ",
+     "publie": "2026-10-18",
+     "vues": 4681376,
+     "abonnes": 97600
+    },
+    {
+     "id": "1fi4lDEfQcU",
+     "titre": "The Survivors Who Were Living a Lie #gaming",
+     "chaine": "Epixio",
+     "chaineId": "UCvysQIi63CrkA30wFVP0nfQ",
+     "publie": "2026-10-31",
+     "vues": 4159135,
+     "abonnes": 44100
+    }
+   ]
+  },
+  {
    "q": "Doom engine",
    "pilier": 1,
    "n": 47,
@@ -678,210 +875,168 @@
      "chaine": "Doom-Engine-Remaster-Project",
      "chaineId": "UCsZRpmxejwWnZ7AttLrdOZg",
      "publie": "2026-10-20",
-     "vues": 47457,
+     "vues": 47456,
      "abonnes": 1140
     }
    ]
   },
   {
-   "q": "gacha pity explained",
+   "q": "gacha pity",
    "pilier": 2,
-   "n": 28,
-   "demande": 13828.5,
+   "n": 48,
+   "demande": 51403.5,
    "partGros": 0,
    "percees": 0,
    "chainesPercees": 0,
-   "chaines": 25,
+   "chaines": 44,
+   "verdict": "verrouillé",
+   "exemples": [],
+   "top": [
+    {
+     "id": "e0wlOq5VD6M",
+     "titre": "IT'S MY BIRTHDAY! [Pity Party -animation style IB: @Nanaa_lvly - #gacha] // #shorts #art #animation",
+     "chaine": "FuntimePastel",
+     "chaineId": "UCFSbpIccTyZVLrvAYC624cw",
+     "publie": "2026-10-23",
+     "vues": 161887,
+     "abonnes": 151000
+    },
+    {
+     "id": "Hf_fFboYPn0",
+     "titre": "米游首个因为玩家吐槽就改成不歪池的游戏！ #崩坏因缘精灵",
+     "chaine": "爱摸咸鱼真君",
+     "chaineId": "UC8As5XKF7Gpao-1ZU0BTTEQ",
+     "publie": "2026-11-05",
+     "vues": 112344,
+     "abonnes": 61600
+    },
+    {
+     "id": "KzzTV8Z1SGE",
+     "titre": "They FINALLY Added This to CRK #cookierunkingdom",
+     "chaine": "Airom",
+     "chaineId": "UCXQo6yR5rj6q2wpu-LIkfSg",
+     "publie": "2026-10-20",
+     "vues": 84701,
+     "abonnes": 13000
+    }
+   ]
+  },
+  {
+   "q": "Genshin pity",
+   "pilier": 2,
+   "n": 48,
+   "demande": 37344.5,
+   "partGros": 0,
+   "percees": 0,
+   "chainesPercees": 0,
+   "chaines": 47,
    "verdict": "faible demande",
    "exemples": [],
    "top": [
     {
-     "id": "aUM1lr_nEZs",
-     "titre": "Is Monster Hunter Outlanders Pay to Win? The Gacha Explained",
-     "chaine": "Day One Guides",
-     "chaineId": "UCvKdhT3UjwTUGZO8u6YHKMQ",
-     "publie": "2026-10-26",
-     "vues": 53465,
-     "abonnes": 645
+     "id": "e0wlOq5VD6M",
+     "titre": "IT'S MY BIRTHDAY! [Pity Party -animation style IB: @Nanaa_lvly - #gacha] // #shorts #art #animation",
+     "chaine": "FuntimePastel",
+     "chaineId": "UCFSbpIccTyZVLrvAYC624cw",
+     "publie": "2026-10-23",
+     "vues": 161887,
+     "abonnes": 151000
     },
     {
-     "id": "CCsXY2th94s",
-     "titre": "Silver Palace Gacha System Explained",
-     "chaine": "aaceyu",
-     "chaineId": "UCXw43GF4NsgYH8WoLo1fK7Q",
-     "publie": "2026-12-05",
-     "vues": 49334,
-     "abonnes": 11300
+     "id": "Hf_fFboYPn0",
+     "titre": "米游首个因为玩家吐槽就改成不歪池的游戏！ #崩坏因缘精灵",
+     "chaine": "爱摸咸鱼真君",
+     "chaineId": "UC8As5XKF7Gpao-1ZU0BTTEQ",
+     "publie": "2026-11-05",
+     "vues": 112344,
+     "abonnes": 61600
     },
     {
-     "id": "w5YLHeq2mds",
-     "titre": "Silver Palace Gacha System EXPLAINED! FREE 5-Star & Launch Rewards!",
-     "chaine": "Wuthering Impact",
-     "chaineId": "UCbBuMD37YHwn17ufueE3_Ow",
-     "publie": "2026-12-05",
-     "vues": 44268,
-     "abonnes": 19300
+     "id": "6VRK6o_9dp0",
+     "titre": "Pity the fool who's never been foolish (gamblecore) #ブルーアーカイブ #ブルアカ #블루아카이브",
+     "chaine": "Kokoyuki Ch.",
+     "chaineId": "UC_mwzULa_ybZoVNcrs9ryEA",
+     "publie": "2026-11-17",
+     "vues": 102165,
+     "abonnes": 156000
     }
    ]
   },
   {
-   "q": "loot box odds",
+   "q": "stealth game guards",
    "pilier": 2,
-   "n": 49,
-   "demande": 1273,
-   "partGros": 0.04818752190388575,
-   "percees": 1,
-   "chainesPercees": 1,
-   "chaines": 45,
-   "verdict": "faible demande",
+   "n": 47,
+   "demande": 85384.5,
+   "partGros": 0,
+   "percees": 5,
+   "chainesPercees": 5,
+   "chaines": 46,
+   "verdict": "ouvert",
    "exemples": [
     {
-     "id": "cXZbQpTpD3E",
-     "titre": "How to Find the RAREST Treasure in Fortnite! 🏴‍☠️💰",
-     "chaine": "EliDMFG",
-     "chaineId": "UCf7uZZovMS-AHRFWp6bUAWA",
-     "publie": "2026-11-03",
-     "vues": 2770918,
-     "abonnes": 5860
-    }
-   ],
-   "top": [
-    {
-     "id": "cXZbQpTpD3E",
-     "titre": "How to Find the RAREST Treasure in Fortnite! 🏴‍☠️💰",
-     "chaine": "EliDMFG",
-     "chaineId": "UCf7uZZovMS-AHRFWp6bUAWA",
-     "publie": "2026-11-03",
-     "vues": 2770918,
-     "abonnes": 5860
-    },
-    {
-     "id": "jyUiM_WJreI",
-     "titre": "The Real Odds of Finding the Pirate Shop Token 🤫",
-     "chaine": "LOOTSTATION",
-     "chaineId": "UC5uAsFh3sgbQ5FcoTFwjqkA",
-     "publie": "2026-11-08",
-     "vues": 140797,
-     "abonnes": 2080000
-    },
-    {
-     "id": "gmwGkGmhgqc",
-     "titre": "Steam co-op fish pond! Loot box odds!  #steam  #steamgames  #games  #gamingshorts",
-     "chaine": "KeyPicker",
-     "chaineId": "UCQqgQ_ZcfitjInfh8uDdrqw",
-     "publie": "2026-10-21",
-     "vues": 1700,
-     "abonnes": 4560
-    }
-   ]
-  },
-  {
-   "q": "lag explained games",
-   "pilier": 2,
-   "n": 50,
-   "demande": 91666.5,
-   "partGros": 0.2402178519039436,
-   "percees": 3,
-   "chainesPercees": 3,
-   "chaines": 49,
-   "verdict": "disputé",
-   "exemples": [
-    {
-     "id": "IP5M81kOiZo",
-     "titre": "Lagging in the middle of a ranked match? Say less. U Mobile just dropped the ULTRA Home 5G Pro !",
-     "chaine": "TechNave",
-     "chaineId": "UCq2MbktFcu41jJvbU1XDXHA",
-     "publie": "2026-12-07",
-     "vues": 1044051,
-     "abonnes": 26800
-    },
-    {
-     "id": "mqQ4obhgU7o",
-     "titre": "why does lag exist? #tf2 #teamfortress2 #sfm #gmod",
-     "chaine": "ExplainedWithTF2",
-     "chaineId": "UCzyXlTkkpnsPRDUTsVUl-tg",
-     "publie": "2026-10-27",
-     "vues": 131466,
-     "abonnes": 1830
-    },
-    {
-     "id": "galTNLn199I",
-     "titre": "BGMI mein lag kyun aata hai? Ping, Packet Loss & Lag Compensation Explained in Hindi | System Design",
-     "chaine": "Scale Theory",
-     "chaineId": "UCY1NgNCPxapSQn8uzXJ-jIw",
-     "publie": "2026-12-03",
-     "vues": 102421,
-     "abonnes": 225
-    }
-   ],
-   "top": [
-    {
-     "id": "IP5M81kOiZo",
-     "titre": "Lagging in the middle of a ranked match? Say less. U Mobile just dropped the ULTRA Home 5G Pro !",
-     "chaine": "TechNave",
-     "chaineId": "UCq2MbktFcu41jJvbU1XDXHA",
-     "publie": "2026-12-07",
-     "vues": 1044051,
-     "abonnes": 26800
-    },
-    {
-     "id": "Kef7hXQ2Be8",
-     "titre": "Jet Lag: Hide & Seek Italy [Trailer]",
-     "chaine": "Jet Lag: The Game",
-     "chaineId": "UCxkM67T_Iele-mRVUiBkRqg",
+     "id": "TuGfuIXVQyE",
+     "titre": "Bro's getting cooked by the Guards. 💀",
+     "chaine": "Assassin's Creed Legends ",
+     "chaineId": "UCiVmsHfpi-oC8ZYUOcg2WHg",
      "publie": "2026-12-09",
-     "vues": 584457,
-     "abonnes": 1100000
+     "vues": 758494,
+     "abonnes": 96600
     },
     {
-     "id": "WSKvgEYsY4U",
-     "titre": "JJS lag explanation 🥐☕ #roblox #jujutsushenanigans #jjs",
-     "chaine": "Cool Guys Studio",
-     "chaineId": "UC1L6SJ4fc3n_W5ES205r9_g",
-     "publie": "2026-10-27",
-     "vues": 330219,
-     "abonnes": 112000
+     "id": "k-rY6a8QdsE",
+     "titre": "Hilarious Guards in OOT remake 😂 #gaming #nintendoswitch #nintendo #games #funny #caught #zelda",
+     "chaine": "Ruben",
+     "chaineId": "UCPtB5_c9RFct2zFqQDfQtVw",
+     "publie": "2026-11-05",
+     "vues": 452346,
+     "abonnes": 592
+    },
+    {
+     "id": "3T5GKwu7Iuk",
+     "titre": "The Best Sidearm Loadout in GTA 6 (One-Shot Guards) 🤫",
+     "chaine": "Bentekkers",
+     "chaineId": "UCeASv1vXJh8Oj_ISoljsJpg",
+     "publie": "2026-12-12",
+     "vues": 367794,
+     "abonnes": 13000
+    },
+    {
+     "id": "zPl5jUy_7Jo",
+     "titre": "How to Rob a Bank in GTA 6 Without Getting Caught 💰 #gta6 #gaming #leonida",
+     "chaine": "LAKSHYAVERSE",
+     "chaineId": "UCsFoaZpqQFugkLYgaKi3Uew",
+     "publie": "2026-11-24",
+     "vues": 152442,
+     "abonnes": 647
     }
-   ]
-  },
-  {
-   "q": "why enemies miss on purpose",
-   "pilier": 2,
-   "n": 18,
-   "demande": 1441,
-   "partGros": 0,
-   "percees": 0,
-   "chainesPercees": 0,
-   "chaines": 17,
-   "verdict": "faible demande",
-   "exemples": [],
+   ],
    "top": [
     {
-     "id": "NCWm7_5dqvY",
-     "titre": "Shooter Enemies Miss You On Purpose",
-     "chaine": "AbsurdiumGames",
-     "chaineId": "UCeTiR5XODv6Hu7TxpaJCHKA",
-     "publie": "2026-11-21",
-     "vues": 36562,
-     "abonnes": 333
+     "id": "TuGfuIXVQyE",
+     "titre": "Bro's getting cooked by the Guards. 💀",
+     "chaine": "Assassin's Creed Legends ",
+     "chaineId": "UCiVmsHfpi-oC8ZYUOcg2WHg",
+     "publie": "2026-12-09",
+     "vues": 758494,
+     "abonnes": 96600
     },
     {
-     "id": "vPoesEJIpq4",
-     "titre": "BioShock's Enemies Miss Their First Shot on Purpose",
-     "chaine": "Hitbox Stories",
-     "chaineId": "UC22tYii-U6Mi_g4fFfo89FQ",
-     "publie": "2026-10-27",
-     "vues": 13327,
-     "abonnes": 155
+     "id": "k-rY6a8QdsE",
+     "titre": "Hilarious Guards in OOT remake 😂 #gaming #nintendoswitch #nintendo #games #funny #caught #zelda",
+     "chaine": "Ruben",
+     "chaineId": "UCPtB5_c9RFct2zFqQDfQtVw",
+     "publie": "2026-11-05",
+     "vues": 452346,
+     "abonnes": 592
     },
     {
-     "id": "YcZB651olgA",
-     "titre": "Why Some Game Enemies Miss You On Purpose",
-     "chaine": "Built To Fool",
-     "chaineId": "UCTQ6-czmux0TfOxLB9LAXYw",
-     "publie": "2026-12-03",
-     "vues": 2804,
-     "abonnes": 3
+     "id": "3T5GKwu7Iuk",
+     "titre": "The Best Sidearm Loadout in GTA 6 (One-Shot Guards) 🤫",
+     "chaine": "Bentekkers",
+     "chaineId": "UCeASv1vXJh8Oj_ISoljsJpg",
+     "publie": "2026-12-12",
+     "vues": 367794,
+     "abonnes": 13000
     }
    ]
   },
@@ -890,7 +1045,7 @@
    "pilier": 2,
    "n": 36,
    "demande": 358363.5,
-   "partGros": 0.0054494126926683106,
+   "partGros": 0.005449389019058979,
    "percees": 3,
    "chainesPercees": 3,
    "chaines": 26,
@@ -940,7 +1095,7 @@
      "chaine": "KnightPohtaytoe",
      "chaineId": "UC4HY8WkC48ZZkHqJFaDeABg",
      "publie": "2026-11-10",
-     "vues": 463087,
+     "vues": 463091,
      "abonnes": 212000
     },
     {
@@ -949,8 +1104,77 @@
      "chaine": "KnightPohtaytoe",
      "chaineId": "UC4HY8WkC48ZZkHqJFaDeABg",
      "publie": "2026-11-05",
-     "vues": 432649,
+     "vues": 432650,
      "abonnes": 212000
+    }
+   ]
+  },
+  {
+   "q": "lag explained games",
+   "pilier": 2,
+   "n": 50,
+   "demande": 91673,
+   "partGros": 0.24017806949197676,
+   "percees": 3,
+   "chainesPercees": 3,
+   "chaines": 49,
+   "verdict": "disputé",
+   "exemples": [
+    {
+     "id": "IP5M81kOiZo",
+     "titre": "Lagging in the middle of a ranked match? Say less. U Mobile just dropped the ULTRA Home 5G Pro !",
+     "chaine": "TechNave",
+     "chaineId": "UCq2MbktFcu41jJvbU1XDXHA",
+     "publie": "2026-12-07",
+     "vues": 1044429,
+     "abonnes": 26800
+    },
+    {
+     "id": "mqQ4obhgU7o",
+     "titre": "why does lag exist? #tf2 #teamfortress2 #sfm #gmod",
+     "chaine": "ExplainedWithTF2",
+     "chaineId": "UCzyXlTkkpnsPRDUTsVUl-tg",
+     "publie": "2026-10-27",
+     "vues": 131466,
+     "abonnes": 1830
+    },
+    {
+     "id": "galTNLn199I",
+     "titre": "BGMI mein lag kyun aata hai? Ping, Packet Loss & Lag Compensation Explained in Hindi | System Design",
+     "chaine": "Scale Theory",
+     "chaineId": "UCY1NgNCPxapSQn8uzXJ-jIw",
+     "publie": "2026-12-03",
+     "vues": 102434,
+     "abonnes": 225
+    }
+   ],
+   "top": [
+    {
+     "id": "IP5M81kOiZo",
+     "titre": "Lagging in the middle of a ranked match? Say less. U Mobile just dropped the ULTRA Home 5G Pro !",
+     "chaine": "TechNave",
+     "chaineId": "UCq2MbktFcu41jJvbU1XDXHA",
+     "publie": "2026-12-07",
+     "vues": 1044429,
+     "abonnes": 26800
+    },
+    {
+     "id": "Kef7hXQ2Be8",
+     "titre": "Jet Lag: Hide & Seek Italy [Trailer]",
+     "chaine": "Jet Lag: The Game",
+     "chaineId": "UCxkM67T_Iele-mRVUiBkRqg",
+     "publie": "2026-12-09",
+     "vues": 584457,
+     "abonnes": 1100000
+    },
+    {
+     "id": "WSKvgEYsY4U",
+     "titre": "JJS lag explanation 🥐☕ #roblox #jujutsushenanigans #jjs",
+     "chaine": "Cool Guys Studio",
+     "chaineId": "UC1L6SJ4fc3n_W5ES205r9_g",
+     "publie": "2026-10-27",
+     "vues": 330224,
+     "abonnes": 112000
     }
    ]
   },
@@ -958,7 +1182,7 @@
    "q": "NPC AI explained",
    "pilier": 2,
    "n": 37,
-   "demande": 479713,
+   "demande": 479714.5,
    "partGros": 0,
    "percees": 1,
    "chainesPercees": 1,
@@ -991,7 +1215,7 @@
      "chaine": "Flixify",
      "chaineId": "UCKiM39i0iULUcbMOk7PWQRQ",
      "publie": "2026-11-24",
-     "vues": 2185727,
+     "vues": 2185740,
      "abonnes": 173000
     },
     {
@@ -1002,6 +1226,162 @@
      "publie": "2026-11-27",
      "vues": 1942932,
      "abonnes": 141000
+    }
+   ]
+  },
+  {
+   "q": "why games do this",
+   "pilier": 2,
+   "n": 49,
+   "demande": 2783108,
+   "partGros": 0.4773404124086305,
+   "percees": 21,
+   "chainesPercees": 19,
+   "chaines": 36,
+   "verdict": "ouvert",
+   "exemples": [
+    {
+     "id": "Vd5KL1a6qas",
+     "titre": "Do You Remember This Childhood Drawing? 🥹🧸 #challenge #games",
+     "chaine": "Gaurav and Niharika",
+     "chaineId": "UC307xUoTz-U0Hp67vbKSWww",
+     "publie": "2026-10-22",
+     "vues": 13212334,
+     "abonnes": 24100
+    },
+    {
+     "id": "m9qWqVmRjwY",
+     "titre": "ADHD Gaming Traps, According to a Psychologist #ADHD #neurodivergent #gaming #videogame #videogames",
+     "chaine": "The Hungry Psychologist",
+     "chaineId": "UCp8_ONaLGJh3dIxPuzy1BYw",
+     "publie": "2026-11-06",
+     "vues": 3084409,
+     "abonnes": 27400
+    },
+    {
+     "id": "lPjsl25_RoY",
+     "titre": "Do Fire Trucks Ever Run Out of Water in GTA Games? 🚒💦 #GTA #GTAGames #GTAShorts",
+     "chaine": "Silent Wings GTA",
+     "chaineId": "UCX-bSoWB9Ixh6vyKjXKbuUw",
+     "publie": "2026-11-23",
+     "vues": 2481807,
+     "abonnes": 73300
+    },
+    {
+     "id": "suEl9VCyLC0",
+     "titre": "Mckenna Grace was determined to do this stunt herself.  #hungergames",
+     "chaine": "Panem Propaganda",
+     "chaineId": "UCQ9pouOnrvG2MlYMR-7g6Rg",
+     "publie": "2026-12-07",
+     "vues": 2374822,
+     "abonnes": 34300
+    }
+   ],
+   "top": [
+    {
+     "id": "WjCH5JUNzao",
+     "titre": "Can I Beat Magnus Carlsen?",
+     "chaine": "MrBeast",
+     "chaineId": "UCX6OQ3DkcsbYNE6H8uQQuVA",
+     "publie": "2026-11-20",
+     "vues": 28847237,
+     "abonnes": 531000000
+    },
+    {
+     "id": "Vd5KL1a6qas",
+     "titre": "Do You Remember This Childhood Drawing? 🥹🧸 #challenge #games",
+     "chaine": "Gaurav and Niharika",
+     "chaineId": "UC307xUoTz-U0Hp67vbKSWww",
+     "publie": "2026-10-22",
+     "vues": 13212334,
+     "abonnes": 24100
+    },
+    {
+     "id": "nAitCWl8Veg",
+     "titre": "Menurut kalian enak gak? #dellaseptt #games #funny #daily #food",
+     "chaine": "Della Septiani",
+     "chaineId": "UCXp6Lje3TSxwWM4syrH3fEQ",
+     "publie": "2026-11-04",
+     "vues": 9986554,
+     "abonnes": 4860000
+    }
+   ]
+  },
+  {
+   "q": "game map size comparison",
+   "pilier": 3,
+   "n": 48,
+   "demande": 5281336,
+   "partGros": 0.1509490273480897,
+   "percees": 35,
+   "chainesPercees": 29,
+   "chaines": 40,
+   "verdict": "ouvert",
+   "exemples": [
+    {
+     "id": "NFAGH-Yt3-k",
+     "titre": "GTA 5 vs GTA 6: How Much Of The Map Is Actually Empty?!",
+     "chaine": "VicePulse",
+     "chaineId": "UC0x6S18IiuQnyRPDdYSfRjg",
+     "publie": "2026-11-15",
+     "vues": 6434005,
+     "abonnes": 7360
+    },
+    {
+     "id": "6TfN4d2f28A",
+     "titre": "How Many Rockstar Maps Fit Inside GTA 6?!",
+     "chaine": "VicePulse",
+     "chaineId": "UC0x6S18IiuQnyRPDdYSfRjg",
+     "publie": "2026-11-13",
+     "vues": 6075104,
+     "abonnes": 7360
+    },
+    {
+     "id": "XgRDedwA-HI",
+     "titre": "GTA 6 vs every GTA map",
+     "chaine": "Tendies",
+     "chaineId": "UCLYtzMCBWJvtVT7UgsV4g_g",
+     "publie": "2026-11-14",
+     "vues": 5366121,
+     "abonnes": 12200
+    },
+    {
+     "id": "NmzD1ydrmTI",
+     "titre": "Your map makes the USA look bigger than Brazil",
+     "chaine": "8BitTales",
+     "chaineId": "UCXEpq4_CMnCWJJN5f7O4pYw",
+     "publie": "2026-11-03",
+     "vues": 5196551,
+     "abonnes": 23400
+    }
+   ],
+   "top": [
+    {
+     "id": "N6fn7FhcROY",
+     "titre": "How Many Rockstar Maps Fit In GTA 6?",
+     "chaine": "Vice City Center",
+     "chaineId": "UCGaFWISne4LyTtMfwdlFgAg",
+     "publie": "2026-11-02",
+     "vues": 8247260,
+     "abonnes": 140000
+    },
+    {
+     "id": "hEEFA5S-DDM",
+     "titre": "GTA 6 MAP SIZE REVEALED #shorts",
+     "chaine": "jacobweeby",
+     "chaineId": "UCRFSF9WS_g0wqm32kjJ-jNw",
+     "publie": "2026-10-29",
+     "vues": 7584390,
+     "abonnes": 2380000
+    },
+    {
+     "id": "NFAGH-Yt3-k",
+     "titre": "GTA 5 vs GTA 6: How Much Of The Map Is Actually Empty?!",
+     "chaine": "VicePulse",
+     "chaineId": "UC0x6S18IiuQnyRPDdYSfRjg",
+     "publie": "2026-11-15",
+     "vues": 6434005,
+     "abonnes": 7360
     }
    ]
   },
@@ -1040,7 +1420,7 @@
      "chaine": "vgit",
      "chaineId": "UCZpSPpNqBJBhGMrCCjbhOrg",
      "publie": "2026-11-13",
-     "vues": 780056,
+     "vues": 780073,
      "abonnes": 8500
     },
     {
@@ -1084,80 +1464,158 @@
    ]
   },
   {
-   "q": "game map size comparison",
+   "q": "games in PS1 graphics",
    "pilier": 3,
    "n": 49,
-   "demande": 5281330,
-   "partGros": 0.15057287199018113,
-   "percees": 36,
-   "chainesPercees": 29,
-   "chaines": 40,
+   "demande": 1634694.5,
+   "partGros": 0.2457084469907548,
+   "percees": 16,
+   "chainesPercees": 16,
+   "chaines": 44,
    "verdict": "ouvert",
    "exemples": [
     {
-     "id": "NFAGH-Yt3-k",
-     "titre": "GTA 5 vs GTA 6: How Much Of The Map Is Actually Empty?!",
-     "chaine": "VicePulse",
-     "chaineId": "UC0x6S18IiuQnyRPDdYSfRjg",
-     "publie": "2026-11-15",
-     "vues": 6434005,
-     "abonnes": 7360
+     "id": "C-P0THsEkCM",
+     "titre": "ps1 Pro ps2 pro ps3 pro ps4 pro godofwarragnarok #4k #gaming #gowkratos #kratosgow #gaming #remake",
+     "chaine": "KEF GAME",
+     "chaineId": "UCoXO_5PVrxVfOWMeYlCKRRQ",
+     "publie": "2026-10-28",
+     "vues": 10938677,
+     "abonnes": 26600
     },
     {
-     "id": "6TfN4d2f28A",
-     "titre": "How Many Rockstar Maps Fit Inside GTA 6?!",
-     "chaine": "VicePulse",
-     "chaineId": "UC0x6S18IiuQnyRPDdYSfRjg",
-     "publie": "2026-11-13",
-     "vues": 6075104,
-     "abonnes": 7360
+     "id": "nvU0U1maVK4",
+     "titre": "GTA V: PS3 vs PS4 Pro vs PS5 Pro (Graphics Comparison)",
+     "chaine": "GameFlix",
+     "chaineId": "UCdKM1CK7DbMKql4TljZUsXQ",
+     "publie": "2026-10-22",
+     "vues": 3359558,
+     "abonnes": 5600
     },
     {
-     "id": "XgRDedwA-HI",
-     "titre": "GTA 6 vs every GTA map",
-     "chaine": "Tendies",
-     "chaineId": "UCLYtzMCBWJvtVT7UgsV4g_g",
-     "publie": "2026-11-14",
-     "vues": 5366121,
-     "abonnes": 12200
+     "id": "8UEOoyOUUno",
+     "titre": "The $179 Graphics Card That Turned Into a $299 Flagship",
+     "chaine": "Dart Games",
+     "chaineId": "UCf5v0x1rRPZ-hlZoL-lxhsA",
+     "publie": "2026-12-09",
+     "vues": 2563104,
+     "abonnes": 22500
     },
     {
-     "id": "NmzD1ydrmTI",
-     "titre": "Your map makes the USA look bigger than Brazil",
-     "chaine": "8BitTales",
-     "chaineId": "UCXEpq4_CMnCWJJN5f7O4pYw",
-     "publie": "2026-11-03",
-     "vues": 5196539,
-     "abonnes": 23400
+     "id": "k30Tn_bmYCI",
+     "titre": "GTA 6 on PS5 vs Xbox: Which Looks BETTER? 🤯🎮",
+     "chaine": "XENON X",
+     "chaineId": "UC5AMzCju6AkiemL58mWHrIg",
+     "publie": "2026-12-10",
+     "vues": 1904183,
+     "abonnes": 561
     }
    ],
    "top": [
     {
-     "id": "N6fn7FhcROY",
-     "titre": "How Many Rockstar Maps Fit In GTA 6?",
-     "chaine": "Vice City Center",
-     "chaineId": "UCGaFWISne4LyTtMfwdlFgAg",
-     "publie": "2026-11-02",
-     "vues": 8247255,
-     "abonnes": 140000
+     "id": "C-P0THsEkCM",
+     "titre": "ps1 Pro ps2 pro ps3 pro ps4 pro godofwarragnarok #4k #gaming #gowkratos #kratosgow #gaming #remake",
+     "chaine": "KEF GAME",
+     "chaineId": "UCoXO_5PVrxVfOWMeYlCKRRQ",
+     "publie": "2026-10-28",
+     "vues": 10938677,
+     "abonnes": 26600
     },
     {
-     "id": "hEEFA5S-DDM",
-     "titre": "GTA 6 MAP SIZE REVEALED #shorts",
-     "chaine": "jacobweeby",
-     "chaineId": "UCRFSF9WS_g0wqm32kjJ-jNw",
-     "publie": "2026-10-29",
-     "vues": 7584390,
-     "abonnes": 2380000
+     "id": "C8P_twlN9Ow",
+     "titre": "PS1 graphics #goldfishiess",
+     "chaine": "OoferGuide",
+     "chaineId": "UCe3mG_FncuIt8UnF-3ntfGA",
+     "publie": "2026-11-19",
+     "vues": 6825270,
+     "abonnes": 2750000
     },
     {
-     "id": "NFAGH-Yt3-k",
-     "titre": "GTA 5 vs GTA 6: How Much Of The Map Is Actually Empty?!",
-     "chaine": "VicePulse",
-     "chaineId": "UC0x6S18IiuQnyRPDdYSfRjg",
-     "publie": "2026-11-15",
-     "vues": 6434005,
-     "abonnes": 7360
+     "id": "nvU0U1maVK4",
+     "titre": "GTA V: PS3 vs PS4 Pro vs PS5 Pro (Graphics Comparison)",
+     "chaine": "GameFlix",
+     "chaineId": "UCdKM1CK7DbMKql4TljZUsXQ",
+     "publie": "2026-10-22",
+     "vues": 3359558,
+     "abonnes": 5600
+    }
+   ]
+  },
+  {
+   "q": "ray tracing on vs off",
+   "pilier": 3,
+   "n": 44,
+   "demande": 228822.5,
+   "partGros": 0.005007422626631921,
+   "percees": 11,
+   "chainesPercees": 9,
+   "chaines": 31,
+   "verdict": "ouvert",
+   "exemples": [
+    {
+     "id": "TzGAMIgIYmk",
+     "titre": "GTA VI vs DLSS 5 vs ON vs OFF - PlayStation Gameplay!!!",
+     "chaine": "The Classic Ali",
+     "chaineId": "UC4eGl54oVBP4WGE7KZ71IWA",
+     "publie": "2026-11-20",
+     "vues": 7860373,
+     "abonnes": 17400
+    },
+    {
+     "id": "Zf1GUiWEE_Q",
+     "titre": "Difference Between Ray Tracing and Path Tracing #minecraft",
+     "chaine": "Knavish",
+     "chaineId": "UC4_toGdH1h8QMd5w9eCnWdw",
+     "publie": "2026-11-18",
+     "vues": 582078,
+     "abonnes": 21600
+    },
+    {
+     "id": "lYNreFUzAoA",
+     "titre": "GTA VI vs DLSS 5 vs ON vs OFF - PlayStation Gameplay!!!",
+     "chaine": "The Classic Ali",
+     "chaineId": "UC4eGl54oVBP4WGE7KZ71IWA",
+     "publie": "2026-11-19",
+     "vues": 304491,
+     "abonnes": 17400
+    },
+    {
+     "id": "_g45PHCiERA",
+     "titre": "GTA 6 DLSS 5 ON vs OFF – RTX 5090 4K Graphics Comparison 🤯 #GTA6 #shorts",
+     "chaine": "Average NPC",
+     "chaineId": "UCM8fgGSpwPKtQz-EVXZmeYA",
+     "publie": "2026-11-20",
+     "vues": 274039,
+     "abonnes": 1460
+    }
+   ],
+   "top": [
+    {
+     "id": "TzGAMIgIYmk",
+     "titre": "GTA VI vs DLSS 5 vs ON vs OFF - PlayStation Gameplay!!!",
+     "chaine": "The Classic Ali",
+     "chaineId": "UC4eGl54oVBP4WGE7KZ71IWA",
+     "publie": "2026-11-20",
+     "vues": 7860373,
+     "abonnes": 17400
+    },
+    {
+     "id": "Zf1GUiWEE_Q",
+     "titre": "Difference Between Ray Tracing and Path Tracing #minecraft",
+     "chaine": "Knavish",
+     "chaineId": "UC4_toGdH1h8QMd5w9eCnWdw",
+     "publie": "2026-11-18",
+     "vues": 582078,
+     "abonnes": 21600
+    },
+    {
+     "id": "lYNreFUzAoA",
+     "titre": "GTA VI vs DLSS 5 vs ON vs OFF - PlayStation Gameplay!!!",
+     "chaine": "The Classic Ali",
+     "chaineId": "UC4eGl54oVBP4WGE7KZ71IWA",
+     "publie": "2026-11-19",
+     "vues": 304491,
+     "abonnes": 17400
     }
    ]
   },
@@ -1165,7 +1623,7 @@
    "q": "low vs ultra graphics",
    "pilier": 3,
    "n": 50,
-   "demande": 141930.5,
+   "demande": 141932,
    "partGros": 0,
    "percees": 4,
    "chainesPercees": 3,
@@ -1205,7 +1663,7 @@
      "chaine": "GameHub",
      "chaineId": "UCcZKBFhmB5-bduqQur691Tg",
      "publie": "2026-11-18",
-     "vues": 144851,
+     "vues": 144846,
      "abonnes": 21000
     }
    ],
@@ -1240,170 +1698,14 @@
    ]
   },
   {
-   "q": "ray tracing on vs off",
-   "pilier": 3,
-   "n": 44,
-   "demande": 228822.5,
-   "partGros": 0.005059025913580375,
-   "percees": 11,
-   "chainesPercees": 9,
-   "chaines": 32,
-   "verdict": "ouvert",
-   "exemples": [
-    {
-     "id": "TzGAMIgIYmk",
-     "titre": "GTA VI vs DLSS 5 vs ON vs OFF - PlayStation Gameplay!!!",
-     "chaine": "The Classic Ali",
-     "chaineId": "UC4eGl54oVBP4WGE7KZ71IWA",
-     "publie": "2026-11-20",
-     "vues": 7860359,
-     "abonnes": 17400
-    },
-    {
-     "id": "Zf1GUiWEE_Q",
-     "titre": "Difference Between Ray Tracing and Path Tracing #minecraft",
-     "chaine": "Knavish",
-     "chaineId": "UC4_toGdH1h8QMd5w9eCnWdw",
-     "publie": "2026-11-18",
-     "vues": 582065,
-     "abonnes": 21600
-    },
-    {
-     "id": "lYNreFUzAoA",
-     "titre": "GTA VI vs DLSS 5 vs ON vs OFF - PlayStation Gameplay!!!",
-     "chaine": "The Classic Ali",
-     "chaineId": "UC4eGl54oVBP4WGE7KZ71IWA",
-     "publie": "2026-11-19",
-     "vues": 304491,
-     "abonnes": 17400
-    },
-    {
-     "id": "_g45PHCiERA",
-     "titre": "GTA 6 DLSS 5 ON vs OFF – RTX 5090 4K Graphics Comparison 🤯 #GTA6 #shorts",
-     "chaine": "Average NPC",
-     "chaineId": "UCM8fgGSpwPKtQz-EVXZmeYA",
-     "publie": "2026-11-20",
-     "vues": 274039,
-     "abonnes": 1460
-    }
-   ],
-   "top": [
-    {
-     "id": "TzGAMIgIYmk",
-     "titre": "GTA VI vs DLSS 5 vs ON vs OFF - PlayStation Gameplay!!!",
-     "chaine": "The Classic Ali",
-     "chaineId": "UC4eGl54oVBP4WGE7KZ71IWA",
-     "publie": "2026-11-20",
-     "vues": 7860359,
-     "abonnes": 17400
-    },
-    {
-     "id": "Zf1GUiWEE_Q",
-     "titre": "Difference Between Ray Tracing and Path Tracing #minecraft",
-     "chaine": "Knavish",
-     "chaineId": "UC4_toGdH1h8QMd5w9eCnWdw",
-     "publie": "2026-11-18",
-     "vues": 582065,
-     "abonnes": 21600
-    },
-    {
-     "id": "lYNreFUzAoA",
-     "titre": "GTA VI vs DLSS 5 vs ON vs OFF - PlayStation Gameplay!!!",
-     "chaine": "The Classic Ali",
-     "chaineId": "UC4eGl54oVBP4WGE7KZ71IWA",
-     "publie": "2026-11-19",
-     "vues": 304491,
-     "abonnes": 17400
-    }
-   ]
-  },
-  {
-   "q": "AI learns to play",
-   "pilier": 3,
-   "n": 49,
-   "demande": 654376.5,
-   "partGros": 0.25179840501676237,
-   "percees": 4,
-   "chainesPercees": 4,
-   "chaines": 44,
-   "verdict": "ouvert",
-   "exemples": [
-    {
-     "id": "AKq1h_4kLnM",
-     "titre": "Bubble Pop 🫧 Learn Colors with Fun Dance Songs for Kids! 🌈 MTK | Music Travel Kids",
-     "chaine": "Music Travel Kids",
-     "chaineId": "UCQedelpSlzRRZVr1PoVJ76Q",
-     "publie": "2026-10-26",
-     "vues": 13464585,
-     "abonnes": 88400
-    },
-    {
-     "id": "n5rNg4_Pmew",
-     "titre": "This Gamer Made an AI So CONFUSED That It CRASHED the Entire GAME!! - @OGAnon1",
-     "chaine": "Poizon GAMES",
-     "chaineId": "UC9cz4h-gMC-hpsUCTdspYkA",
-     "publie": "2026-10-23",
-     "vues": 7669789,
-     "abonnes": 53800
-    },
-    {
-     "id": "CEvDmIK4-CY",
-     "titre": "Play button ai filter 🤩🤯 #tutorial #playbutton #ai #filter  #edit #trend",
-     "chaine": "Aadi X6",
-     "chaineId": "UC4dsiIa07LRDAOt71EyUENg",
-     "publie": "2026-11-01",
-     "vues": 1326787,
-     "abonnes": 74000
-    },
-    {
-     "id": "FwITfT50n_M",
-     "titre": "AI vs しょぼんのアクション",
-     "chaine": "手描きまにも",
-     "chaineId": "UC06jrHkryWsmXxdipHTo91Q",
-     "publie": "2026-11-25",
-     "vues": 869286,
-     "abonnes": 18500
-    }
-   ],
-   "top": [
-    {
-     "id": "AKq1h_4kLnM",
-     "titre": "Bubble Pop 🫧 Learn Colors with Fun Dance Songs for Kids! 🌈 MTK | Music Travel Kids",
-     "chaine": "Music Travel Kids",
-     "chaineId": "UCQedelpSlzRRZVr1PoVJ76Q",
-     "publie": "2026-10-26",
-     "vues": 13464585,
-     "abonnes": 88400
-    },
-    {
-     "id": "n5rNg4_Pmew",
-     "titre": "This Gamer Made an AI So CONFUSED That It CRASHED the Entire GAME!! - @OGAnon1",
-     "chaine": "Poizon GAMES",
-     "chaineId": "UC9cz4h-gMC-hpsUCTdspYkA",
-     "publie": "2026-10-23",
-     "vues": 7669789,
-     "abonnes": 53800
-    },
-    {
-     "id": "zwFEN1z8Xag",
-     "titre": "Waking Up Mom & Dad! Good Morning Song | CoComelon Nursery Rhymes & Kids Songs",
-     "chaine": "Cocomelon - Nursery Rhymes",
-     "chaineId": "UCbCmjCuTUZos6Inko4u57UQ",
-     "publie": "2026-10-20",
-     "vues": 7438417,
-     "abonnes": 203000000
-    }
-   ]
-  },
-  {
-   "q": "physics simulation",
+   "q": "physics simulation game",
    "pilier": 3,
    "n": 50,
-   "demande": 2694943,
-   "partGros": 0,
-   "percees": 45,
-   "chainesPercees": 29,
-   "chaines": 33,
+   "demande": 2383019,
+   "partGros": 0.0254519016690143,
+   "percees": 27,
+   "chainesPercees": 23,
+   "chaines": 41,
    "verdict": "ouvert",
    "exemples": [
     {
@@ -1412,7 +1714,7 @@
      "chaine": "ArtikAnimates",
      "chaineId": "UCNOvIrwFKI7LSjkuL1FNvGQ",
      "publie": "2026-10-20",
-     "vues": 19007107,
+     "vues": 19007111,
      "abonnes": 17600
     },
     {
@@ -1425,13 +1727,13 @@
      "abonnes": 80100
     },
     {
-     "id": "sZAxq8aa8yM",
-     "titre": "Can the light fill the hexagon? 🌈",
-     "chaine": "BetOnTheColor",
-     "chaineId": "UCUi8ptfHv024asyaIPtRhxQ",
-     "publie": "2026-11-25",
-     "vues": 6442366,
-     "abonnes": 72800
+     "id": "uws0pHZYrsc",
+     "titre": "GTA 6 vs RDR2 | Cloth Physics Comparison",
+     "chaine": "Perkovic",
+     "chaineId": "UC-m3-82mlHuRWR0yoXnZlcg",
+     "publie": "2026-12-02",
+     "vues": 4711783,
+     "abonnes": 91800
     },
     {
      "id": "BlAAsUp3VDg",
@@ -1439,7 +1741,7 @@
      "chaine": "Technically Science",
      "chaineId": "UCHIJoASAO6jzuiAap6sl2uQ",
      "publie": "2026-12-12",
-     "vues": 3155330,
+     "vues": 3155336,
      "abonnes": 2750
     }
    ],
@@ -1450,7 +1752,7 @@
      "chaine": "ArtikAnimates",
      "chaineId": "UCNOvIrwFKI7LSjkuL1FNvGQ",
      "publie": "2026-10-20",
-     "vues": 19007107,
+     "vues": 19007111,
      "abonnes": 17600
     },
     {
@@ -1463,73 +1765,54 @@
      "abonnes": 80100
     },
     {
-     "id": "sZAxq8aa8yM",
-     "titre": "Can the light fill the hexagon? 🌈",
-     "chaine": "BetOnTheColor",
-     "chaineId": "UCUi8ptfHv024asyaIPtRhxQ",
-     "publie": "2026-11-25",
-     "vues": 6442366,
-     "abonnes": 72800
+     "id": "uws0pHZYrsc",
+     "titre": "GTA 6 vs RDR2 | Cloth Physics Comparison",
+     "chaine": "Perkovic",
+     "chaineId": "UC-m3-82mlHuRWR0yoXnZlcg",
+     "publie": "2026-12-02",
+     "vues": 4711783,
+     "abonnes": 91800
     }
    ]
   },
   {
-   "q": "bug that became a feature",
-   "pilier": 4,
-   "n": 28,
-   "demande": 25610.5,
-   "partGros": 0,
-   "percees": 2,
-   "chainesPercees": 2,
-   "chaines": 28,
+   "q": "AI learns to play game",
+   "pilier": 3,
+   "n": 22,
+   "demande": 641,
+   "partGros": 0.9739826876282582,
+   "percees": 0,
+   "chainesPercees": 0,
+   "chaines": 21,
    "verdict": "faible demande",
-   "exemples": [
-    {
-     "id": "QHHPX9SwG_Q",
-     "titre": "The bug that became a feature in Keep It Up! #gaming #indiegame #gamedev #coopgame",
-     "chaine": "Keep It Up!",
-     "chaineId": "UCXKXHKjoC8_Q_VvqbXi9ttQ",
-     "publie": "2026-10-18",
-     "vues": 588862,
-     "abonnes": 3090
-    },
-    {
-     "id": "9neYc_73OVI",
-     "titre": "this bug became a feature #minecraft",
-     "chaine": "HughBone",
-     "chaineId": "UCZ8rnhgjRjMcKWvTfyQ7ihA",
-     "publie": "2026-11-06",
-     "vues": 343511,
-     "abonnes": 8460
-    }
-   ],
+   "exemples": [],
    "top": [
     {
-     "id": "QHHPX9SwG_Q",
-     "titre": "The bug that became a feature in Keep It Up! #gaming #indiegame #gamedev #coopgame",
-     "chaine": "Keep It Up!",
-     "chaineId": "UCXKXHKjoC8_Q_VvqbXi9ttQ",
-     "publie": "2026-10-18",
-     "vues": 588862,
-     "abonnes": 3090
+     "id": "wjtY_vxvdMk",
+     "titre": "Learn how to defend in #FC27 with Tekkz!",
+     "chaine": "EA SPORTS FC Pro",
+     "chaineId": "UCFA6YGp5lvgayO20lk7_Ung",
+     "publie": "2026-10-17",
+     "vues": 439498,
+     "abonnes": 1070000
     },
     {
-     "id": "MZbEEv_v-bk",
-     "titre": "Roblox IRL Is A Bug That Became A Feature 💀😂...| #roblox #irl #shorts",
-     "chaine": "ZoroPaw",
-     "chaineId": "UCPujacY0162yBPN4PM-Xz3Q",
-     "publie": "2026-11-27",
-     "vues": 387527,
-     "abonnes": 217000
+     "id": "oXRzvvOBrtM",
+     "titre": "🏃 Learn Kho-Kho: Master the Game Rules Fast #aivideo #khokho #ai #games #sports #aishorts #shorts",
+     "chaine": "Ai Sports Coach",
+     "chaineId": "UCYaDwtQwy0qNnQsg34HwcZQ",
+     "publie": "2026-11-30",
+     "vues": 6543,
+     "abonnes": 48
     },
     {
-     "id": "9neYc_73OVI",
-     "titre": "this bug became a feature #minecraft",
-     "chaine": "HughBone",
-     "chaineId": "UCZ8rnhgjRjMcKWvTfyQ7ihA",
-     "publie": "2026-11-06",
-     "vues": 343511,
-     "abonnes": 8460
+     "id": "Chsgm50jaCY",
+     "titre": "AI Hacker Quit Mid-Attack to Play a Video Game for 104 Minutes",
+     "chaine": "AlgoWars",
+     "chaineId": "UC1jOrmAEO0I4Y4-8A8F3j1g",
+     "publie": "2026-12-13",
+     "vues": 1302,
+     "abonnes": 604
     }
    ]
   },
@@ -1538,7 +1821,7 @@
    "pilier": 4,
    "n": 50,
    "demande": 2580915,
-   "partGros": 0.5602896032375165,
+   "partGros": 0.5602881461453659,
    "percees": 11,
    "chainesPercees": 11,
    "chaines": 49,
@@ -1559,7 +1842,7 @@
      "chaine": "TrippyTVTime",
      "chaineId": "UCaNV6hrS_sFDpTDUyYam9fw",
      "publie": "2026-11-23",
-     "vues": 4103713,
+     "vues": 4103715,
      "abonnes": 63100
     },
     {
@@ -1597,7 +1880,7 @@
      "chaine": "FactTechz",
      "chaineId": "UCGdPm5Aq081vVD7ih9jZf6Q",
      "publie": "2026-11-22",
-     "vues": 8926637,
+     "vues": 8926645,
      "abonnes": 21700000
     },
     {
@@ -1608,6 +1891,66 @@
      "publie": "2026-11-18",
      "vues": 4491110,
      "abonnes": 2420
+    }
+   ]
+  },
+  {
+   "q": "bug that became a feature",
+   "pilier": 4,
+   "n": 28,
+   "demande": 25611.5,
+   "partGros": 0,
+   "percees": 2,
+   "chainesPercees": 2,
+   "chaines": 28,
+   "verdict": "faible demande",
+   "exemples": [
+    {
+     "id": "QHHPX9SwG_Q",
+     "titre": "The bug that became a feature in Keep It Up! #gaming #indiegame #gamedev #coopgame",
+     "chaine": "Keep It Up!",
+     "chaineId": "UCXKXHKjoC8_Q_VvqbXi9ttQ",
+     "publie": "2026-10-18",
+     "vues": 588862,
+     "abonnes": 3090
+    },
+    {
+     "id": "9neYc_73OVI",
+     "titre": "this bug became a feature #minecraft",
+     "chaine": "HughBone",
+     "chaineId": "UCZ8rnhgjRjMcKWvTfyQ7ihA",
+     "publie": "2026-11-06",
+     "vues": 343527,
+     "abonnes": 8460
+    }
+   ],
+   "top": [
+    {
+     "id": "QHHPX9SwG_Q",
+     "titre": "The bug that became a feature in Keep It Up! #gaming #indiegame #gamedev #coopgame",
+     "chaine": "Keep It Up!",
+     "chaineId": "UCXKXHKjoC8_Q_VvqbXi9ttQ",
+     "publie": "2026-10-18",
+     "vues": 588862,
+     "abonnes": 3090
+    },
+    {
+     "id": "MZbEEv_v-bk",
+     "titre": "Roblox IRL Is A Bug That Became A Feature 💀😂...| #roblox #irl #shorts",
+     "chaine": "ZoroPaw",
+     "chaineId": "UCPujacY0162yBPN4PM-Xz3Q",
+     "publie": "2026-11-27",
+     "vues": 387527,
+     "abonnes": 217000
+    },
+    {
+     "id": "9neYc_73OVI",
+     "titre": "this bug became a feature #minecraft",
+     "chaine": "HughBone",
+     "chaineId": "UCZ8rnhgjRjMcKWvTfyQ7ihA",
+     "publie": "2026-11-06",
+     "vues": 343527,
+     "abonnes": 8460
     }
    ]
   },
@@ -1666,131 +2009,164 @@
      "chaine": "ByteRush",
      "chaineId": "UCa30VHoncvqR-jisjWFQxFQ",
      "publie": "2026-12-12",
-     "vues": 44506,
+     "vues": 44529,
      "abonnes": 7810
     }
    ]
   },
   {
-   "q": "game dev story",
+   "q": "gaming useless facts",
    "pilier": 4,
-   "n": 49,
-   "demande": 2661.5,
+   "n": 50,
+   "demande": 918584,
    "partGros": 0,
-   "percees": 0,
-   "chainesPercees": 0,
-   "chaines": 37,
-   "verdict": "faible demande",
-   "exemples": [],
-   "top": [
+   "percees": 17,
+   "chainesPercees": 9,
+   "chaines": 29,
+   "verdict": "ouvert",
+   "exemples": [
     {
-     "id": "vC0tkTZq-HU",
-     "titre": "Finally a Good Indie Dev Story",
-     "chaine": "JustSaySteven",
-     "chaineId": "UC6o-2R-A2uqGZTJs0h4tVQA",
-     "publie": "2026-11-03",
-     "vues": 570609,
-     "abonnes": 400000
-    },
-    {
-     "id": "bEwTHgcrL8o",
-     "titre": "Fallout dev epic 2015 E3 story #fallout #fallout4 #newvegas #skyrim #gamedev",
-     "chaine": "Pembridge",
-     "chaineId": "UCIBE57gG3gqHHEXSG7gd-Gw",
-     "publie": "2026-10-21",
-     "vues": 38191,
-     "abonnes": 7910
-    },
-    {
-     "id": "BzIKyRiasAE",
-     "titre": "Funny KOTOR dev story #kotor #kotorremake #starwars #bioware #gamedev",
-     "chaine": "Pembridge",
-     "chaineId": "UCIBE57gG3gqHHEXSG7gd-Gw",
-     "publie": "2026-12-14",
-     "vues": 16032,
-     "abonnes": 7910
-    }
-   ]
-  },
-  {
-   "q": "made entirely in code",
-   "pilier": 0,
-   "n": 44,
-   "demande": 1310,
-   "partGros": 0,
-   "percees": 0,
-   "chainesPercees": 0,
-   "chaines": 41,
-   "verdict": "faible demande",
-   "exemples": [],
-   "top": [
-    {
-     "id": "2C0lXIcidGA",
-     "titre": "Silent Night – The Magic of Music 🎄 | Made with Code RE.SONA (Virtual K-pop)",
-     "chaine": "BongBong sound",
-     "chaineId": "UCYepdcKvwT6PdjCG0bXskfA",
-     "publie": "2026-12-13",
-     "vues": 10875,
-     "abonnes": 43100
-    },
-    {
-     "id": "6PermKXojiA",
-     "titre": "Claude Animation: Nobody Animated This Penguin",
-     "chaine": "Framexon",
-     "chaineId": "UCEb9VJkVxsh354RDOYSs4VQ",
-     "publie": "2026-12-13",
-     "vues": 2317,
-     "abonnes": 18
-    },
-    {
-     "id": "DcbNKDVnR40",
-     "titre": "This video was made entirely by ChatGPT Astra 6.3 in code #ai #chatgpt #animation",
-     "chaine": "BobyJohn",
-     "chaineId": "UCz4PAB5rBuMXrW31GdGZVdg",
-     "publie": "2026-12-15",
-     "vues": 1499,
-     "abonnes": 309
-    }
-   ]
-  },
-  {
-   "q": "procedural generation",
-   "pilier": 0,
-   "n": 48,
-   "demande": 15526.5,
-   "partGros": 0,
-   "percees": 0,
-   "chainesPercees": 0,
-   "chaines": 40,
-   "verdict": "faible demande",
-   "exemples": [],
-   "top": [
-    {
-     "id": "5F_VPPwVfZg",
-     "titre": "This Minecraft Seed Generated Something Really Strange..",
-     "chaine": "GAMES RAZYN",
-     "chaineId": "UC-YdSrwiGgIYM2tWdirr1mg",
-     "publie": "2026-12-06",
-     "vues": 32711,
-     "abonnes": 1260
-    },
-    {
-     "id": "Bw3GWJS6CBw",
-     "titre": "Nobody Knows When The Oranges Stop 🍊 #simulation #satisfying",
-     "chaine": "BALL GRAVITY LOOPS",
-     "chaineId": "UCyPg3jTRxDzQXUJ1a7aF1Kw",
-     "publie": "2026-12-10",
-     "vues": 22675,
-     "abonnes": 15500
-    },
-    {
-     "id": "Dbn7HPeOO7A",
-     "titre": "Teaching AI to Use Paths",
-     "chaine": "Nemwaz Games",
-     "chaineId": "UCbauyro6ED4rvXbqemnbEFQ",
+     "id": "W8ae25vrZgY",
+     "titre": "Why dual wielding in video games is a massive lie ⚔️ #uselessfacts #animation",
+     "chaine": "Useless Truths",
+     "chaineId": "UCuUw8HtVLY5sVPzgDWwCaqQ",
      "publie": "2026-10-18",
-     "vues": 20858,
-     "abonnes": 2340
+     "vues": 3921347,
+     "abonnes": 33300
+    },
+    {
+     "id": "Z1oiyFh4Aj4",
+     "titre": "Why the Pope tried to ban the crossbow 🏹 #uselessfacts #animation",
+     "chaine": "Useless Truths",
+     "chaineId": "UCuUw8HtVLY5sVPzgDWwCaqQ",
+     "publie": "2026-11-03",
+     "vues": 477067,
+     "abonnes": 33300
+    },
+    {
+     "id": "rqYEVRTiU0E",
+     "titre": "Useless Facts About Art The Clown & More in DBD! #dbd #deadbydaylight #gaming #dbdshorts #shorts",
+     "chaine": "Matriix",
+     "chaineId": "UCTzOTPR34hrODnQ_oQLgSdw",
+     "publie": "2026-11-26",
+     "vues": 328069,
+     "abonnes": 45000
+    },
+    {
+     "id": "3uavo-Cyroc",
+     "titre": "Useless Facts About Art & PTB in DBD! #dbd #deadbydaylight #gaming #dbdshorts #shorts",
+     "chaine": "Matriix",
+     "chaineId": "UCTzOTPR34hrODnQ_oQLgSdw",
+     "publie": "2026-10-30",
+     "vues": 312679,
+     "abonnes": 45000
+    }
+   ],
+   "top": [
+    {
+     "id": "6RFgXQwRZXE",
+     "titre": "5 INÚTIDATOS DE LUCIA CAMINOS🥵",
+     "chaine": "Logikkcito",
+     "chaineId": "UCTagltkRC4njFYmYgxsxf-g",
+     "publie": "2026-11-24",
+     "vues": 9046903,
+     "abonnes": 792000
+    },
+    {
+     "id": "W8ae25vrZgY",
+     "titre": "Why dual wielding in video games is a massive lie ⚔️ #uselessfacts #animation",
+     "chaine": "Useless Truths",
+     "chaineId": "UCuUw8HtVLY5sVPzgDWwCaqQ",
+     "publie": "2026-10-18",
+     "vues": 3921347,
+     "abonnes": 33300
+    },
+    {
+     "id": "UyLjpGdOd9A",
+     "titre": "USELESS FACTS about FISCH 😭 #fisch #roblox #robloxshorts",
+     "chaine": "illucian",
+     "chaineId": "UCC7Vaj26lVD3Fx4kgkgOvxg",
+     "publie": "2026-10-30",
+     "vues": 1117232,
+     "abonnes": 127000
+    }
+   ]
+  },
+  {
+   "q": "pixel art animation",
+   "pilier": 0,
+   "n": 47,
+   "demande": 12120795,
+   "partGros": 0,
+   "percees": 39,
+   "chainesPercees": 12,
+   "chaines": 19,
+   "verdict": "ouvert",
+   "exemples": [
+    {
+     "id": "SrMiqBGpsjU",
+     "titre": "The Last Crayon in the Box Is Always White | Pixel Art #Shorts",
+     "chaine": "Insert Prompt",
+     "chaineId": "UC4RxY0blDtHpigx1VF_NBBQ",
+     "publie": "2026-10-24",
+     "vues": 33063753,
+     "abonnes": 43200
+    },
+    {
+     "id": "LeP0OmP00Qg",
+     "titre": "A Rainbow Without Green | Pixel Art #Shorts",
+     "chaine": "Warp Dive",
+     "chaineId": "UC8f3txVcj5lXKrIOjFXWPJw",
+     "publie": "2026-11-30",
+     "vues": 26336270,
+     "abonnes": 46500
+    },
+    {
+     "id": "LydOrCDDFXM",
+     "titre": "A Father 90s Indian Village | Ghibli Style Pixel Art Animation",
+     "chaine": "KhataNovo AI",
+     "chaineId": "UCHuTGUPTwh-kvksjdtE7Zrw",
+     "publie": "2026-11-03",
+     "vues": 14355950,
+     "abonnes": 71100
+    },
+    {
+     "id": "CAEtNfPv63c",
+     "titre": "The Iron Ran Out of Steam | Pixel Art #Shorts",
+     "chaine": "Warp Dive",
+     "chaineId": "UC8f3txVcj5lXKrIOjFXWPJw",
+     "publie": "2026-11-30",
+     "vues": 13892216,
+     "abonnes": 46500
+    }
+   ],
+   "top": [
+    {
+     "id": "SrMiqBGpsjU",
+     "titre": "The Last Crayon in the Box Is Always White | Pixel Art #Shorts",
+     "chaine": "Insert Prompt",
+     "chaineId": "UC4RxY0blDtHpigx1VF_NBBQ",
+     "publie": "2026-10-24",
+     "vues": 33063753,
+     "abonnes": 43200
+    },
+    {
+     "id": "LeP0OmP00Qg",
+     "titre": "A Rainbow Without Green | Pixel Art #Shorts",
+     "chaine": "Warp Dive",
+     "chaineId": "UC8f3txVcj5lXKrIOjFXWPJw",
+     "publie": "2026-11-30",
+     "vues": 26336270,
+     "abonnes": 46500
+    },
+    {
+     "id": "LydOrCDDFXM",
+     "titre": "A Father 90s Indian Village | Ghibli Style Pixel Art Animation",
+     "chaine": "KhataNovo AI",
+     "chaineId": "UCHuTGUPTwh-kvksjdtE7Zrw",
+     "publie": "2026-11-03",
+     "vues": 14355950,
+     "abonnes": 71100
     }
    ]
   },
@@ -1798,7 +2174,7 @@
    "q": "indie game devlog",
    "pilier": 0,
    "n": 50,
-   "demande": 458234.5,
+   "demande": 458237,
    "partGros": 0,
    "percees": 11,
    "chainesPercees": 10,
@@ -1820,7 +2196,7 @@
      "chaine": "Meyz",
      "chaineId": "UCSDu--ff8RoVn85fPDRIrQw",
      "publie": "2026-10-28",
-     "vues": 2597061,
+     "vues": 2597092,
      "abonnes": 2900
     },
     {
@@ -1858,7 +2234,7 @@
      "chaine": "Meyz",
      "chaineId": "UCSDu--ff8RoVn85fPDRIrQw",
      "publie": "2026-10-28",
-     "vues": 2597061,
+     "vues": 2597092,
      "abonnes": 2900
     },
     {
@@ -1873,80 +2249,80 @@
    ]
   },
   {
-   "q": "pixel art animation",
+   "q": "made in code game",
    "pilier": 0,
-   "n": 47,
-   "demande": 12120790.5,
-   "partGros": 0,
-   "percees": 39,
-   "chainesPercees": 12,
-   "chaines": 19,
+   "n": 48,
+   "demande": 888162,
+   "partGros": 0.03550581754394031,
+   "percees": 12,
+   "chainesPercees": 11,
+   "chaines": 42,
    "verdict": "ouvert",
    "exemples": [
     {
-     "id": "SrMiqBGpsjU",
-     "titre": "The Last Crayon in the Box Is Always White | Pixel Art #Shorts",
-     "chaine": "Insert Prompt",
-     "chaineId": "UC4RxY0blDtHpigx1VF_NBBQ",
-     "publie": "2026-10-24",
-     "vues": 33063084,
-     "abonnes": 43200
+     "id": "F3AdCP6uwGk",
+     "titre": "Build a Playable 3D Game with Gemini 4 Argon and Google Antigravity in the Mac app",
+     "chaine": "Google Gemini",
+     "chaineId": "UCNW6J6bFBIAmvbrnE0rCPnA",
+     "publie": "2026-10-19",
+     "vues": 19404795,
+     "abonnes": 65300
     },
     {
-     "id": "LeP0OmP00Qg",
-     "titre": "A Rainbow Without Green | Pixel Art #Shorts",
-     "chaine": "Warp Dive",
-     "chaineId": "UC8f3txVcj5lXKrIOjFXWPJw",
-     "publie": "2026-11-30",
-     "vues": 26336270,
-     "abonnes": 46500
+     "id": "uoh5HZz8Swc",
+     "titre": "Finally you can make games without code and other people play them",
+     "chaine": "Sekai",
+     "chaineId": "UCnAEaVzKIsJPoFwwxLQaCxQ",
+     "publie": "2026-10-22",
+     "vues": 3139339,
+     "abonnes": 34300
     },
     {
-     "id": "LydOrCDDFXM",
-     "titre": "A Father 90s Indian Village | Ghibli Style Pixel Art Animation",
-     "chaine": "KhataNovo AI",
-     "chaineId": "UCHuTGUPTwh-kvksjdtE7Zrw",
-     "publie": "2026-11-03",
-     "vues": 14355950,
-     "abonnes": 71100
+     "id": "DC9V3mrFQJE",
+     "titre": "GTA 6 Code Look",
+     "chaine": "AAvirusAA",
+     "chaineId": "UCeBUa8JZ6D4owQx00StyxEQ",
+     "publie": "2026-11-14",
+     "vues": 2378109,
+     "abonnes": 32700
     },
     {
-     "id": "CAEtNfPv63c",
-     "titre": "The Iron Ran Out of Steam | Pixel Art #Shorts",
-     "chaine": "Warp Dive",
-     "chaineId": "UC8f3txVcj5lXKrIOjFXWPJw",
-     "publie": "2026-11-30",
-     "vues": 13892008,
-     "abonnes": 46500
+     "id": "yHQn599HE98",
+     "titre": "New SHERU BHAI Game Iron Man Suit Cheat Code Sheru Bhai Life Simulator Game",
+     "chaine": "Ang Rohan ",
+     "chaineId": "UC0SwHEJIzpF3KzEKKR_12ZA",
+     "publie": "2026-11-27",
+     "vues": 1369096,
+     "abonnes": 5320
     }
    ],
    "top": [
     {
-     "id": "SrMiqBGpsjU",
-     "titre": "The Last Crayon in the Box Is Always White | Pixel Art #Shorts",
-     "chaine": "Insert Prompt",
-     "chaineId": "UC4RxY0blDtHpigx1VF_NBBQ",
-     "publie": "2026-10-24",
-     "vues": 33063084,
-     "abonnes": 43200
+     "id": "F3AdCP6uwGk",
+     "titre": "Build a Playable 3D Game with Gemini 4 Argon and Google Antigravity in the Mac app",
+     "chaine": "Google Gemini",
+     "chaineId": "UCNW6J6bFBIAmvbrnE0rCPnA",
+     "publie": "2026-10-19",
+     "vues": 19404795,
+     "abonnes": 65300
     },
     {
-     "id": "LeP0OmP00Qg",
-     "titre": "A Rainbow Without Green | Pixel Art #Shorts",
-     "chaine": "Warp Dive",
-     "chaineId": "UC8f3txVcj5lXKrIOjFXWPJw",
-     "publie": "2026-11-30",
-     "vues": 26336270,
-     "abonnes": 46500
+     "id": "uoh5HZz8Swc",
+     "titre": "Finally you can make games without code and other people play them",
+     "chaine": "Sekai",
+     "chaineId": "UCnAEaVzKIsJPoFwwxLQaCxQ",
+     "publie": "2026-10-22",
+     "vues": 3139339,
+     "abonnes": 34300
     },
     {
-     "id": "LydOrCDDFXM",
-     "titre": "A Father 90s Indian Village | Ghibli Style Pixel Art Animation",
-     "chaine": "KhataNovo AI",
-     "chaineId": "UCHuTGUPTwh-kvksjdtE7Zrw",
-     "publie": "2026-11-03",
-     "vues": 14355950,
-     "abonnes": 71100
+     "id": "DC9V3mrFQJE",
+     "titre": "GTA 6 Code Look",
+     "chaine": "AAvirusAA",
+     "chaineId": "UCeBUa8JZ6D4owQx00StyxEQ",
+     "publie": "2026-11-14",
+     "vues": 2378109,
+     "abonnes": 32700
     }
    ]
   }
