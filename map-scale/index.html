@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every GTA map. To scale. (Afterglow Studio)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="plan.js"></script>
+<script>
+// Infographie animée (méthode M3, données) : chaque carte de la série est une île DESSINÉE PAR NOUS (forme inventée),
+// dont seule la SURFACE est celle du jeu (README.md : sources). Aucune image ni carte des jeux. L'écran le dit en bas.
+// Une seule caméra : on part de GTA 6 (la destination, image 0), on plonge jusqu'à GTA 3, puis on dézoome d'une carte à l'autre.
+// La page se dessine à l'instant t : window.__render(t) (filmée par tools/film.mjs --frames).
+const P = window.PLAN, C = P.CUE;
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const W = 1080, H = 1920;
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const sm = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeOut = (v) => 1 - (1 - clamp(v)) ** 3;
+const easeIO = (v) => { v = clamp(v); return v < 0.5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2; };
+const back = (v) => { v = clamp(v); const s = 1.9; return 1 + (s + 1) * (v - 1) ** 3 + s * (v - 1) ** 2; };
+const pop = (T, t0, d = 0.25) => back((T - t0) / d);
+const fade = (T, t0, d = 0.2) => clamp((T - t0) / d);
+let seed = 1;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+const FONT = '"Inter Display", "Inter", sans-serif';
+const COL = { sea0: '#0d1430', sea1: '#05070f', ink: '#f4f1ea', ink2: '#9aa3c0', mark: '#ffd23f', grid: 'rgba(140,170,255,' };
+
+// ───────────────────────── texte ─────────────────────────
+function text(s, X, Y, size, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 900} ${size}px ${FONT}`;
+  x.textAlign = o.align ?? 'center'; x.textBaseline = o.base ?? 'alphabetic';
+  x.fillStyle = o.color ?? COL.ink; x.globalAlpha = clamp(o.alpha ?? 1);
+  if (o.shadow !== false) { x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 18; }
+  if (o.scale !== undefined && o.scale !== 1) { x.translate(X, Y); x.scale(o.scale, o.scale); x.fillText(s, 0, 0); }
+  else x.fillText(s, X, Y);
+  x.restore();
+}
+function rich(parts, X, Y, size, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 900} ${size}px ${FONT}`;
+  const w = parts.reduce((s, [t]) => s + x.measureText(t).width, 0);
+  x.translate(X, Y); if (o.scale !== undefined) x.scale(o.scale, o.scale);
+  let cx = -w / 2; x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.globalAlpha = clamp(o.alpha ?? 1);
+  for (const [t, c] of parts) {
+    const tw = x.measureText(t).width;
+    if (c === 'mark') { x.fillStyle = COL.mark; x.beginPath(); x.roundRect(cx - size * 0.12, -size * 0.86, tw + size * 0.24, size * 1.08, size * 0.18); x.fill(); x.fillStyle = '#14161f'; }
+    else { x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 18; x.fillStyle = c ?? COL.ink; }
+    x.fillText(t, cx, 0); x.shadowBlur = 0; cx += tw;
+  }
+  x.restore();
+}
+function pill(s, X, Y, size, bg, fg, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 800} ${size}px ${FONT}`;
+  const w = x.measureText(s).width + size * 1.1, h = size * 1.6;
+  const L = o.align === 'left' ? X : o.align === 'right' ? X - w : X - w / 2;
+  x.globalAlpha = clamp(o.alpha ?? 1);
+  if (o.scale !== undefined) { x.translate(L + w / 2, Y); x.scale(o.scale, o.scale); x.translate(-(L + w / 2), -Y); }
+  x.fillStyle = bg; x.beginPath(); x.roundRect(L, Y - h / 2, w, h, h / 2); x.fill();
+  x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, L + w / 2, Y + size * 0.05);
+  x.restore();
+  return w;
+}
+
+// ───────────────────────── les îles (formes inventées, surface exacte) ─────────────────────────
+function polyArea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % p.length]; a += x1 * y2 - x2 * y1; } return Math.abs(a) / 2; }
+function inside(p, X, Y) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if ((yi > Y) !== (yj > Y) && X < ((xj - xi) * (Y - yi)) / (yj - yi) + xi) c = !c; } return c; }
+function makeIsland(m) {
+  seed = m.seed * 7919 + 17;
+  const harm = [];
+  for (let k = 2; k <= 9; k++) harm.push([k, (0.32 / k ** 0.9) * (0.5 + rnd()), rnd() * Math.PI * 2]);
+  const coast = []; for (let k = 0; k < 6; k++) coast.push([14 + Math.floor(rnd() * 20), 0.025 * rnd(), rnd() * 6.28]);
+  const el = 1.0 + rnd() * 0.35, rot = rnd() * Math.PI;
+  const pts = [];
+  for (let i = 0; i < 360; i++) {
+    const a = (i / 360) * Math.PI * 2;
+    let r = 1; for (const [k, amp, ph] of harm) r += amp * Math.sin(k * a + ph); for (const [k, amp, ph] of coast) r += amp * Math.sin(k * a + ph);
+    r = Math.max(0.35, r);
+    const px = Math.cos(a) * r * el, py = Math.sin(a) * r / el;
+    pts.push([px * Math.cos(rot) - py * Math.sin(rot), px * Math.sin(rot) + py * Math.cos(rot)]);
+  }
+  // centrer sur le barycentre, puis mettre à la surface exacte (km²)
+  let cx = 0, cy = 0; pts.forEach(([a, b]) => { cx += a; cy += b; }); cx /= pts.length; cy /= pts.length;
+  const k = Math.sqrt(m.km2 / polyArea(pts.map(([a, b]) => [a - cx, b - cy])));
+  const poly = pts.map(([a, b]) => [(a - cx) * k, (b - cy) * k]);
+  let len = 0; for (let i = 0; i < poly.length; i++) { const [a, b] = poly[i], [c, d] = poly[(i + 1) % poly.length]; len += Math.hypot(c - a, d - b); }
+  let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity;
+  poly.forEach(([a, b]) => { minY = Math.min(minY, b); maxY = Math.max(maxY, b); minX = Math.min(minX, a); maxX = Math.max(maxX, a); });
+  // lumières de la ville : points tirés dans l'île
+  const R = Math.sqrt(m.km2 / Math.PI) * 2.2, lights = [], n = Math.min(900, Math.round(m.km2 * 45));
+  while (lights.length < n) { const X = (rnd() * 2 - 1) * R, Y = (rnd() * 2 - 1) * R; if (inside(poly, X, Y)) lights.push([X, Y, rnd(), rnd()]); }
+  return { ...m, poly, len, minY, bw: maxX - minX, bh: maxY - minY, lights, R: Math.sqrt(m.km2 / Math.PI) };
+}
+const ISL = P.MAPS.map(makeIsland);
+const BYID = Object.fromEntries(ISL.map((m) => [m.id, m]));
+const RDR = makeIsland(P.RDR2);
+// chaque île est un peu décalée du centre (les plus petites restent dedans) : un emboîtement qui ne fait pas cible
+ISL.forEach((m, i) => { const a = i * 2.1 + 0.6; m.ox = Math.cos(a) * m.R * 0.16; m.oy = Math.sin(a) * m.R * 0.12; });
+
+// ───────────────────────── la caméra : quelle surface remplit l'écran ─────────────────────────
+// px par km qui fait tenir l'île dans la zone de la carte (840 × 720 px), divisé par un facteur de recul
+const FIT = (id, f = 1) => Math.min(840 / BYID[id].bw, 720 / BYID[id].bh) / f;
+const KEYS = [
+  [0, FIT('gta6')], [C.dive0, FIT('gta6')], [C.dive1, FIT('gta3')],
+  [P.MAPS[1].t, FIT('gta3', 1.08)], [P.MAPS[1].t + 0.8, FIT('vc')],
+  [P.MAPS[2].t, FIT('vc', 1.05)], [P.MAPS[2].t + 0.9, FIT('sa')],
+  [P.MAPS[3].t, FIT('sa', 1.06)], [P.MAPS[4].t, FIT('sa', 1.12)], // GTA 4 : on ne dézoome pas (elle est plus petite)
+  [P.MAPS[4].t + 0.9, FIT('gta5')], [P.MAPS[5].t, FIT('gta5', 1.07)], [P.MAPS[5].t + 1.0, FIT('gta6')],
+  [C.combo, FIT('gta6', 1.06)], [P.DUR - 0.6, FIT('gta6')], [P.DUR, FIT('gta6')],
+];
+function pxPerKm(T) {
+  const L = KEYS.map(([t, a]) => [t, Math.log(a)]);
+  let i = 0; while (i < L.length - 2 && T >= L[i + 1][0]) i++;
+  const [t0, a0] = L[i], [t1, a1] = L[i + 1], k = (T - t0) / (t1 - t0 || 1);
+  return Math.exp(lerp(a0, a1, easeIO(k)));
+}
+const MAPY = 990;
+function camCenter(T) { // la caméra suit doucement le centre de la carte du moment
+  let cur = ISL[0]; for (const m of ISL) if (T >= m.t) cur = m;
+  if (T < C.dive1) cur = T < C.dive0 ? BYID.gta6 : ISL[0];
+  return [cur.ox, cur.oy];
+}
+let camC = [0, 0];
+
+// ───────────────────────── dessin ─────────────────────────
+function sea(s, cx, cy) {
+  const g = x.createRadialGradient(W / 2, MAPY, 100, W / 2, MAPY, 1300);
+  g.addColorStop(0, COL.sea0); g.addColorStop(1, COL.sea1); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // la grille : 1 carreau = un nombre rond de km, choisi pour faire ≥ 110 px ; elle bouge avec la caméra
+  const steps = [0.25, 0.5, 1, 2, 5, 10, 20, 50];
+  const g1 = steps.find((v) => v * s >= 110) ?? 50, g0 = steps[Math.max(0, steps.indexOf(g1) - 1)];
+  const k = clamp((g1 * s - 110) / 110); // la grille fine s'efface quand elle devient trop serrée
+  for (const [gs, al] of [[g0, 0.05 * (1 - k)], [g1, 0.09]]) {
+    if (al <= 0.002) continue;
+    x.strokeStyle = COL.grid + al + ')'; x.lineWidth = 1.5; x.beginPath();
+    const x0 = W / 2 - cx * s, y0 = MAPY - cy * s, st = gs * s;
+    for (let X = ((x0 % st) + st) % st; X < W; X += st) { x.moveTo(X, 0); x.lineTo(X, H); }
+    for (let Y = ((y0 % st) + st) % st; Y < H; Y += st) { x.moveTo(0, Y); x.lineTo(W, Y); }
+    x.stroke();
+  }
+  return g1;
+}
+function islandPath(m, X, Y, s) {
+  x.beginPath();
+  m.poly.forEach(([a, b], i) => (i ? x.lineTo(X + a * s, Y + b * s) : x.moveTo(X + a * s, Y + b * s)));
+  x.closePath();
+}
+// draw : 0 → 1 le contour se trace ; fill : opacité du remplissage ; T : pour le scintillement
+function drawIsland(m, X, Y, s, draw, fill, T, o = {}) {
+  if (draw <= 0 && fill <= 0) return;
+  x.save();
+  if (fill > 0) {
+    islandPath(m, X, Y, s);
+    const g = x.createRadialGradient(X, Y, 0, X, Y, m.R * s * 1.4);
+    g.addColorStop(0, m.color + '55'); g.addColorStop(1, m.color + '14');
+    x.globalAlpha = fill; x.fillStyle = g; x.fill();
+    // lumières
+    const ls = clamp(1.4 + s * 0.06, 1.4, 4.2);
+    x.fillStyle = '#fff6d8';
+    for (const [a, b, r1, r2] of m.lights) {
+      const tw = 0.55 + 0.45 * Math.sin(T * (2 + r2 * 3) + r1 * 40);
+      x.globalAlpha = fill * (0.25 + 0.55 * r1) * tw * (o.lights ?? 1);
+      x.fillRect(X + a * s - ls / 2, Y + b * s - ls / 2, ls, ls);
+    }
+  }
+  if (draw > 0) {
+    islandPath(m, X, Y, s);
+    const L = m.len * s;
+    x.globalAlpha = o.lineAlpha ?? 1;
+    x.setLineDash(draw < 1 ? [L * draw, L + 10] : []);
+    x.strokeStyle = m.color; x.lineWidth = o.lw ?? 5; x.lineJoin = 'round';
+    x.shadowColor = m.color; x.shadowBlur = 22; x.stroke();
+    x.shadowBlur = 0; x.lineWidth = (o.lw ?? 5) * 0.4; x.strokeStyle = '#ffffff'; x.globalAlpha = (o.lineAlpha ?? 1) * 0.5; x.stroke();
+  }
+  x.restore();
+}
+// l'étiquette d'une île, posée au-dessus de son bord
+function islandLabel(m, X, Y, s, al, big) {
+  if (al <= 0) return;
+  const ty = Y + m.minY * s - (big ? 46 : 26);
+  pill(m.name, X, Math.max(560, ty), big ? 40 : 26, m.color, '#0b0f1e', { weight: 900, alpha: al, scale: big ? undefined : 1 });
+}
+
+// visibilité de chaque île de l'emboîtement : [contour, remplissage, étiquette]
+function nestedVis(m, i, T) {
+  const n = ISL.length;
+  if (T < C.dive0) return [1, 1, m.id === 'gta6' ? 0.9 : 0];
+  if (T < C.dive1) { // la plongée : les cartes se rembobinent, de GTA 6 à Vice City
+    if (i === 0) return [1, 1, 0];
+    const t0 = C.dive0 + ((n - 1 - i) / (n - 1)) * (C.dive1 - C.dive0 - 0.35);
+    const k = 1 - clamp((T - t0) / 0.3);
+    return [k, k, 0.55 * k];
+  }
+  if (T < C.combo) {
+    if (i === 0 && T < m.t + 0.01) return [1, 1, 0];
+    const d = clamp((T - m.t) / 0.45);
+    let cur = 0; ISL.forEach((q, k) => { if (T >= q.t) cur = k; });
+    return [d, sm((T - m.t - 0.15) / 0.4), i === cur ? d : i === cur - 1 ? 0.7 : 0];
+  }
+  // combinaison : seules restent GTA 6 (qui part à gauche) ; puis retour à l'image 0
+  const out = 1 - fade(T, C.combo, 0.35), ret = fade(T, C.back + 0.5, 0.7);
+  if (m.id === 'gta6') return [1, 1, ret * 0.9];
+  const v = Math.max(out, ret);
+  return [v, v, 0];
+}
+
+// la jauge des années, 2001 → 2026 : où on en est, où on va
+function track(T, yearNow, al) {
+  if (al <= 0) return;
+  const X0 = 110, X1 = W - 110, Y = 1585, yx = (y) => lerp(X0, X1, (y - 2001) / 25);
+  x.save(); x.globalAlpha = al;
+  x.strokeStyle = 'rgba(255,255,255,0.18)'; x.lineWidth = 6; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(X0, Y); x.lineTo(X1, Y); x.stroke();
+  x.strokeStyle = COL.mark; x.beginPath(); x.moveTo(X0, Y); x.lineTo(yx(yearNow), Y); x.stroke();
+  for (const m of ISL) {
+    const on = yearNow >= m.year - 0.01;
+    x.fillStyle = on ? m.color : 'rgba(255,255,255,0.25)';
+    x.beginPath(); x.arc(yx(m.year), Y, on ? 12 : 9, 0, Math.PI * 2); x.fill();
+  }
+  x.font = `800 28px ${FONT}`; x.fillStyle = COL.ink2; x.textAlign = 'center';
+  x.fillText('2001', X0, Y + 50); x.fillText('2026', X1, Y + 50);
+  x.restore();
+}
+
+const fmt = (v) => (v < 20 ? v.toFixed(1) : v.toFixed(1));
+function panel(T) {
+  // la carte du moment et la valeur affichée (le compteur roule de l'ancienne à la nouvelle surface)
+  let i = -1; ISL.forEach((m, k) => { if (T >= m.t) i = k; });
+  const hookA = 1 - fade(T, C.dive0 + 0.2, 0.3);
+  const loopA = fade(T, C.loop, 0.5);
+  let year = 2001;
+  if (i >= 0 && T < C.back) {
+    const m = ISL[i], prev = ISL[Math.max(0, i - 1)];
+    const k = i === 0 ? 1 : easeOut((T - m.t) / 0.6);
+    year = lerp(prev.year, m.year, k);
+    const al = fade(T, ISL[0].t, 0.25) * (1 - fade(T, C.combo, 0.3));
+    text(String(Math.round(year)), W / 2, 1450, 150, { alpha: al, color: m.color, scale: i === 0 ? pop(T, m.t, 0.3) : 1 });
+    const v = lerp(prev.km2, m.km2, k);
+    if (m.approx) {
+      rich([['≈ 2× GTA 5', 'mark']], W / 2, 1522, 54, { alpha: al * fade(T, C.twice, 0.15), scale: pop(T, C.twice, 0.25) });
+      if (T < C.twice) text('???', W / 2, 1522, 54, { alpha: al, color: COL.ink2 });
+    } else text(`${fmt(v)} km²`, W / 2, 1522, 54, { alpha: al, weight: 800 });
+  }
+  const yr = T < ISL[0].t ? 2026 + (2001 - 2026) * sm((T - C.dive0) / (C.dive1 - C.dive0)) : T >= C.back ? lerp(2026, 2026, 1) : year;
+  track(T, T < C.dive0 ? 2026 : yr, 1);
+  return { hookA, loopA };
+}
+
+// ───────────────────────── l'image ─────────────────────────
+function render(T) {
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  const s = pxPerKm(T);
+  const tgt = camCenter(T);
+  camC = [lerp(camC[0], tgt[0], 1), lerp(camC[1], tgt[1], 1)];
+  // centre lissé sans mémoire (le rendu image par image doit être déterministe) : moyenne sur 0,8 s
+  let cx = 0, cy = 0; for (let k = 0; k < 9; k++) { const c = camCenter(T - k * 0.1); cx += c[0]; cy += c[1]; } cx /= 9; cy /= 9;
+  const gStep = sea(s, cx, cy);
+  const sx = (m) => W / 2 + (m.ox - cx) * s, sy = (m) => MAPY + (m.oy - cy) * s;
+
+  // la combinaison : GTA 6 glisse à gauche, GTA 5, RDR2 et GTA 4 arrivent à droite, à la même échelle
+  const cin = easeIO((T - C.combo) / 0.8) * (1 - easeIO((T - C.back) / 0.9));
+  const sC = 195 / BYID.gta6.R; // px/km de la comparaison
+  const sDraw = lerp(s, sC, cin);
+  const g6 = BYID.gta6;
+  const g6x = lerp(sx(g6), 300, cin), g6y = lerp(sy(g6), 1000, cin);
+
+  // l'emboîtement, de la plus grande à la plus petite
+  const order = ISL.map((m, i) => [m, i]).sort((a, b) => b[0].km2 - a[0].km2);
+  for (const [m, i] of order) {
+    const [d, f] = nestedVis(m, i, T);
+    if (m.id === 'gta6') drawIsland(m, g6x, g6y, sDraw, d, f * 0.9, T);
+    else drawIsland(m, sx(m) + (g6x - sx(g6)), sy(m) + (g6y - sy(g6)), sDraw, d, f * 0.9, T);
+  }
+  // étiquettes : la carte du moment en grand, les autres en petit
+  let cur = -1; ISL.forEach((m, k) => { if (T >= m.t) cur = k; });
+  for (const [m, i] of order) {
+    const [, , l] = nestedVis(m, i, T);
+    const big = i === cur && T >= C.dive1 && T < C.combo;
+    const X = m.id === 'gta6' ? g6x : sx(m) + (g6x - sx(g6)), Y = m.id === 'gta6' ? g6y : sy(m) + (g6y - sy(g6));
+    if (T >= C.combo && T < C.back + 0.6 && m.id !== 'gta6') continue;
+    islandLabel(m, X, Y, sDraw, l, big);
+  }
+  if (T >= C.combo && T < C.back + 1.0) {
+    islandLabel(g6, g6x, g6y, sDraw, fade(T, C.combo + 0.4, 0.3) * (1 - fade(T, C.back, 0.3)), true);
+    // les trois cartes de la comparaison
+    const slots = [
+      [BYID.gta5, 810, 790, C.combo5, 'right'],
+      [RDR, 810, 1220, C.comboR, 'right'],
+      [BYID.gta4, 560, 1360, C.combo4, 'down'],
+    ];
+    for (const [m, X, Y, t0, from] of slots) {
+      const k = easeOut((T - t0) / 0.5), out = 1 - fade(T, C.back, 0.4);
+      if (k <= 0 || out <= 0) continue;
+      const X0 = from === 'right' ? W + 300 : X, Y0 = from === 'down' ? H + 200 : Y;
+      const px = lerp(X0, X, k), py = lerp(Y0, Y, k);
+      x.save(); x.globalAlpha = out; drawIsland(m, px, py, sC, 1, 0.9, T, { lw: 4 }); x.restore();
+      x.save(); x.globalAlpha = out;
+      pill(m.name, px, py + m.minY * sC - 26 + (m.id === 'gta4' ? 0 : 0), 28, m.color, '#0b0f1e', { weight: 900, alpha: k });
+      x.restore();
+    }
+    // le signe ≈ entre les deux côtés
+    const al = fade(T, C.comboTxt, 0.2) * (1 - fade(T, C.back, 0.3));
+    text('≈', 585, 1050, 120, { alpha: al, color: COL.mark, scale: pop(T, C.comboTxt, 0.25) });
+  }
+
+  // le bas : année, surface, jauge
+  const { hookA, loopA } = panel(T);
+  // échelle (barre de 1 carreau de la grille)
+  {
+    const al = fade(T, ISL[0].t, 0.3) * (1 - fade(T, C.combo, 0.3));
+    if (al > 0) {
+      x.save(); x.globalAlpha = al * 0.8; x.strokeStyle = COL.ink2; x.lineWidth = 4;
+      const L = gStep * s; x.beginPath(); x.moveTo(70, 1340); x.lineTo(70 + L, 1340); x.moveTo(70, 1328); x.lineTo(70, 1352); x.moveTo(70 + L, 1328); x.lineTo(70 + L, 1352); x.stroke();
+      x.restore();
+      text(`${gStep} km`, 70, 1312, 28, { align: 'left', weight: 800, color: COL.ink2, alpha: al * 0.9 });
+    }
+  }
+
+  // ───── le haut : les textes (≤ 6 mots à la fois) ─────
+  const hookText = (al) => {
+    if (al <= 0) return;
+    text('Every GTA map.', W / 2, 300, 104, { alpha: al });
+    rich([['To ', null], ['scale.', 'mark']], W / 2, 420, 104, { alpha: al });
+    pill('2001 → 2026', W / 2, 512, 36, 'rgba(255,255,255,0.14)', COL.ink, { weight: 800, alpha: al });
+  };
+  hookText(T < C.dive1 + 0.6 ? 1 - fade(T, C.dive1 + 0.2, 0.3) : fade(T, C.loop + 0.05, 0.45));
+  const head = (t0, t1, l1, l2, o = {}) => {
+    const al = fade(T, t0, 0.15) * (1 - fade(T, t1 - 0.2, 0.2));
+    if (al <= 0) return;
+    if (l1) rich(l1, W / 2, 330, o.size ?? 96, { alpha: al, scale: pop(T, t0, 0.25) });
+    if (l2) rich(l2, W / 2, 330 + (o.size ?? 96) * 1.18, o.size2 ?? 64, { alpha: al });
+  };
+  head(C.x4, P.MAPS[3].t, [['×4', 'mark'], [' in 2 years.', null]]);
+  head(C.smaller, P.MAPS[4].t, [['Smaller?!', 'mark']]);
+  head(C.x2, C.ask, [['×2', 'mark'], [' San Andreas.', null]]);
+  head(C.ask, C.twice, [['And GTA 6?', null]]);
+  head(C.twice, C.combo, [['≈ 2× GTA 5.', 'mark']], [['Rockstar, 2026', COL.ink2]], { size2: 44 });
+  head(C.comboTxt, C.back, [['Nearly these 3', null]], [['combined.', 'mark']], { size: 92, size2: 92 });
+  head(C.end, C.loop, [['25 years:', null]], [['≈ ×19', 'mark']], { size: 100, size2: 130 });
+
+  // mention permanente
+  text('Shapes: illustration, not game maps · Areas: Insider Gaming 2023,', W / 2, 1790, 25, { weight: 700, color: COL.ink2, shadow: false });
+  text('ScreenRant (RDR2, approx.) · GTA 6: Rockstar via Edge, 2026 (approx.)', W / 2, 1826, 25, { weight: 700, color: COL.ink2, shadow: false });
+}
+
+window.__plan = { start: 0, ...C };
+window.__render = render;
+if (!location.search.includes('frames') && !location.search.includes('audioonly')) {
+  const t0 = performance.now();
+  const loop = () => { render(((performance.now() - t0) / 1000) % P.DUR); requestAnimationFrame(loop); };
+  document.fonts.ready.then(loop);
+} else {
+  document.fonts.load(`900 100px ${FONT}`).then(() => document.fonts.load(`800 30px ${FONT}`)).then(() => document.fonts.load(`700 30px ${FONT}`)).then(() => render(0));
+}
+</script>
+</body>
+</html>
