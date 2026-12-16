@@ -1,5 +1,5 @@
 {
- "releve_utc": "2026-12-16 14:56",
+ "releve_utc": "2026-12-16 15:40",
  "medianes": {
   "restes": 0.3124627563871896,
   "ret3": 1.1412,
@@ -26,14 +26,26 @@
    "subsK": null,
    "sharesK": null,
    "views3d": null,
-   "reg": null,
+   "reg": {
+    "video_id": "dKMFiQzMMRg",
+    "clip": "extra-30-T-elevator",
+    "publie": "2026-12-16",
+    "serie": "T",
+    "pilier": "3",
+    "methode": "M1",
+    "forme_accroche": "question",
+    "ouverture": "directe",
+    "texte_accroche": "Why are game elevators / SO slow?",
+    "hypothese_testee": "",
+    "ig_media_id": ""
+   },
    "verdict": "pas encore de données"
   },
   {
    "id": "dBLiRslfxmw",
    "title": "Games secretly cheat in your favor — Part 2 🎮",
    "published": "2026-12-15",
-   "age": 0.9,
+   "age": 1,
    "dur": 26,
    "mature": false,
    "views": null,
@@ -126,7 +138,7 @@
    "id": "jVs4kKlGcAs",
    "title": "AI learns to jump: generation 1 vs 1000 🤖",
    "published": "2026-12-14",
-   "age": 2.1,
+   "age": 2.2,
    "dur": 26,
    "mature": false,
    "views": null,
@@ -188,7 +200,7 @@
    "id": "IJWIJFGlYTQ",
    "title": "Same game, 50 years of graphics 🎮 (all drawn in code)",
    "published": "2026-12-13",
-   "age": 3.1,
+   "age": 3.2,
    "dur": 25,
    "mature": false,
    "views": 3053,
@@ -213,7 +225,7 @@
     "hypothese_testee": "",
     "ig_media_id": ""
    },
-   "verdict": "trop tôt (3.1 j)"
+   "verdict": "trop tôt (3.2 j)"
   },
   {
    "id": "1AOXdBiR3cI",
@@ -250,7 +262,7 @@
    "id": "hORXlJO4LeQ",
    "title": "I asked AI to paint a landscape using only letters 🌄",
    "published": "2026-12-12",
-   "age": 4.1,
+   "age": 4.2,
    "dur": 28,
    "mature": false,
    "views": 1081,
@@ -275,7 +287,7 @@
     "hypothese_testee": "",
     "ig_media_id": ""
    },
-   "verdict": "trop tôt (4.1 j)"
+   "verdict": "trop tôt (4.2 j)"
   },
   {
    "id": "NFvlDlvXIhg",
@@ -436,7 +448,7 @@
    "id": "4yFXQhaS6-Y",
    "title": "I draw every pixel of my game in code 🐕 #shorts",
    "published": "2026-12-09",
-   "age": 7,
+   "age": 7.1,
    "dur": 12,
    "mature": true,
    "views": 1307,
