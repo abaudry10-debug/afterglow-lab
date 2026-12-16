@@ -16,7 +16,7 @@
   - **A** : IA et code génératif ;
   - **N** : Nested ;
   - **T** : technique, « comment les jeux marchent ». Ton impersonnel, jamais « I asked AI ».
-- **Nom des fichiers :** `extra-NN-S-titre-court.mp4`. Dernier en date : `extra-28-A-ia-triche`.
+- **Nom des fichiers :** `extra-NN-S-titre-court.mp4`. Dernier en date : `extra-29-T-rubber-band`.
 
 ## 2. Ce qui marche (chiffres réels, décembre 2026)
 
@@ -65,6 +65,7 @@
   - `clip/check.mjs --page` : vérifications automatiques ;
   - `clip/make-clip.mjs` : assemblage.
 - **Filmer :** `node tools/film.mjs <dossier> --out film/<nom> --seconds <durée> --size 1080x1920 --frames`.
+  - Dans une session cloud sans le dépôt Vesper, ajouter `CLIPS_TOOLS=/opt/node-tools/package.json` devant (c'est là qu'est Playwright).
 - **Assembler :** volume −14 LUFS, crête ≤ −1 dBTP, AAC 256k.
   - Pour un clip en boucle qui s'ouvre sur un choc, utiliser le « pré-roulage AAC » de `game-juice/clip/make-clip.mjs`.
   - L'export final va dans `/home/user/vesper/tools/clips/out/export/`. Le dossier `film/` n'est pas versionné.
@@ -98,5 +99,5 @@ Tout est en anglais ; les explications à l'auteur sont en français.
 - **« This image is a game »** : une image de bruit coloré dont les pixels sont le code d'un jeu, décodé et lancé à la fin.
 - **« Which one is the AI? »** : un humain et une IA jouent, réponse à la fin. Il faut une vraie partie jouée par l'auteur.
 - **« 13 years of waiting »** : la même rue la nuit sous la pluie, rendue avec la technique de 2013 puis celle de 2026.
-- **Triches partie 3** : la poursuite qui rattrape toujours (rubber banding).
+- ~~**Triches partie 3** : la poursuite qui rattrape toujours (rubber banding).~~ Fait le 16/12 : `extra-29-T-rubber-band` (dossier `rubber-band/`).
 - **« Lag »** : le même saut à 0, 50, 150 et 300 ms de ping, puis l'astuce qui le cache.
