@@ -4,6 +4,31 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 
 ## Règles en vigueur
 
+### Stratégie éditoriale (16/12, décidée par l'auteur ; complète les règles ci-dessous, ne les remplace pas)
+
+- **Identité** : la programmation est un moyen de fabrication, pas le sujet de la chaîne. Public visé : gaming large.
+- **4 piliers** (part visée des clips) : 1) secrets des jeux auxquels on joue (~40 % : jeux connus, anecdotes, bugs, mécaniques cachées) ;
+  2) phénomènes que vit le joueur (~25 % : gacha, chance, lag, difficulté, matchmaking, frustration) ; 3) expériences visuelles qui évoluent
+  (~20 % : comparaisons, échelles, statistiques, transformations) ; 4) histoires et coulisses (~15 % : développement, histoire, Vesper de temps en temps).
+- **Vesper** : un atout de crédibilité, pas le sujet central : au plus ~1 clip sur 10.
+- **6 méthodes**, choisies selon le concept (jamais la simulation maison par habitude) : M1 simulation maison ; M2 illustration ou animation
+  narrative sans code à l'écran ; M3 données et graphiques ; M4 vrai moteur de jeu libre filmé automatiquement ; M5 capture de gameplay
+  par l'auteur (~15 min d'intervention au plus) ; M6 médias officiels ou séquences autorisées, droits vérifiés.
+- **Variété** : deux clips consécutifs ne partagent pas le même trio pilier + méthode + forme d'accroche ; code à l'écran dans ~1/3 des clips
+  au plus ; Pixel, décor crépusculaire, rembobinage, comparaison OFF/ON et boucle sont facultatifs ; le son se choisit selon le sujet.
+  La variété doit être éditoriale et visuelle, pas cosmétique.
+- **Jeux connus** (priorité) : le nom du jeu peut apparaître dès le début. Ne jamais inventer une mécanique ou une explication technique ;
+  toujours distinguer fait documenté, estimation de la communauté et simulation illustrative, et citer la source.
+- **rubber-band (extra-29) et elevator (extra-30)** : productions terminées, à ne pas refaire ; les publier espacées par des clips d'autres
+  formats ; leurs chiffres et réglages ne sont pas ceux de jeux commerciaux et ne doivent pas être présentés comme tels.
+- **Push et publication** : rien n'est poussé sur GitHub ni publié sans l'accord explicite de l'auteur (son brief l'emporte sur le
+  « committer et pousser aussitôt » de CLAUDE.md, qui reste valable une fois l'accord donné).
+- Points de l'existant que cette stratégie **assouplit** (sans les effacer) : « sans affirmer comment un jeu commercial est codé »
+  (CONTEXTE-CLIPS.md §3) devient « seulement ce qu'une source documente, en le signalant » ; la palette crépuscule, Pixel, le fond
+  lo-fi 96 BPM et la boucle de préférence (CONTEXTE-CLIPS.md §1 et §4) deviennent des options, pas un gabarit.
+
+### Rythme, son, ouverture (règles antérieures, toujours en vigueur)
+
 - **Rythme** (par compte, toutes séries confondues : V Vesper, A « I asked AI… », N Nested, T technique « comment les jeux marchent ») :
   - TikTok et YouTube Shorts : 2 posts/jour au plus — 19h le clip du calendrier, ~12h30 (ou le soir, ≥ 4 h d'écart) un clip en plus.
   - Instagram : jusqu'à 2 Reels/jour tant que le compte est petit (quelques heures d'écart). Pas de pénalité connue ; le seul risque est que deux Reels se partagent le petit public de test (les abonnés). À resserrer si un Reel semble prendre des vues à l'autre.
@@ -35,6 +60,15 @@ Peu d'études sérieuses : surtout des blogs d'outils qui se citent entre eux. L
 | Clips A sans carte de fin (boucle) | % regardé > 100 % ; alterner ~5 clips avec / ~5 sans, comparer les moyennes | 9/12 (trou noir v4) | — |
 
 ## Historique
+
+- **16/12 (matin)** — Fait : **extra-31-T-fallout-train** (« This train isn't a train. »), 1er clip de la nouvelle stratégie, demandé par
+  l'auteur (concept corrigé par lui : l'audit proposait la version « PNJ qui porte le train comme un chapeau », qui est fausse).
+  Pilier 1 / M2 / accroche « affirmation paradoxale » / nouveau gabarit R (rumeur → démenti → révélation) : tranche avec rubber-band
+  et elevator (pilier 2 et 3, M1, Pixel, code, OFF/ON, rembobinage). Faits vérifiés dans PC Gamer (22/07/2015, éditeur GECK), Kotaku et
+  GameSkinny ; ce qui est dessiné est signalé comme illustration à l'écran. À juger sur les restés et le % regardé contre extra-29 / 30 :
+  c'est le 1er test d'un jeu commercial nommé dès l'image 0. Conseil de publication : intercaler ce clip entre rubber-band et elevator.
+- **16/12 (matin)** — Fait : **extra-30-T-elevator** (« Why are game elevators SO slow? »), produit dans une autre session ; dossier
+  `elevator/` repris de la copie partagée pour que le journal soit complet. Audit éditorial du 16/12 ajouté : `journal/audit-editorial-2026-12-16.md`.
 
 - **16/12 (matin)** — Fait : **extra-29-T-rubber-band** (« The car behind you is cheating »), 1er clip produit de bout en bout sur le brief « Autonomous Video Producer » de l'auteur (choix du sujet laissé à Claude). Choisi parmi 5 concepts (rubber banding, compteur de malchance, ping, traversée de mur, IA qui met en pause) pour le meilleur rapport potentiel / temps : phénomène vécu par le joueur, accroche-question à laquelle la fin répond, progression comptée (écart, multiplicateurs), révélation tardive (« ça t'aide aussi » puis avec / sans la ligne), question d'avis à la fin (l'audit montre que les commentaires viennent du débat). Simulation réelle, tête-à-queue scriptés et réglages (0,25 par seconde de retard) signalés dans `rubber-band/README.md`. À juger contre extra-22 / 26 (triches) et 28 (IA qui triche) sur les restés, la rétention à mi-vidéo et les partages Instagram.
 - **15/12 (soir)** — Fait : **extra-28-A-ia-triche** (« It's going in circles. And it's winning. »), la piste n° 1 de la liste du soir, demandée par l'auteur : l'accroche pose une question (pourquoi tourner en rond fait gagner ?), la fin y répond (la récompense était trouée ; une ligne la corrige). Vrai entraînement, rien de truqué. À comparer à extra-23 (« AI learns to jump », l'autre clip A d'IA) sur les restés et le % regardé.
