@@ -25,7 +25,7 @@
   ];
   P.CUE = {
     odds: 3.3,        // « 0.6% » s'affiche
-    line0: 3.75, line1: 5.0, // la ligne plate se trace
+    line0: 3.2, line1: 7.4, // v2 : la ligne plate se trace au rythme du compteur de l'accroche (vœu 36 → 73), sans coupure
     wait: 5.55,       // « …you'd wait 167 pulls on average »
     climb0: 7.75,     // la ligne commence à grimper (vœu 74)…
     climb1: 10.25,    // … et touche 100 % (vœu 90)
@@ -42,5 +42,6 @@
   P.segAt = (T) => P.SEG.find((s) => T >= s.t0 && T < s.t1) ?? P.SEG[P.SEG.length - 1];
   // le compteur de l'accroche : un vœu toutes les HOOK_RATE s
   P.HOOK_RATE = 1 / 11;
+  P.HOOK_N1 = Math.min(89, Math.floor(3.2 / P.HOOK_RATE) + 1); // le compteur à la fin de l'accroche (36)
   return P;
 });

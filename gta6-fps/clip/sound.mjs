@@ -53,7 +53,7 @@ const B = 60 / 112; // un temps
 const vis = (id, T) => { // la présence de chaque couche de la ville, comme sur la page
   const s = PL.segAt(T).id;
   if (s === 'hook' || s === 'pro' || s === 'end') return 1;
-  if (s === 'budget') return 0;
+  if (s === 'budget') return PL.budgetVis(id, T); // v2 : la ville reste pleine, se vide à la fin
   const k = clamp((T - C[id]) / PL.GROW); return 1 - (1 - k) ** 3;
 };
 
@@ -123,8 +123,8 @@ function cues() {
   horn(0.25, 0.22, 0.4);
   buzzer(0.45, 0.28, 1);
   pop(C.notEven, 72, 0.45); boom(C.notEven, 0.45, 80);
-  // le budget : la ville se vide d'un coup, « 16.7 ms », puis un tic par image balayée
-  whoosh(PL.SEG[1].t0 - 0.25, 0.3, false, 0.45);
+  // le budget (v2 : la ville reste pleine, se vide couche par couche à 6,2–6,85 s), « 16.7 ms », puis un tic par image balayée
+  whoosh(PL.STRIP.world - 0.05, 0.6, false, 0.45); // v2 : la ville se vide à la fin du budget
   boom(C.ms, 0.6, 100); pop(C.ms, 79, 0.5);
   for (let T = C.sweep0; T < PL.SEG[2].t0 - 0.05; T += 0.62) tick(T, 96, 0.4);
   pop(C.city, 74, 0.45);

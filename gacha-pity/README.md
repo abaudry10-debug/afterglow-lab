@@ -18,6 +18,8 @@ pas de rembobinage, pas de lo-fi. Le son est celui d'un tirage (clics, cloche do
 
 ## Le déroulé
 
+**v2 (16/12)** : d'après l'analyse de rétention (`journal/analyse-structure-2026-12-16.md`, la falaise de 4–7 s), le compteur de l'accroche ne s'arrête plus à 3,2 s : il continue sur la courbe (étiquette « PULL 36: 0.6% » → « PULL 73 », clics de vœux plus doux), et la scène suivante reprend au vœu 73. La flèche « barely above zero » est retirée. Ancienne version : `export/extra-32-T-gacha-pity-v1.mp4`.
+
 | Temps | Scène | Ce qu'on voit |
 |---|---|---|
 | 0–3,2 s | Accroche | Bandeau « GENSHIN IMPACT · 5★ ODDS ». « You're not unlucky. / You're being **COUNTED**. » affiché d'un coup. Un compteur « PULLS SINCE YOUR LAST 5★ » monte de 1 à 36 (11 vœux par seconde), la jauge 0 → 90 se remplit, les cartes des vœux défilent (gris 3★, un violet 4★ tous les 10). |

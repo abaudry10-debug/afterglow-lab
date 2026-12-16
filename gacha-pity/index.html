@@ -197,14 +197,17 @@ function sceneOfficial(T) {
   text('per pull', W / 2 + 315, 545, 44, { weight: 800, color: COL.ink2, alpha: clamp((T - C.odds - 0.15) / 0.2), align: 'left' });
   axes({ yTitle: 'CHANCE PER PULL' });
   // la ligne plate se trace
-  const up = lerp(1, 90, sm((T - C.line0) / (C.line1 - C.line0)));
+  // v2 (16/12, analyse de rétention : la falaise de 4–7 s) : le compteur de l'accroche continue sur la courbe,
+  // du vœu 36 (là où l'accroche s'arrête) au vœu 73 (là où la scène suivante reprend)
+  const up = lerp(P.HOOK_N1, 73, clamp((T - C.line0) / (C.line1 - C.line0)));
   if (T >= C.line0) {
     x.save(); x.strokeStyle = COL.gold; x.lineWidth = 10; x.lineJoin = 'round'; x.lineCap = 'round';
     oddsPath(up, true); x.stroke(); x.restore();
-    star(px(up), py(P.ODDS.base), 18, COL.gold, { stroke: COL.ink, lw: 3 });
+    star(px(up), py(P.ODDS.base), 20, COL.gold, { stroke: COL.ink, lw: 3 });
+    badge(`PULL ${Math.floor(up)}: 0.6%`, Math.min(px(up) - 30, 900), py(P.ODDS.base) - 60, COL.ink, { size: 34, align: 'right' });
   }
-  if (T >= C.line0 + 0.3) { // flèche vers la ligne au ras du sol
-    const al = clamp((T - C.line0 - 0.3) / 0.25);
+  if (false) { // v2 : la flèche « barely above zero » est remplacée par l'étiquette PULL n: 0.6% qui suit l'étoile
+    const al = clamp((T - C.line0 - 0.6) / 0.25);
     x.save(); x.globalAlpha = al; x.strokeStyle = COL.ink; x.lineWidth = 4;
     x.beginPath(); x.moveTo(px(30), py(0.2)); x.lineTo(px(30), py(0.04)); x.stroke();
     x.beginPath(); x.moveTo(px(30) - 14, py(0.06)); x.lineTo(px(30), py(0.025)); x.lineTo(px(30) + 14, py(0.06)); x.stroke();

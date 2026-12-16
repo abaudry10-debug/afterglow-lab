@@ -12,11 +12,13 @@ pas de ligne de code tapée, pas de OFF/ON, pas de rembobinage, pas de lo-fi 96 
 
 ## Le déroulé
 
+**v2 (16/12)** : d'après l'analyse de rétention (`journal/analyse-structure-2026-12-16.md`, la falaise de 4–7 s), plus d'arrêt sur image pendant la rumeur, texte raccourci, tampon FALSE à 4,4 s (5,6 s avant) et révélation à 6,2 s (7,4 s avant ; ses temps forts avancent de 1,2 s). Ancienne version : `export/extra-31-T-fallout-train-v1.mp4`.
+
 | Temps | Scène | Ce qu'on voit |
 |---|---|---|
 | 0–3,2 s | Accroche | Un métro file dans un tunnel (phare, étincelles, lampes qui défilent), klaxon. Bandeau « FALLOUT 3 · BROKEN STEEL » dès l'image 0. « This train / isn't a **train**. » affiché d'un coup. |
-| 3,2–7,4 s | La rumeur | L'image se fige, la caméra descend sous le sol : un PNJ court sous la carte, le wagon sur la tête. Badge « THE 2015 RUMOR » : « An NPC runs under the map, wearing the train as a hat. » À 5,6 s, tampon **FALSE**. |
-| 7,4–13 s | La révélation | Plan bleu (balayage). Badge « WHAT IT REALLY IS » : « It's not a vehicle. It's **ARMOR**. » Carte de l'objet : `DLC03MetroCarArmor` · Armor · arm piece. Le wagon arrive et se verrouille sur la main droite du personnage ; l'avant-bras disparaît (« arm: hidden »). « Equipped on **YOUR** right arm. » |
+| 3,2–6,2 s | La rumeur | **v2** : le train continue de rouler, la caméra recule et montre le sous-sol : un PNJ court sous la carte, le wagon sur la tête. Badge « THE 2015 RUMOR » : « A hidden NPC, / wearing it as a hat? ». À 4,4 s, tampon **FALSE**. |
+| 6,2–13 s | La révélation | Plan bleu (balayage). Badge « WHAT IT REALLY IS » : « It's not a vehicle. It's **ARMOR**. » Carte de l'objet : `DLC03MetroCarArmor` · Armor · arm piece. Le wagon arrive et se verrouille sur la main droite du personnage ; l'avant-bras disparaît (« arm: hidden »). « Equipped on **YOUR** right arm. » |
 | 13–17,6 s | Le trajet | « The ride? **A camera animation.** » 3 étapes : 1 You board the train. 2 The game equips it on your arm. 3 A camera animation plays the ride. Une caméra glisse sur son rail ; l'écran « WHAT YOU SEE » montre le trajet. |
 | 17,6–22 s | Fin | Retour au tunnel : « You're not riding the train. » puis « You're **WEARING** it. » La dernière image (le métro dans le tunnel) raccorde visuellement à la première. |
 

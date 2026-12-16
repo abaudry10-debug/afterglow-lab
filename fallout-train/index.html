@@ -281,12 +281,12 @@ function sceneHook(T) {
 function sceneMyth(T) {
   const u = T - P.SEG[1].t0;
   // la course se fige à l'entrée (arrêt sur image), la caméra s'éloigne et monte : on voit sous le sol
-  const frozenD = dist(C.freeze);
+  // v2 (16/12, analyse de rétention : la falaise de 4–7 s) : plus d'arrêt sur image, le train roule toujours
   const k = sm(u / 0.7);
   const box = { X: 0, Y: lerp(380, 300, k), w: W, h: 1150 };
   const s = lerp(1, 0.86, k);
   // le tunnel en haut (figé), puis le sous-sol en coupe
-  const tun = drawTunnel(box, frozenD, C.freeze, { scale: s, speedLines: false, trainDX: 0 });
+  const tun = drawTunnel(box, dist(T), T, { scale: s, trainDX: 0 });
   const fy = tun.floor;
   x.save();
   x.beginPath(); x.rect(0, fy + 60 * s, W, 640); x.clip();
@@ -295,7 +295,7 @@ function sceneMyth(T) {
   for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(0,0,0,${0.15 + hash(i) * 0.2})`; x.beginPath(); x.ellipse(hash(i + 1) * W, fy + 80 + hash(i + 2) * 500, 6 + hash(i + 3) * 18, 4 + hash(i + 4) * 8, 0, 0, Math.PI * 2); x.fill(); }
   x.restore();
   // le « PNJ » de la rumeur : sous le wagon, qui court, le wagon posé sur la tête
-  const a = sm((u - 0.5) / 0.4);
+  const a = sm((u - 0.2) / 0.3);
   if (a > 0) {
     const cx = tun.trainX + tun.trainL * 0.5, head = fy + 40 * s;
     // la cavité où il court
@@ -324,8 +324,8 @@ function sceneMyth(T) {
   }
   topShade(0.9);
   badge('THE 2015 RUMOR', W / 2, 250, COL.white, { size: 30 });
-  text('An NPC runs under the map,', W / 2, 360, 66);
-  text('wearing the train as a hat.', W / 2, 446, 66);
+  text('A hidden NPC,', W / 2, 360, 76);
+  text('wearing it as a hat?', W / 2, 452, 76);
   // tampon FALSE
   if (T >= C.stamp) {
     const v = (T - C.stamp) / 0.18, sc = v < 1 ? lerp(2.2, 1, easeOut(v)) : 1;

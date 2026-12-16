@@ -40,6 +40,10 @@
     ask: 20.0,         // « 60 FPS or a living city? »
   };
   P.GROW = 0.5;
+  // v2 (16/12, analyse de rétention : la falaise de 4–7 s) : la ville reste pleine pendant le budget et ne se vide qu'à la fin,
+  // couche par couche (monde, physique, foule, circulation), juste avant de se reremplir
+  P.STRIP = { world: 6.2, physics: 6.35, crowds: 6.5, traffic: 6.65 };
+  P.budgetVis = (id, T) => 1 - Math.min(1, Math.max(0, (T - P.STRIP[id]) / 0.2));
   P.segAt = (T) => P.SEG.find((s) => T >= s.t0 && T < s.t1) ?? P.SEG[P.SEG.length - 1];
   return P;
 });

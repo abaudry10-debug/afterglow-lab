@@ -96,7 +96,11 @@ function cues() {
   }
   // la chance officielle
   boom(C.odds, 0.7, 100); pop(C.odds, 72, 0.5);
-  flatline(C.line0, C.line1);
+  // v2 : les clics de vœux continuent pendant la ligne plate (vœu 37 → 73), plus doux et sans monter : rien ne change… à 0,6 %
+  for (let n = PL.HOOK_N1 + 1; n <= 73; n++) {
+    const T = C.line0 + (n - PL.HOOK_N1) / (73 - PL.HOOK_N1) * (C.line1 - C.line0);
+    tick(T, 86, 0.08, ((n % 3) - 1) * 0.2);
+  }
   pop(C.wait, 79, 0.45); boom(C.wait, 0.35, 70);
   // la montée : une note par vœu de 74 à 90, de plus en plus forte
   whoosh(PL.SEG[2].t0 - 0.2, 0.4, true, 0.4);
@@ -176,7 +180,7 @@ export function renderMusic() {
 }
 // gain (dB) puis limiteur à anticipation (5 ms) : le gain est le minimum de ce qu'il faut sur la fenêtre à venir,
 // relâché en 80 ms, puis moyenné sur la fenêtre (une rampe, jamais un saut : pas de crête entre les échantillons)
-export function master(mix, gainDb, ceil = 10 ** (-2.2 / 20)) {
+export function master(mix, gainDb, ceil = 10 ** (-2.8 / 20)) { // v2 : -2,8 (au lieu de -2,2) : l'AAC remontait une crête de l'histogramme à -0,6 dBTP
   const g = 10 ** (gainDb / 20), L = new Float32Array(N), R = new Float32Array(N);
   const look = Math.round(0.005 * SR), rel = Math.exp(-1 / (0.08 * SR));
   const need = new Float32Array(N);

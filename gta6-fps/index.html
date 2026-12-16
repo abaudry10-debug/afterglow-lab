@@ -333,7 +333,8 @@ function sceneHook(T) {
   if (T >= C.notEven) pill('Not even on PS5 Pro.', W / 2, 1150, 38, COL.red, '#fff', { weight: 900, scale: pop(T, C.notEven, 0.25) });
 }
 function sceneBudget(T) {
-  city(T, NONE, 0, { console: 'GTA 6 · PS5', fps: '60 FPS?', fpsFg: '#ffffff' });
+  const bv = {}; for (const id of Object.keys(ALL)) bv[id] = P.budgetVis(id, T); // v2 : la ville reste pleine
+  city(T, bv, 0, { console: 'GTA 6 · PS5', fps: '60 FPS?', fpsFg: '#ffffff' });
   // la tête de lecture : une image = 16,7 ms (montrée très au ralenti : un balayage en 0,62 s)
   const per = 0.62, s = T - C.sweep0;
   const head = s >= 0 ? (s % per) / per * P.MS60 : undefined;
