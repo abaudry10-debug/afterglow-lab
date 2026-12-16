@@ -1,35 +1,138 @@
 {
-  "_lisez_moi": "Sujets surveillés par tools/veille-niches.mjs (recherche YouTube en anglais, Shorts seulement). pilier : 1 secrets de jeux connus, 2 phénomènes de joueur, 3 expériences visuelles, 4 histoires-coulisses, 0 nos formats actuels (repère). Ajouter ou retirer librement ; chaque sujet coûte ~100 unités de quota sur 10 000 par jour.",
+  "_lisez_moi": "Sujets surveillés par tools/veille-niches.mjs (recherche YouTube en anglais, Shorts seulement). pilier : 1 secrets de jeux connus, 2 phénomènes de joueur, 3 expériences visuelles, 4 histoires-coulisses, 0 nos formats actuels (repère). Ajouter ou retirer librement ; chaque sujet coûte ~100 unités de quota sur 10 000 par jour (les relevés de statistiques en prennent très peu). Les sujets trop vagues ramènent du bruit : préférer un nom de jeu ou un mot de joueur.",
   "fenetre_jours": 60,
   "sujets": [
-    { "q": "video game secrets you never noticed", "pilier": 1 },
-    { "q": "game developers trick players", "pilier": 1 },
-    { "q": "hidden game mechanics explained", "pilier": 1 },
-    { "q": "GTA 6 details", "pilier": 1 },
-    { "q": "Minecraft facts", "pilier": 1 },
-    { "q": "Pokemon game facts", "pilier": 1 },
-    { "q": "Zelda game design", "pilier": 1 },
-    { "q": "Fallout facts", "pilier": 1 },
-    { "q": "Doom engine", "pilier": 1 },
-    { "q": "gacha pity explained", "pilier": 2 },
-    { "q": "loot box odds", "pilier": 2 },
-    { "q": "lag explained games", "pilier": 2 },
-    { "q": "why enemies miss on purpose", "pilier": 2 },
-    { "q": "speedrun glitch explained", "pilier": 2 },
-    { "q": "NPC AI explained", "pilier": 2 },
-    { "q": "game graphics evolution", "pilier": 3 },
-    { "q": "game map size comparison", "pilier": 3 },
-    { "q": "low vs ultra graphics", "pilier": 3 },
-    { "q": "ray tracing on vs off", "pilier": 3 },
-    { "q": "AI learns to play", "pilier": 3 },
-    { "q": "physics simulation", "pilier": 3 },
-    { "q": "bug that became a feature", "pilier": 4 },
-    { "q": "video game history facts", "pilier": 4 },
-    { "q": "console history facts", "pilier": 4 },
-    { "q": "game dev story", "pilier": 4 },
-    { "q": "made entirely in code", "pilier": 0 },
-    { "q": "procedural generation", "pilier": 0 },
-    { "q": "indie game devlog", "pilier": 0 },
-    { "q": "pixel art animation", "pilier": 0 }
+    {
+      "q": "GTA 6 details",
+      "pilier": 1
+    },
+    {
+      "q": "GTA 6 map",
+      "pilier": 1
+    },
+    {
+      "q": "Minecraft facts",
+      "pilier": 1
+    },
+    {
+      "q": "Pokemon game facts",
+      "pilier": 1
+    },
+    {
+      "q": "Zelda game design",
+      "pilier": 1
+    },
+    {
+      "q": "Fallout facts",
+      "pilier": 1
+    },
+    {
+      "q": "Skyrim facts",
+      "pilier": 1
+    },
+    {
+      "q": "video game secrets you never noticed",
+      "pilier": 1
+    },
+    {
+      "q": "hidden game mechanics explained",
+      "pilier": 1
+    },
+    {
+      "q": "game developers trick players",
+      "pilier": 1
+    },
+    {
+      "q": "video games lie to you",
+      "pilier": 1
+    },
+    {
+      "q": "Doom engine",
+      "pilier": 1
+    },
+    {
+      "q": "gacha pity",
+      "pilier": 2
+    },
+    {
+      "q": "Genshin pity",
+      "pilier": 2
+    },
+    {
+      "q": "stealth game guards",
+      "pilier": 2
+    },
+    {
+      "q": "speedrun glitch explained",
+      "pilier": 2
+    },
+    {
+      "q": "lag explained games",
+      "pilier": 2
+    },
+    {
+      "q": "NPC AI explained",
+      "pilier": 2
+    },
+    {
+      "q": "why games do this",
+      "pilier": 2
+    },
+    {
+      "q": "game map size comparison",
+      "pilier": 3
+    },
+    {
+      "q": "game graphics evolution",
+      "pilier": 3
+    },
+    {
+      "q": "games in PS1 graphics",
+      "pilier": 3
+    },
+    {
+      "q": "ray tracing on vs off",
+      "pilier": 3
+    },
+    {
+      "q": "low vs ultra graphics",
+      "pilier": 3
+    },
+    {
+      "q": "physics simulation game",
+      "pilier": 3
+    },
+    {
+      "q": "AI learns to play game",
+      "pilier": 3
+    },
+    {
+      "q": "video game history facts",
+      "pilier": 4
+    },
+    {
+      "q": "bug that became a feature",
+      "pilier": 4
+    },
+    {
+      "q": "console history facts",
+      "pilier": 4
+    },
+    {
+      "q": "gaming useless facts",
+      "pilier": 4
+    },
+    {
+      "q": "pixel art animation",
+      "pilier": 0
+    },
+    {
+      "q": "indie game devlog",
+      "pilier": 0
+    },
+    {
+      "q": "made in code game",
+      "pilier": 0
+    }
   ]
 }
