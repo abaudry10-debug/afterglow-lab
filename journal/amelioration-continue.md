@@ -18,6 +18,7 @@ nourrit le clip suivant. Cette boucle fait partie du processus de production, po
 | `journal/analytics/hooks.md`, `hooks.json` | Bilan des accroches : chaque clip comparé à la médiane de la chaîne, verdict, tendances par forme d'accroche | GitHub Actions (`tools/hook-report.mjs`) |
 | `journal/enseignements.md` | Ce qu'on a appris, avec un statut (hypothèse, soutenu, contredit, proposé en règle) | Claude, à chaque bilan |
 | `journal/decisions.md` | Les règles, seulement celles que l'auteur a décidées | Claude, sur décision de l'auteur |
+| `journal/veille/niches.md`, `niches.json`, `niches.csv` | Veille des sujets proches : ce qui marche chez les autres et n'est pas saturé (demande, part des grosses chaînes, petites chaînes qui percent, chaînes modèles). Sujets surveillés : `journal/veille/requetes.json`. Première étude : `journal/veille/etude-2026-12-16.md` | GitHub Actions, chaque lundi (`tools/veille-niches.mjs`) |
 | `journal/youtube-connexion.md` | Comment la connexion à YouTube Studio fonctionne et se répare | — |
 
 ## Les étapes, pour chaque session
@@ -29,6 +30,12 @@ nourrit le clip suivant. Cette boucle fait partie du processus de production, po
    Une seule différence à la fois par rapport à un clip comparable, sinon on ne saura pas ce qui a marché.
 3. Appliquer ce qui est « soutenu » sauf si le clip le teste exprès. Ne jamais traiter une « hypothèse » comme une règle.
 4. Écrire l'hypothèse testée dans le README du clip.
+5. **Veille** (décidé par l'auteur le 16/12 : un indicateur de plus pour choisir le sujet) : chercher la ligne du sujet dans
+   `journal/veille/niches.md` (ou le sujet le plus proche) et regarder 2 ou 3 exemples de percées.
+   *ouvert* = un plus ; *disputé* = neutre ; *peu de percées*, *verrouillé*, *faible demande* = il faut une autre raison
+   (nos propres chiffres, un test voulu). Écrire le verdict de veille dans le README du clip, à côté de l'hypothèse.
+   Nos propres chiffres passent avant la veille : elle départage et fait découvrir des sujets, elle ne décide pas seule.
+   Un sujet absent de la liste : l'ajouter à `requetes.json` (formulé comme un joueur le chercherait, de préférence avec un nom de jeu).
 
 ### 2. À la publication (quand l'auteur dit avoir posté)
 
@@ -57,10 +64,16 @@ TikTok et Instagram : seulement par les captures de l'auteur (à reporter dans `
 
 Relire tout `hooks.md` par forme d'accroche, pilier et méthode ; signaler à l'auteur les 2 ou 3 enseignements les plus nets
 et le prochain test conseillé. Vérifier que la connexion est « jeton permanent ».
+Relire `journal/veille/niches.md` (relevé du lundi) : sujets qui s'ouvrent ou se ferment (▲▼), nouvelles chaînes modèles,
+vague du moment ; en tirer 1 ou 2 idées de sujets à proposer. Relevé à la demande :
+`gh api -X POST repos/abaudry10-debug/afterglow-lab/actions/workflows/yt-analytics.yml/dispatches -f ref=main -f 'inputs[veille]=true'`
+(~3 000 unités de quota sur 10 000 par jour : pas plus d'une fois par jour), puis `git pull`.
 
 ## Garde-fous
 
 - Peu de vidéos, beaucoup de hasard : les vues varient du simple au quintuple sans raison visible. Juger sur restés,
   perf. relative et rétention à mi-vidéo plutôt que sur les vues, et sur au moins 3 clips avant de dire « soutenu ».
 - Ne pas noyer : `hooks.md` est la page de lecture ; `latest.json` sert seulement à creuser un cas.
+- La veille mesure la recherche YouTube en anglais, pas le fil Shorts, ni TikTok ni Instagram ; les mots de recherche ramènent du bruit :
+  lire les exemples avant de croire un verdict.
 - Aucun secret dans le dépôt ni dans une conversation. Rien n'est publié sans l'accord de l'auteur.
