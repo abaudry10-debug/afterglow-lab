@@ -1,4 +1,4 @@
-# Veille des sujets proches — relevé du 2026-12-16 12:44 UTC
+# Veille des sujets proches — relevé du 2026-12-16 12:45 UTC
 
 Généré par `tools/veille-niches.mjs` (ne pas modifier à la main). Comment s'en servir : `journal/amelioration-continue.md`, étape 1.
 
@@ -7,7 +7,7 @@ Shorts YouTube en anglais publiés dans les 60 derniers jours, 50 plus vus par s
 - **Demande** : vues médianes des 10 Shorts les plus vus du sujet.
 - **Gros** : part des vues prise par des chaînes de plus de 1 M d'abonnés.
 - **Percées** : Shorts de chaînes de moins de 100 k abonnés qui font plus de 100 k vues et plus de 5 fois leurs abonnés (entre parenthèses : nombre de chaînes différentes ; ▲▼ : écart avec le relevé précédent).
-- **Verdict** : *ouvert* = au moins 4 petites chaînes y percent et les grosses prennent moins de la moitié des vues ; *verrouillé* = les grosses prennent 60 % ou plus, ou presque personne de petit n'y perce ; *disputé* = entre les deux ; *faible demande* = top 10 sous 50 k vues.
+- **Verdict** : *ouvert* = au moins 4 petites chaînes y percent et les grosses prennent moins de la moitié des vues ; *verrouillé* = les grosses prennent 60 % ou plus, ou presque personne de petit n'y perce ; *disputé* = entre les deux ; *peu de percées* = au plus 1 petite chaîne y perce, sans grosse chaîne dominante ; *faible demande* = top 10 sous 50 k vues.
 
 Limites : la recherche YouTube n'est pas le fil Shorts ; ce relevé dit où de petites chaînes réussissent, pas ce qui marchera pour nous. C'est un indicateur parmi d'autres (nos propres chiffres passent avant).
 
@@ -17,13 +17,13 @@ Limites : la recherche YouTube n'est pas le fil Shorts ; ce relevé dit où de p
 | ouvert | physics simulation game | expériences visuelles | 2.4 M | 3 % | 27 (23) | 41 |
 | ouvert | Minecraft facts | secrets de jeux | 2.0 M | 4 % | 24 (21) | 32 |
 | ouvert | GTA 6 map | secrets de jeux | 8.4 M | 48 % | 23 (20) | 38 |
-| ouvert | GTA 6 details | secrets de jeux | 19.0 M | 32 % | 21 (19) ▼1 | 43 |
+| ouvert | GTA 6 details | secrets de jeux | 19.0 M | 32 % | 21 (19) | 43 |
 | ouvert | why games do this | phénomènes joueur | 2.8 M | 48 % | 21 (19) | 36 |
 | ouvert | games in PS1 graphics | expériences visuelles | 1.6 M | 25 % | 16 (16) | 44 |
 | ouvert | game graphics evolution | expériences visuelles | 490 k | 0 % | 22 (16) | 35 |
 | ouvert | pixel art animation | nos formats | 12.1 M | 0 % | 39 (12) | 19 |
 | ouvert | made in code game | nos formats | 888 k | 4 % | 12 (11) | 42 |
-| ouvert | Zelda game design | secrets de jeux | 675 k | 4 % | 16 (11) ▼1 | 40 |
+| ouvert | Zelda game design | secrets de jeux | 675 k | 4 % | 16 (11) | 40 |
 | ouvert | indie game devlog | nos formats | 458 k | 0 % | 11 (10) | 37 |
 | ouvert | gaming useless facts | histoires-coulisses | 919 k | 0 % | 17 (9) | 29 |
 | ouvert | ray tracing on vs off | expériences visuelles | 229 k | 1 % | 11 (9) | 31 |
@@ -38,14 +38,48 @@ Limites : la recherche YouTube n'est pas le fil Shorts ; ce relevé dit où de p
 | disputé | Fallout facts | secrets de jeux | 238 k | 2 % | 7 (3) | 21 |
 | disputé | low vs ultra graphics | expériences visuelles | 142 k | 0 % | 4 (3) | 41 |
 | disputé | lag explained games | phénomènes joueur | 92 k | 24 % | 3 (3) | 49 |
+| peu de percées | Skyrim facts | secrets de jeux | 112 k | 0 % | 0 (0) | 31 |
+| peu de percées | gacha pity | phénomènes joueur | 51 k | 0 % | 0 (0) | 44 |
 | verrouillé | NPC AI explained | phénomènes joueur | 480 k | 0 % | 1 (1) | 33 |
-| verrouillé | Skyrim facts | secrets de jeux | 112 k | 0 % | 0 (0) | 31 |
-| verrouillé | gacha pity | phénomènes joueur | 51 k | 0 % | 0 (0) | 44 |
 | faible demande | Doom engine | secrets de jeux | 32 k | 0 % | 2 (2) | 27 |
 | faible demande | bug that became a feature | histoires-coulisses | 26 k | 0 % | 2 (2) | 28 |
 | faible demande | console history facts | histoires-coulisses | 18 k | 0 % | 2 (2) | 49 |
 | faible demande | Genshin pity | phénomènes joueur | 37 k | 0 % | 0 (0) | 47 |
 | faible demande | AI learns to play game | expériences visuelles | 641 | 97 % | 0 (0) | 21 |
+
+## Chaînes modèles (petites chaînes régulières)
+
+Chaînes de moins de 100 k abonnés qui ont percé sur un sujet ci-dessus ET dont les 20 derniers Shorts font au moins 50 k vues en médiane : leur format marche de façon répétée. À regarder pour comprendre ce qui accroche (rythme, 1re image, texte), sans copier.
+
+| Chaîne | Abonnés | Vues médianes (20 derniers Shorts) | Shorts ≥ 100 k | Sujets | Meilleure percée |
+|---|---|---|---|---|---|
+| Warp Dive | 47 k | 993 k | 90 % | pixel art animation | 26.3 M « A Rainbow Without Green / Pixel Art #Shorts » https://youtube.com/shorts/LeP0OmP00Qg |
+| DG_X07 | 80 k | 949 k | 90 % | physics simulation game | 6.7 M « Motu and Patlu Truck Accident / Ultra Funny Physics Simulation Glitch  » https://youtube.com/shorts/Ar0xavf6rac |
+| Beyond The Path | 28 k | 816 k | 95 % | video game secrets you never noticed | 843 k « 5 Interesting Things You Missed in Cyberpunk » https://youtube.com/shorts/kGVEaWM9uog |
+| Dart Games | 23 k | 615 k | 80 % | games in PS1 graphics | 2.6 M « The $179 Graphics Card That Turned Into a $299 Flagship » https://youtube.com/shorts/8UEOoyOUUno |
+| Insert Prompt | 43 k | 372 k | 85 % | pixel art animation | 33.1 M « The Last Crayon in the Box Is Always White / Pixel Art #Shorts » https://youtube.com/shorts/SrMiqBGpsjU |
+| Gaurav and Niharika | 24 k | 327 k | 75 % | why games do this | 13.2 M « Do You Remember This Childhood Drawing? 🥹🧸 #challenge #games » https://youtube.com/shorts/Vd5KL1a6qas |
+| Panem Propaganda | 34 k | 308 k | 55 % | why games do this | 2.4 M « Mckenna Grace was determined to do this stunt herself.  #hungergames » https://youtube.com/shorts/suEl9VCyLC0 |
+| Matriix | 45 k | 239 k | 85 % | gaming useless facts | 328 k « Useless Facts About Art The Clown & More in DBD! #dbd #deadbydaylight  » https://youtube.com/shorts/rqYEVRTiU0E |
+| Epixio | 44 k | 234 k | 65 % | video games lie to you | 4.2 M « The Survivors Who Were Living a Lie #gaming » https://youtube.com/shorts/1fi4lDEfQcU |
+| NinjaPlay | 58 k | 214 k | 65 % | video game secrets you never noticed | 335 k « Rockstar's Craziest Details You Missed Before GTA VI #7 » https://youtube.com/shorts/FIXitNL_qUk |
+| Midnight Zone Studio | 14 k | 211 k | 70 % | indie game devlog | 629 k « This monster is scarier than a fish the size of the Titanic 😳 » https://youtube.com/shorts/0pJYUpLzscI |
+| Useless Truths | 33 k | 185 k | 75 % | video games lie to you, video game history facts, gaming useless facts | 3.9 M « Why dual wielding in video games is a massive lie ⚔️ #uselessfacts #an » https://youtube.com/shorts/W8ae25vrZgY |
+| youbuild3Dcity | 10 k | 143 k | 55 % | Minecraft facts | 1.6 M « Meenakshi Amman Temple 🛕 / The Incredible Story Behind Its Constructi » https://youtube.com/shorts/BWiP4X75C-c |
+| Iraq Lobster | 98 k | 138 k | 65 % | video games lie to you | 4.7 M « Yes This is Why You Should Lie #callofduty #shorts #gaming » https://youtube.com/shorts/VQueugcW4Zw |
+| Google Gemini | 65 k | 105 k | 50 % | made in code game | 19.4 M « Build a Playable 3D Game with Gemini 4 Argon and Google Antigravity in » https://youtube.com/shorts/F3AdCP6uwGk |
+| Kalynax | 14 k | 105 k | 50 % | hidden game mechanics explained | 3.1 M « GTA 6 Glitch Makes Donnie Stand Back Up » https://youtube.com/shorts/wSMNsz5WM7M |
+| solace6k | 98 k | 102 k | 55 % | game graphics evolution | 2.4 M « The Evolution of Deadlock » https://youtube.com/shorts/-9mTH6OMFnQ |
+| MyKidIsBroken | 18 k | 102 k | 50 % | Fallout facts | 471 k « The Deadliest "Weapon" in Fallout: New Vegas  #fallout #falloutnewvega » https://youtube.com/shorts/3pzxDBs4mGs |
+| ZubMC | 34 k | 101 k | 50 % | Minecraft facts | 4.0 M « Crazy Redstone Machine 🤯 (mark.3) #minecraft #viral » https://youtube.com/shorts/iIQYj8eqpFk |
+| Knavish | 22 k | 83 k | 45 % | ray tracing on vs off | 582 k « Difference Between Ray Tracing and Path Tracing #minecraft » https://youtube.com/shorts/Zf1GUiWEE_Q |
+| J03LTE0N | 18 k | 82 k | 40 % | Zelda game design | 2.9 M « Disturbing new detail in Redeads & Gibdo / Zelda Ocarina of Time » https://youtube.com/shorts/KvoRxjkyBoA |
+| VicePulse | 7 k | 81 k | 40 % | GTA 6 map, game map size comparison | 6.4 M « GTA 5 vs GTA 6: How Much Of The Map Is Actually Empty?! » https://youtube.com/shorts/NFAGH-Yt3-k |
+| Leakzz | 15 k | 80 k | 35 % | GTA 6 details | 17.3 M « GTA 6 Trailer 1 vs. Launch Trailer - Character Comparison🤯 » https://youtube.com/shorts/aJXgmpXFoI0 |
+| Assassin's Creed Legends  | 97 k | 79 k | 45 % | stealth game guards | 758 k « Bro's getting cooked by the Guards. 💀 » https://youtube.com/shorts/TuGfuIXVQyE |
+| Perkovic | 92 k | 78 k | 35 % | physics simulation game | 4.7 M « GTA 6 vs RDR2 / Cloth Physics Comparison » https://youtube.com/shorts/uws0pHZYrsc |
+
+Chaînes qui ont percé une fois mais pas de façon régulière (coup de chance probable) : 45 sur 80.
 
 ## Exemples de percées (petites chaînes)
 

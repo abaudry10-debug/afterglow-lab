@@ -1,4 +1,4 @@
-# YouTube Analytics — relevé du 2026-12-16 12:43 UTC
+# YouTube Analytics — relevé du 2026-12-16 12:45 UTC
 
 Chaîne : 24 abonnés, 20978 vues. Les chiffres d'Analytics ont 1 à 3 jours de retard ; « Vues (direct) » est le compteur public, à jour.
 
@@ -6,7 +6,7 @@ Connexion YouTube : jeton permanent (aucune date d'expiration annoncée par Goog
 
 | Publiée | Titre | Vues (direct) | Vues | Vues engagées | % regardé | Durée moy. (s) | Rétention 10 % / 50 % / 90 % | Partages | J'aime | Comm. | Abonnés + | 1re source |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-16 10:53 | Why are game elevators SO slow? 🛗 | 417 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-16 10:53 | Why are game elevators SO slow? 🛗 | 437 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-15 16:31 | Games secretly cheat in your favor — Part 2 🎮 | 1751 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-15 10:55 | Zoom into 1 pixel 🔍 How deep does it go? | 1377 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-14 18:23 | 1 ray per pixel vs 10,000 ✨ | 1220 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |

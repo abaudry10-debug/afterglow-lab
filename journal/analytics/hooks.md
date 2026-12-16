@@ -1,4 +1,4 @@
-# Bilan des accroches — relevé du 2026-12-16 12:43 UTC
+# Bilan des accroches — relevé du 2026-12-16 12:45 UTC
 
 Généré par `tools/hook-report.mjs` (ne pas modifier à la main). Méthode et boucle : `journal/amelioration-continue.md`.
 
