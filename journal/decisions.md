@@ -62,6 +62,13 @@ Peu d'études sérieuses : surtout des blogs d'outils qui se citent entre eux. L
 ## Historique
 
 - **16/12 (matin)** — L'auteur décide que l'**amélioration continue** fait partie du processus : chaque clip teste une hypothèse, les statistiques YouTube Studio sont relevées automatiquement (2 fois par jour), un bilan des accroches compare chaque clip à la médiane de la chaîne, et les enseignements nourrissent le clip suivant. Méthode : `journal/amelioration-continue.md` ; registre `journal/hooks.csv` ; bilan `journal/analytics/hooks.md` ; enseignements `journal/enseignements.md` (des constats, pas des règles). Connexion durable : publier l'appli Google (le jeton du mode Test expire vers le 22/12), voir `journal/youtube-connexion.md`.
+- **16/12 (midi)** — Fait : **extra-32-T-gacha-pity** (« You're not unlucky. You're being counted. »), concept n° 1 de l'audit éditorial, lancé par
+  l'auteur après la fusion de la PR 1. Pilier 2 / M3 / accroche « progression » / nouveau gabarit **D** (chiffre officiel → ce qu'il cache → preuve
+  par les données) : diffère du clip précédent (Fallout 3 : pilier 1, M2, affirmation) sur les trois. Faits : taux officiels de Genshin Impact
+  (0,6 % de base, 1,6 % consolidé, garantie au 90e vœu) ; soft pity au 74e et +6 points par vœu = **estimation de joueurs** (Cgg, ~25 M de vœux, 2021),
+  signalée comme telle à l'écran ; l'histogramme est une simulation signalée. Contrôle : le modèle des joueurs redonne le 1,6 % officiel.
+  Hypothèse testée : une question de vécu à la fin (« What's your worst pity? », reprise en commentaire épinglé) fait commenter.
+  Conseil de publication : pas juste après rubber-band (même pilier 2).
 - **16/12 (matin)** — Fait : **extra-31-T-fallout-train** (« This train isn't a train. »), 1er clip de la nouvelle stratégie, demandé par
   l'auteur (concept corrigé par lui : l'audit proposait la version « PNJ qui porte le train comme un chapeau », qui est fausse).
   Pilier 1 / M2 / accroche « affirmation paradoxale » / nouveau gabarit R (rumeur → démenti → révélation) : tranche avec rubber-band
