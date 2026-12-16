@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Combos were never supposed to exist. (Afterglow Studio)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="plan.js"></script>
+<script>
+// Illustration animée (méthode M2) : deux combattants ORIGINAUX en pixel art, dessinés en code, dans une ruelle inventée.
+// Rien de Capcom : ni personnage, ni décor, ni police, ni son. Seul le nom du jeu apparaît (bandeau et source).
+// Le combat est une petite simulation déterministe en « images de jeu » (plan.js) : la page la rejoue à n'importe quel
+// instant, en avant, au ralenti ou en arrière (rembobinage). La page se dessine à l'instant t : window.__render(t).
+const P = window.PLAN, C = P.CUE, MV = P.MOVES;
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const W = 1080, H = 1920;
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, k) => a + (b - a) * k;
+const sm = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+const easeOut = (v) => 1 - (1 - clamp(v)) ** 3;
+const back = (v) => { v = clamp(v); const s = 1.9; return 1 + (s + 1) * (v - 1) ** 3 + s * (v - 1) ** 2; };
+const pop = (T, t0, d = 0.25) => back((T - t0) / d);
+const fade = (T, t0, d = 0.2) => clamp((T - t0) / d);
+const FONT = '"Inter Display", "Inter", sans-serif';
+const MONO = '"DejaVu Sans Mono", monospace';
+const COL = { ink: '#f4f1ea', ink2: '#9aa3c0', mark: '#ffd23f', red: '#ff4d5e', green: '#4ade80', dark: '#0b0b14' };
+const HITS = P.hitTimes();
+
+// ───────────────────────── la simulation du combat ─────────────────────────
+const A0 = 92, B0 = 132; // positions de départ (pixels du décor)
+function simulate(seq, g) {
+  const list = P.SEQ[seq];
+  const st = { ax: A0, ay: 0, bx: B0, by: 0, bvx: 0, bvy: 0, bstate: 'stand', stun: 0, slide: 0, down: 0, hits: [], move: null, phase: 0, mf: 0 };
+  const hits = P.hitsOf(seq);
+  const dt = 0.25;
+  for (let f = 0; f < g - 1e-9; f += dt) {
+    const step = Math.min(dt, g - f);
+    // le coup en cours
+    let cur = null;
+    for (const [m, s] of list) { const d = MV[m]; if (f >= s && f < s + d.startup + d.active + d.recovery) cur = [m, s]; }
+    if (cur) {
+      const [m, s] = cur, d = MV[m], mf = f - s;
+      // s'approcher pendant le démarrage (et entre deux coups) pour rester à portée
+      if (mf < d.startup && st.bstate !== 'air' && st.bstate !== 'down') st.ax += clamp(st.bx - d.reach - st.ax, -0.9 * step, 0.9 * step);
+      if (m === 'special') {
+        if (mf >= d.startup && mf < d.startup + d.active) st.ax += 1.1 * step;
+      }
+    } else if (st.bstate === 'stand' || st.bstate === 'hit') {
+      st.ax += clamp(st.bx - 30 - st.ax, -0.5 * step, 0.5 * step);
+    }
+    // les contacts
+    for (const h of hits) {
+      if (h.g > f && h.g <= f + step) {
+        const d = MV[h.move];
+        st.hits.push({ g: h.g, x: st.bx - 9, y: h.move === 'kick' ? -26 : h.move === 'special' ? -34 : -36, move: h.move });
+        if (d.launch) { st.bstate = 'air'; st.bvx = 1.25; st.bvy = -3.0; }
+        else { st.bstate = 'hit'; st.stun = 16; st.slide += d.push; }
+      }
+    }
+    // l'adversaire
+    if (st.bstate === 'hit') {
+      const s = Math.min(st.slide, 0.8 * step); st.bx += s; st.slide -= s;
+      st.stun -= step; if (st.stun <= 0) st.bstate = 'stand';
+    } else if (st.bstate === 'air') {
+      st.bx += st.bvx * step; st.by += st.bvy * step; st.bvy += 0.2 * step;
+      if (st.by >= 0 && st.bvy > 0) { st.by = 0; st.bstate = 'down'; st.down = 0; }
+    } else if (st.bstate === 'down') st.down += step;
+  }
+  // la pose de l'attaquant à l'instant g
+  for (const [m, s] of list) { const d = MV[m]; if (g >= s && g < s + d.startup + d.active + d.recovery) { st.move = m; st.mf = g - s; } }
+  if (st.move === 'special') {
+    const d = MV.special, mf = st.mf;
+    if (mf >= d.startup && mf < d.startup + d.active) st.ay = -16 * Math.sin(((mf - d.startup) / d.active) * Math.PI * 0.5);
+    else if (mf >= d.startup + d.active) { const k = (mf - d.startup - d.active) / 6; st.ay = k < 1 ? -16 * (1 - k * k) : 0; }
+  }
+  return st;
+}
+
+// ───────────────────────── les poses (articulations, regard vers la droite, y négatif = vers le haut) ─────────────────────────
+const POSE = {
+  stance: { hip: [0, -20], neck: [2, -36], head: [3, -43], eR: [-1, -30], hR: [5, -36], eF: [7, -30], hF: [11, -36], kF: [6, -10], fF: [9, 0], kR: [-5, -10], fR: [-8, 0] },
+  jab: { hip: [1, -20], neck: [5, -36], head: [6, -43], eR: [1, -30], hR: [7, -36], eF: [14, -35], hF: [23, -36], kF: [7, -10], fF: [11, 0], kR: [-5, -10], fR: [-9, 0] },
+  kick: { hip: [0, -21], neck: [-3, -36], head: [-4, -43], eR: [-6, -31], hR: [-1, -36], eF: [3, -31], hF: [7, -37], kF: [11, -21], fF: [25, -26], kR: [-2, -10], fR: [-3, 0] },
+  crouch: { hip: [-1, -15], neck: [3, -30], head: [5, -37], eR: [0, -24], hR: [6, -29], eF: [8, -24], hF: [11, -29], kF: [7, -9], fF: [9, 0], kR: [-6, -8], fR: [-9, 0] },
+  charge: { hip: [2, -24], neck: [13, -35], head: [17, -40], eR: [6, -32], hR: [2, -28], eF: [15, -27], hF: [11, -22], kF: [4, -15], fF: [-3, -6], kR: [-6, -17], fR: [-14, -13] },
+  hurt: { hip: [-1, -20], neck: [-6, -35], head: [-9, -41], eR: [-9, -29], hR: [-13, -33], eF: [-2, -28], hF: [2, -31], kF: [4, -10], fF: [7, 0], kR: [-6, -10], fR: [-9, 0] },
+  air: { hip: [0, -22], neck: [-10, -30], head: [-15, -33], eR: [-14, -36], hR: [-20, -40], eF: [-4, -38], hF: [-6, -45], kF: [8, -18], fF: [12, -10], kR: [4, -14], fR: [10, -6] },
+  down: { hip: [2, -5], neck: [-14, -5], head: [-21, -5], eR: [-12, -2], hR: [-6, -1], eF: [-16, -10], hF: [-10, -13], kF: [10, -8], fF: [19, -2], kR: [10, -3], fR: [19, -1] },
+};
+const mix = (a, b, k) => { const o = {}; for (const j in a) o[j] = [lerp(a[j][0], b[j][0], k), lerp(a[j][1], b[j][1], k)]; return o; };
+function poseA(st, g) {
+  const bob = Math.sin(g * 0.18) * 0.8;
+  let p = POSE.stance;
+  if (st.move) {
+    const d = MV[st.move], mf = st.mf, hitP = st.move === 'special' ? POSE.charge : POSE[st.move];
+    if (st.move === 'special') {
+      if (mf < d.startup) p = mix(POSE.stance, POSE.crouch, sm(mf / d.startup));
+      else if (mf < d.startup + d.active) p = mix(POSE.crouch, POSE.charge, sm((mf - d.startup) / 2));
+      else p = mix(POSE.charge, POSE.stance, sm((mf - d.startup - d.active) / d.recovery));
+    } else if (mf < d.startup) p = mix(POSE.stance, hitP, easeOut(mf / d.startup));
+    else if (mf < d.startup + d.active) p = hitP;
+    else p = mix(hitP, POSE.stance, sm((mf - d.startup - d.active) / d.recovery));
+  }
+  if (!st.move) p = mix(p, p, 0), p.neck = [p.neck[0], p.neck[1] + bob * 0.5], p.head = [p.head[0], p.head[1] + bob * 0.5];
+  return p;
+}
+function poseB(st) {
+  if (st.bstate === 'hit') return mix(POSE.stance, POSE.hurt, sm(st.stun / 6));
+  if (st.bstate === 'air') return mix(POSE.hurt, POSE.air, sm(-st.bvy / 1.5 + 1));
+  if (st.bstate === 'down') return POSE.down;
+  return POSE.stance;
+}
+
+// ───────────────────────── le dessin en pixels (sur une petite toile, agrandie sans lissage) ─────────────────────────
+const lo = document.createElement('canvas'), lx = lo.getContext('2d');
+function seg(ax, ay, bx, by, w, col) {
+  lx.fillStyle = col;
+  const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 1.5));
+  for (let i = 0; i <= n; i++) { const t = i / n; lx.fillRect(Math.round(ax + (bx - ax) * t - w / 2), Math.round(ay + (by - ay) * t - w / 2), w, w); }
+}
+function disc(cx, cy, r, col) {
+  lx.fillStyle = col;
+  for (let yy = Math.floor(-r); yy <= Math.ceil(r); yy++) { const hw = Math.floor(Math.sqrt(Math.max(0, r * r - yy * yy))); lx.fillRect(Math.round(cx) - hw, Math.round(cy) + yy, hw * 2 + 1, 1); }
+}
+const PAL_A = { body: '#2ec4b6', shade: '#1b8a80', skin: '#e8b07a', hand: '#f3e6c8', legs: '#3a3f5c', legs2: '#2a2e45', shoe: '#f4f1ea', w: 1 };
+const PAL_B = { body: '#f28c28', shade: '#b8611a', skin: '#9a6234', hand: '#9a6234', legs: '#e07b1f', legs2: '#b8611a', shoe: '#2a2a35', w: 1.22, belt: '#3b2a1a' };
+function fighter(p, X, Y, face, pal, flat) {
+  const s = pal.w, J = (j) => [X + p[j][0] * s * face, Y + p[j][1] * s];
+  const hip = J('hip'), neck = J('neck'), head = J('head');
+  const parts = [
+    // [de, à, épaisseur, couleur] dans l'ordre de dessin (bras et jambe arrière d'abord)
+    [J('neck'), J('eR'), 4, pal.shade], [J('eR'), J('hR'), 4, pal.shade], [J('hR'), J('hR'), 4, pal.hand],
+    [hip, J('kR'), 5, pal.legs2], [J('kR'), J('fR'), 5, pal.legs2], [J('fR'), J('fR'), 5, pal.shoe],
+    [hip, neck, Math.round(9 * s), pal.body],
+    [hip, J('kF'), 5, pal.legs], [J('kF'), J('fF'), 5, pal.legs], [J('fF'), J('fF'), 5, pal.shoe],
+  ];
+  const arm = [[neck, J('eF'), 4, pal.body], [J('eF'), J('hF'), 4, pal.body], [J('hF'), J('hF'), 5, pal.hand]];
+  const r = pal === PAL_B ? 5.5 : 5;
+  if (flat) { // fantôme de la traînée : une seule couleur
+    for (const [a, b, w] of [...parts, ...arm]) seg(a[0], a[1], b[0], b[1], w + 1, flat);
+    disc(head[0], head[1], r + 1, flat);
+    return;
+  }
+  // contour sombre, puis les couleurs
+  for (const [a, b, w] of [...parts, ...arm]) seg(a[0], a[1], b[0], b[1], w + 2, COL.dark);
+  disc(head[0], head[1], r + 1, COL.dark);
+  for (const [a, b, w, c] of parts) seg(a[0], a[1], b[0], b[1], w, c);
+  if (pal.belt) seg(hip[0] - 5, hip[1] - 1, hip[0] + 5, hip[1] - 1, 2, pal.belt);
+  if (pal === PAL_A) { // capuche + visage
+    disc(head[0], head[1], r, pal.body);
+    disc(head[0] + 1.6 * face, head[1] + 0.6, 3.2, pal.skin);
+    lx.fillStyle = COL.dark; lx.fillRect(Math.round(head[0] + 3 * face), Math.round(head[1] - 0.5), 1, 2);
+    seg(neck[0] - 1 * face, neck[1] + 2, neck[0] - 2 * face, neck[1] + 8, 1, pal.shade); // cordon
+  } else { // crâne rasé, moustache
+    disc(head[0], head[1], r, pal.skin);
+    lx.fillStyle = '#1a1210';
+    lx.fillRect(Math.round(head[0] + 3 * face) - (face < 0 ? 1 : 0), Math.round(head[1] - 1), 1, 2);
+    lx.fillRect(Math.round(head[0] + (face > 0 ? 1 : -4)), Math.round(head[1] + 2), 4, 1);
+    lx.fillStyle = '#c47a3e'; lx.fillRect(Math.round(head[0] - 2), Math.round(head[1] - 5), 3, 1);
+  }
+  for (const [a, b, w, c] of arm) seg(a[0], a[1], b[0], b[1], w, c);
+  // bandages : deux lignes claires sur la main avant de l'attaquant
+  if (pal === PAL_A) { const h = J('hF'); lx.fillStyle = '#c9b993'; lx.fillRect(Math.round(h[0]) - 1, Math.round(h[1]), 3, 1); }
+}
+
+// ───────────────────────── le décor : une ruelle de nuit (inventée) ─────────────────────────
+const FLOOR = 112;
+const NEON = [158, 24]; // centre de l'enseigne (pixels du décor)
+let bgCache = null;
+function background() {
+  if (bgCache) return bgCache;
+  const c = document.createElement('canvas'); c.width = 320; c.height = 260; const b = c.getContext('2d');
+  const OY = 60; // le décor commence 60 px au-dessus du haut normal (pour le dézoom)
+  const g = b.createLinearGradient(0, 0, 0, 200); g.addColorStop(0, '#120c26'); g.addColorStop(0.7, '#2a1838'); b.fillStyle = g; b.fillRect(0, 0, 320, 260);
+  // mur de briques
+  for (let yy = 0; yy < FLOOR + OY; yy += 5) for (let xx = ((yy / 5) % 2) * 5 - 5; xx < 320; xx += 10) {
+    b.fillStyle = (Math.sin(xx * 12.9 + yy * 78.2) * 43758.5 % 1 + 1) % 1 > 0.85 ? '#2f1d3f' : '#24172f'; b.fillRect(xx, yy, 9, 4);
+  }
+  // fenêtres allumées
+  for (const [wx, wy, on] of [[22, 46, 1], [42, 46, 0], [22, 82, 0], [42, 82, 1], [150, 30, 1], [196, 34, 0], [280, 30, 1]]) {
+    b.fillStyle = '#0d0a18'; b.fillRect(wx - 1, wy - 1, 14, 18);
+    b.fillStyle = on ? '#f6c56b' : '#1b1530'; b.fillRect(wx, wy, 12, 16);
+    b.fillStyle = on ? '#c98f3d' : '#140f24'; b.fillRect(wx + 5, wy, 1, 16); b.fillRect(wx, wy + 7, 12, 1);
+  }
+  // escalier de secours
+  b.fillStyle = '#0e0b18'; for (let k = 0; k < 4; k++) { b.fillRect(244, 104 + k * 16, 40, 2); for (let s = 0; s < 40; s += 4) b.fillRect(244 + s, 98 + k * 16, 1, 6); }
+  // enseigne néon (forme inventée : un éclair dans un cadre)
+  const nx0 = NEON[0] + 40 - 27, ny = NEON[1] + OY - 11; // (le décor est posé 40 px à gauche)
+  b.strokeStyle = '#ff5fa2'; b.lineWidth = 2; b.strokeRect(nx0, ny, 54, 22);
+  b.fillStyle = '#7df9ff';
+  [[20, 2], [18, 4], [16, 6], [22, 8], [24, 10], [26, 12], [20, 14], [22, 16], [24, 18]].forEach(([dx, dy]) => b.fillRect(nx0 + dx + (dy > 8 ? 4 : 0), ny + dy, 4, 2));
+  // sol
+  b.fillStyle = '#1c1828'; b.fillRect(0, FLOOR + OY, 320, 260);
+  b.fillStyle = '#3a3150'; b.fillRect(0, FLOOR + OY, 320, 1);
+  for (let k = 0; k < 18; k++) { b.fillStyle = 'rgba(255,95,162,0.25)'; b.fillRect(NEON[0] + 5 + (k % 6) * 12, FLOOR + OY + 6 + k * 3, 8 + (k % 3) * 4, 1); }
+  b.fillStyle = 'rgba(125,249,255,0.2)'; for (let k = 0; k < 6; k++) b.fillRect(NEON[0] + 28 + k * 2, FLOOR + OY + 10 + k * 4, 14, 1);
+  // caisses et poubelle aux bords
+  b.fillStyle = '#3b2a1a'; b.fillRect(6, FLOOR + OY - 18, 22, 18); b.fillRect(28, FLOOR + OY - 12, 14, 12);
+  b.fillStyle = '#5a4128'; b.fillRect(8, FLOOR + OY - 16, 18, 2); b.fillRect(8, FLOOR + OY - 8, 18, 1);
+  b.fillStyle = '#1f3b3a'; b.fillRect(282, FLOOR + OY - 20, 30, 20); b.fillStyle = '#2b5150'; b.fillRect(280, FLOOR + OY - 22, 34, 3);
+  bgCache = { c, OY };
+  return bgCache;
+}
+
+// ───────────────────────── l'état du combat à l'instant T ─────────────────────────
+function stateAt(T) {
+  const ck = P.clockAt(T);
+  if (ck.seq === 'end') {
+    const s = simulate('p3', P.clockAt(19.599).g);
+    const kU = sm((T - C.getup0) / (C.getup1 - C.getup0)), kW = sm((T - C.walk0) / (C.walk1 - C.walk0));
+    const pB = kU < 1 ? mix(POSE.down, mix(POSE.crouch, POSE.stance, sm(kU * 2 - 1)), sm(kU * 2)) : POSE.stance;
+    const ax = lerp(s.ax, A0, kW), bx = lerp(s.bx, B0, kW);
+    const walk = (p, ph, on) => { if (!on) return p; const q = mix(p, p, 0), a = Math.sin(ph) * 4 * on; q.fF = [q.fF[0] + a, q.fF[1] - Math.max(0, Math.sin(ph)) * 2 * on]; q.fR = [q.fR[0] - a, q.fR[1] - Math.max(0, -Math.sin(ph)) * 2 * on]; q.kF = [q.kF[0] + a / 2, q.kF[1]]; q.kR = [q.kR[0] - a / 2, q.kR[1]]; return q; };
+    const on = Math.sin(Math.PI * clamp((T - C.walk0) / (C.walk1 - C.walk0)));
+    return { st: { ...s, ax, bx, ay: 0, by: 0, bstate: 'end', move: null, hits: [] }, pA: walk(POSE.stance, T * 14, on * (Math.abs(s.ax - A0) > 2 ? 1 : 0)), pB: walk(pB, T * 12 + 1, on), ck, count: 8 - Math.floor(clamp((T - C.off0) / (C.off1 - C.off0)) * 8.999) };
+  }
+  const st = simulate(ck.seq, ck.g);
+  const count = st.hits.length;
+  return { st, pA: poseA(st, ck.g), pB: poseB(st), ck, count };
+}
+
+// ───────────────────────── texte ─────────────────────────
+function text(s, X, Y, size, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 900} ${size}px ${o.font ?? FONT}`;
+  x.textAlign = o.align ?? 'center'; x.textBaseline = o.base ?? 'alphabetic';
+  x.fillStyle = o.color ?? COL.ink; x.globalAlpha = clamp(o.alpha ?? 1);
+  if (o.shadow !== false) { x.shadowColor = 'rgba(0,0,0,0.65)'; x.shadowBlur = 18; }
+  x.translate(X, Y); if (o.scale !== undefined) x.scale(o.scale, o.scale); if (o.rot) x.rotate(o.rot);
+  if (o.stroke) { x.lineWidth = o.stroke; x.strokeStyle = o.strokeColor ?? COL.dark; x.lineJoin = 'round'; x.strokeText(s, 0, 0); }
+  x.fillText(s, 0, 0);
+  x.restore();
+}
+function rich(parts, X, Y, size, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 900} ${size}px ${FONT}`;
+  const w = parts.reduce((s, [t]) => s + x.measureText(t).width, 0);
+  x.translate(X, Y); if (o.scale !== undefined) x.scale(o.scale, o.scale);
+  let cx = -w / 2; x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.globalAlpha = clamp(o.alpha ?? 1);
+  for (const [t, c] of parts) {
+    const tw = x.measureText(t).width;
+    if (c === 'mark') { x.fillStyle = COL.mark; x.beginPath(); x.roundRect(cx - size * 0.12, -size * 0.86, tw + size * 0.24, size * 1.08, size * 0.18); x.fill(); x.fillStyle = '#14161f'; }
+    else { x.shadowColor = 'rgba(0,0,0,0.65)'; x.shadowBlur = 18; x.fillStyle = c ?? COL.ink; }
+    x.fillText(t, cx, 0); x.shadowBlur = 0; cx += tw;
+  }
+  x.restore();
+}
+const marked = (line, m) => { const i = line.indexOf(m); return i < 0 ? [[line, null]] : [[line.slice(0, i), null], [m, 'mark'], [line.slice(i + m.length), null]].filter(([t]) => t); };
+function pill(s, X, Y, size, bg, fg, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 800} ${size}px ${o.font ?? FONT}`;
+  const w = x.measureText(s).width + size * 1.1, h = size * 1.6;
+  const L = o.align === 'left' ? X : o.align === 'right' ? X - w : X - w / 2;
+  x.globalAlpha = clamp(o.alpha ?? 1);
+  if (o.scale !== undefined) { x.translate(L + w / 2, Y); x.scale(o.scale, o.scale); x.translate(-(L + w / 2), -Y); }
+  x.fillStyle = bg; x.beginPath(); x.roundRect(L, Y - h / 2, w, h, o.radius ?? h / 2); x.fill();
+  if (o.border) { x.strokeStyle = o.border; x.lineWidth = 3; x.stroke(); }
+  x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, L + w / 2, Y + size * 0.05);
+  x.restore();
+  return w;
+}
+
+// ───────────────────────── l'aire de jeu ─────────────────────────
+const GY = 600, GH = 1140, FLOOR_Y = 1400; // l'aire de jeu à l'écran, le sol à 1400 // l'aire de jeu à l'écran
+function camera(T, st) {
+  // largeur de décor visible : 180 px (×6), puis on recule pendant la rafale finale jusqu'à 220 px
+  const k = sm((T - C.shatter + 0.2) / (C.eight - C.shatter + 0.2)) * (1 - sm((T - 19.9) / 1.5));
+  const vw = lerp(150, 200, k);
+  const mid = (st.ax + st.bx) / 2;
+  const cx = lerp(112, clamp(mid, 100, 170), sm((T - 13.95) / 0.5) * (1 - sm((T - 20.4) / 1.3)) + (T < 13.95 ? clamp((mid - 112) / 60, 0, 0.6) : 0));
+  return { vw, cx, s: W / vw, top: FLOOR - (FLOOR_Y - GY) / (W / vw) };
+}
+function shake(T) {
+  let sx = 0, sy = 0;
+  for (const h of HITS) {
+    const d = T - h.T; if (d < 0 || d > 0.4) continue;
+    const big = h.seq === 'p3' && h.n === 8 ? 2.6 : h.move === 'special' ? 1.6 : 1;
+    const a = 9 * big * Math.exp(-d * 14);
+    sx += Math.sin(d * 95 + h.n) * a; sy += Math.cos(d * 80 + h.n * 2) * a * 0.6;
+  }
+  return [sx, sy];
+}
+function spark(px, py, age, big) { // éclat d'impact en pixels (8 images de jeu)
+  if (age < 0 || age > 8) return;
+  const k = age / 8, r = (big ? 14 : 8) * easeOut(k * 1.6);
+  lx.fillStyle = `rgba(255,255,255,${1 - k})`; lx.fillRect(Math.round(px) - 2, Math.round(py) - 2, 5, 5);
+  lx.fillStyle = `rgba(255,210,63,${1 - k})`;
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.3; const L = i % 2 ? r * 0.6 : r; for (let t = 0.35; t <= 1; t += 0.12) lx.fillRect(Math.round(px + Math.cos(a) * L * t), Math.round(py + Math.sin(a) * L * t), 2, 2); }
+  if (big) { lx.strokeStyle = `rgba(255,95,162,${1 - k})`; lx.lineWidth = 1; lx.beginPath(); lx.arc(Math.round(px), Math.round(py), r * 1.3, 0, Math.PI * 2); lx.stroke(); }
+}
+function drawGame(T, S) {
+  const { st, pA, pB, ck } = S;
+  const cam = camera(T, st);
+  const vh = GH / cam.s, left = cam.cx - cam.vw / 2;
+  const LW = Math.ceil(cam.vw) + 2, LH = Math.ceil(vh) + 2;
+  if (lo.width !== LW || lo.height !== LH) { lo.width = LW; lo.height = LH; }
+  const ox = Math.floor(left), oy = Math.floor(cam.top);
+  lx.setTransform(1, 0, 0, 1, -ox, -oy);
+  const bg = background(); lx.imageSmoothingEnabled = false;
+  lx.drawImage(bg.c, -40, -bg.OY);
+  // traînée du coup spécial : trois fantômes un peu en retard
+  if (st.move === 'special' && ck.seq !== 'end') {
+    const d = MV.special;
+    if (st.mf >= d.startup && st.mf < d.startup + d.active + 3) {
+      [4.5, 3, 1.5].forEach((lag, i) => {
+        const s2 = simulate(ck.seq, Math.max(0, ck.g - lag));
+        lx.globalAlpha = 0.18 + i * 0.12;
+        fighter(poseA(s2, ck.g - lag), s2.ax, FLOOR + s2.ay, 1, PAL_A, i === 2 ? '#ffd23f' : '#ff5fa2');
+        lx.globalAlpha = 1;
+      });
+    }
+  }
+  // ombres
+  lx.fillStyle = 'rgba(0,0,0,0.35)';
+  lx.fillRect(Math.round(st.ax) - 9, FLOOR - 1, 18, 2); lx.fillRect(Math.round(st.bx) - (st.bstate === 'down' || st.bstate === 'end' && pB === POSE.down ? 20 : 11), FLOOR - 1, st.bstate === 'down' ? 40 : 22, 2);
+  fighter(pB, st.bx, FLOOR + st.by, -1, PAL_B);
+  fighter(pA, st.ax, FLOOR + st.ay, 1, PAL_A);
+  for (const h of st.hits) spark(h.x, FLOOR + h.y, ck.g - h.g, h.move === 'special');
+  // à l'écran (agrandi sans lissage)
+  const [sx, sy] = shake(T);
+  x.save();
+  x.beginPath(); x.rect(0, GY, W, GH); x.clip();
+  x.imageSmoothingEnabled = false;
+  const fx = (left - ox) * cam.s, fy = (cam.top - oy) * cam.s;
+  x.drawImage(lo, -fx + sx, GY - fy + sy, LW * cam.s, LH * cam.s);
+  // lueur du néon et vignette
+  const nx = (NEON[0] - left) * cam.s + sx, ny = GY + (NEON[1] - cam.top) * cam.s;
+  const rg = x.createRadialGradient(nx, ny, 10, nx, ny, 420); rg.addColorStop(0, 'rgba(255,95,162,0.16)'); rg.addColorStop(1, 'rgba(255,95,162,0)');
+  x.fillStyle = rg; x.fillRect(0, GY, W, GH);
+  const vg = x.createLinearGradient(0, GY, 0, GY + GH); vg.addColorStop(0, 'rgba(0,0,0,0.55)'); vg.addColorStop(0.15, 'rgba(0,0,0,0)'); vg.addColorStop(0.85, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');
+  x.fillStyle = vg; x.fillRect(0, GY, W, GH);
+  // ── la vue « debug » : boîtes de collision, image de jeu ──
+  const toS = (wx, wy) => [(wx - left) * cam.s + sx, GY + (wy - cam.top) * cam.s + sy];
+  const box = (wx0, wy0, wx1, wy1, col, fill) => { const [a, b] = toS(wx0, wy0), [c, d] = toS(wx1, wy1); if (fill) { x.fillStyle = fill; x.fillRect(a, b, c - a, d - b); } x.strokeStyle = col; x.lineWidth = 3; x.strokeRect(a, b, c - a, d - b); };
+  const dbg = 0.85;
+  x.globalAlpha = dbg;
+  const bDown = st.bstate === 'down' || (st.bstate === 'end' && T < C.getup0 + 0.4);
+  box(st.ax - 9, FLOOR + st.ay - 47, st.ax + 9, FLOOR + st.ay, 'rgba(74,222,128,0.9)');
+  if (bDown) box(st.bx - 28, FLOOR - 12, st.bx + 22, FLOOR, 'rgba(74,222,128,0.9)');
+  else box(st.bx - 11, FLOOR + st.by - 57, st.bx + 11, FLOOR + st.by, 'rgba(74,222,128,0.9)');
+  if (st.move && ck.seq !== 'end') {
+    const d = MV[st.move];
+    if (st.mf >= d.startup && st.mf < d.startup + d.active) {
+      const j = st.move === 'kick' ? pA.fF : st.move === 'special' ? pA.neck : pA.hF;
+      const hx = st.ax + j[0] + (st.move === 'special' ? 4 : 0), hy = FLOOR + st.ay + j[1];
+      box(hx - 5, hy - 4, hx + 5, hy + 4, 'rgba(255,77,94,1)', 'rgba(255,77,94,0.35)');
+    }
+  }
+  x.globalAlpha = 1;
+  // compteur d'images (en haut à gauche de l'aire) et étiquette DEBUG
+  const gShown = ck.seq === 'end' ? 0 : Math.max(0, Math.floor(ck.g));
+  text(`FRAME ${String(gShown).padStart(3, '0')}`, 46, GY + 52, 30, { align: 'left', font: MONO, weight: 700, color: '#86efac', shadow: false });
+  pill('DEBUG VIEW', W - 46, GY + 42, 24, 'rgba(74,222,128,0.16)', '#86efac', { align: 'right', font: MONO, weight: 700, radius: 8 });
+  // états de l'horloge : rembobinage, ralenti
+  if (ck.tag === 'rewind') {
+    x.fillStyle = 'rgba(160,190,255,0.08)'; for (let yy = GY; yy < GY + GH; yy += 8) x.fillRect(0, yy + ((T * 400) % 8), W, 3);
+    pill('◀◀ REWIND', W - 46, GY + 100, 30, 'rgba(255,255,255,0.9)', '#14161f', { align: 'right', weight: 900, radius: 8 });
+  }
+  if (ck.tag === 'slow' || (T >= 2.95 && T < 3.15)) pill('REPLAY  ×1/8', W - 46, GY + 100, 30, COL.mark, '#14161f', { align: 'right', weight: 900, radius: 8 });
+  if (ck.tag === 'slow8') pill('SLOW-MO', W - 46, GY + 100, 30, COL.mark, '#14161f', { align: 'right', weight: 900, radius: 8 });
+  // le compteur de coups, à gauche dans l'aire
+  if (S.count >= 1) {
+    const last = HITS.filter((h) => h.T <= T + 1e-6).pop();
+    const final = S.count === 8;
+    const sc = last && last.T > 0 ? pop(T, last.T, 0.22) : 1;
+    const big = final ? 1.45 : 1;
+    text(String(S.count), 58, GY + 200 * big, 150 * big, { align: 'left', color: final ? COL.mark : COL.ink, stroke: 14, scale: Math.max(0.6, sc), shadow: true });
+    x.font = `900 ${150 * big}px ${FONT}`; const nw = x.measureText(String(S.count)).width;
+    text(S.count === 1 ? 'HIT' : 'HITS', 58 + nw + 24 * big, GY + 200 * big, 64 * big, { align: 'left', color: final ? COL.mark : COL.ink, stroke: 10, shadow: true });
+  }
+  x.restore();
+}
+
+// ───────────────────────── les 8 pastilles (la destination, dès l'image 0) ─────────────────────────
+const PY = 530, PX = (i) => W / 2 + (i - 3.5) * 104;
+function pips(T, S) {
+  const n = S.count;
+  const locked = T >= C.max && T < C.shatter;
+  const lockA = fade(T, C.max, 0.15) * (1 - fade(T, C.shatter, 0.05));
+  const glow8 = n === 8 ? 0.5 + 0.5 * Math.sin(T * 9) : 0;
+  for (let i = 0; i < 8; i++) {
+    const on = i < n;
+    let sc = 1;
+    if (on) { const h = HITS.filter((q) => q.T <= T + 1e-6).pop(); if (h && i === n - 1 && h.T > 0) sc = pop(T, h.T, 0.25); }
+    x.save(); x.translate(PX(i), PY); x.scale(sc, sc);
+    x.globalAlpha = !on && i >= 4 ? 1 - 0.6 * lockA : 1;
+    if (on) { x.shadowColor = 'rgba(255,210,63,0.9)'; x.shadowBlur = 24 + 30 * glow8; }
+    x.fillStyle = on ? COL.mark : '#151726'; x.beginPath(); x.arc(0, 0, 36, 0, Math.PI * 2); x.fill();
+    x.shadowBlur = 0; x.lineWidth = 5; x.strokeStyle = on ? '#fff3b0' : '#3d4263'; x.stroke();
+    x.font = `900 34px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = on ? '#14161f' : '#4a5075';
+    x.fillText(String(i + 1), 0, 2);
+    x.restore();
+  }
+  // le plafond « MAX? » entre la 4e et la 5e pastille, qui se brise au 5e coup du palier final
+  if (lockA > 0 && locked) {
+    const X = (PX(3) + PX(4)) / 2;
+    x.save(); x.globalAlpha = lockA; x.fillStyle = COL.red; x.shadowColor = 'rgba(255,77,94,0.8)'; x.shadowBlur = 20;
+    x.fillRect(X - 5, PY - 62, 10, 124); x.restore();
+    pill('MAX?', X, PY - 92, 30, COL.red, '#fff', { weight: 900, alpha: lockA, scale: pop(T, C.max, 0.25) });
+  }
+  if (T >= C.shatter && T < C.shatter + 0.7) {
+    const X = (PX(3) + PX(4)) / 2, k = (T - C.shatter) / 0.7;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + 0.4, v = 300 + (i % 4) * 90;
+      x.save(); x.globalAlpha = 1 - k; x.fillStyle = COL.red;
+      x.translate(X + Math.cos(a) * v * k, PY - 40 + (i - 6) * 10 + Math.sin(a) * v * k + 500 * k * k);
+      x.rotate(k * 8 + i); x.fillRect(-6, -14, 12, 28); x.restore();
+    }
+  }
+}
+
+// ───────────────────────── la frise des images (de 3 à 10,5 s) ─────────────────────────
+function strip(T) {
+  const al = fade(T, C.strip0, 0.25) * (1 - fade(T, C.strip1 - 0.25, 0.25));
+  if (al <= 0) return;
+  const ck = P.clockAt(T);
+  const sg = T < 3.15 ? 0 : T < 6.75 ? Math.min(22, ck.g) : 22;
+  const X0 = 222, PITCH = 36.4, CW = 32, Y0 = 1530, RH = 40, RG = 54;
+  x.save(); x.globalAlpha = al;
+  x.fillStyle = 'rgba(10,12,24,0.88)'; x.beginPath(); x.roundRect(36, 1456, W - 72, 270, 22); x.fill();
+  x.strokeStyle = 'rgba(134,239,172,0.35)'; x.lineWidth = 2; x.stroke();
+  text('FRAME DATA', 64, 1500, 26, { align: 'left', font: MONO, weight: 700, color: '#86efac', shadow: false });
+  text('1 box = 1/60 s · illustration', W - 64, 1500, 24, { align: 'right', font: MONO, weight: 700, color: COL.ink2, shadow: false });
+  const rows = [['PUNCH', 0], ['SPECIAL', 1], ['ENEMY', 2]];
+  for (const [lab, r] of rows) text(lab, 64, Y0 + r * RG + RH * 0.68, 26, { align: 'left', weight: 900, color: r === 1 ? COL.mark : r === 2 ? '#fb7185' : COL.ink, shadow: false });
+  const cell = (i, r, col, o = {}) => {
+    const X = X0 + i * PITCH, Y = Y0 + r * RG;
+    x.globalAlpha = al * (o.a ?? 1);
+    if (o.dash) { x.setLineDash([6, 5]); x.strokeStyle = col; x.lineWidth = 2.5; x.strokeRect(X + 1, Y + 1, CW - 2, RH - 2); x.setLineDash([]); }
+    else { x.fillStyle = col; x.beginPath(); x.roundRect(X, Y, CW, RH, 5); x.fill(); }
+    x.globalAlpha = al;
+  };
+  const rev = (i) => clamp(sg - i + 1); // une case apparaît quand la tête de lecture l'atteint
+  // le coup de poing : démarrage, actives, et la récupération PRÉVUE (pointillés), effacée dès que le spécial part
+  for (let i = 0; i < 4; i++) if (rev(i) > 0) cell(i, 0, '#64748b', { a: rev(i) });
+  for (let i = 4; i < 8; i++) if (rev(i) > 0) cell(i, 0, '#ef4444', { a: rev(i) });
+  const cancelled = sg >= 7;
+  const ck2 = clamp((sg - 7) / 2);
+  for (let i = 8; i < 20; i++) cell(i, 0, '#94a3b8', { dash: true, a: lerp(0.7, 0.25, ck2) });
+  // le coup spécial : part à l'image 7, ses cases recouvrent la récupération du coup de poing
+  for (let i = 7; i < 11; i++) if (rev(i) > 0) cell(i, 1, '#64748b', { a: rev(i) });
+  for (let i = 11; i < 18; i++) if (rev(i) > 0) cell(i, 1, COL.mark, { a: rev(i) });
+  for (let i = 18; i < 22; i++) if (rev(i) > 0) cell(i, 1, '#94a3b8', { a: rev(i) * 0.8 });
+  // l'adversaire : sonné dès l'image 4, encore sonné quand le spécial touche (image 11) → il ne peut pas bloquer
+  for (let i = 4; i < 21; i++) if (rev(i) > 0) cell(i, 2, i < 11 ? '#fb7185' : '#e11d48', { a: rev(i) });
+  // la récupération barrée : « SKIPPED »
+  if (cancelled) {
+    const xa = X0 + 8 * PITCH, xb = X0 + 20 * PITCH - (PITCH - CW), y = Y0 + RH / 2;
+    x.globalAlpha = al * ck2; x.strokeStyle = COL.red; x.lineWidth = 5;
+    x.beginPath(); x.moveTo(xa, y); x.lineTo(lerp(xa, xb, ck2), y); x.stroke();
+    pill('SKIPPED', (xa + xb) / 2, y, 24, COL.red, '#fff', { weight: 900, alpha: al * ck2, radius: 8 });
+    x.globalAlpha = al;
+  }
+  if (sg >= 11) pill("CAN'T BLOCK", X0 + 14.5 * PITCH, Y0 + 2 * RG + RH + 26, 22, '#e11d48', '#fff', { weight: 900, alpha: al * clamp(sg - 11), radius: 8 });
+  // tête de lecture
+  if (T >= 3.15 && T < 6.75) { const X = X0 + sg * PITCH; x.fillStyle = '#fff'; x.fillRect(X - 2, Y0 - 12, 4, 2 * RG + RH + 24); }
+  // « BUG? » puis le tampon « KEEP » sur la récupération effacée
+  const xm = X0 + 14 * PITCH, ym = Y0 + RH / 2 + 30;
+  if (T >= C.bug && T < C.keep + 0.1) {
+    const blink = Math.sin((T - C.bug) * 22) > -0.3 ? 1 : 0.25;
+    pill('BUG?', xm, ym - 58, 40, COL.red, '#fff', { weight: 900, alpha: al * blink, scale: pop(T, C.bug, 0.2), radius: 10 });
+  }
+  if (T >= C.keep) {
+    const k = clamp((T - C.keep) / 0.16), sc = lerp(2.4, 1, easeOut(k));
+    x.save(); x.globalAlpha = al * k; x.translate(xm, ym); x.rotate(-0.16); x.scale(sc * 0.85, sc * 0.85);
+    x.strokeStyle = COL.green; x.lineWidth = 8; x.beginPath(); x.roundRect(-150, -52, 300, 104, 14); x.stroke();
+    x.font = `900 80px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = COL.green; x.fillText('KEEP', 0, 4);
+    x.restore();
+  }
+  x.restore();
+}
+
+// ───────────────────────── l'image ─────────────────────────
+function render(T) {
+  T = ((T % P.DUR) + P.DUR) % P.DUR;
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  const bgG = x.createLinearGradient(0, 0, 0, H); bgG.addColorStop(0, '#0c0a1c'); bgG.addColorStop(1, '#05050c');
+  x.fillStyle = bgG; x.fillRect(0, 0, W, H);
+  const S = stateAt(T);
+  drawGame(T, S);
+  x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(0, GY - 2, W, 2); x.fillRect(0, GY + GH, W, 2);
+  pips(T, S);
+  strip(T);
+  // bandeau du jeu
+  pill('STREET FIGHTER II · 1991', W / 2, 118, 30, 'rgba(255,255,255,0.12)', COL.ink, { weight: 800 });
+  // les textes (≤ 6 mots à la fois)
+  for (const [t0, t1, l1, l2, m] of P.TEXT) {
+    if (T < t0 || T >= t1) continue;
+    const instant = t0 === 0; // l'accroche s'affiche d'un coup
+    const al = (instant ? 1 : fade(T, t0, 0.12)) * (t1 >= P.DUR ? 1 : 1 - fade(T, t1 - 0.15, 0.15));
+    const sc = instant ? 1 : pop(T, t0, 0.25);
+    const big = l2 === 'found 8.';
+    rich(marked(l1, m), W / 2, 280, 88, { alpha: al, scale: sc });
+    rich(marked(l2, m), W / 2, 280 + (big ? 140 : 108), big ? 128 : 88, { alpha: al, scale: sc });
+  }
+  // mention permanente
+  text('Original illustration · not game footage · frame counts: illustration', W / 2, 1792, 25, { weight: 700, color: COL.ink2, shadow: false });
+  text('Source: Noritaka Funamizu (Capcom), Edge #108, 2002', W / 2, 1828, 25, { weight: 700, color: COL.ink2, shadow: false });
+}
+
+window.__plan = { start: 0, ...Object.fromEntries(Object.entries(C).filter(([, v]) => typeof v === 'number')) };
+window.__render = render;
+if (!location.search.includes('frames') && !location.search.includes('audioonly')) {
+  const t0 = performance.now();
+  const loop = () => { render(((performance.now() - t0) / 1000) % P.DUR); requestAnimationFrame(loop); };
+  document.fonts.ready.then(loop);
+} else {
+  document.fonts.load(`900 100px ${FONT}`).then(() => document.fonts.load(`800 30px ${FONT}`)).then(() => document.fonts.load(`700 30px ${MONO}`)).then(() => render(0));
+}
+</script>
+</body>
+</html>
