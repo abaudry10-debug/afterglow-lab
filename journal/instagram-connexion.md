@@ -31,9 +31,13 @@ Les menus de Meta changent souvent de nom : si un libellé ne correspond pas exa
 
 ### 1. Compte développeur Meta (5 min)
 
-1. Va sur https://developers.facebook.com/ et connecte-toi (compte Facebook ou compte Meta).
-2. Si c'est la 1re fois : **Get started** / **Commencer**, accepte les conditions, confirme ton e-mail ou ton numéro de téléphone.
-   Statut professionnel : « Developer » ou « Creator », peu importe.
+Pas besoin d'un compte Meta « Afterglow » : le **compte Facebook personnel** de l'auteur suffit (en créer un sur facebook.com sinon).
+L'appli n'est qu'un outil ; le compte Instagram de la chaîne s'y branche à l'étape 3, avec ses propres identifiants Instagram.
+
+1. Ouvre https://developers.facebook.com/ → en haut à droite **Log in** (« Se connecter ») → compte Facebook personnel.
+2. En haut à droite **Get Started** (« Commencer ») : accepter les conditions, confirmer le téléphone ou l'e-mail (code reçu),
+   activité « Developer » (ou « Creator ») → **Complete registration**.
+3. La page des applis est alors https://developers.facebook.com/apps (« My Apps ») : bouton **Create App**.
 
 ### 2. Créer l'appli (5 min)
 
