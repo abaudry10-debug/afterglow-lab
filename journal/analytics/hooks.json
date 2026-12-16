@@ -1,5 +1,5 @@
 {
- "releve_utc": "2026-12-16 10:31",
+ "releve_utc": "2026-12-16 14:56",
  "medianes": {
   "restes": 0.3124627563871896,
   "ret3": 1.1412,
@@ -11,10 +11,29 @@
  },
  "videos": [
   {
+   "id": "dKMFiQzMMRg",
+   "title": "Why are game elevators SO slow? 🛗",
+   "published": "2026-12-16",
+   "age": 0.2,
+   "dur": 24,
+   "mature": false,
+   "views": null,
+   "restes": null,
+   "ret3": null,
+   "perf3": null,
+   "ret50": null,
+   "pct": null,
+   "subsK": null,
+   "sharesK": null,
+   "views3d": null,
+   "reg": null,
+   "verdict": "pas encore de données"
+  },
+  {
    "id": "dBLiRslfxmw",
    "title": "Games secretly cheat in your favor — Part 2 🎮",
    "published": "2026-12-15",
-   "age": 0.7,
+   "age": 0.9,
    "dur": 26,
    "mature": false,
    "views": null,
@@ -36,7 +55,8 @@
     "forme_accroche": "affirmation",
     "ouverture": "directe",
     "texte_accroche": "Games secretly cheat / in YOUR favor. (PART 2)",
-    "hypothese_testee": "une suite reprend le public de la partie 1"
+    "hypothese_testee": "une suite reprend le public de la partie 1",
+    "ig_media_id": ""
    },
    "verdict": "pas encore de données"
   },
@@ -44,7 +64,7 @@
    "id": "_IhCRMp0yno",
    "title": "Zoom into 1 pixel 🔍 How deep does it go?",
    "published": "2026-12-15",
-   "age": 1,
+   "age": 1.2,
    "dur": 25,
    "mature": false,
    "views": null,
@@ -66,7 +86,8 @@
     "forme_accroche": "question",
     "ouverture": "directe",
     "texte_accroche": "Zoom into 1 pixel. / How deep does it go?",
-    "hypothese_testee": ""
+    "hypothese_testee": "",
+    "ig_media_id": ""
    },
    "verdict": "pas encore de données"
   },
@@ -74,7 +95,7 @@
    "id": "OUtjdogj7yE",
    "title": "1 ray per pixel vs 10,000 ✨",
    "published": "2026-12-14",
-   "age": 1.7,
+   "age": 1.9,
    "dur": 23,
    "mature": false,
    "views": null,
@@ -96,7 +117,8 @@
     "forme_accroche": "comparaison",
     "ouverture": "directe",
     "texte_accroche": "Same scene. / Only the number of rays changes.",
-    "hypothese_testee": ""
+    "hypothese_testee": "",
+    "ig_media_id": ""
    },
    "verdict": "pas encore de données"
   },
@@ -104,7 +126,7 @@
    "id": "jVs4kKlGcAs",
    "title": "AI learns to jump: generation 1 vs 1000 🤖",
    "published": "2026-12-14",
-   "age": 2,
+   "age": 2.1,
    "dur": 26,
    "mature": false,
    "views": null,
@@ -126,7 +148,8 @@
     "forme_accroche": "progression",
     "ouverture": "directe",
     "texte_accroche": "AI learns to jump. (GEN 1)",
-    "hypothese_testee": ""
+    "hypothese_testee": "",
+    "ig_media_id": ""
    },
    "verdict": "pas encore de données"
   },
@@ -134,7 +157,7 @@
    "id": "vCRCO1u-LXA",
    "title": "Games secretly cheat in your favor 🎮",
    "published": "2026-12-13",
-   "age": 2.7,
+   "age": 2.9,
    "dur": 26,
    "mature": false,
    "views": 1754,
@@ -156,15 +179,16 @@
     "forme_accroche": "affirmation",
     "ouverture": "directe",
     "texte_accroche": "Games secretly cheat / in YOUR favor.",
-    "hypothese_testee": "accroche centrée sur le spectateur (YOUR)"
+    "hypothese_testee": "accroche centrée sur le spectateur (YOUR)",
+    "ig_media_id": ""
    },
-   "verdict": "trop tôt (2.7 j)"
+   "verdict": "trop tôt (2.9 j)"
   },
   {
    "id": "IJWIJFGlYTQ",
    "title": "Same game, 50 years of graphics 🎮 (all drawn in code)",
    "published": "2026-12-13",
-   "age": 3,
+   "age": 3.1,
    "dur": 25,
    "mature": false,
    "views": 3053,
@@ -186,15 +210,16 @@
     "forme_accroche": "comparaison",
     "ouverture": "directe",
     "texte_accroche": "Same game. / 50 years of graphics.",
-    "hypothese_testee": ""
+    "hypothese_testee": "",
+    "ig_media_id": ""
    },
-   "verdict": "trop tôt (3 j)"
+   "verdict": "trop tôt (3.1 j)"
   },
   {
    "id": "1AOXdBiR3cI",
    "title": "A whole world in 270 characters of code 🌄",
    "published": "2026-12-12",
-   "age": 3.7,
+   "age": 3.9,
    "dur": 25,
    "mature": false,
    "views": 1038,
@@ -216,15 +241,16 @@
     "forme_accroche": "ia-demande",
     "ouverture": "directe",
     "texte_accroche": "I asked AI for something beautiful. / It fit a whole world in one tweet.",
-    "hypothese_testee": "un beau 1er plan suffit"
+    "hypothese_testee": "un beau 1er plan suffit",
+    "ig_media_id": ""
    },
-   "verdict": "trop tôt (3.7 j)"
+   "verdict": "trop tôt (3.9 j)"
   },
   {
    "id": "hORXlJO4LeQ",
    "title": "I asked AI to paint a landscape using only letters 🌄",
    "published": "2026-12-12",
-   "age": 4,
+   "age": 4.1,
    "dur": 28,
    "mature": false,
    "views": 1081,
@@ -246,15 +272,16 @@
     "forme_accroche": "ia-demande",
     "ouverture": "directe",
     "texte_accroche": "I asked AI to paint a landscape using only letters.",
-    "hypothese_testee": ""
+    "hypothese_testee": "",
+    "ig_media_id": ""
    },
-   "verdict": "trop tôt (4 j)"
+   "verdict": "trop tôt (4.1 j)"
   },
   {
    "id": "NFvlDlvXIhg",
    "title": "I'm making this game alone: ruins, tools, puzzles and a sky that burns 🔥",
    "published": "2026-12-11",
-   "age": 4.7,
+   "age": 4.9,
    "dur": 24,
    "mature": true,
    "views": 794,
@@ -276,7 +303,8 @@
     "forme_accroche": "je-fabrique",
     "ouverture": "directe",
     "texte_accroche": "I'm making this game ALONE.",
-    "hypothese_testee": ""
+    "hypothese_testee": "",
+    "ig_media_id": ""
    },
    "verdict": "accroche faible"
   },
@@ -284,7 +312,7 @@
    "id": "u9gh48sETC0",
    "title": "Same prompt, 3 Claude models: which one made the best game? 🎮",
    "published": "2026-12-11",
-   "age": 5,
+   "age": 5.2,
    "dur": 29,
    "mature": true,
    "views": 633,
@@ -306,7 +334,8 @@
     "forme_accroche": "question",
     "ouverture": "directe",
     "texte_accroche": "Opus, Haiku or Sonnet?",
-    "hypothese_testee": "question de quiz pour faire commenter"
+    "hypothese_testee": "question de quiz pour faire commenter",
+    "ig_media_id": ""
    },
    "verdict": "accroche faible"
   },
@@ -314,7 +343,7 @@
    "id": "vfOfukmuHVQ",
    "title": "I woke up in a lab. 4,211 people are gone. Why not me?",
    "published": "2026-12-10",
-   "age": 5.7,
+   "age": 5.9,
    "dur": 22,
    "mature": true,
    "views": 314,
@@ -336,7 +365,8 @@
     "forme_accroche": "mystere",
     "ouverture": "directe",
     "texte_accroche": "Earlier…",
-    "hypothese_testee": ""
+    "hypothese_testee": "",
+    "ig_media_id": ""
    },
    "verdict": "accroche faible"
   },
@@ -344,7 +374,7 @@
    "id": "UW-NuhAy-eQ",
    "title": "I asked AI to write my game's music. 0 audio files 🎵",
    "published": "2026-12-10",
-   "age": 6,
+   "age": 6.2,
    "dur": 21,
    "mature": true,
    "views": 875,
@@ -366,7 +396,8 @@
     "forme_accroche": "ia-demande",
     "ouverture": "directe",
     "texte_accroche": "My game's music is 100% code. Listen.",
-    "hypothese_testee": "accroche qui demande le son"
+    "hypothese_testee": "accroche qui demande le son",
+    "ig_media_id": ""
    },
    "verdict": "accroche moyenne"
   },
@@ -374,7 +405,7 @@
    "id": "CUj_oIiEwMY",
    "title": "I asked AI to put a black hole in a paddle game 🕳️",
    "published": "2026-12-09",
-   "age": 6.7,
+   "age": 6.9,
    "dur": 23,
    "mature": true,
    "views": 1176,
@@ -396,7 +427,8 @@
     "forme_accroche": "ia-demande",
     "ouverture": "directe",
     "texte_accroche": "I asked AI to put a black hole in a paddle game",
-    "hypothese_testee": ""
+    "hypothese_testee": "",
+    "ig_media_id": ""
    },
    "verdict": "accroche forte"
   },
@@ -404,7 +436,7 @@
    "id": "4yFXQhaS6-Y",
    "title": "I draw every pixel of my game in code 🐕 #shorts",
    "published": "2026-12-09",
-   "age": 6.8,
+   "age": 7,
    "dur": 12,
    "mature": true,
    "views": 1307,
@@ -426,9 +458,11 @@
     "forme_accroche": "je-fabrique",
     "ouverture": "lente",
     "texte_accroche": "I draw every pixel of my game in code",
-    "hypothese_testee": ""
+    "hypothese_testee": "",
+    "ig_media_id": ""
    },
    "verdict": "accroche forte"
   }
- ]
+ ],
+ "instagram": []
 }
