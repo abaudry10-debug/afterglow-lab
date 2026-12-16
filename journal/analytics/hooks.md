@@ -1,8 +1,8 @@
-# Bilan des accroches — relevé du 2026-12-16 09:49 UTC
+# Bilan des accroches — relevé du 2026-12-16 10:31 UTC
 
 Généré par `tools/hook-report.mjs` (ne pas modifier à la main). Méthode et boucle : `journal/amelioration-continue.md`.
 
-
+Connexion YouTube : jeton permanent (aucune date d'expiration annoncée par Google)
 
 Données Analytics jusqu'au 2026-12-13 inclus. Une vidéo est jugée quand ses 3 premiers jours et sa courbe de rétention sont arrivés.
 
@@ -18,9 +18,9 @@ Repères (médiane des 6 vidéos jugées) : restés 31 %, rétention à 3 s 114 
 | 2026-12-14 | extra-24-T-rayons | comparaison | Same scene. / Only the number of rays changes. | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-14 | extra-23-A-apprend-a-sauter | progression | AI learns to jump. (GEN 1) | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-13 | extra-22-T-triches | affirmation | Games secretly cheat / in YOUR favor. | 48 % ▲ | 122 % | 0,48 ▲ | 69 % ▲ | 76 ▲ | 0,0 | ? | 1754 | trop tôt (2.7 j) |
-| 2026-12-13 | extra-21-A-50-ans | comparaison | Same game. / 50 years of graphics. | 40 % ▲ | ? | ? | ? | 99 ▲ | 2,3 ▲ | ? | 3053 | trop tôt (2.9 j) |
+| 2026-12-13 | extra-21-A-50-ans | comparaison | Same game. / 50 years of graphics. | 40 % ▲ | 142 % ▲ | 0,65 ▲ | 94 % ▲ | 99 ▲ | 2,3 ▲ | ? | 3053 | trop tôt (3 j) |
 | 2026-12-12 | extra-20-A-un-tweet | ia-demande | I asked AI for something beautiful. / It fit a whole world in one tweet. | 29 % | 109 % | 0,29 ▼ | 41 % ▼ | 50 ▼ | 1,9 ▲ | ? | 1038 | trop tôt (3.7 j) |
-| 2026-12-12 | extra-18-A-vallee-ascii | ia-demande | I asked AI to paint a landscape using only letters. | 42 % ▲ | 139 % ▲ | 0,49 ▲ | 70 % ▲ | 78 ▲ | 0,0 | ? | 1081 | trop tôt (3.9 j) |
+| 2026-12-12 | extra-18-A-vallee-ascii | ia-demande | I asked AI to paint a landscape using only letters. | 42 % ▲ | 139 % ▲ | 0,49 ▲ | 70 % ▲ | 78 ▲ | 0,0 | ? | 1081 | trop tôt (4 j) |
 | 2026-12-11 | extra-19-V-vitrine | je-fabrique | I'm making this game ALONE. | 32 % | 111 % | 0,31 ▼ | 36 % ▼ | 47 ▼ | 0,0 | 794 | 794 | accroche faible |
 | 2026-12-11 | extra-16-A-un-bouton | question | Opus, Haiku or Sonnet? | 23 % ▼ | 113 % | 0,34 ▼ | 54 % ▼ | 57 | 1,6 ▲ | 633 ▼ | 633 | accroche faible |
 | 2026-12-10 | 02-V-reveil | mystere | Earlier… | 26 % ▼ | 115 % | 0,40 | 38 % ▼ | 56 ▼ | 0,0 | 309 ▼ | 314 | accroche faible |
