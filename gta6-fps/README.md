@@ -22,10 +22,12 @@ des petites chaînes qui percent : Leakzz 15 k abonnés → 17,3 M ; VicePulse 7
 
 ## Le déroulé
 
+**v2 (16/12)** : d'après l'analyse de rétention (`journal/analyse-structure-2026-12-16.md`, la falaise de 4–7 s), la ville reste pleine et animée pendant le budget (3–7 s) et ne se vide, couche par couche, qu'entre 6,2 et 6,85 s, juste avant de se reremplir. Ancienne version : `export/extra-33-T-gta6-fps-v1.mp4`.
+
 | Temps | Image | Texte |
 |---|---|---|
 | 0–3 s | Ville pleine, compteur « 30 FPS », barre déjà rouge au-delà de 16,7 ms, « 60 FPS ✗ » | Why can't GTA 6 / run at **60 FPS?** · 1,35 s : *Not even on PS5 Pro.* |
-| 3–7 s | La ville se vide, la tête de lecture balaie une image (ralentie ×36) | 60 FPS = a new frame every **16.7 ms** · In those 16.7 ms, the CPU runs the **WHOLE** city. |
+| 3–7 s | (v2) La ville reste pleine, la tête de lecture balaie une image (ralentie ×36) | 60 FPS = a new frame every **16.7 ms** · In those 16.7 ms, the CPU runs the **WHOLE** city. |
 | 7–13,6 s | Les couches arrivent une à une (circulation, foule, physique, monde lointain), chacune ajoute un bloc | Every frame, it has to update ALL of this · Too much city for **16.7 ms.** · It fits in 33.3 ms… so: **30 FPS.** |
 | 13,6–17,6 s | PS5 Pro : jauge GPU qui grimpe (+ ombres en lancer de rayons), jauge CPU qui bouge à peine ; la barre raccourcit un peu | The PS5 Pro upgrade: GPU MUCH STRONGER / CPU SLIGHTLY FASTER · STILL OVER 16.7 ms |
 | 17,6–22 s | La phrase de Rockstar sur la ville | Rockstar's own answer: the CPU is the limit. · **60 FPS** or a living city? · Pick one in the comments |

@@ -49,7 +49,8 @@ const env = (t, a, d) => (t < a ? t / a : Math.exp(-(t - a) / d));
 // ride(T) = 1 quand on est dans le tunnel (accroche, fin), 0 ailleurs ; « screen » : le petit écran de la scène caméra
 function rideLevel(T) {
   if (T < C.freeze) return 1;
-  if (T < C.freeze + 0.25) return 1 - (T - C.freeze) / 0.25;
+  if (T < C.wipe) return 1 - 0.45 * clamp((T - C.freeze) / 0.25); // v2 : le train roule pendant la rumeur, un peu plus bas
+  if (T < C.wipe + 0.3) return 0.55 * (1 - (T - C.wipe) / 0.3);
   if (T >= C.step3 && T < C.back) return 0.32 * clamp((T - C.step3) / 0.6);
   if (T >= C.back) return 1;
   return 0;
@@ -60,7 +61,7 @@ function ambience() {
   for (let i = 0; i < N; i++) {
     const T = i / SR, g = rideLevel(T);
     // pendant l'arrêt sur image, la bande ralentit (le roulement descend) avant de se taire
-    const pitch = T >= C.freeze && T < C.freeze + 0.25 ? 1 - (T - C.freeze) / 0.25 * 0.6 : 1;
+    const pitch = 1;
     ph1 += TAU * 52 * pitch / SR; ph2 += TAU * 104.5 * pitch / SR;
     const wob = 1 + 0.25 * Math.sin(TAU * 1.7 * T) + 0.15 * Math.sin(TAU * 0.37 * T);
     const n = wn();
@@ -146,7 +147,7 @@ function brass(T, notes, len, gain = 0.5) { // accord de cuivres (scies filtrée
 }
 function cues() {
   horn(C.horn, 1.0, 0.9);
-  freeze(C.freeze);
+  whoosh(C.freeze - 0.05, 0.5, false, 0.4); // v2 : la caméra recule (plus de « clac » d'arrêt sur image)
   stamp(C.stamp);
   whoosh(C.wipe - 0.05, 0.45, true, 0.55);
   brass(C.armor, [50, 54, 57, 62], 1.2, 0.55); boom(C.armor, 0.6, 70);
