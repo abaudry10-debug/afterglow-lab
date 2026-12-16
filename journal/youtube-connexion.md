@@ -20,7 +20,8 @@ Elle n'est plus nécessaire : le relevé OAuth donne aussi les compteurs publics
 ## Pourquoi il faut « publier » l'appli
 
 Tant que l'appli Google est en mode **Test**, Google limite le jeton de renouvellement à **7 jours**.
-Ensuite le relevé échoue (`invalid_grant`). Le jeton actuel a été créé le 15/12 et expire vers le **22/12**.
+Ensuite le relevé échoue (`invalid_grant`). **Fait le 16/12** : appli publiée, nouveau code secret et nouveau jeton
+dans les secrets GitHub ; le relevé de 10h31 (UTC) indique « jeton permanent ». Preuve définitive : le relevé marche encore après le 23/12.
 En mode **En production**, le jeton n'expire plus tant que tu ne le révoques pas
 (Google le désactive seulement s'il n'est pas utilisé pendant 6 mois, ce qui n'arrive pas avec un relevé quotidien).
 
@@ -31,7 +32,11 @@ la vérification Google n'est pas nécessaire (elle sert aux applis proposées a
 Chaque relevé écrit l'état du jeton en haut de `journal/analytics/latest.md` et `hooks.md` :
 « jeton LIMITÉ, il expire dans X jours » ou « jeton permanent ».
 
-## Les étapes (environ 15 minutes, à faire une seule fois)
+## Les étapes (environ 15 minutes, faites le 16/12 ; à refaire seulement si le jeton est révoqué)
+
+Note : Google ne montre un code secret client qu'à sa création (2 au plus par client). S'il est masqué, en créer un nouveau
+(supprimer le plus ancien si besoin) et mettre aussi à jour le secret GitHub `YT_CLIENT_SECRET`.
+Dans le Playground, le compte à rebours d'environ 3 600 s est celui du jeton d'accès (1 h) : normal.
 
 ### 1. Vérifier les pages de l'appli
 
