@@ -29,6 +29,9 @@ rétention à mi-vidéo, % regardé, abonnés et partages pour 1 000 vues, vues 
 | C1 | La rétention à mi-vidéo sépare le gros succès des autres, plus que l'accroche. | 50 years (94 % à mi-vidéo, restés moyens) contre vitrine, 270 caractères, réveil (36–41 %) | soutenu (5 clips) | — |
 | C2 | Une évolution continue, comptée et annoncée retient mieux qu'une liste, et qu'une démonstration sans repère. | 50 years > triches > 270 caractères | hypothèse forte | même sujet en « progression comptée » contre « 4 astuces » |
 | C3 | La durée (12 à 29 s) ne montre pas d'effet propre. | 14 clips | hypothèse | — |
+| C4 | La falaise est entre 4 et 7 s, juste après l'accroche : on garde quand l'image de l'accroche continue et change sous les yeux, on perd quand on coupe vers une autre scène, du code ou un texte à lire. | perte 4→7 s : 50 years −14, triches −15 · tweet (coupe vers le code) −32, réveil (texte) −40, vitrine (montage) −48 | hypothèse forte (10 courbes) | clips prêts : Fallout (image figée + rumeur à 3–7 s) contre Juice (même scène) |
+| C5 | Une escalade vers une destination annoncée coûte de moins en moins par étape ; une liste d'éléments égaux perd la même part à chaque étape. | 50 years −17/−12/−6/−1 par époque · triches −24/−14/−8/−8 | hypothèse (2 clips) | « every open world, to scale » : même structure, autre sujet que les graphismes |
+| C6 | La phrase de conclusion fait partir : elle doit tomber dans la dernière 1,5 s, suivie aussitôt de la boucle. | 50 years −16 après l'arrivée, trou noir −13 | hypothèse | — |
 
 ## Sujet et public
 
@@ -41,5 +44,7 @@ rétention à mi-vidéo, % regardé, abonnés et partages pour 1 000 vues, vues 
 ## Journal des bilans
 
 Le plus récent en haut. Une ligne par bilan : date, clips jugés, ce qui a bougé dans les tableaux ci-dessus.
+
+- **16/12 (15h)** — Analyse seconde par seconde des 10 courbes de rétention (`journal/analyse-structure-2026-12-16.md`) : ajout de C4 (falaise 4–7 s), C5 (escalade contre liste), C6 (fin). Compteur public : IA qui saute arrêtée à 1,8 k, zoom à 1,4 k, rayons 1,2 k ; triches 2 meilleur départ (1 353 à 6 h). Courbes des clips du 14 au 16/12 attendues du 17 au 19/12.
 
 - **16/12** — Création du fichier à partir de l'audit complet du 16/12 et du premier `journal/analytics/hooks.md`. Données Analytics jusqu'au 13/12 : 6 clips jugeables. En attente : IA qui saute, rayons, zoom, triches 2, puis les clips du 16/12.
