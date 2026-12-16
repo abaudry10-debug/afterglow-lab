@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zoom into the screen. 54 years deep. (Afterglow Studio)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="plan.js"></script>
+<script src="lib.js"></script>
+<script src="gl.js"></script>
+<script src="room.js"></script>
+<script src="street.js"></script>
+<script src="y2001.js"></script>
+<script src="pixel-eras.js"></script>
+<script src="ui.js"></script>
+<script>
+// Un seul zoom continu à travers les écrans : chambre (2026) → jeu de 2026 → 2001 → 1996 → 1991 → 1985 → 1977 → 1972 → chambre.
+// Tout est dessiné en code : les deux mondes de 2026 sont calculés par lancer de rayons (gl.js, WebGL), les autres en Canvas 2D.
+// La page se dessine à l'instant t : window.__render(t) (filmée image par image par tools/film.mjs --frames).
+const P = window.PLAN, Z = window.ZOOM;
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const W = 1080, H = 1920;
+
+const DBG = new URLSearchParams(location.search).get('layer'); // ?layer=i : le monde i en entier (réglages)
+function render(T) {
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  if (DBG !== null) { const L = P.L[+DBG], s = Math.min(W / L.W, H / L.H); window.ZOOM.drawWorld(x, +DBG, { s, ox: (W - L.W * s) / 2, oy: (H - L.H * s) / 2 }, { x: 0, y: 0, x1: W, y1: H }, T, 0); return; }
+  Z.compose(x, T);
+  window.UI.draw(x, T);
+}
+window.__plan = { start: 0, ...P.CUE };
+window.__render = render;
+const Q = new URLSearchParams(location.search);
+const ready = document.fonts.load('900 100px "Inter Display"').then(() => document.fonts.load('800 40px "Inter"')).then(() => Z.init());
+if (!Q.has('frames') && !Q.has('audioonly')) {
+  ready.then(() => { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % P.DUR); requestAnimationFrame(loop); }; loop(); });
+} else ready.then(() => render(Q.has('t') ? +Q.get('t') : 0));
+</script>
+</body>
+</html>
