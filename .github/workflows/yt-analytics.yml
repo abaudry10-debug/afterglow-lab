@@ -2,7 +2,8 @@ name: Stats YouTube Analytics
 
 on:
   schedule:
-    - cron: '17 5 * * *'   # chaque jour vers 6h (Paris)
+    - cron: '17 5 * * *'    # chaque jour vers 6h (Paris)
+    - cron: '17 17 * * *'   # et vers 18h (Paris)
   workflow_dispatch: {}     # bouton « Run workflow » dans l'onglet Actions
 
 permissions:
@@ -22,6 +23,8 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: node tools/yt-analytics.mjs
+      - name: Bilan des accroches
+        run: node tools/hook-report.mjs
       - name: Commit
         run: |
           git config user.name "stats-bot"
