@@ -407,5 +407,20 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
 | +4 h 42 (15/12 22h13, API) | YouTube | 1 334 | 5 | 0 | ? | ? | ? | ? |
+| +22 h (16/12 14h56, Analytics, compteur public) | YouTube | 1 743 | ? | ? | ? | ? | ? | ? |
 
 **Lecture (15/12, 22h13)** : la partie 2 fait le meilleur départ de la chaîne sur YouTube (1 334 en 4 h 42, la partie 1 avait 907 à +3 h 09), mais avec seulement 0,4 % de j'aime ; « 50 years » ralentit (+522 en 24 h, 5 216) et la partie 1 remonte (+370). Chaîne : 24 abonnés (+2 depuis 14h18), 18 162 vues.
+
+## 2026-12-16 · « Why are game elevators SO slow? 🛗 » · Technique (extra-30-T-elevator)
+
+- **Heure** : YouTube 11h53 (heure de l'API YouTube, 10:53 UTC) ; repéré par le relevé automatique, TikTok et Instagram : à confirmer
+- **Fichier** : `extra-30-T-elevator.mp4` (23,75 s)
+- **Ouverture** : directe (dans la cabine, Pixel tape du pied, les étages défilent + « Why are game elevators / SO slow? »)
+- **Carte de fin** : non (boucle)
+- **Titre YouTube** : Why are game elevators SO slow? 🛗
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +4 h 03 (16/12 14h56, Analytics, compteur public) | YouTube | 844 | 7 | 0 | ? | ? | ? | ? |
+
+**Lecture (16/12, 14h56)** : 844 vues en 4 h, entre le zoom (1 070 à 6 h) et la partie 2 des triches (1 353 à 6 h). Analyse de structure des courbes disponibles : `journal/analyse-structure-2026-12-16.md`.
