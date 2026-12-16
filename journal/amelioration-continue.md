@@ -16,6 +16,7 @@ nourrit le clip suivant. Cette boucle fait partie du processus de production, po
 | `journal/hooks.csv` | Registre : chaque vidéo publiée, son clip, son pilier, sa méthode, sa **forme d'accroche**, son texte d'accroche et l'hypothèse qu'il teste | Claude, à la publication |
 | `journal/analytics/latest.json`, `latest.md`, `videos.csv` | Statistiques YouTube Studio brutes (rétention, restés, abonnés, trafic, public) | GitHub Actions, 2 fois par jour |
 | `journal/analytics/hooks.md`, `hooks.json` | Bilan des accroches : chaque clip comparé à la médiane de la chaîne, verdict, tendances par forme d'accroche | GitHub Actions (`tools/hook-report.mjs`) |
+| `journal/analytics/instagram-latest.md`, `instagram-latest.json`, `instagram.csv` | Statistiques Instagram par Reel (vues, partages, enregistrements, balayés 3 s, visionnage moyen) ; section « Instagram » de `hooks.md` | GitHub Actions (`tools/ig-insights.mjs`), dès que le secret IG_TOKEN existe (`journal/instagram-connexion.md`) |
 | `journal/enseignements.md` | Ce qu'on a appris, avec un statut (hypothèse, soutenu, contredit, proposé en règle) | Claude, à chaque bilan |
 | `journal/decisions.md` | Les règles, seulement celles que l'auteur a décidées | Claude, sur décision de l'auteur |
 | `journal/veille/niches.md`, `niches.json`, `niches.csv` | Veille des sujets proches : ce qui marche chez les autres et n'est pas saturé (demande, part des grosses chaînes, petites chaînes qui percent, chaînes modèles). Sujets surveillés : `journal/veille/requetes.json`. Première étude : `journal/veille/etude-2026-12-16.md` | GitHub Actions, chaque lundi (`tools/veille-niches.mjs`) |
@@ -41,7 +42,8 @@ nourrit le clip suivant. Cette boucle fait partie du processus de production, po
 
 1. Ajouter une ligne à `journal/hooks.csv` : `video_id` (dans `journal/analytics/latest.json` ou l'URL YouTube), clip, date, série,
    pilier (1 secrets de jeux, 2 phénomènes de joueur, 3 expériences visuelles, 4 histoires-coulisses), méthode (M1 à M6),
-   forme d'accroche, ouverture, texte d'accroche tel qu'affiché, hypothèse testée.
+   forme d'accroche, ouverture, texte d'accroche tel qu'affiché, hypothèse testée, et `ig_media_id` (identifiant du Reel, dans
+   `journal/analytics/instagram.csv` ou la liste « Reels à relier » de `hooks.md` ; vide tant qu'il n'est pas relevé).
    Formes d'accroche utilisées : `affirmation`, `question`, `comparaison`, `progression`, `ia-demande`, `je-fabrique`, `mystere` (en ajouter si besoin, toujours en minuscules).
 2. Le reste du journal comme d'habitude (`publications.md`, `clips.md`). Committer et pousser.
 
@@ -50,7 +52,7 @@ nourrit le clip suivant. Cette boucle fait partie du processus de production, po
 GitHub Actions relève YouTube Studio deux fois par jour et régénère `hooks.md`. Pour un relevé immédiat :
 `gh api -X POST repos/abaudry10-debug/afterglow-lab/actions/workflows/yt-analytics.yml/dispatches -f ref=main`, ~1 min, `git pull`.
 Analytics a 1 à 3 jours de retard : un clip est **jugé** quand ses 3 premiers jours et sa courbe de rétention sont arrivés (4 à 5 jours après).
-TikTok et Instagram : seulement par les captures de l'auteur (à reporter dans `publications.md`).
+Instagram : relevé automatique aussi (section « Instagram » de `hooks.md`). TikTok : seulement par les captures de l'auteur (à reporter dans `publications.md`).
 
 ### 4. Bilan (dès qu'un clip devient jugeable, et au moins une fois par semaine)
 

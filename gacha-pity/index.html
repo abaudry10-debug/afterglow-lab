@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>You're not unlucky. You're being counted. (Afterglow Studio)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="plan.js"></script>
+<script>
+// Données et graphiques (méthode M3) : aucune image du jeu. Les chiffres officiels et ceux mesurés par les joueurs
+// sont dans plan.js (P.ODDS), leurs sources dans README.md. L'histogramme vient d'une vraie simulation de 100 000 joueurs
+// (graine fixe) qui tirent avec ces chances. La page se dessine à l'instant t : window.__render(t) (filmée par tools/film.mjs).
+const P = window.PLAN, C = P.CUE;
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const W = 1080, H = 1920;
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const sm = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const easeOut = (v) => 1 - (1 - clamp(v)) ** 3;
+const back = (v) => { v = clamp(v); const s = 1.9; return 1 + (s + 1) * (v - 1) ** 3 + s * (v - 1) ** 2; };
+const pop = (T, t0, d = 0.25) => back((T - t0) / d); // apparition « qui rebondit »
+
+const FONT = '"Inter Display", "Inter", sans-serif';
+const MONO = '"JetBrains Mono", monospace';
+const COL = {
+  paper: '#f4efe4', paper2: '#e9e2d3', ink: '#17161d', ink2: '#5d5a63', grid: 'rgba(23,22,29,0.10)',
+  gold: '#f2b01e', goldD: '#b77a00', purple: '#7d55e8', grey: '#b9b3a6', red: '#e0483a',
+};
+
+// ───────────────────────── la simulation : 100 000 joueurs tirent jusqu'à leur 1er 5★ ─────────────────────────
+const NPLAYERS = 100000;
+const HIST = new Array(P.ODDS.hard + 1).fill(0);
+let seed = 20261216;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+let SUM = 0;
+for (let k = 0; k < NPLAYERS; k++) {
+  let n = 1;
+  while (rnd() >= P.chance(n)) n++;
+  HIST[n]++; SUM += n;
+}
+const AVG = SUM / NPLAYERS;                                   // ≈ 62,3
+const LATE = HIST.slice(P.ODDS.soft).reduce((a, b) => a + b, 0) / NPLAYERS; // part entre 74 et 90 (≈ 64 %)
+const HMAX = Math.max(...HIST);
+// les chiffres affichés viennent du calcul exact (la simulation n'en diffère que par le hasard) : moyenne 62,3 ; 64,4 % entre 74 et 90
+let surv = 1, EX = 0, LATE_X = 0;
+for (let n = 1; n <= P.ODDS.hard; n++) { const q = surv * P.chance(n); EX += n * q; if (n >= P.ODDS.soft) LATE_X += q; surv *= 1 - P.chance(n); }
+window.__stats = { AVG, LATE, rate: 1 / AVG, EX, LATE_X, rateX: 1 / EX, HIST };
+
+// ───────────────────────── texte ─────────────────────────
+function text(s, X, Y, size, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 900} ${size}px ${o.mono ? MONO : FONT}`;
+  x.textAlign = o.align ?? 'center'; x.textBaseline = o.base ?? 'alphabetic';
+  x.fillStyle = o.color ?? COL.ink;
+  x.globalAlpha = o.alpha ?? 1;
+  if (o.scale && o.scale !== 1) { x.translate(X, Y); x.scale(o.scale, o.scale); x.fillText(s, 0, 0); }
+  else x.fillText(s, X, Y);
+  x.restore();
+}
+// une ligne dont certains mots sont surlignés : [['You are being ', null], ['COUNTED', 'mark']]
+function rich(parts, X, Y, size, o = {}) {
+  x.save();
+  x.font = `${o.weight ?? 900} ${size}px ${FONT}`;
+  const w = parts.reduce((s, [t]) => s + x.measureText(t).width, 0);
+  let cx = o.align === 'left' ? X : X - w / 2;
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.globalAlpha = o.alpha ?? 1;
+  for (const [t, c] of parts) {
+    const tw = x.measureText(t).width;
+    if (c === 'mark') { // surligneur doré derrière le mot
+      x.fillStyle = COL.gold; x.beginPath(); x.roundRect(cx - 14, Y - size * 0.82, tw + 28, size * 1.02, 14); x.fill();
+      x.fillStyle = COL.ink;
+    } else x.fillStyle = c ?? COL.ink;
+    x.fillText(t, cx, Y); cx += tw;
+  }
+  x.restore();
+}
+function badge(label, X, Y, bg, o = {}) {
+  x.save();
+  const size = o.size ?? 28;
+  x.font = `800 ${size}px ${FONT}`;
+  const w = x.measureText(label).width + 40, h = size + 22;
+  const X0 = o.align === 'left' ? X : o.align === 'right' ? X - w : X - w / 2;
+  x.globalAlpha = o.alpha ?? 1;
+  if (o.outline) { x.strokeStyle = o.outline; x.lineWidth = 4; x.beginPath(); x.roundRect(X0, Y - h / 2, w, h, h / 2); x.stroke(); }
+  else { x.fillStyle = bg; x.beginPath(); x.roundRect(X0, Y - h / 2, w, h, h / 2); x.fill(); }
+  x.fillStyle = o.ink ?? COL.paper; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(label, X0 + w / 2, Y + 2);
+  x.restore();
+  return w;
+}
+function star(cx, cy, r, fill, o = {}) {
+  x.save(); x.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r;
+    x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+  }
+  x.closePath(); x.fillStyle = fill; x.globalAlpha = o.alpha ?? 1; x.fill();
+  if (o.stroke) { x.lineWidth = o.lw ?? 4; x.strokeStyle = o.stroke; x.stroke(); }
+  x.restore();
+}
+// le bandeau du haut (jeu nommé dès l'image 0) et la mention des sources en bas (toujours visible)
+function chrome() {
+  badge('GENSHIN IMPACT  ·  5★ ODDS', W / 2, 168, COL.ink, { size: 30 });
+  text('Rates: official (0.6% · 1.6% · 90) · Pull 74+ ramp: player data', W / 2, 1530, 25, { weight: 600, color: COL.ink2 });
+  text('Chart: simulated players · no game footage', W / 2, 1566, 25, { weight: 600, color: COL.ink2 });
+}
+function background() {
+  x.fillStyle = COL.paper; x.fillRect(0, 0, W, H);
+  // grain de papier très léger : des points fixes
+  x.fillStyle = 'rgba(80,60,20,0.035)';
+  for (let i = 0; i < 900; i++) { const a = Math.sin(i * 12.9898) * 43758.5453, b = Math.sin(i * 78.233) * 12543.123; x.fillRect((a - Math.floor(a)) * W, (b - Math.floor(b)) * H, 3, 3); }
+}
+
+// ───────────────────────── le graphique ─────────────────────────
+const X0 = 150, X1 = 925, YB = 1280, YT = 790;
+const px = (n) => X0 + ((n - 1) / 89) * (X1 - X0);
+const py = (p) => YB - p * (YB - YT);
+function axes(o = {}) {
+  x.save();
+  x.globalAlpha = o.alpha ?? 1;
+  x.strokeStyle = COL.grid; x.lineWidth = 2;
+  if (o.yPct !== false) for (const p of [0.25, 0.5, 0.75, 1]) { x.beginPath(); x.moveTo(X0, py(p)); x.lineTo(X1, py(p)); x.stroke(); }
+  x.strokeStyle = COL.ink; x.lineWidth = 4;
+  x.beginPath(); x.moveTo(X0, YT - 30); x.lineTo(X0, YB); x.lineTo(X1 + 20, YB); x.stroke();
+  x.font = `700 28px ${FONT}`; x.fillStyle = COL.ink2; x.textBaseline = 'middle'; x.textAlign = 'right';
+  if (o.yPct !== false) for (const [p, s] of [[0, '0%'], [0.5, '50%'], [1, '100%']]) x.fillText(s, X0 - 16, py(p));
+  else x.fillText(o.yLabel ?? '', X0 - 16, YT);
+  x.textAlign = 'center'; x.textBaseline = 'top';
+  for (const n of o.xTicks ?? [1, 30, 60, 90]) { x.fillText(String(n), px(n), YB + 16); x.fillRect(px(n) - 1, YB, 3, 10); }
+  x.font = `800 28px ${FONT}`; x.fillStyle = COL.ink;
+  x.fillText(o.xLabel ?? 'PULLS WITHOUT A 5★', (X0 + X1) / 2, YB + 58);
+  if (o.yTitle) { x.save(); x.translate(X0 - 105, (YT + YB) / 2); x.rotate(-Math.PI / 2); x.fillText(o.yTitle, 0, 0); x.restore(); }
+  x.restore();
+}
+// la courbe de chance jusqu'au vœu « upTo » (fractionnaire) ; flat = sans la montée (ce que dit le 0,6 % seul)
+function oddsPath(upTo, flat) {
+  x.beginPath(); x.moveTo(px(1), py(P.ODDS.base));
+  let prev = P.ODDS.base;
+  for (let n = 2; n <= Math.floor(upTo); n++) {
+    const p = flat ? P.ODDS.base : P.chance(n);
+    x.lineTo(px(n), py(prev)); x.lineTo(px(n), py(p)); prev = p; // en marches : une chance par vœu
+  }
+  const f = upTo - Math.floor(upTo);
+  if (f > 0 && upTo < 90) x.lineTo(px(Math.floor(upTo)) + f * (px(2) - px(1)), py(prev));
+}
+
+// ───────────────────────── les scènes ─────────────────────────
+function pityMeter(n, Y, o = {}) { // la jauge de pity 0 → 90
+  const w = X1 - X0 + 40, X = X0 - 20, h = 54;
+  x.save();
+  x.fillStyle = COL.paper2; x.beginPath(); x.roundRect(X, Y, w, h, h / 2); x.fill();
+  const f = clamp(n / 90);
+  if (f > 0) {
+    x.save(); x.beginPath(); x.roundRect(X, Y, w, h, h / 2); x.clip();
+    x.fillStyle = o.full ? COL.gold : COL.ink; x.fillRect(X, Y, w * f, h);
+    x.restore();
+  }
+  x.strokeStyle = COL.ink; x.lineWidth = 4; x.beginPath(); x.roundRect(X, Y, w, h, h / 2); x.stroke();
+  x.font = `800 28px ${FONT}`; x.fillStyle = COL.ink2; x.textAlign = 'center'; x.textBaseline = 'top';
+  x.fillText('0', X + 10, Y + h + 14); x.fillText('90', X + w - 18, Y + h + 14);
+  x.restore();
+}
+function tile(X, Y, rar, a = 1) { // le résultat d'un vœu : une carte avec ses étoiles
+  const col = rar === 5 ? COL.gold : rar === 4 ? COL.purple : COL.grey;
+  x.save(); x.globalAlpha = a;
+  x.fillStyle = col; x.beginPath(); x.roundRect(X - 52, Y - 66, 104, 132, 16); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.22)'; x.beginPath(); x.roundRect(X - 40, Y - 54, 80, 70, 10); x.fill();
+  for (let i = 0; i < rar; i++) star(X - (rar - 1) * 8 + i * 16, Y + 40, 9, '#fff');
+  x.restore();
+}
+function sceneHook(T) {
+  rich([["You're not ", null], ['unlucky.', null]], W / 2, 330, 88);
+  rich([["You're being ", null], ['COUNTED.', 'mark']], W / 2, 450, 88);
+  const n = Math.min(89, Math.floor(T / P.HOOK_RATE) + 1); // vœux sans 5★
+  const k = (T / P.HOOK_RATE) % 1;
+  text('PULLS SINCE YOUR LAST 5★', W / 2, 650, 40, { weight: 800, color: COL.ink2 });
+  text(String(n), W / 2, 960, 300, { scale: 1 + 0.06 * (1 - easeOut(k * 3)) });
+  pityMeter(n, 1020);
+  // la file des derniers résultats : un vœu de plus à chaque tic (un 4★ tous les 10, garanti, comme dans le jeu)
+  for (let j = 0; j < 8; j++) {
+    const m = n - j; if (m < 1) break;
+    const X = 860 - j * 118 + (1 - easeOut(k * 2.5)) * 118, rar = m % 10 === 7 ? 4 : 3;
+    tile(X, 1265, rar, j === 0 ? clamp(k * 4) : j === 7 ? 1 - k : 1);
+  }
+}
+function sceneOfficial(T) {
+  const a = pop(T, C.odds);
+  text('The official odds of a 5★:', W / 2, 300, 58, { weight: 800 });
+  text('0.6%', W / 2, 545, 230, { scale: a });
+  badge('OFFICIAL  ·  SHOWN IN THE GAME', W / 2, 630, COL.ink, { size: 26, alpha: clamp((T - C.odds) / 0.2) });
+  text('per pull', W / 2 + 315, 545, 44, { weight: 800, color: COL.ink2, alpha: clamp((T - C.odds - 0.15) / 0.2), align: 'left' });
+  axes({ yTitle: 'CHANCE PER PULL' });
+  // la ligne plate se trace
+  const up = lerp(1, 90, sm((T - C.line0) / (C.line1 - C.line0)));
+  if (T >= C.line0) {
+    x.save(); x.strokeStyle = COL.gold; x.lineWidth = 10; x.lineJoin = 'round'; x.lineCap = 'round';
+    oddsPath(up, true); x.stroke(); x.restore();
+    star(px(up), py(P.ODDS.base), 18, COL.gold, { stroke: COL.ink, lw: 3 });
+  }
+  if (T >= C.line0 + 0.3) { // flèche vers la ligne au ras du sol
+    const al = clamp((T - C.line0 - 0.3) / 0.25);
+    x.save(); x.globalAlpha = al; x.strokeStyle = COL.ink; x.lineWidth = 4;
+    x.beginPath(); x.moveTo(px(30), py(0.2)); x.lineTo(px(30), py(0.04)); x.stroke();
+    x.beginPath(); x.moveTo(px(30) - 14, py(0.06)); x.lineTo(px(30), py(0.025)); x.lineTo(px(30) + 14, py(0.06)); x.stroke();
+    x.restore();
+    text('barely above zero', px(30), py(0.24), 34, { weight: 800, alpha: al });
+  }
+  if (T >= C.wait) {
+    const al = pop(T, C.wait, 0.22);
+    rich([['At 0.6%, the average wait', null]], W / 2, 1430, 46, { weight: 800, alpha: clamp(al) });
+    rich([['would be ', null], ['167 pulls.', 'mark']], W / 2, 1490, 46, { weight: 800, alpha: clamp(al) });
+  }
+}
+function sceneRamp(T) {
+  text('But from pull 74,', W / 2, 330, 92);
+  rich([['the odds ', null], ['climb.', 'mark']], W / 2, 452, 92);
+  axes({ yTitle: 'CHANCE PER PULL', xTicks: [1, 30, 60, 74, 90] });
+  // le fantôme de la ligne plate (ce que le 0,6 % laissait croire)
+  x.save(); x.strokeStyle = 'rgba(23,22,29,0.25)'; x.setLineDash([14, 12]); x.lineWidth = 5;
+  x.beginPath(); x.moveTo(px(73), py(P.ODDS.base)); x.lineTo(px(90), py(P.ODDS.base)); x.stroke(); x.restore();
+  // la vraie courbe : elle grimpe d'une marche par vœu
+  const k = clamp((T - C.climb0) / (C.climb1 - C.climb0));
+  const up = T < C.climb0 ? 73 : lerp(73, 90, k);
+  const nCur = Math.max(73, Math.floor(up + 1e-6));
+  x.save(); x.strokeStyle = COL.gold; x.lineWidth = 10; x.lineJoin = 'round'; x.lineCap = 'round';
+  oddsPath(Math.min(90, up), false); x.stroke(); x.restore();
+  const p = P.chance(nCur), sx = px(nCur), sy = py(nCur <= 73 ? P.ODDS.base : p);
+  star(sx, sy, nCur >= 90 ? 30 : 20, COL.gold, { stroke: COL.ink, lw: 3 });
+  // la lecture : vœu et chance du moment
+  if (T >= C.climb0) {
+    const lbl = `PULL ${nCur}: ${(p * 100).toFixed(1).replace('.0', '')}%`;
+    badge(lbl, Math.min(sx - 30, 900), Math.max(sy - 60, 700), COL.ink, { size: 34, align: 'right' });
+  }
+  if (T >= C.player) {
+    const al = clamp((T - C.player) / 0.2);
+    badge('+6% EVERY PULL', px(4), py(0.86), COL.purple, { size: 34, alpha: al, align: 'left' });
+    text('measured by players (~25M pulls)', px(4) + 8, py(0.86) + 62, 30, { weight: 700, color: COL.purple, alpha: al, align: 'left' });
+  }
+  if (T >= C.guar) {
+    const al = clamp(pop(T, C.guar, 0.22));
+    rich([['Pull 90: ', null], ['guaranteed.', 'mark']], W / 2, 1436, 52, { weight: 900, alpha: al });
+    text('(official rule)', W / 2, 1484, 32, { weight: 700, color: COL.ink2, alpha: al });
+  }
+}
+function scenePlayers(T) {
+  text('100,000 players.', W / 2, 320, 92);
+  text('Each pulls until gold.', W / 2, 432, 70, { weight: 800 });
+  badge('SIMULATION  ·  USING THE ODDS ABOVE', W / 2, 520, null, { size: 26, outline: COL.ink, ink: COL.ink });
+  const f = easeOut((T - C.hist0) / (C.hist1 - C.hist0));
+  axes({ yPct: false, yLabel: '', xTicks: [1, 30, 60, 74, 90], yTitle: 'PLAYERS' });
+  const bw = (X1 - X0) / 89;
+  for (let n = 1; n <= 90; n++) {
+    // les barres de droite se remplissent un peu plus tard : on voit la vague arriver vers la fin
+    const fn = clamp(f * 1.25 - (n / 90) * 0.25);
+    const h = (HIST[n] / HMAX) * (YB - YT) * fn;
+    x.fillStyle = n >= P.ODDS.soft ? COL.gold : COL.ink2;
+    x.fillRect(px(n) - bw / 2 + 1, YB - h, bw - 2, h);
+  }
+  const done = Math.round(NPLAYERS * clamp(f));
+  text(`${done.toLocaleString('en-US')} players got their 5★`, W / 2, 630, 40, { weight: 800, color: COL.ink2 });
+  if (T >= C.avg) {
+    const al = clamp((T - C.avg) / 0.2), ax = px(EX);
+    x.save(); x.globalAlpha = al; x.strokeStyle = COL.red; x.lineWidth = 6; x.setLineDash([16, 12]);
+    x.beginPath(); x.moveTo(ax, YB); x.lineTo(ax, YT - 10); x.stroke(); x.restore();
+    badge(`AVERAGE: ${Math.round(EX)}`, ax - 14, YT - 10, COL.red, { size: 32, alpha: al, align: 'right' });
+    rich([[`${Math.round(EX)} pulls on average.`, null]], W / 2, 1430, 50, { weight: 900, alpha: al });
+    rich([['Not 167.', 'mark']], W / 2, 1492, 50, { weight: 900, alpha: al });
+  }
+  if (T >= C.zone) {
+    const al = clamp((T - C.zone) / 0.2);
+    // l'accolade au-dessus de 74–90
+    const a = px(P.ODDS.soft) - bw / 2, b = px(90) + bw / 2, y = YT - 22;
+    x.save(); x.globalAlpha = al; x.strokeStyle = COL.ink; x.lineWidth = 4;
+    x.beginPath(); x.moveTo(a, y + 18); x.lineTo(a, y); x.lineTo(b, y); x.lineTo(b, y + 18); x.stroke(); x.restore();
+    text(`${Math.round(LATE_X * 100)}%`, (a + b) / 2, y - 64, 56, { alpha: al });
+    text('land here', (a + b) / 2, y - 22, 30, { weight: 800, alpha: al });
+  }
+}
+function sceneEnd(T) {
+  // la jauge finit de monter (85 → 90), puis l'éclat doré
+  const n = T < C.gold ? Math.round(lerp(85, 90, (T - P.SEG[4].t0) / (C.gold - P.SEG[4].t0))) : T < C.reset ? 90 : Math.round(lerp(90, 0, sm((T - C.reset) / 0.4)));
+  const full = T >= C.gold && T < C.reset;
+  if (full) { // rayons et grande étoile
+    const k = easeOut((T - C.gold) / 0.5), cx = W / 2, cy = 860;
+    x.save(); x.translate(cx, cy); x.rotate((T - C.gold) * 0.25);
+    for (let i = 0; i < 16; i++) {
+      x.rotate((Math.PI * 2) / 16);
+      x.fillStyle = i % 2 ? 'rgba(242,176,30,0.22)' : 'rgba(242,176,30,0.12)';
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(-60 * k, -620 * k); x.lineTo(60 * k, -620 * k); x.closePath(); x.fill();
+    }
+    x.restore();
+    star(cx, cy, 190 * back((T - C.gold) / 0.35), COL.gold, { stroke: COL.ink, lw: 8 });
+    text('5★', cx, cy + 32, 96, { color: COL.ink, alpha: clamp((T - C.gold - 0.15) / 0.2) });
+  } else {
+    text('PULLS SINCE YOUR LAST 5★', W / 2, 650, 40, { weight: 800, color: COL.ink2 });
+    text(String(n), W / 2, 960, 300);
+  }
+  x.save(); x.fillStyle = COL.paper; x.globalAlpha = T >= C.gold ? 0.85 : 0; x.fillRect(0, 240, W, 250); x.restore();
+  text("It's not just luck.", W / 2, 330, 92, { alpha: T >= C.gold ? 1 : 0.0 });
+  if (T >= C.countdown) rich([["It's a ", null], ['COUNTDOWN.', 'mark']], W / 2, 456, 92, { alpha: clamp(pop(T, C.countdown, 0.2)) });
+  pityMeter(n, 1120, { full });
+  if (T >= C.ask && T < C.reset + 0.4) {
+    const al = clamp(pop(T, C.ask, 0.25));
+    x.save(); x.globalAlpha = clamp(al);
+    x.fillStyle = COL.ink; x.beginPath(); x.roundRect(170, 1290, 740, 120, 30); x.fill();
+    x.beginPath(); x.moveTo(250, 1405); x.lineTo(230, 1450); x.lineTo(300, 1405); x.fill();
+    x.restore();
+    text("What's your worst pity?", W / 2, 1368, 52, { color: COL.paper, alpha: clamp(al) });
+  }
+}
+
+window.__plan = { start: 0, ...C };
+window.__render = (T) => {
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  background();
+  const id = P.segAt(T).id;
+  if (id === 'hook') sceneHook(T);
+  else if (id === 'official') sceneOfficial(T);
+  else if (id === 'ramp') sceneRamp(T);
+  else if (id === 'players') scenePlayers(T);
+  else sceneEnd(T);
+  // éclair doré quand le 5★ tombe
+  const fl = Math.max(0, 1 - Math.abs(T - C.gold) / 0.12);
+  if (fl > 0) { x.fillStyle = `rgba(255,236,170,${fl * 0.7})`; x.fillRect(0, 0, W, H); }
+  chrome();
+};
+if (!location.search.includes('frames') && !location.search.includes('audioonly')) {
+  const t0 = performance.now();
+  const loop = () => { window.__render(((performance.now() - t0) / 1000) % P.DUR); requestAnimationFrame(loop); };
+  document.fonts.ready.then(loop);
+} else {
+  document.fonts.load(`900 100px ${FONT}`).then(() => document.fonts.load(`800 30px ${FONT}`)).then(() => window.__render(0));
+}
+</script>
+</body>
+</html>
