@@ -62,6 +62,10 @@ Peu d'études sérieuses : surtout des blogs d'outils qui se citent entre eux. L
 ## Historique
 
 - **16/12 (matin)** — L'auteur décide que l'**amélioration continue** fait partie du processus : chaque clip teste une hypothèse, les statistiques YouTube Studio sont relevées automatiquement (2 fois par jour), un bilan des accroches compare chaque clip à la médiane de la chaîne, et les enseignements nourrissent le clip suivant. Méthode : `journal/amelioration-continue.md` ; registre `journal/hooks.csv` ; bilan `journal/analytics/hooks.md` ; enseignements `journal/enseignements.md` (des constats, pas des règles). Connexion durable : publier l'appli Google (le jeton du mode Test expire vers le 22/12), voir `journal/youtube-connexion.md`.
+- **16/12 (12h30)** — L'auteur décide de **connecter Instagram** comme YouTube Studio, pour suivre les statistiques des Reels
+  automatiquement (`tools/ig-insights.mjs`, même workflow, guide `journal/instagram-connexion.md`). L'API officielle (compte créateur)
+  donne vues, partages, enregistrements, « balayés 3 s » et visionnage moyen, pas la courbe de rétention. TikTok reste par captures :
+  son API ne donne que les compteurs pour un compte personnel ou créateur.
 - **16/12 (midi)** — Fait : **extra-32-T-gacha-pity** (« You're not unlucky. You're being counted. »), concept n° 1 de l'audit éditorial, lancé par
   l'auteur après la fusion de la PR 1. Pilier 2 / M3 / accroche « progression » / nouveau gabarit **D** (chiffre officiel → ce qu'il cache → preuve
   par les données) : diffère du clip précédent (Fallout 3 : pilier 1, M2, affirmation) sur les trois. Faits : taux officiels de Genshin Impact
