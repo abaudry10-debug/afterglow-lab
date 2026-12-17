@@ -1,4 +1,4 @@
-# Bilan des accroches — relevé du 2026-12-16 23:26 UTC
+# Bilan des accroches — relevé du 2026-12-17 11:39 UTC
 
 Généré par `tools/hook-report.mjs` (ne pas modifier à la main). Méthode et boucle : `journal/amelioration-continue.md`.
 
@@ -13,14 +13,15 @@ Repères (médiane des 8 vidéos jugées) : restés 31 %, rétention à 3 s 114 
 
 | Publiée | Clip | Forme d'accroche | Texte d'accroche | Restés | Rét. 3 s | Perf. 3 s | Rét. 50 % | % regardé | Abonnés /1 000 | Vues J0–J2 | Vues | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | **à enregistrer** (Every GTA map, to scale 🗺️ (2001 → GTA 6)) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-16 | **à enregistrer** (This AI wins a race by driving in circles 🤖) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-16 | extra-30-T-elevator | question | Why are game elevators / SO slow? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-15 | extra-26-T-triches-2 | affirmation | Games secretly cheat / in YOUR favor. (PART 2) | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-15 | extra-25-T-un-pixel | question | Zoom into 1 pixel. / How deep does it go? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
-| 2026-12-14 | extra-24-T-rayons | comparaison | Same scene. / Only the number of rays changes. | 45 % ▲ | 116 % | 0,38 | 64 % | 67 | 0,9 ▲ | ? | 1099 | trop tôt (2.2 j) |
-| 2026-12-14 | extra-23-A-apprend-a-sauter | progression | AI learns to jump. (GEN 1) | 36 % ▲ | 121 % | 0,57 ▲ | 87 % ▲ | 85 ▲ | 0,0 | ? | 1793 | trop tôt (2.5 j) |
-| 2026-12-13 | extra-22-T-triches | affirmation | Games secretly cheat / in YOUR favor. | 49 % ▲ | 124 % | 0,49 ▲ | 73 % ▲ | 79 ▲ | 0,0 | ? | 2575 | trop tôt (3.2 j) |
-| 2026-12-13 | extra-21-A-50-ans | comparaison | Same game. / 50 years of graphics. | 39 % ▲ | 154 % ▲ | 0,69 ▲ | 104 % ▲ | 110 ▲ | 1,9 ▲ | ? | 5261 | trop tôt (3.5 j) |
+| 2026-12-14 | extra-24-T-rayons | comparaison | Same scene. / Only the number of rays changes. | 45 % ▲ | 116 % | 0,38 | 64 % | 67 | 0,9 ▲ | ? | 1099 | trop tôt (2.7 j) |
+| 2026-12-14 | extra-23-A-apprend-a-sauter | progression | AI learns to jump. (GEN 1) | 36 % ▲ | 121 % | 0,57 ▲ | 87 % ▲ | 85 ▲ | 0,0 | ? | 1793 | trop tôt (3 j) |
+| 2026-12-13 | extra-22-T-triches | affirmation | Games secretly cheat / in YOUR favor. | 49 % ▲ | 124 % | 0,49 ▲ | 73 % ▲ | 79 ▲ | 0,0 | ? | 2575 | trop tôt (3.7 j) |
+| 2026-12-13 | extra-21-A-50-ans | comparaison | Same game. / 50 years of graphics. | 39 % ▲ | 154 % ▲ | 0,69 ▲ | 103 % ▲ | 110 ▲ | 1,9 ▲ | ? | 5261 | trop tôt (4 j) |
 | 2026-12-12 | extra-20-A-un-tweet | ia-demande | I asked AI for something beautiful. / It fit a whole world in one tweet. | 29 % | 109 % | 0,29 ▼ | 41 % ▼ | 50 ▼ | 2,8 ▲ | 1076 ▲ | 1076 | accroche faible |
 | 2026-12-12 | extra-18-A-vallee-ascii | ia-demande | I asked AI to paint a landscape using only letters. | 42 % ▲ | 138 % ▲ | 0,49 ▲ | 70 % ▲ | 78 ▲ | 0,0 | 1146 ▲ | 1146 | accroche forte |
 | 2026-12-11 | extra-19-V-vitrine | je-fabrique | I'm making this game ALONE. | 32 % | 112 % | 0,33 ▼ | 37 % ▼ | 49 ▼ | 0,0 | 793 ▼ | 810 | accroche faible |
@@ -46,11 +47,12 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 À reporter dans `journal/enseignements.md` dès que le clip est jugeable.
 
 - **extra-26-T-triches-2** — « une suite reprend le public de la partie 1 » → pas encore de données
-- **extra-22-T-triches** — « accroche centrée sur le spectateur (YOUR) » → trop tôt (3.2 j)
+- **extra-22-T-triches** — « accroche centrée sur le spectateur (YOUR) » → trop tôt (3.7 j)
 - **extra-20-A-un-tweet** — « un beau 1er plan suffit » → accroche faible (restés 29 %, perf. 3 s 0,29, rét. 50 % 41 %)
 - **extra-16-A-un-bouton** — « question de quiz pour faire commenter » → accroche faible (restés 23 %, perf. 3 s 0,33, rét. 50 % 54 %)
 - **09-A-musique-v2** — « accroche qui demande le son » → accroche moyenne (restés 31 %, perf. 3 s 0,38, rét. 50 % 67 %)
 
 ## Vidéos à enregistrer dans journal/hooks.csv
 
+- Rf06fcOnMUM · 2026-12-17 · Every GTA map, to scale 🗺️ (2001 → GTA 6)
 - Q1o7ayfaZ9c · 2026-12-16 · This AI wins a race by driving in circles 🤖
