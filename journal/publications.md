@@ -42,6 +42,7 @@ Colonnes des relevés :
 | +5,3 j (14/12 22h13, API) | YouTube | 1 327 | 16 | 1 | ? | ? | ? | ? |
 | +6,3 j (15/12 22h13, API) | YouTube | 1 329 | 16 | 1 | ? | ? | ? | ? |
 | +7,3 j (16/12 22h13, API) | YouTube | 1 329 | 16 | 1 | ? | ? | ? | ? |
+| +8,3 j (17/12 22h14, API) | YouTube | 1 330 | 16 | 1 | ? | ? | ? | ? |
 
 **Lecture** : la moitié balaie au début ; ceux qui restent aiment (≈ 6 % de j'aime sur les vues engagées).
 Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
@@ -82,6 +83,7 @@ Instagram plafonne vite, TikTok et YouTube continuent de monter lentement.
 | +5,1 j (14/12 22h13, API) | YouTube | 1 180 | 18 | 1 | ? | ? | ? | ? |
 | +6,1 j (15/12 22h13, API) | YouTube | 1 180 | 18 | 1 | ? | ? | ? | ? |
 | +7,1 j (16/12 22h13, API) | YouTube | 1 180 | 18 | 1 | ? | ? | ? | ? |
+| +8,1 j (17/12 22h14, API) | YouTube | 1 185 | 18 | 1 | ? | ? | ? | ? |
 
 **Lecture (9/12, 22h13)** : sur YouTube, le trou noir dépasse déjà le clip pixel (451 vues en 3 h contre 442 en 7 h), et le clip pixel ne bouge presque plus depuis 20h51 (+2) : pas de relance visible de l'ancien par le nouveau sur YouTube pour l'instant.
 
@@ -116,6 +118,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +4,4 j (14/12 22h13, API) | YouTube | 887 | 5 | 4 | ? | ? | ? | ? |
 | +5,4 j (15/12 22h13, API) | YouTube | 888 | 5 | 4 | ? | ? | ? | ? |
 | +6,4 j (16/12 22h13, API) | YouTube | 891 | 5 | 4 | ? | ? | ? | ? |
+| +7,4 j (17/12 22h14, API) | YouTube | 897 | 5 | 4 | ? | ? | ? | ? |
 
 **Sources (19h12)** : flux Shorts 632, autres fonctionnalités 53, pages de la chaîne 33, recherche 18, navigation 2.
 
@@ -148,6 +151,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +4,2 j (14/12 22h13, API) | YouTube | 323 | 3 | 0 | ? | ? | ? | ? |
 | +5,2 j (15/12 22h13, API) | YouTube | 323 | 3 | 0 | ? | ? | ? | ? |
 | +6,2 j (16/12 22h13, API) | YouTube | 323 | 3 | 0 | ? | ? | ? | ? |
+| +7,2 j (17/12 22h14, API) | YouTube | 324 | 3 | 0 | ? | ? | ? | ? |
 
 **Lecture (11/12, 19h12)** : le réveil est le plus faible à âge égal (286 vues à +25 h, contre ~1 000 pour le pixel et ~950 pour le trou noir).
 
@@ -175,6 +179,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +3,4 j (14/12 22h13, API) | YouTube | 647 | 3 | 0 | ? | ? | ? | ? |
 | +4,4 j (15/12 22h13, API) | YouTube | 648 | 3 | 0 | ? | ? | ? | ? |
 | +5,4 j (16/12 22h13, API) | YouTube | 649 | 3 | 0 | ? | ? | ? | ? |
+| +6,4 j (17/12 22h14, API) | YouTube | 652 | 3 | 0 | ? | ? | ? | ? |
 
 **Lecture** : vues dans la moyenne des clips IA à âge égal, mais 1 j'aime et 0 commentaire alors que le clip demande de deviner : la question ne fait pas (encore) commenter sur YouTube.
 
@@ -201,6 +206,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +3,2 j (14/12 22h13, API) | YouTube | 810 | 6 | 2 | ? | ? | ? | ? |
 | +4,2 j (15/12 22h13, API) | YouTube | 810 | 6 | 2 | ? | ? | ? | ? |
 | +5,2 j (16/12 22h13, API) | YouTube | 810 | 6 | 2 | ? | ? | ? | ? |
+| +6,2 j (17/12 22h14, API) | YouTube | 812 | 6 | 2 | ? | ? | ? | ? |
 
 **Lecture** : départ très lent (le réveil avait 41 vues à +48 min, le trou noir 297 à +1 h 35). Le compteur public retarde souvent la 1re heure : à revérifier à +3 h et dans YouTube Studio (part de spectateurs qui choisissent de regarder).
 
@@ -230,6 +236,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +2,4 j (14/12 22h13, API) | YouTube | 1 146 | 27 | 2 | ? | ? | ? | ? |
 | +3,4 j (15/12 22h13, API) | YouTube | 1 146 | 27 | 2 | ? | ? | ? | ? |
 | +4,4 j (16/12 22h13, API) | YouTube | 1 147 | 27 | 2 | ? | ? | ? | ? |
+| +5,4 j (17/12 22h14, API) | YouTube | 1 152 | 27 | 2 | ? | ? | ? | ? |
 
 **Lecture** : 3,8 % de j'aime par vue, de loin le meilleur taux de la chaîne (trou noir 1,4 %, pixel 1,1 %, vitrine 0,8 %, 3 modèles 0,2 %). Les vues suivent le rythme habituel ; le taux de j'aime dit que ceux qui la voient l'aiment. À suivre : est-ce qu'elle dépasse le plafond des ~1 300 vues.
 
@@ -267,6 +274,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +2,1 j (14/12 22h13, API) | YouTube | 1 080 | 13 | 1 | ? | ? | ? | ? |
 | +3,1 j (15/12 22h13, API) | YouTube | 1 081 | 13 | 1 | ? | ? | ? | ? |
 | +4,1 j (16/12 22h13, API) | YouTube | 1 077 | 13 | 1 | ? | ? | ? | ? |
+| +5,1 j (17/12 22h14, API) | YouTube | 1 079 | 13 | 1 | ? | ? | ? | ? |
 
 **Lecture (22h00)** : bon départ sur YouTube (534 à +3 h 20, plus que la vitrine à +3 h 55). TikTok : 43 vues, comme la vallée ASCII.
 
@@ -297,6 +305,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +33 h 34 (14/12 22h13, API) | YouTube | 4 694 | 36 | 0 | ? | ? | ? | ? |
 | +2,4 j (15/12 22h13, API) | YouTube | 5 216 | 37 | 0 | ? | ? | ? | ? |
 | +3,4 j (16/12 22h13, API) | YouTube | 5 277 | 37 | 0 | ? | ? | ? | ? |
+| +4,4 j (17/12 22h14, API) | YouTube | 5 309 | 38 | 0 | ? | ? | ? | ? |
 
 **Lecture (18h30)** : sur YouTube, de loin le meilleur départ de la chaîne (1 192 vues en < 6 h ; la vallée ASCII avait 848 à +9 h 30 ; 1,8 % de j'aime). Sur TikTok, 71 vues : 3e vidéo de suite sans le premier lot.
 
@@ -334,6 +343,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +27 h 09 (14/12 22h13, API) | YouTube | 2 258 | 23 | 0 | ? | ? | ? | ? |
 | +2,1 j (15/12 22h13, API) | YouTube | 2 628 | 24 | 0 | ? | ? | ? | ? |
 | +3,1 j (16/12 22h13, API) | YouTube | 2 737 | 25 | 0 | ? | ? | ? | ? |
+| +4,1 j (17/12 22h14, API) | YouTube | 2 758 | 25 | 0 | ? | ? | ? | ? |
 
 **Lecture (22h13)** : le meilleur départ mesuré à cet âge sur YouTube (907 vues à +3 h 09, contre 557 pour « un tweet » à +3 h 33 et 419 pour la vitrine à +3 h 55 ; « 50 years » n'a pas de relevé à +3 h), avec 1,5 % de j'aime : le 1er clip T démarre très bien.
 
@@ -365,6 +375,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +9 h 39 (14/12 22h13, API) | YouTube | 1 262 | 18 | 0 | ? | ? | ? | ? |
 | +33 h 39 (15/12 22h13, API) | YouTube | 1 809 | 20 | 0 | ? | ? | ? | ? |
 | +2,4 j (16/12 22h13, API) | YouTube | 1 811 | 20 | 0 | ? | ? | ? | ? |
+| +3,4 j (17/12 22h14, API) | YouTube | 1 826 | 20 | 0 | ? | ? | ? | ? |
 
 **Lecture (14/12, 17h46)** : départ très rapide partout. YouTube : 1 218 vues en 5 h (les triches avaient 907 à +3 h ; 1,3 % de j'aime). Instagram : 890 en 5 h, le 3e Reel au-dessus des ~300 habituels. TikTok : 257, la 1re vidéo depuis le 12/12 qui dépasse 100 (blocage du compte peut-être en train de se lever, à confirmer sur la prochaine). Chaîne YouTube : 17 abonnés, 12 337 vues. Autres TikTok : tweet 48, vallée 70, vitrine 503, 3 modèles 520, réveil 540, musique 515. « Games secretly cheat » : 27,5 k sur Instagram mais 1 909 sur YouTube et 82 sur TikTok : l'explosion vient d'Instagram seul (partages probables, à vérifier dans les statistiques du Reel).
 
@@ -385,6 +396,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | (15/12 10h14, capture) | TikTok | 273 | ? | ? | ? | ? | ? | ? | ? |
 | +26 h 50 (15/12 22h13, API) | YouTube | 1 112 | 20 | 0 | ? | ? | ? | ? |
 | +2,1 j (16/12 22h13, API) | YouTube | 1 226 | 22 | 0 | ? | ? | ? | ? |
+| +3,1 j (17/12 22h14, API) | YouTube | 1 245 | 22 | 0 | ? | ? | ? | ? |
 
 **Lecture (14/12, 22h13)** : « 50 years » continue de monter (4 694, +241 en 4 h 30) et les triches passent 2 258 (+349) ; les rayons font 443 vues en 2 h 50 avec 2,9 % de j'aime, le meilleur taux depuis la vallée ASCII. Chaîne : 20 abonnés (+3).
 
@@ -403,6 +415,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +2 h 23 (15/12 14h18, API) | YouTube | 891 | 16 | 0 | ? | ? | ? | ? |
 | +10 h 18 (15/12 22h13, API) | YouTube | 1 282 | 16 | 0 | ? | ? | ? | ? |
 | +34 h 18 (16/12 22h13, API) | YouTube | 1 383 | 15 | 0 | ? | ? | ? | ? |
+| +2,4 j (17/12 22h14, API) | YouTube | 1 401 | 15 | 0 | ? | ? | ? | ? |
 
 **Lecture (15/12, 14h18)** : l'auteur trouve les chiffres pas exceptionnels (sans doute Instagram, pas de capture). Sur YouTube, c'est pourtant le 2e meilleur départ à cet âge (rayons 443 à +2 h 50, triches 907 à +3 h 09), avec 1,8 % de j'aime. Chaîne : 22 abonnés, 17 013 vues. Les deux clips « techniques purs » (rayons, pixel) restent loin de « 50 years » (5 239) et des triches (2 598 YouTube, 27,5 k Instagram), qui parlent de l'expérience du joueur.
 
@@ -422,6 +435,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +4 h 42 (15/12 22h13, API) | YouTube | 1 334 | 5 | 0 | ? | ? | ? | ? |
 | +22 h (16/12 14h56, Analytics, compteur public) | YouTube | 1 743 | ? | ? | ? | ? | ? | ? |
 | +28 h 42 (16/12 22h13, API) | YouTube | 1 766 | 6 | 0 | ? | ? | ? | ? |
+| +2,2 j (17/12 22h14, API) | YouTube | 1 818 | 6 | 0 | ? | ? | ? | ? |
 
 **Lecture (15/12, 22h13)** : la partie 2 fait le meilleur départ de la chaîne sur YouTube (1 334 en 4 h 42, la partie 1 avait 907 à +3 h 09), mais avec seulement 0,4 % de j'aime ; « 50 years » ralentit (+522 en 24 h, 5 216) et la partie 1 remonte (+370). Chaîne : 24 abonnés (+2 depuis 14h18), 18 162 vues.
 
@@ -437,6 +451,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 |---|---|---|---|---|---|---|---|---|
 | +4 h 03 (16/12 14h56, Analytics, compteur public) | YouTube | 844 | 7 | 0 | ? | ? | ? | ? |
 | +10 h 20 (16/12 22h13, API) | YouTube | 1 116 | 6 | 0 | ? | ? | ? | ? |
+| +34 h 21 (17/12 22h14, API) | YouTube | 1 230 | 6 | 0 | ? | ? | ? | ? |
 
 **Lecture (16/12, 14h56)** : 844 vues en 4 h, entre le zoom (1 070 à 6 h) et la partie 2 des triches (1 353 à 6 h). Analyse de structure des courbes disponibles : `journal/analyse-structure-2026-12-16.md`.
 
@@ -454,5 +469,36 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
 | +3 h 57 (16/12 22h13, API) | YouTube | 554 | 12 | 0 | ? | ? | ? | ? |
+| +27 h 58 (17/12 22h14, API) | YouTube | 2 471 | 17 | 1 | ? | ? | ? | ? |
+
+**Lecture (17/12, 22h14)** : forte reprise dans la journée (554 → 2 471 en 24 h, ×4,5), 3e vidéo de la chaîne après 50 years et la partie 1 des triches ; 1er commentaire YouTube.
 
 **Lecture (16/12, 22h13)** : départ plus lent que les derniers clips (554 en 4 h, l'ascenseur avait 844 à +4 h) mais 2,2 % de j'aime, le meilleur taux depuis la vallée ASCII ; la partie 2 des triches a gagné +432 en 24 h (1 766). Chaîne : 24 abonnés, 21 531 vues.
+
+
+## 2026-12-17 · « Every GTA map, to scale 🗺️ (2001 → GTA 6) » · Technique (extra-34-T-map-scale)
+
+- **Heure** : YouTube 12h21 (heure de l'API YouTube, 11:21 UTC) ; repéré par le relevé automatique, TikTok et Instagram : à confirmer
+- **Fichier** : `extra-34-T-map-scale.mp4` (24,0 s)
+- **Ouverture** : directe (toutes les cartes de GTA emboîtées, GTA 6 autour + « Every GTA map. / To scale. » et « 2001 → 2026 » ; plongée jusqu'à GTA 3 dès 0,45 s)
+- **Carte de fin** : non (boucle)
+- **Titre YouTube** : Every GTA map, to scale 🗺️ (2001 → GTA 6)
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +9 h 53 (17/12 22h14, API) | YouTube | 1 099 | 6 | 0 | ? | ? | ? | ? |
+
+
+## 2026-12-17 · « How a game draws ONE frame 🎮 (10 layers) » · Technique (extra-38-T-one-frame)
+
+- **Heure** : YouTube 17h52 (heure de l'API YouTube, 16:52 UTC) ; repéré par le relevé automatique, TikTok et Instagram : à confirmer
+- **Fichier** : `extra-38-T-one-frame.mp4` (24,0 s)
+- **Ouverture** : directe (la même scène coupée en deux : en haut l'image finale au coucher du soleil, en bas le fil de fer + « How a game draws / ONE frame. »)
+- **Carte de fin** : non (boucle)
+- **Titre YouTube** : How a game draws ONE frame 🎮 (10 layers)
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +4 h 22 (17/12 22h14, API) | YouTube | 791 | 37 | 0 | ? | ? | ? | ? |
+
+**Lecture (17/12, 22h14)** : 4,7 % de j'aime en 4 h (37 pour 791 vues), de loin le meilleur taux de la chaîne ; la carte de GTA part moins vite (1 099 en 10 h, 0,5 % de j'aime). Chaîne : 24 abonnés, 24 510 vues.
