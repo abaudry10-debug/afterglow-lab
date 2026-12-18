@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>extra-46-T-snowfall</title>
+<style>
+  html, body { margin: 0; background: #000; height: 100%; }
+  #stage { position: relative; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  #px { image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="px" width="270" height="480"></canvas><canvas id="ui" width="1080" height="1920"></canvas></div>
+<script src="pixel-dog.js"></script>
+<script src="scene.js"></script>
+<script src="ui.js"></script>
+<script>
+// Aperçu : index.html (lecture en boucle), ?t=12 (image fixe), ?ui=0 (sans texte), ?frames (piloté par window.__render), ?uionly (texte seul, fond transparent)
+const q = new URLSearchParams(location.search);
+const S = window.SNOWFALL, px = document.getElementById('px'), ui = document.getElementById('ui');
+const g = px.getContext('2d'), gu = ui.getContext('2d'), im = g.createImageData(S.W, S.H);
+const showUI = q.get('ui') !== '0', uiOnly = q.has('uionly');
+if (uiOnly) { px.style.display = 'none'; document.body.style.background = 'transparent'; document.documentElement.style.background = 'transparent'; }
+if (!q.has('frames') && !uiOnly) {
+  const fit = () => { const k = Math.min(innerWidth / 1080, innerHeight / 1920); document.getElementById('stage').style.transform = `scale(${k})`; };
+  addEventListener('resize', fit); fit();
+}
+window.__render = (t) => {
+  if (!uiOnly) { S.render(t, im.data); g.putImageData(im, 0, 0); }
+  if (showUI) UI.draw(gu, t); else gu.clearRect(0, 0, 1080, 1920);
+};
+window.__ready = true;
+if (q.has('t')) window.__render(+q.get('t'));
+else if (!q.has('frames') && !uiOnly) { const t0 = performance.now(); const loop = () => { window.__render(((performance.now() - t0) / 1000) % S.DUR); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>
