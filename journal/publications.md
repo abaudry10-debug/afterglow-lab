@@ -452,6 +452,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +4 h 03 (16/12 14h56, Analytics, compteur public) | YouTube | 844 | 7 | 0 | ? | ? | ? | ? |
 | +10 h 20 (16/12 22h13, API) | YouTube | 1 116 | 6 | 0 | ? | ? | ? | ? |
 | +34 h 21 (17/12 22h14, API) | YouTube | 1 230 | 6 | 0 | ? | ? | ? | ? |
+| +54 h 20 (18/12 18h13, Analytics, compteur public) | YouTube | 1 236 | 6 | 0 | ? | ? | ? | ? |
 
 **Lecture (16/12, 14h56)** : 844 vues en 4 h, entre le zoom (1 070 à 6 h) et la partie 2 des triches (1 353 à 6 h). Analyse de structure des courbes disponibles : `journal/analyse-structure-2026-12-16.md`.
 
@@ -470,6 +471,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 |---|---|---|---|---|---|---|---|---|
 | +3 h 57 (16/12 22h13, API) | YouTube | 554 | 12 | 0 | ? | ? | ? | ? |
 | +27 h 58 (17/12 22h14, API) | YouTube | 2 471 | 17 | 1 | ? | ? | ? | ? |
+| +47 h 57 (18/12 18h13, Analytics, compteur public) | YouTube | 2 859 | 18 | 1 | ? | ? | ? | ? |
 
 **Lecture (17/12, 22h14)** : forte reprise dans la journée (554 → 2 471 en 24 h, ×4,5), 3e vidéo de la chaîne après 50 years et la partie 1 des triches ; 1er commentaire YouTube.
 
@@ -487,6 +489,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
 | +9 h 53 (17/12 22h14, API) | YouTube | 1 099 | 6 | 0 | ? | ? | ? | ? |
+| +29 h 52 (18/12 18h13, Analytics, compteur public) | YouTube | 1 194 | 7 | 0 | ? | ? | ? | ? |
 
 
 ## 2026-12-17 · « How a game draws ONE frame 🎮 (10 layers) » · Technique (extra-38-T-one-frame)
@@ -500,5 +503,34 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
 | +4 h 22 (17/12 22h14, API) | YouTube | 791 | 37 | 0 | ? | ? | ? | ? |
+| +24 h 21 (18/12 18h13, Analytics, compteur public) | YouTube | 1 522 | 47 | 0 | ? | ? | ? | ? |
 
 **Lecture (17/12, 22h14)** : 4,7 % de j'aime en 4 h (37 pour 791 vues), de loin le meilleur taux de la chaîne ; la carte de GTA part moins vite (1 099 en 10 h, 0,5 % de j'aime). Chaîne : 24 abonnés, 24 510 vues.
+
+
+## 2026-12-18 · « Why did PS1 games look like THIS? 🎮 (6 hardware limits) » · Technique (extra-39-T-ps1)
+
+- **Heure** : YouTube 2h21 (heure de l'API YouTube, 18/12 01:21 UTC) ; repéré par le relevé automatique, TikTok et Instagram : à confirmer
+- **Fichier** : `extra-39-T-ps1.mp4` (27,0 s)
+- **Ouverture** : directe (cour de temple en mode PS1 complet, tout tremble, Pixel à moitié avalé par le sol + « 6 HARDWARE LIMITS » + « Why did PS1 games / look like THIS? »)
+- **Carte de fin** : non (boucle)
+- **Titre YouTube** : Why did PS1 games look like THIS? 🎮 (6 hardware limits)
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +15 h 52 (18/12 18h13, Analytics, compteur public) | YouTube | 1 595 | 17 | 0 | ? | ? | ? | ? |
+
+
+## 2026-12-18 · « Zoom into the screen. 54 years deep. 📺 » · Technique (extra-36-T-screen-zoom)
+
+- **Heure** : YouTube 13h23 (heure de l'API YouTube, 12:23 UTC) ; repéré par le relevé automatique, TikTok et Instagram : à confirmer
+- **Fichier** : `extra-36-T-screen-zoom.mp4` (24,0 s)
+- **Ouverture** : directe (salon de nuit sous la pluie, la caméra entre dans la télé + « Zoom into the screen. / 54 years deep. » et le compteur 2026)
+- **Carte de fin** : non (boucle parfaite, zoom infini)
+- **Titre YouTube** : Zoom into the screen. 54 years deep. 📺
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +4 h 50 (18/12 18h13, Analytics, compteur public) | YouTube | 571 | 8 | 0 | ? | ? | ? | ? |
+
+**Lecture (18/12, 18h13)** : sur YouTube, chaque clip reçoit un premier lot de ~1 000 à 1 800 vues en 24 h puis s'arrête (ascenseur +6 vues en 20 h, carte de GTA +95) ; seuls 3 clips ont été relancés au-delà : 50 years (5 318), l'IA qui tourne en rond (2 859, encore +388 en 20 h) et la partie 1 des triches (2 760). Point commun des trois : un « paradoxe de joueur » lisible en une image (même jeu / 50 ans, la voiture qui gagne en tournant en rond, le jeu qui triche pour toi). Les 4 derniers clips (carte, image, PS1, zoom) sont tous des « graphismes / comment marchent les jeux » : la PS1 part bien (1 595 en 16 h, meilleur départ depuis l'IA qui tourne en rond), « ONE frame » a le meilleur taux de j'aime de la chaîne (3,1 %), mais aucun n'a encore été relancé. Chaîne : 25 abonnés (+1 depuis le 17/12), 28 085 vues. Données Analytics (rétention) arrêtées au 15/12 : courbes de ces clips attendues du 19 au 21/12.
