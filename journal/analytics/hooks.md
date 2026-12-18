@@ -1,4 +1,4 @@
-# Bilan des accroches — relevé du 2026-12-17 21:16 UTC
+# Bilan des accroches — relevé du 2026-12-18 11:16 UTC
 
 Généré par `tools/hook-report.mjs` (ne pas modifier à la main). Méthode et boucle : `journal/amelioration-continue.md`.
 
@@ -13,16 +13,17 @@ Repères (médiane des 10 vidéos jugées) : restés 33 %, rétention à 3 s 115
 
 | Publiée | Clip | Forme d'accroche | Texte d'accroche | Restés | Rét. 3 s | Perf. 3 s | Rét. 50 % | % regardé | Abonnés /1 000 | Vues J0–J2 | Vues | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-18 | **à enregistrer** (Why did PS1 games look like THIS? 🎮 (6 hardware limits)) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-17 | **à enregistrer** (How a game draws ONE frame 🎮 (10 layers)) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-17 | **à enregistrer** (Every GTA map, to scale 🗺️ (2001 → GTA 6)) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-16 | **à enregistrer** (This AI wins a race by driving in circles 🤖) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-16 | extra-30-T-elevator | question | Why are game elevators / SO slow? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
-| 2026-12-15 | extra-26-T-triches-2 | affirmation | Games secretly cheat / in YOUR favor. (PART 2) | 49 % ▲ | 127 % ▲ | 0,49 ▲ | 74 % | 77 | 0,0 | ? | 1731 | trop tôt (2.2 j) |
-| 2026-12-15 | extra-25-T-un-pixel | question | Zoom into 1 pixel. / How deep does it go? | 56 % ▲ | 113 % | 0,36 ▼ | 65 % | 66 | 0,7 ▲ | ? | 1376 | trop tôt (2.4 j) |
-| 2026-12-14 | extra-24-T-rayons | comparaison | Same scene. / Only the number of rays changes. | 46 % ▲ | 116 % | 0,39 | 64 % | 67 | 0,8 ▲ | ? | 1228 | trop tôt (3.1 j) |
-| 2026-12-14 | extra-23-A-apprend-a-sauter | progression | AI learns to jump. (GEN 1) | 36 % | 121 % | 0,57 ▲ | 87 % ▲ | 85 ▲ | 0,0 | ? | 1817 | trop tôt (3.4 j) |
-| 2026-12-13 | extra-22-T-triches | affirmation | Games secretly cheat / in YOUR favor. | 49 % ▲ | 124 % | 0,50 ▲ | 74 % | 79 ▲ | 0,0 | 2722 ▲ | 2722 | accroche forte |
-| 2026-12-13 | extra-21-A-50-ans | comparaison | Same game. / 50 years of graphics. | 39 % ▲ | 154 % ▲ | 0,69 ▲ | 103 % ▲ | 110 ▲ | 1,9 ▲ | 5322 ▲ | 5322 | accroche forte |
+| 2026-12-15 | extra-26-T-triches-2 | affirmation | Games secretly cheat / in YOUR favor. (PART 2) | 49 % ▲ | 127 % ▲ | 0,49 ▲ | 74 % | 77 | 0,0 | ? | 1731 | trop tôt (2.8 j) |
+| 2026-12-15 | extra-25-T-un-pixel | question | Zoom into 1 pixel. / How deep does it go? | 56 % ▲ | 113 % | 0,36 ▼ | 65 % | 66 | 0,7 ▲ | ? | 1376 | trop tôt (3 j) |
+| 2026-12-14 | extra-24-T-rayons | comparaison | Same scene. / Only the number of rays changes. | 46 % ▲ | 116 % | 0,39 | 64 % | 67 | 0,8 ▲ | ? | 1228 | trop tôt (3.7 j) |
+| 2026-12-14 | extra-23-A-apprend-a-sauter | progression | AI learns to jump. (GEN 1) | 36 % | 121 % | 0,57 ▲ | 86 % ▲ | 85 ▲ | 0,0 | ? | 1817 | trop tôt (4 j) |
+| 2026-12-13 | extra-22-T-triches | affirmation | Games secretly cheat / in YOUR favor. | 49 % ▲ | 124 % | 0,50 ▲ | 74 % | 79 ▲ | 0,0 | 2715 ▲ | 2715 | accroche forte |
+| 2026-12-13 | extra-21-A-50-ans | comparaison | Same game. / 50 years of graphics. | 39 % ▲ | 154 % ▲ | 0,69 ▲ | 103 % ▲ | 110 ▲ | 1,9 ▲ | 5282 ▲ | 5282 | accroche forte |
 | 2026-12-12 | extra-20-A-un-tweet | ia-demande | I asked AI for something beautiful. / It fit a whole world in one tweet. | 29 % ▼ | 109 % | 0,28 ▼ | 41 % ▼ | 50 ▼ | 2,8 ▲ | 1076 | 1077 | accroche faible |
 | 2026-12-12 | extra-18-A-vallee-ascii | ia-demande | I asked AI to paint a landscape using only letters. | 42 % ▲ | 138 % ▲ | 0,49 ▲ | 70 % | 78 | 0,0 | 1146 | 1146 | accroche forte |
 | 2026-12-11 | extra-19-V-vitrine | je-fabrique | I'm making this game ALONE. | 32 % | 112 % | 0,33 ▼ | 37 % ▼ | 49 ▼ | 0,0 | 793 ▼ | 810 | accroche faible |
@@ -38,9 +39,9 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 
 | Forme | Vidéos | Restés (méd.) | Perf. 3 s (méd.) | Rét. 50 % (méd.) | Vues J0–J2 (méd.) |
 |---|---|---|---|---|---|
-| affirmation | 1 | 49 % | 0,50 | 74 % | 2722 |
+| affirmation | 1 | 49 % | 0,50 | 74 % | 2715 |
 | je-fabrique | 2 | 40 % | 0,39 | 65 % | 1045 |
-| comparaison | 1 | 39 % | 0,69 | 103 % | 5322 |
+| comparaison | 1 | 39 % | 0,69 | 103 % | 5282 |
 | ia-demande | 4 | 33 % | 0,42 | 68 % | 1111 |
 | mystere | 1 | 26 % | 0,39 | 39 % | 309 |
 | question | 1 | 23 % | 0,33 | 54 % | 633 |
@@ -49,7 +50,7 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 
 À reporter dans `journal/enseignements.md` dès que le clip est jugeable.
 
-- **extra-26-T-triches-2** — « une suite reprend le public de la partie 1 » → trop tôt (2.2 j)
+- **extra-26-T-triches-2** — « une suite reprend le public de la partie 1 » → trop tôt (2.8 j)
 - **extra-22-T-triches** — « accroche centrée sur le spectateur (YOUR) » → accroche forte (restés 49 %, perf. 3 s 0,50, rét. 50 % 74 %)
 - **extra-20-A-un-tweet** — « un beau 1er plan suffit » → accroche faible (restés 29 %, perf. 3 s 0,28, rét. 50 % 41 %)
 - **extra-16-A-un-bouton** — « question de quiz pour faire commenter » → accroche faible (restés 23 %, perf. 3 s 0,33, rét. 50 % 54 %)
@@ -57,6 +58,7 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 
 ## Vidéos à enregistrer dans journal/hooks.csv
 
+- -VKFsgoIbhU · 2026-12-18 · Why did PS1 games look like THIS? 🎮 (6 hardware limits)
 - wSJTeDqEZps · 2026-12-17 · How a game draws ONE frame 🎮 (10 layers)
 - Rf06fcOnMUM · 2026-12-17 · Every GTA map, to scale 🗺️ (2001 → GTA 6)
 - Q1o7ayfaZ9c · 2026-12-16 · This AI wins a race by driving in circles 🤖
