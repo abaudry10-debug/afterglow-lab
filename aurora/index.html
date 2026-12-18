@@ -35,7 +35,7 @@ function render(t) {
   if (showUI) UI.draw(ui, t);
 }
 document.fonts.load('700 60px "Inter Display"').then(() => document.fonts.load('500 40px "Inter Display"')).then(() => {
-  if (Q.has('uionly')) { document.getElementById('gl').style.display = 'none'; document.body.style.background = 'transparent'; }
+  if (Q.has('uionly')) { document.getElementById('gl').style.display = 'none'; document.body.style.background = 'transparent'; document.documentElement.style.background = 'transparent'; }
   else window.__info = ENGINE.init(document.getElementById('gl'), +(Q.get('scale') ?? 1));
   window.__render = render; window.__ready = true;
   if (!Q.has('frames')) {

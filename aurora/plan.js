@@ -10,11 +10,11 @@
   const lerp = (a, b, u) => a + (b - a) * u;
 
   // la caméra : sur la rive, à hauteur d'homme un peu plus haut, tournée vers le lac et l'aurore (au nord, −z)
-  const C = { pos: [-38, 19.5, -212], target: [-30, -10, -700] };
+  const C = { pos: [-38, 19.5, -212], target: [-27, -10, -700] };
   function cam(t) {
     const a = (2 * Math.PI * t) / DUR;
-    const pos = [C.pos[0] + 3.2 * Math.sin(a), C.pos[1] + 0.35 * Math.sin(a + 1.1), C.pos[2] - 1.6 * (1 - Math.cos(a))];
-    const target = [C.target[0] + 14 * Math.sin(a - 0.5), C.target[1] + 3 * Math.cos(a), C.target[2]];
+    const pos = [C.pos[0] + 1.8 * Math.sin(a), C.pos[1] + 0.35 * Math.sin(a + 1.1), C.pos[2] - 1.6 * (1 - Math.cos(a))];
+    const target = [C.target[0] - 17 * Math.sin(a), C.target[1] + 3 * Math.cos(a), C.target[2]];
     return { pos, target, fov: 1.2 };
   }
 

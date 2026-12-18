@@ -1,0 +1,31 @@
+// Filme le clip image par image, en plusieurs navigateurs à la fois, et reprend là où il s'était arrêté.
+//   node aurora/clip/render.cjs [navigateurs=4] [échelle=1.5]   → film/aurora/frames/0000.jpg … (image sans texte)
+//   puis : node aurora/clip/make-clip.mjs (texte, son, montage)
+// (SwiftShader calcule sur un seul cœur par navigateur : 4 navigateurs = 4 cœurs)
+const path = require('path'), fs = require('fs');
+const { chromium } = require(require.resolve('playwright', { paths: [process.env.CLIPS_TOOLS ? path.dirname(process.env.CLIPS_TOOLS) : '/opt/node-tools'] }));
+const ROOT = path.resolve(__dirname, '../..'), FR = path.join(ROOT, 'film/aurora/frames');
+const W = +(process.argv[2] ?? 4), SCALE = process.argv[3] ?? '1.5', FPS = 30, DUR = 30, NF = DUR * FPS;
+fs.mkdirSync(FR, { recursive: true });
+const name = (i) => path.join(FR, String(i).padStart(4, '0') + '.jpg');
+(async () => {
+  const t0 = Date.now(); let done = 0;
+  const todo = [...Array(NF).keys()].filter((i) => !fs.existsSync(name(i)));
+  console.log(`${todo.length} images à calculer`);
+  await Promise.all([...Array(W).keys()].map(async (w) => {
+    const b = await chromium.launch();
+    const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+    p.on('pageerror', (e) => console.log('erreur', e.message.slice(0, 500)));
+    await p.goto(`file://${ROOT}/aurora/index.html?frames&ui=0&scale=${SCALE}`);
+    await p.waitForFunction(() => window.__ready, null, { timeout: 300000 });
+    for (let k = w; k < todo.length; k += W) {
+      const i = todo[k];
+      await p.evaluate((t) => window.__render(t), i / FPS);
+      await p.screenshot({ path: name(i) + '.tmp.jpg', type: 'jpeg', quality: 96 });
+      fs.renameSync(name(i) + '.tmp.jpg', name(i));
+      if (++done % 50 === 0) { const s = (Date.now() - t0) / 1000; console.log(`${done}/${todo.length} images, ${(s / done).toFixed(1)} s/image, reste ~${Math.round((todo.length - done) * s / done / 60)} min`); }
+    }
+    await b.close();
+  }));
+  console.log(`terminé en ${Math.round((Date.now() - t0) / 60000)} min`);
+})();

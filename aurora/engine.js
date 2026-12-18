@@ -406,7 +406,7 @@ void main(){
   vec4 s = uSM * vec4(vW + N * 0.12, 1.0); vec3 q = s.xyz / s.w * 0.5 + 0.5; float sh = texture(uShadow, vec3(q.xy, q.z - 0.0012));
   vec3 c;
   if (vK > 2.5) c = vec3(0.4, 2.4, 2.8) * 2.2;
-  else c = vC * (MOONC * max(dot(N, uSun), 0.0) * sh + ambient(N) * 1.4 + lamp(vW, N))
+  else c = vC * (MOONC * 1.6 * max(dot(N, uSun), 0.0) * sh + ambient(N) * 3.0 + lamp(vW, N) * 1.5)
         + vec3(0.25, 0.9, 0.6) * pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.06 * uAur;
   o = vec4(fogApply(c, vW), 1.0); oM = vec4(0.0, length(uCam - vW), 0.0, 1.0);
 }`;
