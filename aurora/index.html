@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aurora (Afterglow Studio)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { position: absolute; left: 0; top: 0; display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<canvas id="ui" width="1080" height="1920"></canvas>
+<script src="pixel-dog.js"></script>
+<script src="world.js"></script>
+<script src="trees.js"></script>
+<script src="cabin.js"></script>
+<script src="engine.js"></script>
+<script src="plan.js"></script>
+<script src="ui.js"></script>
+<script>
+// Une nuit d'hiver au bord d'un lac, sous une aurore boréale : tout est calculé ici, en WebGL2, image par image.
+// window.__render(t) dessine l'instant t (filmé par aurora/clip/render.cjs) ; ?t=… montre un instant ;
+// ?scale=1.5 calcule l'image en plus grand (anticrénelage) ; ?ui=0 sans texte ; ?uionly : seulement le texte, fond transparent.
+const Q = new URLSearchParams(location.search);
+const ui = document.getElementById('ui').getContext('2d');
+const showUI = Q.get('ui') !== '0';
+function render(t) {
+  if (Q.has('uionly')) { UI.draw(ui, t); return; }
+  const s = PLAN.frame(t);
+  if (window.__over) Object.assign(s, window.__over(s, t) || {});
+  const r = ENGINE.render(s);
+  ENGINE.sync();
+  window.__last = r;
+  if (showUI) UI.draw(ui, t);
+}
+document.fonts.load('700 60px "Inter Display"').then(() => document.fonts.load('500 40px "Inter Display"')).then(() => {
+  if (Q.has('uionly')) { document.getElementById('gl').style.display = 'none'; document.body.style.background = 'transparent'; }
+  else window.__info = ENGINE.init(document.getElementById('gl'), +(Q.get('scale') ?? 1));
+  window.__render = render; window.__ready = true;
+  if (!Q.has('frames')) {
+    if (Q.has('t')) render(+Q.get('t'));
+    else { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % PLAN.DUR); requestAnimationFrame(loop); }; loop(); }
+  }
+});
+</script>
+</body>
+</html>
