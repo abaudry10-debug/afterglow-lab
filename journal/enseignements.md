@@ -45,6 +45,8 @@ rétention à mi-vidéo, % regardé, abonnés et partages pour 1 000 vues, vues 
 
 Le plus récent en haut. Une ligne par bilan : date, clips jugés, ce qui a bougé dans les tableaux ci-dessus.
 
+- **18/12 (18h)** — Analytics toujours arrêté au 15/12 : aucun nouveau clip jugeable. Compteur public : premier lot de 1 000 à 1 800 vues en 24 h puis arrêt pour la plupart ; relancés au-delà : 50 years (5,3 k), IA qui tourne en rond (2,9 k, +388 en 20 h), triches 1 (2,8 k). ONE frame : 3,1 % de j'aime (record), PS1 1,6 k en 16 h. Rien ne bouge dans les tableaux tant que les courbes du 16 au 18/12 ne sont pas arrivées ; piste à vérifier pour S1 : le « paradoxe de joueur » lisible en une image est le point commun des clips relancés.
+
 - **16/12 (15h)** — Analyse seconde par seconde des 10 courbes de rétention (`journal/analyse-structure-2026-12-16.md`) : ajout de C4 (falaise 4–7 s), C5 (escalade contre liste), C6 (fin). Compteur public : IA qui saute arrêtée à 1,8 k, zoom à 1,4 k, rayons 1,2 k ; triches 2 meilleur départ (1 353 à 6 h). Courbes des clips du 14 au 16/12 attendues du 17 au 19/12.
 
 - **16/12** — Création du fichier à partir de l'audit complet du 16/12 et du premier `journal/analytics/hooks.md`. Données Analytics jusqu'au 13/12 : 6 clips jugeables. En attente : IA qui saute, rayons, zoom, triches 2, puis les clips du 16/12.
