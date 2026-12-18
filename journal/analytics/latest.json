@@ -1,5 +1,5 @@
 {
- "releve_utc": "2026-12-18 11:16",
+ "releve_utc": "2026-12-18 17:13",
  "token": "jeton permanent (aucune date d'expiration annoncée par Google)",
  "channel": {
   "title": "Afterglow Studio",
@@ -187,13 +187,151 @@
  },
  "videos": [
   {
+   "id": "9t2rMQv5deQ",
+   "title": "Zoom into the screen. 54 years deep. 📺",
+   "published": "2026-12-18T12:23:28Z",
+   "duration": "PT25S",
+   "public": {
+    "viewCount": "571",
+    "likeCount": "8",
+    "dislikeCount": "0",
+    "favoriteCount": "0",
+    "commentCount": "0"
+   },
+   "stats": null,
+   "retention": [],
+   "traffic": [],
+   "daily": [
+    {
+     "day": "2026-12-01",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-02",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-03",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-04",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-05",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-06",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-07",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-08",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-09",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-10",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-11",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-12",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-13",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-14",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-15",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    }
+   ]
+  },
+  {
    "id": "-VKFsgoIbhU",
    "title": "Why did PS1 games look like THIS? 🎮 (6 hardware limits)",
    "published": "2026-12-18T01:21:31Z",
    "duration": "PT28S",
    "public": {
-    "viewCount": "1220",
-    "likeCount": "13",
+    "viewCount": "1595",
+    "likeCount": "17",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -330,8 +468,8 @@
    "published": "2026-12-17T16:52:01Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1311",
-    "likeCount": "42",
+    "viewCount": "1522",
+    "likeCount": "47",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -468,8 +606,8 @@
    "published": "2026-12-17T11:21:23Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1177",
-    "likeCount": "6",
+    "viewCount": "1194",
+    "likeCount": "7",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -606,7 +744,7 @@
    "published": "2026-12-16T17:16:15Z",
    "duration": "PT28S",
    "public": {
-    "viewCount": "2846",
+    "viewCount": "2859",
     "likeCount": "18",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -744,7 +882,7 @@
    "published": "2026-12-16T10:53:34Z",
    "duration": "PT24S",
    "public": {
-    "viewCount": "1235",
+    "viewCount": "1236",
     "likeCount": "6",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -882,7 +1020,7 @@
    "published": "2026-12-15T16:31:26Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1833",
+    "viewCount": "1835",
     "likeCount": "6",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -1570,7 +1708,7 @@
    "published": "2026-12-15T10:55:47Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1442",
+    "viewCount": "1447",
     "likeCount": "15",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -2936,7 +3074,7 @@
    "published": "2026-12-14T11:34:38Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1826",
+    "viewCount": "1829",
     "likeCount": "20",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -3624,7 +3762,7 @@
    "published": "2026-12-13T18:04:16Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "2759",
+    "viewCount": "2760",
     "likeCount": "25",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -3636,7 +3774,7 @@
     "engagedViews": 1318,
     "estimatedMinutesWatched": 489,
     "averageViewDuration": 20,
-    "averageViewPercentage": 79.34,
+    "averageViewPercentage": 79.39,
     "likes": 24,
     "dislikes": 0,
     "comments": 0,
@@ -4279,7 +4417,7 @@
      "day": "2026-12-13",
      "views": 1747,
      "engagedViews": 845,
-     "averageViewPercentage": 76,
+     "averageViewPercentage": 76.07,
      "shares": 1,
      "subscribersGained": 0
     },
@@ -4307,7 +4445,7 @@
    "published": "2026-12-13T11:39:11Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "5316",
+    "viewCount": "5318",
     "likeCount": "38",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -4319,7 +4457,7 @@
     "engagedViews": 2058,
     "estimatedMinutesWatched": 1124,
     "averageViewDuration": 27,
-    "averageViewPercentage": 109.69,
+    "averageViewPercentage": 109.64,
     "likes": 37,
     "dislikes": 0,
     "comments": 1,
@@ -4972,7 +5110,7 @@
      "day": "2026-12-13",
      "views": 3013,
      "engagedViews": 1207,
-     "averageViewPercentage": 99.35,
+     "averageViewPercentage": 99.27,
      "shares": 1,
      "subscribersGained": 7
     },
@@ -5688,7 +5826,7 @@
    "published": "2026-12-12T11:30:17Z",
    "duration": "PT28S",
    "public": {
-    "viewCount": "1152",
+    "viewCount": "1154",
     "likeCount": "27",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -8430,7 +8568,7 @@
    "published": "2026-12-10T10:27:10Z",
    "duration": "PT21S",
    "public": {
-    "viewCount": "903",
+    "viewCount": "906",
     "likeCount": "6",
     "dislikeCount": "0",
     "favoriteCount": "0",
