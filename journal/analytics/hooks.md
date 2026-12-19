@@ -1,4 +1,4 @@
-# Bilan des accroches — relevé du 2026-12-18 21:10 UTC
+# Bilan des accroches — relevé du 2026-12-19 10:45 UTC
 
 Généré par `tools/hook-report.mjs` (ne pas modifier à la main). Méthode et boucle : `journal/amelioration-continue.md`.
 
@@ -18,14 +18,14 @@ Repères (médiane des 12 vidéos jugées) : restés 35 %, rétention à 3 s 116
 | 2026-12-18 | extra-39-T-ps1 | question | Why did PS1 games / look like THIS? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-17 | extra-38-T-one-frame | affirmation | How a game draws / ONE frame. | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-17 | extra-34-T-map-scale | progression | Every GTA map. / To scale. | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
-| 2026-12-16 | extra-28-A-ia-triche | affirmation | It's going in circles. / And it's winning. | 45 % ▲ | 124 % | 0,54 ▲ | 73 % | 78 ▲ | 0,0 | ? | 1572 | trop tôt (2.2 j) |
-| 2026-12-16 | extra-30-T-elevator | question | Why are game elevators / SO slow? | 46 % ▲ | 122 % | 0,45 | 65 % | 75 | 0,8 ▲ | ? | 1186 | trop tôt (2.4 j) |
-| 2026-12-15 | extra-26-T-triches-2 | affirmation | Games secretly cheat / in YOUR favor. (PART 2) | 49 % ▲ | 127 % | 0,49 ▲ | 74 % | 77 | 0,0 | ? | 1798 | trop tôt (3.2 j) |
-| 2026-12-15 | extra-25-T-un-pixel | question | Zoom into 1 pixel. / How deep does it go? | 56 % ▲ | 113 % | 0,37 ▼ | 65 % | 66 | 0,7 ▲ | ? | 1389 | trop tôt (3.4 j) |
-| 2026-12-14 | extra-24-T-rayons | comparaison | Same scene. / Only the number of rays changes. | 46 % ▲ | 116 % | 0,39 | 64 % | 67 | 0,8 ▲ | 1236 | 1236 | accroche forte |
-| 2026-12-14 | extra-23-A-apprend-a-sauter | progression | AI learns to jump. (GEN 1) | 36 % | 121 % | 0,57 ▲ | 86 % ▲ | 85 ▲ | 0,0 | 1819 ▲ | 1819 | accroche forte |
-| 2026-12-13 | extra-22-T-triches | affirmation | Games secretly cheat / in YOUR favor. | 49 % ▲ | 124 % | 0,50 ▲ | 73 % | 79 ▲ | 0,0 | 2715 ▲ | 2752 | accroche forte |
-| 2026-12-13 | extra-21-A-50-ans | comparaison | Same game. / 50 years of graphics. | 39 % ▲ | 154 % ▲ | 0,69 ▲ | 103 % ▲ | 109 ▲ | 1,9 ▲ | 5282 ▲ | 5304 | accroche forte |
+| 2026-12-16 | extra-28-A-ia-triche | affirmation | It's going in circles. / And it's winning. | 45 % ▲ | 124 % | 0,54 ▲ | 73 % | 78 ▲ | 0,0 | ? | 1572 | trop tôt (2.7 j) |
+| 2026-12-16 | extra-30-T-elevator | question | Why are game elevators / SO slow? | 46 % ▲ | 122 % | 0,45 | 65 % | 75 | 0,8 ▲ | ? | 1186 | trop tôt (3 j) |
+| 2026-12-15 | extra-26-T-triches-2 | affirmation | Games secretly cheat / in YOUR favor. (PART 2) | 49 % ▲ | 127 % | 0,49 ▲ | 74 % | 77 | 0,0 | ? | 1798 | trop tôt (3.8 j) |
+| 2026-12-15 | extra-25-T-un-pixel | question | Zoom into 1 pixel. / How deep does it go? | 56 % ▲ | 113 % | 0,37 ▼ | 65 % | 66 | 0,7 ▲ | ? | 1389 | trop tôt (4 j) |
+| 2026-12-14 | extra-24-T-rayons | comparaison | Same scene. / Only the number of rays changes. | 46 % ▲ | 116 % | 0,39 | 64 % | 67 | 0,8 ▲ | 1229 | 1229 | accroche forte |
+| 2026-12-14 | extra-23-A-apprend-a-sauter | progression | AI learns to jump. (GEN 1) | 36 % | 121 % | 0,57 ▲ | 86 % ▲ | 85 ▲ | 0,0 | 1813 ▲ | 1813 | accroche forte |
+| 2026-12-13 | extra-22-T-triches | affirmation | Games secretly cheat / in YOUR favor. | 49 % ▲ | 124 % | 0,50 ▲ | 73 % | 79 ▲ | 0,0 | 2711 ▲ | 2748 | accroche forte |
+| 2026-12-13 | extra-21-A-50-ans | comparaison | Same game. / 50 years of graphics. | 39 % ▲ | 154 % ▲ | 0,69 ▲ | 103 % ▲ | 109 ▲ | 1,9 ▲ | 5253 ▲ | 5275 | accroche forte |
 | 2026-12-12 | extra-20-A-un-tweet | ia-demande | I asked AI for something beautiful. / It fit a whole world in one tweet. | 29 % ▼ | 109 % | 0,28 ▼ | 41 % ▼ | 50 ▼ | 2,8 ▲ | 1076 | 1077 | accroche faible |
 | 2026-12-12 | extra-18-A-vallee-ascii | ia-demande | I asked AI to paint a landscape using only letters. | 42 % ▲ | 137 % ▲ | 0,49 ▲ | 70 % | 78 | 0,0 | 1146 | 1147 | accroche forte |
 | 2026-12-11 | extra-19-V-vitrine | je-fabrique | I'm making this game ALONE. | 32 % | 112 % | 0,33 ▼ | 37 % ▼ | 49 ▼ | 0,0 | 793 ▼ | 810 | accroche faible |
@@ -41,10 +41,10 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 
 | Forme | Vidéos | Restés (méd.) | Perf. 3 s (méd.) | Rét. 50 % (méd.) | Vues J0–J2 (méd.) |
 |---|---|---|---|---|---|
-| affirmation | 1 | 49 % | 0,50 | 73 % | 2715 |
-| comparaison | 2 | 43 % | 0,54 | 83 % | 3259 |
+| affirmation | 1 | 49 % | 0,50 | 73 % | 2711 |
+| comparaison | 2 | 43 % | 0,54 | 83 % | 3241 |
 | je-fabrique | 2 | 40 % | 0,39 | 65 % | 1045 |
-| progression | 1 | 36 % | 0,57 | 86 % | 1819 |
+| progression | 1 | 36 % | 0,57 | 86 % | 1813 |
 | ia-demande | 4 | 33 % | 0,42 | 68 % | 1111 |
 | mystere | 1 | 26 % | 0,39 | 39 % | 309 |
 | question | 1 | 23 % | 0,33 | 54 % | 633 |
@@ -56,7 +56,7 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 - **extra-36-T-screen-zoom** — « aucune coupe (C4) ; escalade vers destination annoncée (C5) ; émerveillement jusqu'au bout fait des abonnés (S2) » → pas encore de données
 - **extra-38-T-one-frame** — « escalade comptée sans coupe (C4 C5) ; un sujet « comment marchent les jeux » tient comme 50 years (S1) » → pas encore de données
 - **extra-34-T-map-scale** — « une escalade vers une destination retient hors du sujet graphismes (C5) » → pas encore de données
-- **extra-26-T-triches-2** — « une suite reprend le public de la partie 1 » → trop tôt (3.2 j)
+- **extra-26-T-triches-2** — « une suite reprend le public de la partie 1 » → trop tôt (3.8 j)
 - **extra-22-T-triches** — « accroche centrée sur le spectateur (YOUR) » → accroche forte (restés 49 %, perf. 3 s 0,50, rét. 50 % 73 %)
 - **extra-20-A-un-tweet** — « un beau 1er plan suffit » → accroche faible (restés 29 %, perf. 3 s 0,28, rét. 50 % 41 %)
 - **extra-16-A-un-bouton** — « question de quiz pour faire commenter » → accroche faible (restés 23 %, perf. 3 s 0,33, rét. 50 % 54 %)
