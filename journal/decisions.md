@@ -4,7 +4,23 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 
 ## Règles en vigueur
 
-### Stratégie éditoriale (16/12, décidée par l'auteur ; complète les règles ci-dessous, ne les remplace pas)
+### Strategic Growth Update (20/12, adopté par l'auteur ; prime sur la stratégie du 16/12 là où elles diffèrent)
+
+- **Objectif** : croissance de l'audience et conversion en abonnés, pas le volume, la complexité technique ni le poli visuel.
+- **Sujets** : expériences de jeu reconnaissables, mécaniques surprenantes, astuces cachées, bugs, failles, comportements d'IA inattendus.
+  Les chiffres guident sans sur-interpréter ~25 vidéos. **Plus de quotas rigides de piliers** (les parts du 16/12 ne sont plus des cibles).
+  Ajout de l'auteur (20/12) : le jeu ou le phénomène doit se comprendre en 1 s par quelqu'un qui ne le connaît pas (nom ou visuel en grand).
+- **Rétention d'abord** : prémisse visible dès la 1re image, 1er résultat dans la 1re seconde, image continue de 4 à 7 s,
+  escalade vers une révélation finale qui vaut l'attente, puis boucle. Explications courtes, au service de l'image.
+  Les seuils de rétention ne deviennent pas des règles sans preuve suffisante.
+- **Séries indépendantes** : Games Are Cheating, AI Found a Loophole, Gaming Myths. Chaque épisode tient seul (pas de partie 1 / partie 2 artificielle).
+- **Par plateforme** : YouTube = rétention, vues engagées, abonnés ; Instagram = partages, enregistrements, portée, abonnements ;
+  TikTok = temps moyen, complétion, partages, trafic Pour toi. Adapter légendes et textes seulement si les données de la plateforme le justifient.
+- **Mesure** : comparer les vidéos au même âge (24 h, 72 h, 7 jours) et à la médiane récente de leur plateforme ; distinguer observation,
+  hypothèse et règle ; pas de causalité sur petits échantillons.
+- **Production** : pas de clip pour remplir un quota ; méthode choisie pour servir l'histoire, pas pour varier la technique.
+
+### Stratégie éditoriale (16/12, décidée par l'auteur ; quotas de piliers levés le 20/12 ; complète les règles ci-dessous, ne les remplace pas)
 
 - **Identité** : la programmation est un moyen de fabrication, pas le sujet de la chaîne. Public visé : gaming large.
 - **4 piliers** (part visée des clips) : 1) secrets des jeux auxquels on joue (~40 % : jeux connus, anecdotes, bugs, mécaniques cachées) ;
@@ -61,6 +77,7 @@ Peu d'études sérieuses : surtout des blogs d'outils qui se citent entre eux. L
 
 ## Historique
 
+- **20/12 (21h)** — L'auteur **adopte les guidelines « Strategic Growth Update »** proposées par ChatGPT (voir Règles en vigueur). Il juge peu clairs les clips en stock jamais publiés (Fallout train, GTA 6 FPS, pity gacha, coffres, IA Tetris : jeu pas identifiable, nom minuscule, prémisse obscure pour un non-initié) → ils ne passent pas en priorité. Réserves de Claude données dans le fil : mesure 24 h / 72 h / 7 j automatique seulement sur YouTube (Instagram partiel, TikTok par captures) ; plafond 3/jour gardé comme maximum, pas comme objectif. Fait : **extra-51-T-cartridge** (« Blowing in the cartridge NEVER fixed it. », Gaming Myths #1), choisi par Claude : phénomène universel compris sans connaître de jeu, un seul plan, révélation finale (l'avertissement de Nintendo). Hypothèse testée : un mythe universel, compris dès la 1re image, fait mieux en restés et en abonnés / 1 000 vues que la médiane, et sa perte 4→7 s reste sous 15 points (image continue).
 - **20/12 (13h)** — Fait : **extra-48-A-ai-pause** (« This AI has never lost. Not once. »), le clip proposé par l'analyse du jour, lancé sans menu (consigne du 16/12). Vrai entraînement (dossier `ai-pause/`), champion 0 défaite sur 200 parties de test. Hypothèse testée : une réponse dans les 2 dernières secondes garde ≥ 38 % jusqu'à la fin et dépasse 2 000 vues YouTube. Conseil : le publier le 22/12 à 19h. Aucune règle nouvelle.
 - **20/12 (12h)** — Relevé et analyse demandés par l'auteur (`journal/analyse-hooks-2026-12-20.md`). Proposition de Claude pour le prochain clip (pas une règle) : **extra-48-A « This AI has never lost. Not once. »** : une IA vraiment entraînée à ne pas perdre sur un jeu de blocs apprend à mettre le jeu en pause pour toujours (vrai résultat de Tom Murphy VII, playfun, Tetris, SIGBOVIK 2013). Raisons : sujet le plus fort de la chaîne (faille / triche, 2 301 vues YT médianes), accroche la plus forte (affirmation paradoxale, 47–49 % restés), résultat attendu jusqu'à la fin (ce qui fait les vues, pas les j'aime), image continue de 0 à 7 s. Pilier 2 / M1 / affirmation. Conseil : le publier vers le 22/12, pas le même jour que la voiture qui triche. Aucune règle nouvelle.
 - **18/12 (18h)** — Relevé complet demandé par l'auteur. Conseil de Claude (pas une règle) : prochain post = **extra-29-T-rubber-band** (« The car behind you is cheating »), **19/12 à 12h30** (heure de Paris), textes de `rubber-band/PUBLICATION.md` inchangés. Raisons : les 3 seuls clips relancés par YouTube au-delà du premier lot (50 years, triches 1, IA qui tourne en rond) sont des paradoxes de joueur lisibles en une image, et l'accroche « YOU » des triches a le meilleur taux de restés (49 %) ; les 4 derniers posts sont tous « graphismes / comment marchent les jeux » (pilier 3 ou 1, M1), rubber-band change de pilier (2) tout en restant dans la famille « le jeu triche ». Ensuite, à 19h ou le 20/12 : un clip graphismes (extra-41 pop-in ou extra-40 océan) ; garder extra-43 (lumières de Noël) pour le 23 ou le 24/12, extra-44 à 47 (contemplatifs) pour les soirs de fêtes.
