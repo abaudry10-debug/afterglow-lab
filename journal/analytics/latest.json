@@ -1,10 +1,10 @@
 {
- "releve_utc": "2026-12-20 11:42",
+ "releve_utc": "2026-12-20 18:11",
  "token": "jeton permanent (aucune date d'expiration annoncée par Google)",
  "channel": {
   "title": "Afterglow Studio",
-  "subscribers": "28",
-  "views": "34865",
+  "subscribers": "29",
+  "views": "35682",
   "ageGender": [
    {
     "ageGroup": "age13-17",
@@ -187,13 +187,167 @@
  },
  "videos": [
   {
+   "id": "M7DzgVGwOTM",
+   "title": "Why do trees POP IN? 🌲 (1,000,000 trees, 4 tricks)",
+   "published": "2026-12-20T17:57:34Z",
+   "duration": "PT26S",
+   "public": {
+    "viewCount": "186",
+    "likeCount": "1",
+    "dislikeCount": "0",
+    "favoriteCount": "0",
+    "commentCount": "0"
+   },
+   "stats": null,
+   "retention": [],
+   "traffic": [],
+   "daily": [
+    {
+     "day": "2026-12-01",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-02",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-03",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-04",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-05",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-06",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-07",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-08",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-09",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-10",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-11",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-12",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-13",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-14",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-15",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-16",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-17",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    }
+   ]
+  },
+  {
    "id": "EY_EOTAqHjk",
    "title": "Your GPU vs. 100,000 Christmas lights 🎄",
    "published": "2026-12-20T11:29:10Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "195",
-    "likeCount": "1",
+    "viewCount": "1118",
+    "likeCount": "11",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -346,7 +500,7 @@
    "published": "2026-12-19T23:27:25Z",
    "duration": "PT31S",
    "public": {
-    "viewCount": "296",
+    "viewCount": "286",
     "likeCount": "3",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -500,7 +654,7 @@
    "published": "2026-12-19T11:26:06Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1173",
+    "viewCount": "1177",
     "likeCount": "9",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -654,7 +808,7 @@
    "published": "2026-12-18T18:34:01Z",
    "duration": "PT27S",
    "public": {
-    "viewCount": "1249",
+    "viewCount": "1254",
     "likeCount": "13",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -808,7 +962,7 @@
    "published": "2026-12-18T12:23:28Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1026",
+    "viewCount": "1061",
     "likeCount": "14",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -962,7 +1116,7 @@
    "published": "2026-12-18T01:21:31Z",
    "duration": "PT28S",
    "public": {
-    "viewCount": "1832",
+    "viewCount": "1841",
     "likeCount": "23",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -1656,7 +1810,7 @@
    "published": "2026-12-17T16:52:01Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "2344",
+    "viewCount": "2382",
     "likeCount": "60",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -2355,7 +2509,7 @@
    "published": "2026-12-17T11:21:23Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1582",
+    "viewCount": "1628",
     "likeCount": "12",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -3753,7 +3907,7 @@
    "published": "2026-12-16T10:53:34Z",
    "duration": "PT24S",
    "public": {
-    "viewCount": "1267",
+    "viewCount": "1270",
     "likeCount": "8",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -6559,7 +6713,7 @@
    "published": "2026-12-14T11:34:38Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1834",
+    "viewCount": "1835",
     "likeCount": "20",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -7962,7 +8116,7 @@
    "published": "2026-12-13T11:39:11Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "5350",
+    "viewCount": "5351",
     "likeCount": "38",
     "dislikeCount": "0",
     "favoriteCount": "0",
