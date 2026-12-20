@@ -1,10 +1,10 @@
 {
- "releve_utc": "2026-12-19 20:17",
+ "releve_utc": "2026-12-20 10:47",
  "token": "jeton permanent (aucune date d'expiration annoncée par Google)",
  "channel": {
   "title": "Afterglow Studio",
-  "subscribers": "27",
-  "views": "33437",
+  "subscribers": "28",
+  "views": "34865",
   "ageGender": [
    {
     "ageGroup": "age13-17",
@@ -157,7 +157,7 @@
   "devices": [
    {
     "deviceType": "DESKTOP",
-    "views": 2855
+    "views": 2856
    },
    {
     "deviceType": "TV",
@@ -175,7 +175,7 @@
   "subscribedStatus": [
    {
     "subscribedStatus": "UNSUBSCRIBED",
-    "views": 29366,
+    "views": 29367,
     "averageViewPercentage": 80.25
    },
    {
@@ -187,13 +187,167 @@
  },
  "videos": [
   {
+   "id": "2DZaRhGAN3U",
+   "title": "A quiet night by the campfire 🔥 (every pixel is code)",
+   "published": "2026-12-19T23:27:25Z",
+   "duration": "PT31S",
+   "public": {
+    "viewCount": "296",
+    "likeCount": "3",
+    "dislikeCount": "0",
+    "favoriteCount": "0",
+    "commentCount": "0"
+   },
+   "stats": null,
+   "retention": [],
+   "traffic": [],
+   "daily": [
+    {
+     "day": "2026-12-01",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-02",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-03",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-04",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-05",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-06",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-07",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-08",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-09",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-10",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-11",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-12",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-13",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-14",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-15",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-16",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-17",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    }
+   ]
+  },
+  {
    "id": "4HCY0OVYAaE",
    "title": "Every game ocean starts FLAT 🌊 (7 tricks to make it real)",
    "published": "2026-12-19T11:26:06Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1097",
-    "likeCount": "8",
+    "viewCount": "1173",
+    "likeCount": "9",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -346,8 +500,8 @@
    "published": "2026-12-18T18:34:01Z",
    "duration": "PT27S",
    "public": {
-    "viewCount": "932",
-    "likeCount": "9",
+    "viewCount": "1058",
+    "likeCount": "14",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -500,8 +654,8 @@
    "published": "2026-12-18T12:23:28Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "987",
-    "likeCount": "12",
+    "viewCount": "1023",
+    "likeCount": "14",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -654,8 +808,8 @@
    "published": "2026-12-18T01:21:31Z",
    "duration": "PT28S",
    "public": {
-    "viewCount": "1813",
-    "likeCount": "21",
+    "viewCount": "1830",
+    "likeCount": "23",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -1348,8 +1502,8 @@
    "published": "2026-12-17T16:52:01Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "2314",
-    "likeCount": "58",
+    "viewCount": "2343",
+    "likeCount": "60",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -2047,8 +2201,8 @@
    "published": "2026-12-17T11:21:23Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1458",
-    "likeCount": "11",
+    "viewCount": "1595",
+    "likeCount": "13",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -2741,7 +2895,7 @@
    "published": "2026-12-16T17:16:15Z",
    "duration": "PT28S",
    "public": {
-    "viewCount": "2883",
+    "viewCount": "2888",
     "likeCount": "19",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -3276,7 +3430,7 @@
     },
     {
      "insightTrafficSourceType": "YT_SEARCH",
-     "views": 56,
+     "views": 57,
      "estimatedMinutesWatched": 9
     },
     {
@@ -3445,8 +3599,8 @@
    "published": "2026-12-16T10:53:34Z",
    "duration": "PT24S",
    "public": {
-    "viewCount": "1258",
-    "likeCount": "7",
+    "viewCount": "1265",
+    "likeCount": "8",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -4144,15 +4298,15 @@
    "published": "2026-12-15T16:31:26Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1837",
-    "likeCount": "7",
+    "viewCount": "1839",
+    "likeCount": "8",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
    },
    "stats": {
     "video": "dBLiRslfxmw",
-    "views": 1836,
+    "views": 1831,
     "engagedViews": 900,
     "estimatedMinutesWatched": 317,
     "averageViewDuration": 19,
@@ -4823,7 +4977,7 @@
     },
     {
      "day": "2026-12-15",
-     "views": 1731,
+     "views": 1726,
      "engagedViews": 845,
      "averageViewPercentage": 76.79,
      "shares": 0,
@@ -4853,15 +5007,15 @@
    "published": "2026-12-15T10:55:47Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1475",
-    "likeCount": "15",
+    "viewCount": "1476",
+    "likeCount": "16",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
    },
    "stats": {
     "video": "_IhCRMp0yno",
-    "views": 1443,
+    "views": 1441,
     "engagedViews": 798,
     "estimatedMinutesWatched": 258,
     "averageViewDuration": 17,
@@ -5522,7 +5676,7 @@
     },
     {
      "day": "2026-12-15",
-     "views": 1376,
+     "views": 1374,
      "engagedViews": 768,
      "averageViewPercentage": 66.17,
      "shares": 0,
@@ -5552,7 +5706,7 @@
    "published": "2026-12-14T18:23:46Z",
    "duration": "PT23S",
    "public": {
-    "viewCount": "1268",
+    "viewCount": "1270",
     "likeCount": "22",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -5564,7 +5718,7 @@
     "engagedViews": 578,
     "estimatedMinutesWatched": 170,
     "averageViewDuration": 15,
-    "averageViewPercentage": 67.79,
+    "averageViewPercentage": 67.78,
     "likes": 22,
     "dislikes": 0,
     "comments": 0,
@@ -6215,7 +6369,7 @@
      "day": "2026-12-14",
      "views": 1092,
      "engagedViews": 494,
-     "averageViewPercentage": 67.27,
+     "averageViewPercentage": 67.25,
      "shares": 0,
      "subscribersGained": 1
     },
@@ -6251,7 +6405,7 @@
    "published": "2026-12-14T11:34:38Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1832",
+    "viewCount": "1834",
     "likeCount": "20",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -6263,7 +6417,7 @@
     "engagedViews": 662,
     "estimatedMinutesWatched": 269,
     "averageViewDuration": 22,
-    "averageViewPercentage": 84.99,
+    "averageViewPercentage": 84.91,
     "likes": 20,
     "dislikes": 0,
     "comments": 0,
@@ -6919,7 +7073,7 @@
      "day": "2026-12-14",
      "views": 1787,
      "engagedViews": 650,
-     "averageViewPercentage": 84.74,
+     "averageViewPercentage": 84.65,
      "shares": 0,
      "subscribersGained": 0
     },
@@ -6955,7 +7109,7 @@
    "published": "2026-12-13T18:04:16Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "2762",
+    "viewCount": "2763",
     "likeCount": "25",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -6963,11 +7117,11 @@
    },
    "stats": {
     "video": "vCRCO1u-LXA",
-    "views": 2762,
-    "engagedViews": 1342,
-    "estimatedMinutesWatched": 497,
+    "views": 2759,
+    "engagedViews": 1340,
+    "estimatedMinutesWatched": 496,
     "averageViewDuration": 20,
-    "averageViewPercentage": 79.27,
+    "averageViewPercentage": 79.23,
     "likes": 25,
     "dislikes": 0,
     "comments": 0,
@@ -7618,15 +7772,15 @@
      "day": "2026-12-14",
      "views": 817,
      "engagedViews": 403,
-     "averageViewPercentage": 84.76,
+     "averageViewPercentage": 84.7,
      "shares": 0,
      "subscribersGained": 0
     },
     {
      "day": "2026-12-15",
-     "views": 147,
-     "engagedViews": 68,
-     "averageViewPercentage": 88.79,
+     "views": 144,
+     "engagedViews": 66,
+     "averageViewPercentage": 88.67,
      "shares": 0,
      "subscribersGained": 0
     },
@@ -7654,7 +7808,7 @@
    "published": "2026-12-13T11:39:11Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "5339",
+    "viewCount": "5347",
     "likeCount": "38",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -7666,7 +7820,7 @@
     "engagedViews": 2077,
     "estimatedMinutesWatched": 1130,
     "averageViewDuration": 27,
-    "averageViewPercentage": 109.53,
+    "averageViewPercentage": 109.3,
     "likes": 38,
     "dislikes": 0,
     "comments": 1,
@@ -8327,7 +8481,7 @@
      "day": "2026-12-14",
      "views": 2179,
      "engagedViews": 827,
-     "averageViewPercentage": 125.12999999999998,
+     "averageViewPercentage": 124.62,
      "shares": 1,
      "subscribersGained": 3
     },
@@ -8363,8 +8517,8 @@
    "published": "2026-12-12T17:40:50Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1079",
-    "likeCount": "13",
+    "viewCount": "1081",
+    "likeCount": "14",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "1"
@@ -9067,8 +9221,8 @@
    "published": "2026-12-12T11:30:17Z",
    "duration": "PT28S",
    "public": {
-    "viewCount": "1155",
-    "likeCount": "27",
+    "viewCount": "1157",
+    "likeCount": "28",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "2"
@@ -9776,8 +9930,8 @@
    "published": "2026-12-11T17:15:26Z",
    "duration": "PT24S",
    "public": {
-    "viewCount": "813",
-    "likeCount": "6",
+    "viewCount": "815",
+    "likeCount": "7",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "2"
@@ -10475,8 +10629,8 @@
    "published": "2026-12-11T11:06:17Z",
    "duration": "PT29S",
    "public": {
-    "viewCount": "652",
-    "likeCount": "3",
+    "viewCount": "654",
+    "likeCount": "4",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -11179,7 +11333,7 @@
    "published": "2026-12-10T17:18:49Z",
    "duration": "PT22S",
    "public": {
-    "viewCount": "324",
+    "viewCount": "325",
     "likeCount": "3",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -11873,8 +12027,8 @@
    "published": "2026-12-10T10:27:10Z",
    "duration": "PT21S",
    "public": {
-    "viewCount": "907",
-    "likeCount": "6",
+    "viewCount": "908",
+    "likeCount": "7",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "6"
@@ -12577,7 +12731,7 @@
    "published": "2026-12-09T18:17:11Z",
    "duration": "PT23S",
    "public": {
-    "viewCount": "1186",
+    "viewCount": "1187",
     "likeCount": "18",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -13281,7 +13435,7 @@
    "published": "2026-12-09T14:22:39Z",
    "duration": "PT12S",
    "public": {
-    "viewCount": "1336",
+    "viewCount": "1337",
     "likeCount": "16",
     "dislikeCount": "0",
     "favoriteCount": "0",
