@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blowing in the cartridge NEVER fixed it.</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0a18; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="plan.js"></script>
+<script>
+// Gaming Myths #1 : « Blowing in the cartridge NEVER fixed it. »
+// Un seul plan : on souffle dans la cartouche, ça redémarre ; puis la console devient transparente et on voit
+// que c'est la remise en place qui refait le contact (pas le souffle), et que le souffle humide corrode les broches.
+// ?film&frames : window.__render(T) dessine l'instant T pour tools/film.mjs.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return;
+  const PL = window.PLAN, K = PL.K, seg = PL.seg, sm = PL.sm, clamp = PL.clamp;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const backOut = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const pop = (age, d = 0.22) => (age < 0 ? 0 : age >= d ? 1 : backOut(age / d));
+  const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const FONT = (px, w = 900) => `${w} ${px}px "Inter", "Inter Display", sans-serif`;
+  const C = { gold: '#ffd23f', white: '#fffaf0', green: '#45f08a', red: '#ff4a55', cyan: '#5fe0ff', ink: '#0b0814' };
+
+  // ---------- texte avec contour épais ----------
+  function text(str, x, y, px, { color = C.white, align = 'center', stroke = 14, scale = 1, alpha = 1, w = 900, rot = 0 } = {}) {
+    if (alpha <= 0 || scale <= 0) return;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
+    ctx.font = FONT(px, w); ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (stroke) { ctx.lineWidth = stroke; ctx.strokeStyle = C.ink; ctx.strokeText(str, 0, 0); }
+    ctx.fillStyle = color; ctx.fillText(str, 0, 0); ctx.restore();
+  }
+  function rich(parts, x, y, px, opt = {}) {
+    ctx.save(); ctx.font = FONT(px); const ws = parts.map(([s]) => ctx.measureText(s).width); ctx.restore();
+    const sc = opt.scale ?? 1, tot = ws.reduce((a, b) => a + b, 0);
+    let cx = x - (tot * sc) / 2;
+    parts.forEach(([s, col], i) => { text(s, cx + (ws[i] * sc) / 2, y, px, { ...opt, color: col }); cx += ws[i] * sc; });
+  }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  // ---------- l'écran de la télé (contenu) ----------
+  // un petit jeu de plateforme maison en pixels (pas un jeu existant)
+  const GAME = (() => {
+    const W = 96, H = 66, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+    for (let y = 0; y < H; y++) { g.fillStyle = y < 20 ? '#5c94fc' : y < 34 ? '#78a8fc' : '#94bcfc'; g.fillRect(0, y, W, 1); }
+    // nuages
+    for (const [cx, cy] of [[16, 9], [62, 6], [84, 14]]) { g.fillStyle = '#fff'; g.fillRect(cx - 5, cy, 11, 3); g.fillRect(cx - 3, cy - 2, 7, 2); }
+    // collines
+    g.fillStyle = '#3aa84a'; for (let x = 0; x < W; x++) { const h = 10 + 6 * Math.sin(x / 9) + 3 * Math.sin(x / 4.3); g.fillRect(x, H - 14 - h, 1, h); }
+    g.fillStyle = '#2b8a3c'; for (let x = 0; x < W; x++) { const h = 5 + 4 * Math.sin(x / 6 + 1); g.fillRect(x, H - 14 - h, 1, h); }
+    // sol en briques
+    for (let y = H - 14; y < H; y++) for (let x = 0; x < W; x++) px(x, y, (y - (H - 14)) % 5 === 0 || (x + (Math.floor((y - H + 14) / 5) % 2) * 4) % 8 === 0 ? '#6b2a0c' : '#c8641e');
+    // blocs « ? » et pièces
+    for (const bx of [38, 46]) { g.fillStyle = '#f8b800'; g.fillRect(bx, 30, 7, 7); g.fillStyle = '#6b2a0c'; g.fillRect(bx + 3, 32, 1, 3); g.fillRect(bx + 3, 35, 1, 1); }
+    // titre
+    return c;
+  })();
+  function hero(g, x, y, s, T) { // une petite créature ronde orange (notre héros), qui sautille
+    const b = Math.abs(Math.sin(T * 6)) * 4 * s;
+    g.fillStyle = '#ff8a2a'; g.fillRect(x, y - 8 * s - b, 8 * s, 8 * s);
+    g.fillStyle = '#fff'; g.fillRect(x + 4 * s, y - 6 * s - b, 2 * s, 2 * s);
+    g.fillStyle = '#000'; g.fillRect(x + 5 * s, y - 5 * s - b, 1 * s, 1 * s);
+  }
+  function screen(x, y, w, h, state, T) {
+    ctx.save(); rr(x, y, w, h, Math.min(w, h) * 0.07); ctx.clip();
+    if (state === 'game' || state === 'rewind') {
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(GAME, x, y, w, h); ctx.imageSmoothingEnabled = true;
+      const s = w / 96;
+      hero(ctx, x + 22 * s, y + (66 - 14) * s, s, T);
+      // pièce qui tourne
+      const cw = Math.abs(Math.cos(T * 5)) * 3 * s + s;
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + 66 * s - cw / 2, y + 40 * s, cw, 5 * s);
+      ctx.save(); ctx.font = `900 ${Math.round(9.5 * s)}px "Inter", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 2.2 * s; ctx.strokeStyle = '#401000'; ctx.lineJoin = 'round';
+      ctx.strokeText('STAR QUEST', x + w / 2, y + 12 * s); ctx.fillStyle = '#ffe14a'; ctx.fillText('STAR QUEST', x + w / 2, y + 12 * s);
+      if (Math.floor(T * 2.5) % 2 === 0) { ctx.font = `800 ${Math.round(4.6 * s)}px "Inter", sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText('PRESS START', x + w / 2, y + 24 * s); }
+      ctx.restore();
+      if (state === 'rewind') { // bandes de rembobinage VHS
+        for (let k = 0; k < 6; k++) { const yy = y + ((hash(k + 1) * h + T * 900 * (k % 2 ? 1 : 1.3)) % h); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x, yy, w, h * 0.025); }
+        ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x, y, w, h);
+        text('◀◀', x + w * 0.16, y + h * 0.15, h * 0.14, { stroke: h * 0.02 });
+      }
+    } else if (state === 'garbage') {
+      // les « parasites » d'une cartouche mal enfoncée : des tuiles au hasard, des bandes décalées
+      ctx.fillStyle = '#1a1a1a'; ctx.fillRect(x, y, w, h);
+      const fr = Math.floor(T * 10), cols = 24, rows = 17, tw = w / cols, th = h / rows;
+      const PAL = ['#fc7460', '#5c94fc', '#f8b800', '#00a800', '#fcfcfc', '#a4e4fc', '#d82800', '#000000', '#6844fc'];
+      for (let r = 0; r < rows; r++) {
+        const shift = (hash(r * 7 + fr) > 0.7 ? (hash(r + fr * 3) - 0.5) * tw * 6 : 0);
+        for (let c = 0; c < cols; c++) {
+          const v = hash(c * 13.7 + r * 91.1 + (hash(r + fr) > 0.5 ? fr : 0) * 3.3);
+          if (v < 0.25) continue;
+          ctx.fillStyle = PAL[Math.floor(hash(v * 77 + r) * PAL.length)];
+          const pat = Math.floor(v * 4);
+          const X = x + c * tw + shift, Y = y + r * th;
+          if (pat === 0) ctx.fillRect(X, Y, tw, th);
+          else if (pat === 1) { ctx.fillRect(X, Y, tw, th / 2); }
+          else if (pat === 2) { for (let k = 0; k < 4; k++) ctx.fillRect(X + (k % 2) * tw / 2, Y + Math.floor(k / 2) * th / 2, tw / 4, th / 4); }
+          else { ctx.fillRect(X, Y + th / 3, tw, th / 6); ctx.fillRect(X + tw / 3, Y, tw / 6, th); }
+        }
+      }
+    } else { // noir
+      ctx.fillStyle = '#07090c'; ctx.fillRect(x, y, w, h);
+    }
+    // lignes de balayage + reflet de verre
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; for (let yy = y; yy < y + h; yy += Math.max(3, h / 160)) ctx.fillRect(x, yy, w, Math.max(1, h / 480));
+    const gl = ctx.createRadialGradient(x + w * 0.3, y + h * 0.2, 0, x + w * 0.3, y + h * 0.2, w * 0.8);
+    gl.addColorStop(0, 'rgba(255,255,255,0.13)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.fillRect(x, y, w, h);
+    const vg = ctx.createRadialGradient(x + w / 2, y + h / 2, Math.min(w, h) * 0.35, x + w / 2, y + h / 2, Math.max(w, h) * 0.72);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)'); ctx.fillStyle = vg; ctx.fillRect(x, y, w, h);
+    ctx.restore();
+  }
+
+  // ---------- la pièce, la télé (monde) ----------
+  function room() {
+    const g = ctx.createLinearGradient(0, -400, 0, 1720);
+    g.addColorStop(0, '#1b1433'); g.addColorStop(1, '#2c1f4a'); ctx.fillStyle = g; ctx.fillRect(-1200, -1200, 3500, 2920);
+    // papier peint : fines rayures
+    ctx.fillStyle = 'rgba(255,255,255,0.025)'; for (let x = -1200; x < 2300; x += 60) ctx.fillRect(x, -1200, 22, 2920);
+    // le meuble
+    const t = ctx.createLinearGradient(0, 1700, 0, 2400); t.addColorStop(0, '#6b3f22'); t.addColorStop(0.04, '#4a2a16'); t.addColorStop(1, '#24130a');
+    ctx.fillStyle = t; ctx.fillRect(-1200, 1700, 3500, 900);
+    ctx.fillStyle = 'rgba(255,220,180,0.18)'; ctx.fillRect(-1200, 1700, 3500, 4);
+  }
+  function tv(T, state) {
+    // lueur de l'écran sur le mur
+    const glow = state === 'black' ? 0.05 : 0.22;
+    const gw = ctx.createRadialGradient(540, 640, 100, 540, 640, 720);
+    gw.addColorStop(0, `rgba(120,170,255,${glow})`); gw.addColorStop(1, 'rgba(120,170,255,0)'); ctx.fillStyle = gw; ctx.fillRect(-200, -100, 1500, 1500);
+    // caisse
+    const b = ctx.createLinearGradient(0, 340, 0, 960); b.addColorStop(0, '#3b3a42'); b.addColorStop(1, '#1d1c22');
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; rr(150, 352, 800, 610, 46); ctx.fill();
+    ctx.fillStyle = b; rr(140, 340, 800, 600, 46); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 3; rr(141.5, 341.5, 797, 597, 45); ctx.stroke();
+    ctx.fillStyle = '#0c0c10'; rr(176, 376, 728, 504, 40); ctx.fill();
+    screen(190, 390, 700, 476, state, T);
+    // bandeau du bas : boutons
+    for (let k = 0; k < 3; k++) { ctx.fillStyle = '#121216'; ctx.beginPath(); ctx.arc(760 + k * 50, 910, 12, 0, 7); ctx.fill(); }
+    ctx.fillStyle = state === 'black' ? '#552222' : '#ff3b3b'; ctx.beginPath(); ctx.arc(200, 910, 6, 0, 7); ctx.fill();
+  }
+
+  // ---------- la cartouche (monde, posée : de x 340 à 740, de y 990 à 1460) ----------
+  const CART = { x: 340, w: 400, top: 990, bot: 1460, pcb: 1398 };
+  function cartridge(c, T, corr, wet, xr = 0) {
+    ctx.save();
+    ctx.translate(740, CART.bot - c.lift); ctx.rotate(c.ang); ctx.translate(-740, -CART.bot);
+    const { x, w, top, bot, pcb } = CART;
+    // le circuit qui dépasse en bas (vert) et ses 36 doigts dorés
+    ctx.fillStyle = '#1f6b3a'; ctx.fillRect(x + 6, pcb - 10, w - 12, bot - pcb + 10);
+    for (let i = 0; i < PL.NF; i++) {
+      const fx = PL.fingerX(i), cc = PL.corrOf(i) * corr;
+      const gg = ctx.createLinearGradient(fx - 4, 0, fx + 4, 0); gg.addColorStop(0, '#b8862a'); gg.addColorStop(0.5, '#ffd774'); gg.addColorStop(1, '#a8761c');
+      ctx.fillStyle = gg; ctx.fillRect(fx - 3.6, pcb + 6, 7.2, bot - pcb - 8);
+      if (cc > 0.02) { // corrosion : vert-de-gris et taches brunes
+        ctx.globalAlpha = Math.min(1, cc * 1.25); ctx.fillStyle = '#4f7a3c'; ctx.fillRect(fx - 3.6, pcb + 6, 7.2, bot - pcb - 8);
+        ctx.fillStyle = '#5a3a1e'; for (let k = 0; k < 4; k++) { const yy = pcb + 10 + hash(i * 9 + k) * (bot - pcb - 20); ctx.fillRect(fx - 3, yy, 6, 4 + 5 * hash(i + k * 3)); }
+        ctx.fillStyle = '#9ad08a'; for (let k = 0; k < 2; k++) ctx.fillRect(fx - 2 + 3 * hash(i * 3 + k), pcb + 12 + hash(i * 5 + k * 7) * 40, 2, 2);
+        ctx.globalAlpha = 1;
+      }
+    }
+    // gouttelettes du souffle sur les doigts
+    if (wet > 0) for (let k = 0; k < 60; k++) {
+      if (hash(k * 3.1) > wet) continue;
+      const fx = x + 14 + hash(k * 7.7) * (w - 28), fy = pcb + 8 + hash(k * 1.9) * (bot - pcb - 14), r = 1.6 + 2.2 * hash(k * 5.3);
+      ctx.fillStyle = 'rgba(190,235,255,0.75)'; ctx.beginPath(); ctx.arc(fx, fy, r, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(fx - r * 0.4, fy - r * 0.5, r * 0.5, r * 0.5);
+    }
+    // le boîtier gris
+    const body = ctx.createLinearGradient(x, 0, x + w, 0); body.addColorStop(0, '#7d7f87'); body.addColorStop(0.5, '#9a9ca4'); body.addColorStop(1, '#6f7178');
+    ctx.fillStyle = body; rr(x, top, w, pcb - top, 14); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 3; rr(x + 1.5, top + 1.5, w - 3, pcb - top - 3, 13); ctx.stroke();
+    // stries de prise en haut
+    for (let k = 0; k < 7; k++) { ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x + 40, top + 16 + k * 11, w - 80, 4); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x + 40, top + 20 + k * 11, w - 80, 2); }
+    // l'étiquette
+    const lx = x + 34, ly = top + 104, lw = w - 68, lh = 236;
+    ctx.fillStyle = '#5d5f66'; rr(lx - 8, ly - 8, lw + 16, lh + 16, 10); ctx.fill();
+    ctx.save(); rr(lx, ly, lw, lh, 6); ctx.clip();
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(GAME, 0, 0, 96, 66, lx, ly, lw, lh); ctx.imageSmoothingEnabled = true;
+    hero(ctx, lx + 70, ly + lh - 48, 3.5, 0.3);
+    ctx.fillStyle = 'rgba(20,10,40,0.55)'; ctx.fillRect(lx, ly, lw, 62);
+    ctx.font = FONT(44); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.lineWidth = 8; ctx.strokeStyle = '#401000'; ctx.strokeText('STAR QUEST', x + w / 2, ly + 33); ctx.fillStyle = '#ffe14a'; ctx.fillText('STAR QUEST', x + w / 2, ly + 33);
+    ctx.restore();
+    // bas du boîtier, plus foncé (là où il entre dans la console)
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x + 4, pcb - 46, w - 8, 36);
+    if (xr > 0) { // rayons X : le boîtier devient sombre et translucide, on garde son contour
+      ctx.fillStyle = `rgba(16,12,34,${0.6 * xr})`; rr(x, top, w, pcb - top, 14); ctx.fill();
+      ctx.strokeStyle = `rgba(95,224,255,${0.8 * xr})`; ctx.lineWidth = 2.5; ctx.setLineDash([12, 8]); rr(x, top, w, pcb - top, 14); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
+  // ---------- la console (monde) ----------
+  const CON = { x: 170, w: 740, top: 1312, face: 1350, bot: 1700 };
+  function consoleBack(xr) {
+    // le dessus (en perspective) et le logement
+    ctx.fillStyle = '#c9cad0'; ctx.beginPath(); ctx.moveTo(CON.x + 30, CON.top); ctx.lineTo(CON.x + CON.w - 30, CON.top); ctx.lineTo(CON.x + CON.w, CON.face); ctx.lineTo(CON.x, CON.face); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#17171c'; rr(328, CON.top + 6, 424, 26, 6); ctx.fill();
+    if (xr > 0) { // l'intérieur : le connecteur (bloc noir) derrière les doigts
+      ctx.globalAlpha = xr;
+      ctx.fillStyle = '#121019'; rr(322, 1388, 436, 112, 10); ctx.fill();
+      ctx.fillStyle = '#2a2633'; ctx.fillRect(330, 1396, 420, 8);
+      ctx.globalAlpha = 1;
+    }
+  }
+  // les lames du connecteur, devant les doigts (rayons X seulement) ; indicateur de contact au bout de chaque lame
+  function leaves(c, corr, xr, scan, T) {
+    if (xr <= 0) return;
+    ctx.save(); ctx.globalAlpha = xr;
+    for (let i = 0; i < PL.NF; i++) {
+      const fx = PL.fingerX(i), on = PL.touch(i, c, corr), seen = c.seat && scan >= (i + 1) / PL.NF;
+      // la lame : un ressort courbé qui part du bas du connecteur
+      ctx.strokeStyle = '#c9ccd6'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(fx + 2, 1498); ctx.quadraticCurveTo(fx + 9, 1474, fx, 1452); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(fx + 1, 1496); ctx.quadraticCurveTo(fx + 7, 1474, fx - 1, 1453); ctx.stroke();
+      if (seen) {
+        const age = T - (PL.SEATS.filter((s) => T >= s).pop() ?? 0) - (i / PL.NF) * 0.4;
+        const r = 5 + 5 * Math.exp(-age * 8);
+        ctx.fillStyle = on ? C.green : C.red;
+        ctx.shadowColor = on ? C.green : C.red; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(fx, 1452, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+      }
+    }
+    ctx.restore();
+  }
+  function consoleFront(xr, T, power) {
+    const a = 1 - 0.82 * xr;
+    ctx.save(); ctx.globalAlpha = a;
+    const g = ctx.createLinearGradient(0, CON.face, 0, CON.bot); g.addColorStop(0, '#bfc0c7'); g.addColorStop(1, '#8e8f97');
+    ctx.fillStyle = g; rr(CON.x, CON.face, CON.w, CON.bot - CON.face, 18); ctx.fill();
+    // bande noire et boutons
+    ctx.fillStyle = '#26262c'; ctx.fillRect(CON.x, CON.face + 150, CON.w, 70);
+    for (const [bx, lab] of [[250, 'POWER'], [420, 'RESET']]) { ctx.fillStyle = '#dcdde2'; rr(bx, CON.face + 166, 120, 38, 6); ctx.fill(); ctx.fillStyle = '#26262c'; ctx.font = FONT(18, 800); ctx.textAlign = 'center'; ctx.fillText(lab, bx + 60, CON.face + 186); }
+    ctx.fillStyle = power ? '#ff3b3b' : '#4a1d1d'; ctx.beginPath(); ctx.arc(220, CON.face + 185, 7, 0, 7); ctx.fill();
+    if (power) { ctx.fillStyle = 'rgba(255,60,60,0.35)'; ctx.beginPath(); ctx.arc(220, CON.face + 185, 16, 0, 7); ctx.fill(); }
+    // aérations
+    for (let k = 0; k < 9; k++) { ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(640 + k * 26, CON.face + 40, 10, 80); }
+    ctx.restore();
+    if (xr > 0) { // contour « plan » cyan
+      ctx.save(); ctx.globalAlpha = xr; ctx.strokeStyle = C.cyan; ctx.lineWidth = 2.5; ctx.setLineDash([12, 8]);
+      rr(CON.x, CON.face, CON.w, CON.bot - CON.face, 18); ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalAlpha = xr * 0.12; ctx.fillStyle = C.cyan; for (let y = CON.face + 20; y < CON.bot; y += 40) ctx.fillRect(CON.x + 10, y, CON.w - 20, 1.5);
+      ctx.restore();
+    }
+  }
+
+  // ---------- la bouche et le souffle (écran) ----------
+  function mouth(x, y, s, k, T) {
+    if (k <= 0) return;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * k, s * k);
+    // joues gonflées
+    ctx.fillStyle = '#f2b38f'; ctx.beginPath(); ctx.ellipse(-40, 0, 78, 92, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,120,120,0.35)'; ctx.beginPath(); ctx.ellipse(-46, 34, 30, 20, 0, 0, 7); ctx.fill();
+    // lèvres en « o »
+    const pf = 1 + 0.06 * Math.sin(T * 30);
+    ctx.fillStyle = '#d9506a'; ctx.beginPath(); ctx.ellipse(28, 0, 34 * pf, 30 * pf, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#3a0b18'; ctx.beginPath(); ctx.ellipse(34, 0, 15, 13, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(20, -16, 10, 5, -0.3, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function breath(x0, y0, x1, y1, k, T, s) {
+    if (k <= 0) return;
+    ctx.save(); ctx.lineCap = 'round';
+    for (let n = 0; n < 46; n++) {
+      const p = (T * 1.9 + hash(n)) % 1, sp = (hash(n * 3.3) - 0.5) * 70 * s * (0.4 + p);
+      const x = lerp(x0, x1, p), y = lerp(y0, y1, p) + sp + Math.sin(T * 9 + n) * 6 * s;
+      const a = k * Math.sin(Math.PI * p) * 0.8;
+      ctx.strokeStyle = `rgba(230,245,255,${a})`; ctx.lineWidth = (2 + 3 * hash(n * 7)) * s;
+      ctx.beginPath(); ctx.moveTo(x - 50 * s, y + 2 * s); ctx.quadraticCurveTo(x - 25 * s, y - 6 * s, x, y); ctx.stroke();
+      if (n % 3 === 0) { ctx.fillStyle = `rgba(160,225,255,${a * 1.2})`; ctx.beginPath(); ctx.arc(x + 8 * s, y + 10 * s * hash(n), 2.4 * s, 0, 7); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+
+  // ---------- les textes (écran) ----------
+  function badge(T) {
+    ctx.save(); ctx.font = FONT(34, 900); const w = ctx.measureText('GAMING MYTHS').width + 120;
+    ctx.fillStyle = '#ff3d6e'; rr(540 - w / 2, 62, w, 62, 31); ctx.fill();
+    ctx.fillStyle = C.white; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('GAMING MYTHS', 540 - 22, 94);
+    ctx.fillStyle = C.ink; rr(540 + w / 2 - 70, 70, 56, 46, 23); ctx.fill(); ctx.fillStyle = C.gold; ctx.fillText('#1', 540 + w / 2 - 42, 94);
+    ctx.restore();
+  }
+  // deux lignes : L1 (blanc, plus petit) et L2 (gros, couleur) ; chaque bloc apparaît d'un coup avec un petit rebond
+  const L1Y = 205, L2Y = 312;
+  function capt(T, a, l1, l2, col = C.gold, s2 = 104) {
+    const age = T - a, k = pop(age, 0.2);
+    if (l1) text(l1, 540, L1Y, 64, { scale: k });
+    if (l2) text(l2, 540, L2Y, s2, { color: col, scale: k, stroke: 18 });
+  }
+  function captions(T, n) {
+    const miss = 72 - n;
+    if (T < K.xray0) capt(T, -1, 'Blowing in the cartridge', 'NEVER fixed it.');
+    else if (T < K.rw0) capt(T, K.xray0, 'So what', 'REALLY fixed it?', C.white);
+    else if (T < K.crook + 0.45) capt(T, K.rw0, '◀◀ Your 1st try:', 'slightly crooked.', C.white, 96);
+    else if (T < K.pull1) capt(T, K.crook + 0.45, 'Slightly crooked:', `${miss} pins miss.`, C.red);
+    else if (T < K.blow1[0]) capt(T, K.pull1, 'Pull it out…', '', C.white);
+    else if (T < K.blow1[1]) capt(T, K.blow1[0], 'Pull it out…', 'BLOW.', C.cyan, 130);
+    else if (T < K.push1 + 0.4) capt(T, K.blow1[1], 'Push it back in…', '', C.white);
+    else if (T < K.pull2) capt(T, K.push1 + 0.4, 'Push it back in:', '72/72. It works.', C.green);
+    else if (T < K.push2 + 0.4) capt(T, K.pull2, 'Same thing.', 'NO blowing:', C.white);
+    else if (T < 11.0) capt(T, K.push2 + 0.4, 'No blowing:', 'Still 72/72.', C.green);
+    else if (T < K.pull3) capt(T, 11.0, 'It was never the air.', 'It was the re-insert.', C.gold, 92);
+    else if (T < K.push3 + 0.45) { capt(T, K.pull3, 'But your breath is WET.', ''); blowCounter(T); }
+    else if (T < K.out0) capt(T, K.push3 + 0.45, '300 blows later:', `${n}/72 pins work.`, C.red);
+    else if (T < K.last) stampCard(T);
+    else capt(T, K.last, 'Admit it.', 'You blew in it.', C.gold, 110);
+  }
+  function blowCounter(T) {
+    const n = PL.blows(T); if (!n) return;
+    const bt = PL.blowTimes().filter((b) => b.T <= T).pop(), age = bt ? T - bt.T : 1;
+    rich([['BLOW ', C.cyan], [`×${n}`, C.white]], 540, L2Y, 116, { stroke: 18, scale: 1 + 0.12 * Math.exp(-age * 18) });
+    text(n >= 300 ? '≈ 1 month of blowing' : '', 540, L2Y + 88, 40, { color: 'rgba(255,250,240,0.8)', stroke: 10, w: 700 });
+  }
+  // l'avertissement officiel, comme un tampon
+  function stampCard(T) {
+    const age = T - K.stamp + 0.3;
+    if (age < 0) { capt(T, K.out0, 'Nintendo literally said:', ''); return; }
+    const k = age < 0.18 ? lerp(2.2, 1, sm(age / 0.18)) : 1, a = clamp(age / 0.12);
+    ctx.fillStyle = `rgba(8,6,16,${0.6 * a * (1 - seg(T, K.last - 0.2, K.last))})`; ctx.fillRect(0, 0, 1080, 1920);
+    capt(T, K.out0, 'Nintendo literally said:', '');
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(540, 560); ctx.rotate(-0.06); ctx.scale(k * 1.08, k * 1.08);
+    ctx.fillStyle = 'rgba(255,250,240,0.96)'; rr(-430, -110, 860, 250, 18); ctx.fill();
+    ctx.strokeStyle = C.red; ctx.lineWidth = 12; rr(-412, -92, 824, 214, 12); ctx.stroke();
+    ctx.fillStyle = C.red; ctx.font = FONT(112); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('DO NOT BLOW', 0, -16);
+    ctx.fillStyle = '#2a1a1a'; ctx.font = FONT(38, 800); ctx.fillText('into your Game Paks or systems.', 0, 72);
+    ctx.restore();
+    text('“The moisture in your breath can corrode the pins.” — Nintendo', 540, 790, 31, { color: 'rgba(255,250,240,0.92)', stroke: 8, w: 700, alpha: clamp((age - 0.4) / 0.3) });
+  }
+  // le compteur de contacts et la petite télé (pendant le zoom)
+  function hud(T, n, c, scan, zoomK) {
+    if (zoomK <= 0.01) return;
+    ctx.save(); ctx.globalAlpha = zoomK;
+    const seated = c.seat, all = seated && scan >= 1;
+    const shown = seated ? Math.round(n * scan + 0 * (1 - scan)) : 0;
+    const col = !seated ? 'rgba(255,250,240,0.5)' : !all ? C.white : n === 72 ? C.green : C.red;
+    text('PINS TOUCHING', 300, 1520, 34, { color: 'rgba(255,250,240,0.75)', stroke: 8, w: 800 });
+    text(seated ? `${shown}/72` : '—/72', 300, 1600, 96, { color: col, stroke: 16 });
+    // la télé, en petit
+    const x = 600, y = 1462, w = 360, h = 246;
+    ctx.fillStyle = '#26252c'; rr(x - 16, y - 16, w + 32, h + 32, 22); ctx.fill();
+    screen(x, y, w, h, PL.tv(T), T);
+    text('TV', x + w - 30, y + h + 2, 26, { color: 'rgba(255,250,240,0.6)', stroke: 6, w: 800 });
+    ctx.restore();
+  }
+
+  // ---------- une image ----------
+  function render(T) {
+    T = ((T % PL.DUR) + PL.DUR) % PL.DUR;
+    const cam = PL.cam(T), c = PL.cart(T), corr = PL.corr(T), xr = PL.xray(T), scan = PL.scan(T);
+    const n = PL.count(c, corr), tvs = PL.tv(T);
+    const zoomK = clamp((cam.s - 1.15) / 0.6);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 1080, 1920);
+    // monde
+    ctx.setTransform(cam.s, 0, 0, cam.s, 540 - cam.x * cam.s, 960 - cam.y * cam.s);
+    room(); tv(T, tvs);
+    consoleBack(xr);
+    // gouttelettes : pendant et un peu après chaque souffle (en pose « on souffle », les doigts sont humides)
+    const wet = Math.max(PL.breath(T) * 0.5, T >= K.blow3[0] && T < K.out1 ? 0.5 + 0.5 * seg(T, K.blow3[0], K.blow3[1]) : 0, T >= K.blow1[0] && T < K.push1 + 1 ? 0.4 : 0);
+    cartridge(c, T, corr, wet, xr);
+    leaves(c, corr, xr, scan, T);
+    consoleFront(xr, T, c.seat && tvs !== 'black');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // la bouche et le souffle, à hauteur des doigts de contact (écran)
+    const toS = (wx, wy) => [540 + (wx - cam.x) * cam.s, 960 + (wy - cam.y) * cam.s];
+    // le bas gauche de la cartouche, après rotation
+    const bx = 350, by = CART.bot - 30, ca = Math.cos(c.ang), sa = Math.sin(c.ang);
+    const wx = 740 + (bx - 740) * ca - (by - CART.bot) * sa, wy = CART.bot - c.lift + (bx - 740) * sa + (by - CART.bot) * ca;
+    let [mx, my] = toS(wx - 130, wy + 20);
+    const ms = 1.3 + 0.1 * zoomK;
+    mx = Math.max(mx, 110);
+    const [ex, ey] = toS(760, CART.bot - c.lift - 40);
+    breath(mx + 60 * ms, my, Math.max(ex, mx + 500), ey - 30 + (my - ey) * 0.1, PL.breath(T), T, ms);
+    mouth(mx, my, ms, PL.mouth(T), T);
+    // bandeau sombre derrière les textes quand la caméra est près
+    if (zoomK > 0) { const tg = ctx.createLinearGradient(0, 0, 0, 470); tg.addColorStop(0, `rgba(10,8,20,${0.88 * zoomK})`); tg.addColorStop(0.7, `rgba(10,8,20,${0.84 * zoomK})`); tg.addColorStop(1, 'rgba(10,8,20,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, 1080, 540); }
+    // textes
+    hud(T, n, c, scan, zoomK * (T < K.out0 ? 1 : 1 - seg(T, K.out0, K.out0 + 0.4)));
+    // « IT WORKED!? » sur la télé au démarrage
+    if (T >= K.boot && T < K.xray0 + 0.3) text('IT WORKED!?', 560, 760, 84, { color: C.green, scale: pop(T - K.boot - 0.1, 0.2), rot: -0.07, stroke: 16, alpha: 1 - seg(T, K.xray0, K.xray0 + 0.3) });
+    badge(T);
+    captions(T, n);
+    text('illustration · sources in the description', 540, 1860, 26, { color: 'rgba(255,250,240,0.4)', stroke: 0, w: 600 });
+  }
+
+  window.__render = null;
+  document.fonts.load(FONT(80)).then(() => {
+    if (FRAMES) { window.__render = render; window.__plan = { start: 0 }; return; }
+    const t0 = performance.now();
+    const loop = () => { render((performance.now() - t0) / 1000); requestAnimationFrame(loop); };
+    loop();
+  });
+})();
+</script>
+</body>
+</html>
