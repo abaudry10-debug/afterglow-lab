@@ -29,7 +29,7 @@ rétention à mi-vidéo, % regardé, abonnés et partages pour 1 000 vues, vues 
 | C1 | La rétention à mi-vidéo sépare le gros succès des autres, plus que l'accroche. | 50 years (94 % à mi-vidéo, restés moyens) contre vitrine, 270 caractères, réveil (36–41 %) | soutenu (5 clips) | — |
 | C2 | Une évolution continue, comptée et annoncée retient mieux qu'une liste, et qu'une démonstration sans repère. | 50 years > triches > 270 caractères | hypothèse forte | même sujet en « progression comptée » contre « 4 astuces » |
 | C3 | La durée (12 à 29 s) ne montre pas d'effet propre. | 14 clips | hypothèse | — |
-| C4 | La falaise est entre 4 et 7 s, juste après l'accroche : on garde quand l'image de l'accroche continue et change sous les yeux, on perd quand on coupe vers une autre scène, du code ou un texte à lire. | perte 4→7 s : 50 years −14, triches −15 · tweet (coupe vers le code) −32, réveil (texte) −40, vitrine (montage) −48 | hypothèse forte (10 courbes) | Fallout, Gacha, GTA 6 refaits en v2 (image d'accroche qui continue à 3–7 s) : comparer leur perte 4→7 s aux clips d'avant |
+| C4 | La falaise est entre 4 et 7 s, juste après l'accroche : on garde quand l'image de l'accroche continue et change sous les yeux, on perd quand on coupe vers une autre scène, du code ou un texte à lire. | perte 4→7 s : 50 years −14, triches −15 · tweet (coupe vers le code) −32, réveil (texte) −40, vitrine (montage) −48 | soutenu (19 courbes, 20/12 : 12–15 points perdus si l'image continue, 33–47 si coupe) | Fallout, Gacha, GTA 6 refaits en v2 (image d'accroche qui continue à 3–7 s) : comparer leur perte 4→7 s aux clips d'avant |
 | C5 | Une escalade vers une destination annoncée coûte de moins en moins par étape ; une liste d'éléments égaux perd la même part à chaque étape. | 50 years −17/−12/−6/−1 par époque · triches −24/−14/−8/−8 | hypothèse (2 clips) | extra-34 « Every GTA map. To scale. » (gabarit escalade, sujet hors graphismes) |
 | C6 | La phrase de conclusion fait partir : elle doit tomber dans la dernière 1,5 s, suivie aussitôt de la boucle. | 50 years −16 après l'arrivée, trou noir −13 | hypothèse | — |
 
@@ -39,11 +39,15 @@ rétention à mi-vidéo, % regardé, abonnés et partages pour 1 000 vues, vues 
 |---|---|---|---|---|
 | S1 | Les sujets que vit le joueur battent les sujets d'outil (modèles d'IA) ou d'histoire (Vesper). | haut : 50 years, triches · bas : 3 modèles, vitrine, réveil | soutenu | technique pure (rayons, zoom) : à juger dès que leurs données arrivent |
 | S2 | Les abonnés viennent de l'émerveillement qui dure jusqu'au bout. | 50 years : 7 des 14 abonnés mesurés | hypothèse | — |
+| S4 | Instagram préfère les comparaisons d'époques ; YouTube préfère les failles et triches. Les j'aime vont à la beauté, les vues à l'attente d'un résultat. | PS1 4 581 IG / 1 832 YT ; ONE frame 2,6 % de j'aime mais fin 25 % ; IA en rond 0,7 % de j'aime, fin 41 % | hypothèse (20/12) | — |
+| S5 | Un résultat attendu jusqu'à la dernière seconde fait les vues (rétention à la fin ≥ 35 %). | 50 years, IA en rond, IA qui saute contre ONE frame, rayons, pixel | hypothèse forte (19 courbes) | « This AI has never lost » (pause) |
 | S3 | YouTube ne partage presque pas : le partage se mesure sur Instagram (captures). | 4 partages YouTube au total | soutenu | — |
 
 ## Journal des bilans
 
 Le plus récent en haut. Une ligne par bilan : date, clips jugés, ce qui a bougé dans les tableaux ci-dessus.
+
+- **20/12 (12h)** — Analyse complète demandée par l'auteur (`journal/analyse-hooks-2026-12-20.md`, 19 courbes, vues Instagram par captures). Nouveaux constats : les j'aime ne prédisent pas les vues (Spearman −0,12) ; le % regardé (+0,71), la fin (+0,65) et la perte 4→7 s (−0,66) les prédisent. Les j'aime vont aux clips beaux (ONE frame 2,6 %, ASCII 2,4 %), les vues aux clips qui font attendre un résultat (50 years fin 45 %, IA en rond 41 %, IA qui saute 38 %). C4 passe à « soutenu » (19 courbes). Par sujet : faille/triche 2 301 vues YT médianes > années 1 832 > rendu 1 373 > IA-outil/Vesper 994. Hypothèse S4 ajoutée (Instagram préfère les comparaisons d'époques : PS1 4 581). Clip proposé pour tester S5 : « This AI has never lost » (IA qui met le jeu en pause).
 
 - **18/12 (18h)** — Analytics toujours arrêté au 15/12 : aucun nouveau clip jugeable. Compteur public : premier lot de 1 000 à 1 800 vues en 24 h puis arrêt pour la plupart ; relancés au-delà : 50 years (5,3 k), IA qui tourne en rond (2,9 k, +388 en 20 h), triches 1 (2,8 k). ONE frame : 3,1 % de j'aime (record), PS1 1,6 k en 16 h. Rien ne bouge dans les tableaux tant que les courbes du 16 au 18/12 ne sont pas arrivées ; piste à vérifier pour S1 : le « paradoxe de joueur » lisible en une image est le point commun des clips relancés.
 

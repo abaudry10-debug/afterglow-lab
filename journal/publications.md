@@ -605,3 +605,57 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +9 h 47 (19/12 22h13, API) | YouTube | 1 146 | 8 | 0 | ? | ? | ? | ? |
 
 **Lecture (19/12, 22h13)** : l'océan démarre dans la moyenne (1 146 en 11 h) ; les clips de la veille se tassent (voiture 932, écran 1 001) et seul « one frame » monte encore nettement (+294). Chaîne : 27 abonnés (+2), 33 437 vues.
+
+
+## 2026-12-19 · « A quiet night by the campfire 🔥 (every pixel is code) » · Technique, contemplatif (extra-45-T-campfire)
+
+- **Heure** : YouTube 00h27 le 20/12 (heure de l'API YouTube, 19/12 23:27 UTC) ; repéré par le relevé automatique ; Instagram : vu sur la capture du 20/12 ; TikTok : à confirmer
+- **Fichier** : `extra-45-T-campfire.mp4` (30,0 s)
+- **Ouverture** : directe, calme (feu de camp en pixel art au bord d'un lac + « No camera. No footage. / Every pixel is code. »)
+- **Carte de fin** : non (boucle)
+- **Titre YouTube** : A quiet night by the campfire 🔥 (every pixel is code)
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +12 h 15 (20/12 11h42 UTC, API) | YouTube | 296 | 3 | 0 | ? | ? | ? | ? |
+| 20/12 12h39 Paris (capture) | Instagram | 1 502 | — | — | — | — | — | — |
+
+
+## 2026-12-20 · « Your GPU vs. 100,000 Christmas lights 🎄 » · Technique (extra-43-T-xmas-lights)
+
+- **Heure** : YouTube 12h29 (heure de l'API YouTube, 11:29 UTC) ; repéré par le relevé automatique ; Instagram : visible sur la capture du 20/12 (0 vue à 12h39) ; TikTok : à confirmer
+- **Fichier** : `extra-43-T-xmas-lights.mp4` (25,0 s)
+- **Ouverture** : directe (une ampoule, une maison enneigée la nuit, compteurs LIGHTS ON / FPS + accroche défi « YOUR GPU »)
+- **Carte de fin** : non
+- **Titre YouTube** : Your GPU vs. 100,000 Christmas lights 🎄
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +0 h 13 (20/12 11h42 UTC, API) | YouTube | 195 | 1 | 0 | ? | ? | ? | ? |
+| 20/12 12h39 Paris (capture) | Instagram | 0 | — | — | — | — | — | — |
+
+
+## Relevé Instagram du 20/12 (12h39, heure de Paris, captures de la grille du profil)
+
+Vues affichées sous chaque Reel. Analyse complète : `journal/analyse-hooks-2026-12-20.md`.
+
+| Reel | Vues IG | | Reel | Vues IG |
+|---|---|---|---|---|
+| Christmas lights (extra-43) | 0 | | Games secretly cheat (Part 1) | **36 100** |
+| Campfire (extra-45) | 1 502 | | 50 years of graphics | 2 320 |
+| Ocean starts FLAT (extra-40) | 1 531 | | 270 characters (tweet) | 201 |
+| Car behind you is cheating (extra-29) | 1 887 | | Landscape in letters (ASCII) | 167 |
+| Zoom into the screen (extra-36) | 1 489 | | Making this game ALONE | 205 |
+| PS1 look like THIS (extra-39) | **4 581** | | 3 Claude models | 163 |
+| ONE frame (extra-38) | 1 495 | | Everyone left this city (réveil) | 157 |
+| Every GTA map to scale (extra-34) | 1 824 | | Music 100% code | 192 |
+| AI going in circles (extra-28) | 2 951 | | Black hole paddle game | 304 |
+| Game elevators SO slow (extra-30) | 1 465 | | Every pixel is code (pixel) | 360 |
+| Games secretly cheat — Part 2 | 2 127 | | | |
+| Zoom into 1 pixel | 1 529 | | | |
+| 1 ray vs 10,000 | 1 909 | | | |
+| AI learns to jump | 2 122 | | | |
+
+**Lecture** : les j'aime ne prédisent pas les vues (corrélation −0,12 sur YouTube) ; ce qui les prédit, c'est le % regardé (+0,71),
+la rétention à la fin (+0,65) et une faible perte entre 4 et 7 s (−0,66). Sujet le plus fort : le jeu ou l'IA qui triche / trouve une faille.
+Instagram aime les comparaisons d'époques (PS1, 2e Reel du compte). Chaîne YouTube : 28 abonnés, 34 865 vues.
