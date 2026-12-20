@@ -1,4 +1,4 @@
-# Bilan des accroches — relevé du 2026-12-20 10:47 UTC
+# Bilan des accroches — relevé du 2026-12-20 11:42 UTC
 
 Généré par `tools/hook-report.mjs` (ne pas modifier à la main). Méthode et boucle : `journal/amelioration-continue.md`.
 
@@ -13,14 +13,15 @@ Repères (médiane des 14 vidéos jugées) : restés 38 %, rétention à 3 s 116
 
 | Publiée | Clip | Forme d'accroche | Texte d'accroche | Restés | Rét. 3 s | Perf. 3 s | Rét. 50 % | % regardé | Abonnés /1 000 | Vues J0–J2 | Vues | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-20 | **à enregistrer** (Your GPU vs. 100,000 Christmas lights 🎄) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-19 | **à enregistrer** (A quiet night by the campfire 🔥 (every pixel is code)) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-19 | **à enregistrer** (Every game ocean starts FLAT 🌊 (7 tricks to make it real)) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-18 | **à enregistrer** (The car behind you is cheating 🏎️) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-18 | extra-36-T-screen-zoom | progression | Zoom into the screen. / 54 years deep. | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-18 | extra-39-T-ps1 | question | Why did PS1 games / look like THIS? | 45 % ▲ | 123 % | 0,46 | 66 % | 73 | 0,8 ▲ | ? | 1232 | trop tôt (2.4 j) |
-| 2026-12-17 | extra-38-T-one-frame | affirmation | How a game draws / ONE frame. | 47 % ▲ | 117 % | 0,42 | 62 % | 68 | 0,0 | ? | 1292 | trop tôt (2.7 j) |
+| 2026-12-17 | extra-38-T-one-frame | affirmation | How a game draws / ONE frame. | 47 % ▲ | 117 % | 0,42 | 62 % | 68 | 0,0 | ? | 1292 | trop tôt (2.8 j) |
 | 2026-12-17 | extra-34-T-map-scale | progression | Every GTA map. / To scale. | 45 % ▲ | 112 % | 0,43 | 82 % ▲ | 76 | 0,0 | ? | 1174 | trop tôt (3 j) |
-| 2026-12-16 | extra-28-A-ia-triche | affirmation | It's going in circles. / And it's winning. | 47 % ▲ | 127 % | 0,59 ▲ | 78 % ▲ | 83 ▲ | 0,0 | ? | 2849 | trop tôt (3.7 j) |
+| 2026-12-16 | extra-28-A-ia-triche | affirmation | It's going in circles. / And it's winning. | 47 % ▲ | 127 % | 0,59 ▲ | 78 % ▲ | 83 ▲ | 0,0 | ? | 2849 | trop tôt (3.8 j) |
 | 2026-12-16 | extra-30-T-elevator | question | Why are game elevators / SO slow? | 46 % ▲ | 122 % | 0,45 | 65 % | 75 | 0,8 ▲ | ? | 1234 | trop tôt (4 j) |
 | 2026-12-15 | extra-26-T-triches-2 | affirmation | Games secretly cheat / in YOUR favor. (PART 2) | 49 % ▲ | 127 % | 0,49 ▲ | 74 % | 77 | 0,0 | 1831 ▲ | 1831 | accroche forte |
 | 2026-12-15 | extra-25-T-un-pixel | question | Zoom into 1 pixel. / How deep does it go? | 55 % ▲ | 117 % | 0,41 | 68 % | 70 | 0,7 ▲ | 1441 ▲ | 1441 | accroche forte |
@@ -56,7 +57,7 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 À reporter dans `journal/enseignements.md` dès que le clip est jugeable.
 
 - **extra-36-T-screen-zoom** — « aucune coupe (C4) ; escalade vers destination annoncée (C5) ; émerveillement jusqu'au bout fait des abonnés (S2) » → pas encore de données
-- **extra-38-T-one-frame** — « escalade comptée sans coupe (C4 C5) ; un sujet « comment marchent les jeux » tient comme 50 years (S1) » → trop tôt (2.7 j)
+- **extra-38-T-one-frame** — « escalade comptée sans coupe (C4 C5) ; un sujet « comment marchent les jeux » tient comme 50 years (S1) » → trop tôt (2.8 j)
 - **extra-34-T-map-scale** — « une escalade vers une destination retient hors du sujet graphismes (C5) » → trop tôt (3 j)
 - **extra-26-T-triches-2** — « une suite reprend le public de la partie 1 » → accroche forte (restés 49 %, perf. 3 s 0,49, rét. 50 % 74 %)
 - **extra-22-T-triches** — « accroche centrée sur le spectateur (YOUR) » → accroche forte (restés 49 %, perf. 3 s 0,50, rét. 50 % 73 %)
@@ -66,6 +67,7 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 
 ## Vidéos à enregistrer dans journal/hooks.csv
 
+- EY_EOTAqHjk · 2026-12-20 · Your GPU vs. 100,000 Christmas lights 🎄
 - 2DZaRhGAN3U · 2026-12-19 · A quiet night by the campfire 🔥 (every pixel is code)
 - 4HCY0OVYAaE · 2026-12-19 · Every game ocean starts FLAT 🌊 (7 tricks to make it real)
 - SSsLihK5OLc · 2026-12-18 · The car behind you is cheating 🏎️

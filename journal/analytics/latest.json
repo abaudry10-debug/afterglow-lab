@@ -1,5 +1,5 @@
 {
- "releve_utc": "2026-12-20 10:47",
+ "releve_utc": "2026-12-20 11:42",
  "token": "jeton permanent (aucune date d'expiration annoncée par Google)",
  "channel": {
   "title": "Afterglow Studio",
@@ -186,6 +186,160 @@
   ]
  },
  "videos": [
+  {
+   "id": "EY_EOTAqHjk",
+   "title": "Your GPU vs. 100,000 Christmas lights 🎄",
+   "published": "2026-12-20T11:29:10Z",
+   "duration": "PT26S",
+   "public": {
+    "viewCount": "195",
+    "likeCount": "1",
+    "dislikeCount": "0",
+    "favoriteCount": "0",
+    "commentCount": "0"
+   },
+   "stats": null,
+   "retention": [],
+   "traffic": [],
+   "daily": [
+    {
+     "day": "2026-12-01",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-02",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-03",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-04",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-05",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-06",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-07",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-08",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-09",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-10",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-11",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-12",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-13",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-14",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-15",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-16",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    },
+    {
+     "day": "2026-12-17",
+     "views": 0,
+     "engagedViews": 0,
+     "averageViewPercentage": 0,
+     "shares": 0,
+     "subscribersGained": 0
+    }
+   ]
+  },
   {
    "id": "2DZaRhGAN3U",
    "title": "A quiet night by the campfire 🔥 (every pixel is code)",
@@ -500,8 +654,8 @@
    "published": "2026-12-18T18:34:01Z",
    "duration": "PT27S",
    "public": {
-    "viewCount": "1058",
-    "likeCount": "14",
+    "viewCount": "1249",
+    "likeCount": "13",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -654,7 +808,7 @@
    "published": "2026-12-18T12:23:28Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1023",
+    "viewCount": "1026",
     "likeCount": "14",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -808,7 +962,7 @@
    "published": "2026-12-18T01:21:31Z",
    "duration": "PT28S",
    "public": {
-    "viewCount": "1830",
+    "viewCount": "1832",
     "likeCount": "23",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -1502,7 +1656,7 @@
    "published": "2026-12-17T16:52:01Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "2343",
+    "viewCount": "2344",
     "likeCount": "60",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -2201,8 +2355,8 @@
    "published": "2026-12-17T11:21:23Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1595",
-    "likeCount": "13",
+    "viewCount": "1582",
+    "likeCount": "12",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -2895,7 +3049,7 @@
    "published": "2026-12-16T17:16:15Z",
    "duration": "PT28S",
    "public": {
-    "viewCount": "2888",
+    "viewCount": "2889",
     "likeCount": "19",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -3599,7 +3753,7 @@
    "published": "2026-12-16T10:53:34Z",
    "duration": "PT24S",
    "public": {
-    "viewCount": "1265",
+    "viewCount": "1267",
     "likeCount": "8",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -7808,7 +7962,7 @@
    "published": "2026-12-13T11:39:11Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "5347",
+    "viewCount": "5350",
     "likeCount": "38",
     "dislikeCount": "0",
     "favoriteCount": "0",

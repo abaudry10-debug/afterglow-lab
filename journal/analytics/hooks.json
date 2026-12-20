@@ -1,5 +1,5 @@
 {
- "releve_utc": "2026-12-20 10:47",
+ "releve_utc": "2026-12-20 11:42",
  "medianes": {
   "restes": 0.3766241860526448,
   "ret3": 1.1646999999999998,
@@ -10,6 +10,25 @@
   "views3d": 1199
  },
  "videos": [
+  {
+   "id": "EY_EOTAqHjk",
+   "title": "Your GPU vs. 100,000 Christmas lights 🎄",
+   "published": "2026-12-20",
+   "age": 0,
+   "dur": 26,
+   "mature": false,
+   "views": null,
+   "restes": null,
+   "ret3": null,
+   "perf3": null,
+   "ret50": null,
+   "pct": null,
+   "subsK": null,
+   "sharesK": null,
+   "views3d": null,
+   "reg": null,
+   "verdict": "pas encore de données"
+  },
   {
    "id": "2DZaRhGAN3U",
    "title": "A quiet night by the campfire 🔥 (every pixel is code)",
@@ -71,7 +90,7 @@
    "id": "9t2rMQv5deQ",
    "title": "Zoom into the screen. 54 years deep. 📺",
    "published": "2026-12-18",
-   "age": 1.9,
+   "age": 2,
    "dur": 25,
    "mature": false,
    "views": null,
@@ -133,7 +152,7 @@
    "id": "wSJTeDqEZps",
    "title": "How a game draws ONE frame 🎮 (10 layers)",
    "published": "2026-12-17",
-   "age": 2.7,
+   "age": 2.8,
    "dur": 25,
    "mature": false,
    "views": 1292,
@@ -158,7 +177,7 @@
     "hypothese_testee": "escalade comptée sans coupe (C4 C5) ; un sujet « comment marchent les jeux » tient comme 50 years (S1)",
     "ig_media_id": ""
    },
-   "verdict": "trop tôt (2.7 j)"
+   "verdict": "trop tôt (2.8 j)"
   },
   {
    "id": "Rf06fcOnMUM",
@@ -195,7 +214,7 @@
    "id": "Q1o7ayfaZ9c",
    "title": "This AI wins a race by driving in circles 🤖",
    "published": "2026-12-16",
-   "age": 3.7,
+   "age": 3.8,
    "dur": 28,
    "mature": false,
    "views": 2849,
@@ -220,7 +239,7 @@
     "hypothese_testee": "",
     "ig_media_id": ""
    },
-   "verdict": "trop tôt (3.7 j)"
+   "verdict": "trop tôt (3.8 j)"
   },
   {
    "id": "dKMFiQzMMRg",
@@ -443,7 +462,7 @@
    "id": "1AOXdBiR3cI",
    "title": "A whole world in 270 characters of code 🌄",
    "published": "2026-12-12",
-   "age": 7.7,
+   "age": 7.8,
    "dur": 25,
    "mature": true,
    "views": 1079,
@@ -505,7 +524,7 @@
    "id": "NFvlDlvXIhg",
    "title": "I'm making this game alone: ruins, tools, puzzles and a sky that burns 🔥",
    "published": "2026-12-11",
-   "age": 8.7,
+   "age": 8.8,
    "dur": 24,
    "mature": true,
    "views": 813,
@@ -567,7 +586,7 @@
    "id": "vfOfukmuHVQ",
    "title": "I woke up in a lab. 4,211 people are gone. Why not me?",
    "published": "2026-12-10",
-   "age": 9.7,
+   "age": 9.8,
    "dur": 22,
    "mature": true,
    "views": 324,
@@ -598,7 +617,7 @@
    "id": "UW-NuhAy-eQ",
    "title": "I asked AI to write my game's music. 0 audio files 🎵",
    "published": "2026-12-10",
-   "age": 10,
+   "age": 10.1,
    "dur": 21,
    "mature": true,
    "views": 903,
