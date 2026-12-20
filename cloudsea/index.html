@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Above the clouds (Afterglow Studio)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { position: absolute; left: 0; top: 0; display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<script src="pixel-dog.js"></script>
+<script src="engine.js"></script>
+<script src="plan.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const R = 6371, D2R = Math.PI / 180;
+const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function camera(c) {
+  const up = norm([c.pos[0], c.pos[1] + R, c.pos[2]]);
+  let hz = [Math.sin(c.yaw * D2R), 0, -Math.cos(c.yaw * D2R)];
+  hz = norm(hz.map((v, i) => v - up[i] * dot(hz, up)));
+  const p = c.pitch * D2R;
+  const fwd = norm(hz.map((v, i) => v * Math.cos(p) + up[i] * Math.sin(p)));
+  const right = norm(cross(fwd, up));
+  return { pos: c.pos, fwd, right, up: cross(right, fwd), tanF: Math.tan((c.fov * D2R) / 2) };
+}
+const S = PLAN.SUN, sun = [Math.sin(S.az * D2R) * Math.cos(S.el * D2R), Math.sin(S.el * D2R), -Math.cos(S.az * D2R) * Math.cos(S.el * D2R)];
+const D = PLAN.DOG, hd = D.heading * D2R;
+const dogF = [Math.sin(hd), 0, -Math.cos(hd)], dogS = [Math.cos(hd), 0, Math.sin(hd)];
+const pal = PLAN.dogPal(window.PIXEL_DOG);
+function render(t) {
+  const cm = camera(PLAN.cam(t)), o = window.__over ?? {};
+  // le soleil à l'écran (pour les rayons)
+  const a = 1080 / 1920, x = dot(sun, cm.right) / dot(sun, cm.fwd) / (cm.tanF * a), y = dot(sun, cm.up) / dot(sun, cm.fwd) / cm.tanF;
+  const pn = PLAN.pine(t);
+  const s = {
+    t, cam: cm, sun, sunUV: [x * 0.5 + 0.5, y * 0.5 + 0.5], expo: 11, mie: 2.0,
+    wind: PLAN.wind(t), evo: PLAN.evo(t),
+    trunk: pn.trunk, pads: pn.pads, padR: pn.padR, pineBox: pn.box,
+    dog: { pos: [D.x, D.ledge, D.z], f: dogF, s: dogS, vox: PLAN.dogVox(t, window.PIXEL_DOG), pal },
+    birds: PLAN.birds(t), motes: PLAN.motes(t), bloom: 0.35, raysK: 0.45, grain: 0.016, sat: 1.08,
+  };
+  Object.assign(s, o);
+  ENGINE.render(s);
+  ENGINE.sync();
+}
+// window.__render(t) dessine l'instant t (filmé image par image) ; ?t=… montre un instant ; ?scale=… change la définition.
+ENGINE.init(document.getElementById('gl'), +(Q.get('scale') ?? 1), { dog: [D.x, D.z], ledgeDog: D.ledge, pine: PLAN.PINE_BASE, ledgePine: PLAN.LEDGE_PINE, mie: 2.0 });
+window.__render = render; window.__ready = true;
+if (!Q.has('frames')) {
+  if (Q.has('t')) render(+Q.get('t'));
+  else { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % PLAN.DUR); requestAnimationFrame(loop); }; loop(); }
+}
+</script>
+</body>
+</html>
