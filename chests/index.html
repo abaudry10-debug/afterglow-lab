@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Always SWITCH chests.</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #12061f; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="plan.js"></script>
+<script>
+// Le clip « Always SWITCH chests. » : le problème de Monty Hall joué 1 000 fois avec des coffres.
+// Deux joueurs jouent exactement les mêmes parties : en haut STAY garde son coffre, en bas SWITCH change.
+// ?film&frames : window.__render(T) dessine l'instant T pour tools/film.mjs.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return;
+  const PL = window.PLAN;
+  const G = PL.games(PL.SEED);
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const backOut = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const FONT = (px, w = 900) => `${w} ${px}px "Inter", "Inter Display", sans-serif`;
+  const C = { gold: '#ffc93c', cyan: '#4fe3ff', pink: '#ff4fa3', white: '#fffaf0', dim: 'rgba(255,240,255,0.55)', wood: '#8a4f22', wood2: '#6a3816', dark: '#241006' };
+  const STAYC = C.cyan, SWC = C.gold;
+  // une petite suite pseudo-aléatoire fixe (étincelles, poussière)
+  const hash = (n) => { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+  // ---------- géométrie ----------
+  const COLX = [250, 540, 830], CW = 220;          // coffres des deux rangées
+  const ROWY = [740, 1150];                       // centre des coffres (STAY, SWITCH)
+  const BAR = { x: 150, w: 780, y: [1385, 1495], h: 60 };
+
+  // ---------- texte avec contour épais (style sous-titres) ----------
+  function text(str, x, y, px, { color = C.white, align = 'center', stroke = 14, scale = 1, alpha = 1, w = 900 } = {}) {
+    if (alpha <= 0) return;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.font = FONT(px, w); ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (stroke) { ctx.lineWidth = stroke; ctx.strokeStyle = '#0a0310'; ctx.strokeText(str, 0, 0); }
+    ctx.fillStyle = color; ctx.fillText(str, 0, 0); ctx.restore();
+  }
+  // une ligne faite de morceaux de couleurs différentes : [[texte, couleur], …]
+  function rich(parts, x, y, px, opt = {}) {
+    ctx.save(); ctx.font = FONT(px); const ws = parts.map(([s]) => ctx.measureText(s).width); ctx.restore();
+    const tot = ws.reduce((a, b) => a + b, 0), sc = opt.scale ?? 1;
+    let cx = x - (tot * sc) / 2;
+    parts.forEach(([s, col], i) => { text(s, cx + (ws[i] * sc) / 2, y, px, { ...opt, color: col }); cx += ws[i] * sc; });
+  }
+  const pop = (age, d = 0.22) => (age < 0 ? 0 : age >= d ? 1 : backOut(age / d));
+
+  // ---------- le fond : dégradé violet + rayures qui défilent ----------
+  function background(T, pulse) {
+    const g = ctx.createLinearGradient(0, 0, 0, 1920);
+    g.addColorStop(0, '#2a0b4a'); g.addColorStop(0.5, '#3d0d5e'); g.addColorStop(1, '#14052a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+    ctx.save(); ctx.globalAlpha = 0.07 + 0.05 * pulse; ctx.fillStyle = '#ff7ad9';
+    const off = (T * 90) % 160;
+    for (let k = -14; k < 20; k++) { ctx.beginPath(); const x0 = k * 160 + off; ctx.moveTo(x0, 0); ctx.lineTo(x0 + 70, 0); ctx.lineTo(x0 + 70 - 1100, 1920); ctx.lineTo(x0 - 1100, 1920); ctx.fill(); }
+    ctx.restore();
+    // vignette
+    const v = ctx.createRadialGradient(540, 960, 500, 540, 960, 1200);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.55)');
+    ctx.fillStyle = v; ctx.fillRect(0, 0, 1080, 1920);
+  }
+
+  // ---------- un coffre ----------
+  // open : 0 fermé … 1 ouvert ; loot : 'gold' | 'empty' ; age : secondes depuis l'ouverture ; hi : surbrillance
+  function chest(x, y, w, open, loot, age, { hi = 0, hiCol = C.gold, dimK = 0 } = {}) {
+    const h = w * 0.56, lidH = w * 0.3;
+    ctx.save(); ctx.translate(x, y);
+    if (hi > 0) { // halo sous le coffre
+      ctx.save(); ctx.globalAlpha = hi * 0.85; const r = ctx.createRadialGradient(0, 0, 10, 0, 0, w * 0.95);
+      r.addColorStop(0, hiCol); r.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = r; ctx.fillRect(-w, -w, 2 * w, 2 * w); ctx.restore();
+    }
+    // ombre
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, h / 2 + 10, w * 0.55, 14, 0, 0, Math.PI * 2); ctx.fill();
+    const top = -h / 2 + lidH * 0.35; // haut du corps
+    // l'intérieur (visible quand ouvert)
+    if (open > 0) {
+      ctx.fillStyle = C.dark; ctx.fillRect(-w / 2 + 8, top - 6, w - 16, 26);
+      if (loot === 'gold') {
+        ctx.save(); ctx.globalAlpha = open; const r = ctx.createRadialGradient(0, top, 5, 0, top - 30, w * 0.9);
+        r.addColorStop(0, 'rgba(255,230,120,0.95)'); r.addColorStop(1, 'rgba(255,180,40,0)'); ctx.fillStyle = r; ctx.fillRect(-w, top - w, 2 * w, w * 1.3);
+        for (let i = 0; i < 9; i++) { const cx = -w * 0.36 + (i / 8) * w * 0.72, cy = top - 4 - 10 * Math.sin((i / 8) * Math.PI) * open;
+          ctx.fillStyle = i % 2 ? '#ffd84d' : '#ffb21e'; ctx.beginPath(); ctx.ellipse(cx, cy, 18, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#a86a00'; ctx.lineWidth = 3; ctx.stroke(); }
+        ctx.restore();
+      }
+    }
+    // le corps
+    ctx.fillStyle = C.wood; ctx.fillRect(-w / 2, top, w, h - (top + h / 2) + h / 2 - 0); // (hauteur = h/2 - top)
+    ctx.fillStyle = C.wood; ctx.fillRect(-w / 2, top, w, h / 2 - top);
+    ctx.fillStyle = C.wood2; for (let k = 1; k < 3; k++) ctx.fillRect(-w / 2, top + (k * (h / 2 - top)) / 3, w, 4);
+    ctx.fillStyle = C.gold; ctx.fillRect(-w / 2, top, 14, h / 2 - top); ctx.fillRect(w / 2 - 14, top, 14, h / 2 - top);
+    ctx.fillRect(-w / 2, h / 2 - 12, w, 12);
+    ctx.strokeStyle = '#2b1204'; ctx.lineWidth = 5; ctx.strokeRect(-w / 2, top, w, h / 2 - top);
+    // le couvercle : fermé il est posé, ouvert il bascule vers l'arrière
+    const lidTop = top - lidH;
+    ctx.save();
+    const ang = open * 1.95; // radians, autour de la charnière arrière
+    ctx.translate(0, top); ctx.scale(1, Math.cos(ang)); ctx.translate(0, -top);
+    if (Math.cos(ang) > 0) {
+      ctx.fillStyle = C.wood; ctx.beginPath(); ctx.moveTo(-w / 2, top); ctx.lineTo(-w / 2, lidTop + 18); ctx.quadraticCurveTo(0, lidTop - 22, w / 2, lidTop + 18); ctx.lineTo(w / 2, top); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#2b1204'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.fillStyle = C.gold; ctx.fillRect(-w / 2, top - 12, w, 12); ctx.fillRect(-w / 2, lidTop + 14, 14, lidH - 14); ctx.fillRect(w / 2 - 14, lidTop + 14, 14, lidH - 14);
+      // serrure
+      ctx.fillStyle = '#ffe27a'; ctx.fillRect(-20, top - 22, 40, 44); ctx.fillStyle = '#3a1c06'; ctx.fillRect(-5, top - 6, 10, 16);
+    } else {
+      ctx.fillStyle = '#4e2810'; ctx.beginPath(); ctx.moveTo(-w / 2, top); ctx.lineTo(-w / 2, lidTop + 18); ctx.quadraticCurveTo(0, lidTop - 22, w / 2, lidTop + 18); ctx.lineTo(w / 2, top); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#2b1204'; ctx.lineWidth = 5; ctx.stroke();
+    }
+    ctx.restore();
+    // ouvert : étincelles (or) ou poussière (vide)
+    if (open > 0.5 && age >= 0) {
+      if (loot === 'gold') {
+        for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + (hash(i) - 0.5) * 2.2, sp = 260 + 260 * hash(i + 9), k = Math.min(age, 0.7);
+          const px = Math.cos(a) * sp * k, py = top - 20 + Math.sin(a) * sp * k + 500 * k * k; const al = clamp(1 - age / 0.7);
+          if (al <= 0) continue; ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = i % 3 ? '#ffe27a' : '#ffffff';
+          ctx.translate(px, py); ctx.rotate(age * 8 + i); ctx.fillRect(-7, -7, 14, 14); ctx.restore(); }
+      } else {
+        for (let i = 0; i < 8; i++) { const al = clamp(1 - age / 0.6) * 0.6; if (al <= 0) continue; const k = Math.min(age, 0.6);
+          ctx.fillStyle = `rgba(190,180,200,${al})`; ctx.beginPath(); ctx.arc((hash(i) - 0.5) * w * 0.8 + (hash(i + 3) - 0.5) * 120 * k, top - 20 - 120 * k * hash(i + 5), 16 + 40 * k, 0, Math.PI * 2); ctx.fill(); }
+      }
+    }
+    if (dimK > 0) { ctx.fillStyle = `rgba(20,6,40,${dimK})`; ctx.fillRect(-w / 2 - 4, lidTop - 30, w + 8, h / 2 - lidTop + 34); }
+    ctx.restore();
+  }
+  // la flèche « choisi » au-dessus d'un coffre
+  function arrow(x, y, col, T) {
+    const b = Math.sin(T * 12) * 6;
+    ctx.save(); ctx.translate(x, y + b); ctx.fillStyle = col; ctx.strokeStyle = '#0a0310'; ctx.lineWidth = 6; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(-26, -30); ctx.lineTo(26, -30); ctx.lineTo(26, -8); ctx.lineTo(40, -8); ctx.lineTo(0, 30); ctx.lineTo(-40, -8); ctx.lineTo(-26, -8); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+  }
+
+  // ---------- une rangée de coffres pour la partie g, à l'étape p (0…1) ----------
+  function row(r, g, p, dur, T, alpha) {
+    if (alpha <= 0) return;
+    ctx.save(); ctx.globalAlpha = alpha;
+    const y = ROWY[r], col = r ? SWC : STAYC, PH = PL.PH, fast = dur < 0.3;
+    const final = r ? g.other : g.pick, won = r ? !g.stayWins : g.stayWins;
+    // l'étiquette de la rangée
+    const lab = r ? 'SWITCH' : 'STAY';
+    ctx.save(); ctx.font = FONT(46); const lw = ctx.measureText(lab).width; ctx.restore();
+    ctx.fillStyle = col; roundRect(70, y - 262, lw + 44, 64, 16); ctx.fill();
+    text(lab, 92 + lw / 2, y - 229, 46, { color: '#14052a', stroke: 0 });
+    text(r ? 'always changes chest' : 'keeps the first pick', 92 + lw + 40, y - 229, 34, { align: 'left', color: 'rgba(255,240,255,0.8)', stroke: 8, w: 700 });
+    for (let c = 0; c < 3; c++) {
+      let open = 0, loot = c === g.loot ? 'gold' : 'empty', age = -1, hi = 0, dimK = 0;
+      if (fast) { // à grande vitesse : on montre le résultat de la partie en cours
+        if (c === g.host || c === final) { open = 1; age = 1; }
+        if (c === final && won) hi = 0.9 * (1 - p * 0.5);
+      } else {
+        const tHost = (p - PH.host) * dur, tRev = (p - PH.reveal) * dur;
+        if (c === g.host && tHost >= 0) { open = smooth(tHost / 0.18); age = tHost; }
+        if (c === final && tRev >= 0) { open = smooth(tRev / 0.16); age = tRev; if (won) hi = clamp(tRev / 0.15) * (0.6 + 0.4 * Math.sin(T * 20)); }
+        if (tRev >= 0 && c !== final && c !== g.host) dimK = 0.35;
+      }
+      chest(COLX[c], y, CW, open, loot, age, { hi, hiCol: '#ffd84d', dimK });
+    }
+    // la flèche : sur le premier choix, puis (en bas) elle saute sur l'autre coffre
+    const pk = fast ? 1 : p < PH.decide ? 0 : clamp(((p - PH.decide) * dur) / Math.min(0.18, dur * 0.15));
+    let ax = COLX[g.pick];
+    if (r === 1) ax = lerp(COLX[g.pick], COLX[g.other], smooth(pk));
+    const ay = y - 150 - (r === 1 ? Math.sin(Math.PI * pk) * 70 : 0);
+    arrow(ax, ay, col, T);
+    // le résultat de la rangée
+    const tRev = fast ? 0.2 : (p - PH.reveal) * dur;
+    if (tRev >= 0) {
+      const s = fast ? 1 : pop(tRev, 0.18);
+      if (won) text('+1 LOOT', COLX[final], y + 120, 44, { color: C.gold, scale: s, stroke: 12 });
+      else text('EMPTY', COLX[final], y + 120, 40, { color: '#b9a9c9', scale: s, stroke: 10 });
+    }
+    ctx.restore();
+  }
+  function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  // ---------- le tableau des scores ----------
+  // n parties terminées ; stay / sw victoires ; bump = pulsation de chaque barre (0…1)
+  function scoreboard(n, stay, sw, T, bump, big) {
+    const label = n === 0 ? 'GAME 1' : `${n.toLocaleString('en-US')} GAME${n > 1 ? 'S' : ''} PLAYED`;
+    text(label, 540, 1318, 40, { color: C.white, stroke: 10, w: 800 });
+    for (let r = 0; r < 2; r++) {
+      const y = BAR.y[r], col = r ? SWC : STAYC, v = r ? sw : stay, share = n ? v / n : 0;
+      ctx.fillStyle = 'rgba(10,3,20,0.7)'; roundRect(BAR.x, y, BAR.w, BAR.h, 18); ctx.fill();
+      const wfill = Math.max(0, BAR.w * share);
+      if (wfill > 1) { ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = 0.9 + 0.1 * bump[r]; roundRect(BAR.x, y, Math.max(36, wfill), BAR.h, 18); ctx.fill(); ctx.restore(); }
+      ctx.strokeStyle = '#0a0310'; ctx.lineWidth = 6; roundRect(BAR.x, y, BAR.w, BAR.h, 18); ctx.stroke();
+      // repères 1/3 et 2/3
+      for (const [f, s] of [[1 / 3, '1/3'], [2 / 3, '2/3']]) { const x = BAR.x + BAR.w * f; ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(x - 2, y - 8, 4, BAR.h + 16);
+        if (r === 1) text(s, x, y + BAR.h + 30, 28, { color: C.dim, stroke: 6, w: 700 }); }
+      text(r ? 'SWITCH' : 'STAY', BAR.x - 14, y + BAR.h / 2, 30, { align: 'right', color: col, stroke: 8, scale: 1 });
+      const pct = n ? Math.round(share * 100) + '%' : '–';
+      text(`${v}`, BAR.x + 24, y + BAR.h / 2 + 1, 40, { align: 'left', color: '#14052a', stroke: 0, scale: 1 + 0.25 * bump[r] });
+      text(pct, BAR.x + BAR.w + 16, y + BAR.h / 2, 38, { align: 'left', color: col, stroke: 8, scale: (1 + 0.2 * bump[r]) * (big ? 1.25 : 1) });
+    }
+  }
+
+  // ---------- l'explication (15–19 s) ----------
+  function teach(T, alpha) {
+    if (alpha <= 0) return;
+    ctx.save(); ctx.globalAlpha = alpha;
+    const u = T - PL.TEACH[0], Y = 980, W = 260, X = [230, 540, 850];
+    ctx.fillStyle = 'rgba(12,3,26,0.82)'; roundRect(40, 520, 1000, 760, 40); ctx.fill();
+    text('THE MONTY HALL PROBLEM', 540, 580, 36, { color: C.pink, stroke: 8, w: 900 });
+    const hostOpen = smooth((u - 2.0) / 0.25), finOpen = smooth((u - 3.35) / 0.2);
+    chest(X[0], Y, W, 0, 'empty', -1, { hi: 0.5 * smooth(u / 0.3), hiCol: STAYC });
+    chest(X[1], Y, W, hostOpen, 'empty', u - 2.0, { dimK: 0 });
+    chest(X[2], Y, W, finOpen, 'gold', u - 3.35, { hi: smooth((u - 2.6) / 0.3) * (0.7 + 0.3 * Math.sin(T * 18)), hiCol: '#ffd84d' });
+    arrow(X[0], Y - 175, STAYC, T);
+    // 1/3 sous notre choix
+    text('1/3', X[0], Y + 150, 70, { color: STAYC, scale: pop(u - 0.1) });
+    // l'accolade 2/3 sur les deux autres, qui se resserre sur le dernier après l'ouverture
+    const k = smooth((u - 2.45) / 0.45), a0 = lerp(X[1] - 120, X[2] - 120, k), a1 = X[2] + 120;
+    const bk = pop(u - 1.0);
+    if (bk > 0) {
+      ctx.save(); ctx.globalAlpha = alpha * clamp(bk); ctx.strokeStyle = C.gold; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      const by = Y + 140; ctx.beginPath(); ctx.moveTo(a0, by - 20); ctx.lineTo(a0, by); ctx.lineTo(a1, by); ctx.lineTo(a1, by - 20);
+      ctx.moveTo((a0 + a1) / 2, by); ctx.lineTo((a0 + a1) / 2, by + 18); ctx.stroke(); ctx.restore();
+      text('2/3', (a0 + a1) / 2, Y + 210, 76, { color: C.gold, scale: bk * (1 + 0.15 * Math.max(0, 1 - Math.abs(u - 2.9) / 0.3)) });
+    }
+    if (u > 2.0) text('EMPTY', X[1], Y - 175, 40, { color: '#b9a9c9', scale: pop(u - 2.1), stroke: 10 });
+    ctx.restore();
+  }
+
+  // ---------- les sous-titres du haut ----------
+  function captions(T, st) {
+    const Y1 = 250, Y2 = 370;
+    if (T < 5.0) { // l'accroche, affichée d'un coup
+      rich([['Always ', C.white], ['SWITCH', C.gold], [' chests.', C.white]], 540, Y1, 86);
+      rich([['It ', C.white], ['DOUBLES', C.gold], [' your loot.', C.white]], 540, Y2, 72);
+    } else if (T < 8.45) {
+      const a = T - 5.0;
+      text('Wait…', 540, Y1, 86, { scale: pop(a) });
+      rich([['STAY', C.cyan], [' is winning?', C.white]], 540, Y2, 80, { scale: pop(a - 0.35) });
+    } else if (T < 10.2) {
+      rich([['SWITCH', C.gold], [' takes the lead.', C.white]], 540, Y1 + 50, 76, { scale: pop(T - 8.45) });
+    } else if (T < 15) {
+      text('Luck fades.', 540, Y1, 80, { scale: pop(T - 10.2) });
+      text('The math doesn’t.', 540, Y2, 80, { scale: pop(T - 11.4), color: C.gold });
+    } else if (T < 19) {
+      const u = T - 15;
+      if (u < 1.0) rich([['Your pick: ', C.white], ['1 in 3.', C.cyan]], 540, Y1 + 50, 76, { scale: pop(u) });
+      else if (u < 2.0) rich([['The other two: ', C.white], ['2 in 3.', C.gold]], 540, Y1 + 50, 72, { scale: pop(u - 1) });
+      else if (u < 3.0) { text('The host ALWAYS', 540, Y1, 70, { scale: pop(u - 2) }); text('opens an empty one.', 540, Y2 - 10, 70, { scale: pop(u - 2.05) }); }
+      else { text('So the last chest', 540, Y1, 70, { scale: pop(u - 3) }); rich([['gets the whole ', C.white], ['2 in 3.', C.gold]], 540, Y2 - 10, 70, { scale: pop(u - 3.05) }); }
+    } else if (T < PL.FINAL) {
+      text('1,000 games.', 540, Y1 + 50, 92, { scale: pop(T - 19) });
+    } else {
+      const a = T - PL.FINAL;
+      rich([['SWITCH', C.gold], [' wins 2× more.', C.white]], 540, Y1, 80, { scale: pop(a, 0.25) });
+      text('Your gut says 50/50. It’s wrong.', 540, Y2, 44, { scale: pop(a - 0.5), color: C.white, stroke: 10, w: 800 });
+    }
+  }
+
+  // ---------- l'image à l'instant T ----------
+  function render(T) {
+    T = ((T % PL.DUR) + PL.DUR) % PL.DUR;
+    const played = PL.played(T), dur = 1 / Math.max(1e-3, PL.rate(T));
+    const idx = Math.min(PL.NGAMES - 1, Math.floor(played)), p = T >= PL.FINAL ? 1 : played - idx;
+    const g = G[idx];
+    // parties terminées : une partie compte quand son coffre s'ouvre (étape reveal)
+    const done = T >= PL.FINAL ? PL.NGAMES : (p >= PL.PH.reveal ? idx + 1 : idx);
+    const last = done ? G[done - 1] : { stay: 0, sw: 0 };
+    // pulsation et tremblement à chaque victoire (dans la partie lente seulement)
+    const slow = dur >= 0.3, tRev = (p - PL.PH.reveal) * dur;
+    const bump = [0, 0];
+    if (slow && tRev >= 0) bump[g.stayWins ? 0 : 1] = Math.max(0, 1 - tRev / 0.35);
+    else if (!slow && T < PL.FINAL) { bump[0] = 0.3 * (idx % 2); bump[1] = 0.3 * ((idx + 1) % 2); }
+    let shake = slow && tRev >= 0 ? Math.max(0, 1 - tRev / 0.2) * 9 : 0;
+    const fin = T - PL.FINAL; if (fin >= 0) shake = Math.max(shake, Math.max(0, 1 - fin / 0.3) * 18);
+    background(T, bump[0] + bump[1]);
+    ctx.save(); ctx.translate(Math.sin(T * 91) * shake, Math.cos(T * 77) * shake);
+    // les deux rangées (cachées pendant l'explication)
+    const ra = 1 - smooth((T - PL.TEACH[0] + 0.2) / 0.3) + smooth((T - PL.TEACH[1] + 0.05) / 0.3);
+    const rowsA = T < PL.TEACH[0] - 0.2 ? 1 : T > PL.TEACH[1] + 0.25 ? 1 : clamp(ra);
+    row(0, g, p, dur, T, rowsA); row(1, g, p, dur, T, rowsA);
+    teach(T, T > PL.TEACH[0] - 0.3 && T < PL.TEACH[1] + 0.3 ? 1 - rowsA : 0);
+    // une pièce qui vole du coffre gagnant vers sa barre (partie lente)
+    if (slow && tRev >= 0 && tRev < 0.45 && T < PL.TEACH[0]) {
+      const r = g.stayWins ? 0 : 1, fx = COLX[r ? g.other : g.pick], fy = ROWY[r] - 30, k = smooth(tRev / 0.45);
+      const tx = BAR.x + 40, ty = BAR.y[r] + BAR.h / 2;
+      const x = lerp(fx, tx, k), y = lerp(fy, ty, k) - Math.sin(Math.PI * k) * 160;
+      ctx.fillStyle = '#ffd84d'; ctx.strokeStyle = '#a86a00'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(x, y, 26 * (1 - 0.3 * k), 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    scoreboard(done, last.stay, last.sw, T, bump, fin >= 0);
+    // le résultat final : grosse étiquette sur la barre SWITCH
+    if (fin >= 0) {
+      const s = pop(fin, 0.3);
+      text('2× THE LOOT', 540, 1650, 64, { color: C.gold, scale: s, stroke: 14 });
+    }
+    ctx.restore();
+    captions(T, { done });
+    // repère discret
+    text('1,000 random games · real results', 540, 1790, 28, { color: 'rgba(255,240,255,0.45)', stroke: 0, w: 600 });
+  }
+
+  window.__render = null;
+  document.fonts.load(FONT(80)).then(() => {
+    if (FRAMES) { window.__render = render; window.__plan = { start: 0, teach: PL.TEACH[0], final: PL.FINAL }; return; }
+    const t0 = performance.now();
+    const loop = () => { render(((performance.now() - t0) / 1000) % PL.DUR); requestAnimationFrame(loop); };
+    loop();
+  });
+})();
+</script>
+</body>
+</html>
