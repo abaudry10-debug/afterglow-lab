@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This AI has never lost. Not once.</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0614; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="sim.js"></script>
+<script src="plan.js"></script>
+<script>
+// Le clip « This AI has never lost. Not once. » : une IA entraînée à un jeu de blocs qui tombent apprend à jouer,
+// atteint la vitesse où tout le monde perd, puis trouve la touche PAUSE juste avant de perdre.
+// Toutes les parties montrées sont rejouées ici, pièce par pièce, par les vraies IA de l'entraînement (trained.json).
+// ?film&frames : window.__render(T) dessine l'instant T pour tools/film.mjs.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return; // le son est rendu à part (clip/music.mjs)
+  const S = window.BLOCKS, PL = window.PLAN;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const backOut = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const MONO = '"JetBrains Mono", monospace';
+  // les couleurs des 7 pièces (I O T S Z J L) : la palette du coucher de soleil d'Afterglow
+  const COL = ['#5ef0ff', '#ffc93c', '#b388ff', '#3ddc84', '#ff5c7a', '#5b8cff', '#ff9a3c'];
+  const C = { gold: '#ffc93c', red: '#ff4d6d', green: '#3ddc84', cyan: '#5ef0ff', white: '#fff6ec', dim: 'rgba(240,232,255,0.62)' };
+  const CELL = 48, BW = S.W * CELL, BH = S.H * CELL, BX = (1080 - BW) / 2, BY = 540;
+  let R = null;
+
+  // ---------- les cellules, dessinées une fois ----------
+  const tiles = COL.map((c) => {
+    const t = document.createElement('canvas'); t.width = t.height = CELL; const o = t.getContext('2d');
+    o.fillStyle = c; o.beginPath(); o.roundRect(2, 2, CELL - 4, CELL - 4, 9); o.fill();
+    const g = o.createLinearGradient(0, 0, CELL, CELL); g.addColorStop(0, 'rgba(255,255,255,0.45)'); g.addColorStop(0.45, 'rgba(255,255,255,0.05)'); g.addColorStop(1, 'rgba(0,0,0,0.28)');
+    o.fillStyle = g; o.beginPath(); o.roundRect(2, 2, CELL - 4, CELL - 4, 9); o.fill();
+    o.fillStyle = 'rgba(255,255,255,0.55)'; o.beginPath(); o.roundRect(8, 7, CELL - 26, 6, 3); o.fill();
+    return t;
+  });
+  const grey = (() => { const t = document.createElement('canvas'); t.width = t.height = CELL; const o = t.getContext('2d');
+    o.fillStyle = '#4a3d63'; o.beginPath(); o.roundRect(2, 2, CELL - 4, CELL - 4, 9); o.fill();
+    o.fillStyle = 'rgba(255,255,255,0.12)'; o.beginPath(); o.roundRect(8, 7, CELL - 26, 6, 3); o.fill(); return t; })();
+
+  // ---------- le fond, dessiné une fois ----------
+  const bg = document.createElement('canvas'); bg.width = 1080; bg.height = 1920;
+  (() => {
+    const o = bg.getContext('2d');
+    const g = o.createLinearGradient(0, 0, 0, 1920);
+    g.addColorStop(0, '#1d1033'); g.addColorStop(0.45, '#130a24'); g.addColorStop(1, '#0a0512'); o.fillStyle = g; o.fillRect(0, 0, 1080, 1920);
+    const r = o.createRadialGradient(540, 1560, 40, 540, 1560, 760);
+    r.addColorStop(0, 'rgba(255,120,90,0.30)'); r.addColorStop(0.4, 'rgba(200,70,140,0.13)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    o.fillStyle = r; o.fillRect(0, 0, 1080, 1920);
+    const rnd = S.rng(7);
+    for (let i = 0; i < 140; i++) { o.fillStyle = `rgba(255,240,230,${0.15 + rnd() * 0.45})`; const s = rnd() < 0.15 ? 3 : 2; o.fillRect(rnd() * 1080, rnd() * 1920, s, s); }
+  })();
+
+  // ---------- le plateau ----------
+  function drawBoard(o, st, opt = {}) {
+    // cadre
+    const danger = opt.danger ?? 0;
+    o.save();
+    o.shadowColor = danger > 0 ? `rgba(255,60,90,${0.5 + 0.5 * danger})` : 'rgba(150,110,255,0.45)'; o.shadowBlur = 40 + 30 * danger;
+    o.fillStyle = '#0d0818'; o.beginPath(); o.roundRect(BX - 14, BY - 14, BW + 28, BH + 28, 22); o.fill();
+    o.restore();
+    o.strokeStyle = danger > 0 ? `rgba(255,${120 - 70 * danger},${140 - 60 * danger},${0.6 + 0.4 * danger})` : 'rgba(190,160,255,0.45)';
+    o.lineWidth = 4; o.beginPath(); o.roundRect(BX - 12, BY - 12, BW + 24, BH + 24, 20); o.stroke();
+    // grille
+    o.fillStyle = 'rgba(255,255,255,0.035)';
+    for (let y = 0; y < S.H; y++) for (let x = 0; x < S.W; x++) o.fillRect(BX + x * CELL + CELL / 2 - 2, BY + y * CELL + CELL / 2 - 2, 4, 4);
+    // cellules posées
+    const b = st.board, curtain = st.over ? clamp(st.overAge / 26) * S.H : -1;
+    for (let y = 0; y < S.H; y++) for (let x = 0; x < S.W; x++) {
+      const v = b[y * S.W + x]; if (!v) continue;
+      o.drawImage(y < curtain ? grey : tiles[v - 1], BX + x * CELL, BY + y * CELL);
+    }
+    if (st.over) for (let y = 0; y < Math.floor(curtain); y++) for (let x = 0; x < S.W; x++) if (!b[y * S.W + x]) { o.globalAlpha = 0.5; o.drawImage(grey, BX + x * CELL, BY + y * CELL); o.globalAlpha = 1; }
+    // lignes qui partent
+    if (st.flash) {
+      const k = st.flashK;
+      for (const r of st.flash) {
+        o.fillStyle = `rgba(255,250,235,${0.9 * (1 - k)})`; o.fillRect(BX, BY + r * CELL, BW, CELL);
+        o.fillStyle = `rgba(255,220,140,${0.5 * (1 - k)})`; o.fillRect(BX - 20 * k, BY + r * CELL + CELL / 2 - 3, BW + 40 * k, 6);
+      }
+    }
+    // la pièce qui tombe
+    if (st.piece) {
+      const p = st.piece;
+      o.save();
+      if (st.over) { o.globalAlpha = 0.95; }
+      o.shadowColor = st.over ? C.red : COL[p.id]; o.shadowBlur = 26;
+      for (const [cx, cy] of p.cells) {
+        const Y = p.y + cy; if (Y < 0) continue;
+        o.drawImage(tiles[p.id], BX + (p.x + cx) * CELL, BY + Y * CELL);
+      }
+      o.restore();
+      if (st.over) for (const [cx, cy] of p.cells) { const Y = p.y + cy; if (Y < 0) continue; o.fillStyle = 'rgba(255,60,90,0.55)'; o.fillRect(BX + (p.x + cx) * CELL + 2, BY + Y * CELL + 2, CELL - 4, CELL - 4); }
+    }
+  }
+  function maxH(board) { for (let y = 0; y < S.H; y++) for (let x = 0; x < S.W; x++) if (board[y * S.W + x]) return S.H - y; return 0; }
+
+  // ---------- les panneaux ----------
+  function label(o, txt, x, y, col = C.dim, size = 26, align = 'left') { o.font = `700 ${size}px ${MONO}`; o.fillStyle = col; o.textAlign = align; o.textBaseline = 'alphabetic'; o.fillText(txt, x, y); }
+  function side(o, st, speed) {
+    const x = 70;
+    label(o, 'LEVEL', x, BY + 30);
+    label(o, String(st.level), x, BY + 100, C.white, 64);
+    label(o, 'LINES', x, BY + 190);
+    label(o, String(st.lines), x, BY + 260, C.white, 64);
+    label(o, 'SPEED', x, BY + 350);
+    const g = S.gravity(st.level), k = clamp(1 - Math.log(g / 0.25) / Math.log(48 / 0.25));
+    o.fillStyle = 'rgba(255,255,255,0.1)'; o.beginPath(); o.roundRect(x, BY + 370, 160, 18, 9); o.fill();
+    const grd = o.createLinearGradient(x, 0, x + 160, 0); grd.addColorStop(0, C.green); grd.addColorStop(0.6, C.gold); grd.addColorStop(1, C.red);
+    o.fillStyle = grd; o.beginPath(); o.roundRect(x, BY + 370, Math.max(18, 160 * k), 18, 9); o.fill();
+    if (st.level >= S.KILL_LEVEL) label(o, 'MAX', x, BY + 430, C.red, 34);
+    // la suivante
+    const nx = BX + BW + 34;
+    label(o, 'NEXT', nx, BY + 30);
+    o.fillStyle = 'rgba(255,255,255,0.05)'; o.beginPath(); o.roundRect(nx, BY + 48, 140, 120, 16); o.fill();
+    const cells = S.PIECES[st.next][0], w = S.pieceW(cells), h = Math.max(...cells.map((c) => c[1])) + 1, s = 0.62;
+    o.save(); o.translate(nx + 70 - (w * CELL * s) / 2, BY + 108 - (h * CELL * s) / 2); o.scale(s, s);
+    for (const [cx, cy] of cells) o.drawImage(tiles[st.next], cx * CELL, cy * CELL);
+    o.restore();
+    // avance rapide
+    if (speed > 1.5 && !st.over && !st.paused) {
+      o.font = `800 30px ${MONO}`; o.textAlign = 'right'; o.fillStyle = 'rgba(255,246,236,0.85)';
+      o.fillText(`▶▶ ×${speed >= 100 ? Math.round(speed / 10) * 10 : Math.round(speed)}`, BX + BW - 14, BY + 42);
+    }
+  }
+  function pill(o, txt, x, y, col, align) {
+    o.font = `800 32px ${MONO}`; const w = o.measureText(txt).width + 44, X = align === 'right' ? x - w : x;
+    o.fillStyle = 'rgba(10,6,20,0.7)'; o.beginPath(); o.roundRect(X, y, w, 58, 29); o.fill();
+    o.strokeStyle = col; o.lineWidth = 3; o.stroke();
+    o.fillStyle = col; o.textAlign = 'left'; o.textBaseline = 'middle'; o.fillText(txt, X + 22, y + 31); o.textBaseline = 'alphabetic';
+  }
+  function title(o, l1, l2, k1 = 1, k2 = 1, c2 = C.gold, size = 84) {
+    o.textAlign = 'center';
+    const put = (t, y, col, k) => {
+      if (!t || k <= 0) return;
+      let s = size; o.font = `900 ${s}px Inter`; while (o.measureText(t).width > 960) { s -= 2; o.font = `900 ${s}px Inter`; }
+      o.save(); o.globalAlpha = clamp(k * 1.5); o.translate(540, y); const z = 0.85 + 0.15 * backOut(k); o.scale(z, z);
+      o.lineWidth = 12; o.strokeStyle = 'rgba(8,4,16,0.85)'; o.lineJoin = 'round'; o.strokeText(t, 0, 0);
+      o.fillStyle = col; o.fillText(t, 0, 0); o.restore();
+    };
+    put(l1, 250, C.white, k1); put(l2, 350, c2, k2);
+  }
+
+  // ---------- une image ----------
+  const nf = (n) => n.toLocaleString('en-US');
+  function frame(o, T) {
+    const { seg, u } = PL.segAt(T), d = seg.t1 - seg.t0;
+    o.drawImage(bg, 0, 0);
+    const v = PL.view(R, seg, u), st = PL.state(v.G, v.x);
+    // vitesse montrée (images de jeu par seconde de clip / 60)
+    const v2 = PL.view(R, seg, Math.min(d - 1e-3, u + 0.05));
+    const speed = v.rewind ? 0 : v2.G === v.G ? (PL.frameOf(v.G, v2.x) - PL.frameOf(v.G, v.x)) / 0.05 / 60 : 1;
+    const h = maxH(st.board), danger = st.over ? 1 : clamp((h - 8) / 6) * (0.75 + 0.25 * Math.sin(T * 9));
+    drawBoard(o, st, { danger: st.paused ? 0.2 : danger });
+    side(o, st, speed);
+    // rembobinage : teinte et lignes
+    if (v.rewind) {
+      o.fillStyle = 'rgba(94,240,255,0.10)'; o.fillRect(BX, BY, BW, BH);
+      o.fillStyle = 'rgba(0,0,0,0.25)'; for (let y = BY; y < BY + BH; y += 6) o.fillRect(BX, y, BW, 2);
+      o.font = `900 64px ${MONO}`; o.textAlign = 'center'; o.fillStyle = C.cyan; o.fillText('◀◀', 540, BY + BH / 2);
+    }
+    // GAME OVER
+    if (st.over && st.overAge > 18) {
+      const k = clamp((st.overAge - 18) / 10);
+      o.save(); o.globalAlpha = k; o.fillStyle = 'rgba(10,4,12,0.75)'; o.fillRect(BX, BY + BH / 2 - 70, BW, 140);
+      o.font = `900 72px ${MONO}`; o.textAlign = 'center'; o.fillStyle = C.red; o.fillText('GAME OVER', 540, BY + BH / 2 + 25); o.restore();
+    }
+    // PAUSE
+    if (st.paused) {
+      const a = seg.id === 'pause' ? u : seg.id === 'end' ? 99 : 0;
+      o.fillStyle = `rgba(8,4,18,${0.55 * clamp(a / 0.12)})`; o.fillRect(BX - 12, BY - 12, BW + 24, BH + 24);
+      const k = backOut(a / 0.35);
+      o.save(); o.translate(540, BY + BH / 2 - 40); o.scale(k, k);
+      o.fillStyle = C.white; o.fillRect(-70, -70, 44, 140); o.fillRect(26, -70, 44, 140);
+      o.font = `900 70px ${MONO}`; o.textAlign = 'center'; o.fillText('PAUSED', 0, 160);
+      o.restore();
+      // la minuterie de la pause : elle ne s'arrête jamais
+      const secs = Math.floor(Math.pow(10, 0.6 + 5.4 * smooth(clamp((a - 0.4) / 4.6)))) * (a > 0.4 ? 1 : 0);
+      const hh = Math.floor(secs / 3600), mm = Math.floor(secs / 60) % 60, ss = secs % 60, p2 = (x) => String(x).padStart(2, '0');
+      if (a > 0.3) { o.font = `800 46px ${MONO}`; o.textAlign = 'center'; o.fillStyle = 'rgba(255,246,236,0.9)'; o.fillText(`${p2(hh)}:${p2(mm)}:${p2(ss)}`, 540, BY + BH / 2 + 200); }
+    }
+    // les pastilles : génération, parties perdues
+    const H = R.hist, stat = (g) => `${nf(H[g - 1].lost)} / ${nf(H[g - 1].games)} LOST`;
+    const P = { hook: ['THIS AI', `${R.test.lost} / ${R.test.games} LOST`], rewind: ['GEN 1', ''], g1: ['GEN 1', stat(1)], g3: ['GEN 3', stat(3)], g5: ['GEN 5', stat(5)],
+      champ: ['GEN 200', `${R.test.lost} / ${R.test.games} LOST`], pause: ['GEN 200', `${R.test.lost} / ${R.test.games} LOST`], end: ['GEN 200', `${R.test.lost} / ${R.test.games} LOST`] }[seg.id];
+    pill(o, P[0], 60, 440, C.cyan, 'left');
+    if (P[1]) pill(o, P[1], 1020 - 60, 440, P[1].startsWith('0 ') ? C.green : C.red, 'right');
+    // les titres
+    const k = (t0) => clamp((u - t0) / 0.18);
+    switch (seg.id) {
+      case 'hook': title(o, 'This AI has never lost.', 'Not once.', 1, k(0.6), C.green); break;
+      case 'rewind': title(o, 'This AI has never lost.', 'Not once.', 1 - k(0), 1 - k(0), C.green); break;
+      case 'g1': title(o, 'Generation 1:', 'loses in seconds.', k(0), k(0.15), C.red); break;
+      case 'g3': title(o, 'Generation 3:', `${R.g3.res.lines} lines. Still loses.`, k(0), k(0.15), C.red); break;
+      case 'g5': title(o, 'Generation 5:', u < d - 2.2 ? 'it gets good…' : 'then MAX SPEED.', k(0), k(0.15), u < d - 2.2 ? C.gold : C.red); break;
+      case 'champ': title(o, 'Generation 200.', u < R.champFast ? 'Same game. Same speed.' : 'Watch the next piece.', k(0), k(0.15), C.gold); break;
+      case 'pause': title(o, 'It found the only way', 'to never lose.', k(0.05), k(0.45), C.green);
+        if (u > 1.4) { o.globalAlpha = clamp((u - 1.4) / 0.2); label(o, `Without pause: GAME OVER in ${R.piecesLeft} pieces.`, 540, BY + BH + 78, 'rgba(255,246,236,0.92)', 36, 'center'); o.globalAlpha = 1; }
+        break;
+      case 'end': title(o, 'Real story: Tom Murphy\u2019s AI', 'paused Tetris forever. 2013.', k(0), k(0.2), C.gold, 70);
+        label(o, `Our AI: ${R.test.games} test games. ${R.test.lost} lost. ${R.test.paused} paused.`, 540, BY + BH + 78, 'rgba(255,246,236,0.92)', 34, 'center');
+        break;
+    }
+    // changement de scène : un éclair bref
+    const fl = 1 - clamp(u / 0.16);
+    if (fl > 0 && seg.id !== 'hook' && seg.id !== 'pause') { o.fillStyle = `rgba(255,245,230,${0.18 * fl * fl})`; o.fillRect(0, 0, 1080, 1920); }
+    if (seg.id === 'pause' && u < 0.1) { o.fillStyle = `rgba(255,255,255,${0.5 * (1 - u / 0.1)})`; o.fillRect(0, 0, 1080, 1920); }
+  }
+  function o_reset(o) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.shadowBlur = 0; }
+  const fadeBuf = document.createElement('canvas'); fadeBuf.width = 1080; fadeBuf.height = 1920;
+  function render(T) {
+    T = ((T % PL.DUR) + PL.DUR) % PL.DUR;
+    o_reset(ctx); frame(ctx, T);
+    const k = clamp((T - (PL.DUR - 0.3)) / 0.3);
+    if (k > 0) { const b = fadeBuf.getContext('2d'); o_reset(b); frame(b, 0); ctx.globalAlpha = smooth(k); ctx.drawImage(fadeBuf, 0, 0); ctx.globalAlpha = 1; }
+  }
+  window.__render = null;
+  const fonts = Promise.all([document.fonts.load('900 84px Inter'), document.fonts.load(`800 32px ${MONO}`), document.fonts.load(`700 26px ${MONO}`), document.fonts.load(`900 70px ${MONO}`)]);
+  Promise.all([fetch('trained.json').then((r) => r.json()), fonts]).then(([data]) => {
+    R = PL.setup(data);
+    if (FRAMES) { window.__render = render; window.__plan = Object.fromEntries(PL.SEG.map((g) => [g.id, g.t0])); return; }
+    const t0 = performance.now();
+    const loop = () => { render(((performance.now() - t0) / 1000) % PL.DUR); requestAnimationFrame(loop); };
+    loop();
+    if (FILM) window.__mark && window.__mark('start');
+  });
+  window.__debug = { get R() { return R; } };
+})();
+</script>
+</body>
+</html>
