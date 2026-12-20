@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 enemies. Only 2 can shoot you.</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101014; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="plan.js"></script>
+<script>
+// Games Are Cheating #1 : « 8 enemies. Only 2 can shoot you. »
+// Un seul plan vu de dessus : seuls les soldats qui portent un jeton doré ont le droit de tirer.
+// ?film&frames : window.__render(T) dessine l'instant T pour tools/film.mjs.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return;
+  const PL = window.PLAN, K = PL.K, seg = PL.seg, sm = PL.sm, clamp = PL.clamp, hash = PL.hash, S = PL.S;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const backOut = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const pop = (age, d = 0.22) => (age < 0 ? 0 : age >= d ? 1 : backOut(age / d));
+  const FONT = (px, w = 900) => `${w} ${px}px "Inter", "Inter Display", sans-serif`;
+  const MONO = (px) => `bold ${px}px "DejaVu Sans Mono", monospace`;
+  const C = { gold: '#ffd23f', white: '#fffaf0', green: '#45f08a', red: '#ff4a55', cyan: '#5fe0ff', ink: '#0b0814', blue: '#3d8bff' };
+
+  function text(str, x, y, px, { color = C.white, align = 'center', stroke = 14, scale = 1, alpha = 1, w = 900, rot = 0, font = null } = {}) {
+    if (alpha <= 0 || scale <= 0 || !str) return;
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
+    ctx.font = font ?? FONT(px, w); ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (stroke) { ctx.lineWidth = stroke; ctx.strokeStyle = C.ink; ctx.strokeText(str, 0, 0); }
+    ctx.fillStyle = color; ctx.fillText(str, 0, 0); ctx.restore();
+  }
+  function rich(parts, x, y, px, opt = {}) {
+    ctx.save(); ctx.font = FONT(px); const ws = parts.map(([s]) => ctx.measureText(s).width); ctx.restore();
+    const sc = opt.scale ?? 1, tot = ws.reduce((a, b) => a + b, 0);
+    let cx = x - (tot * sc) / 2;
+    parts.forEach(([s, col], i) => { text(s, cx + (ws[i] * sc) / 2, y, px, { ...opt, color: col }); cx += ws[i] * sc; });
+  }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  // ---------- le sol (dessiné une fois) : un entrepôt vu de dessus, inventé ----------
+  const WX0 = -700, WY0 = -1000, WW = 2480, WH = 3900;
+  const FLOOR = (() => {
+    const c = document.createElement('canvas'); c.width = WW; c.height = WH; const g = c.getContext('2d');
+    g.translate(-WX0, -WY0);
+    g.fillStyle = '#2b2d33'; g.fillRect(WX0, WY0, WW, WH);
+    // dalles de béton, chacune un peu différente
+    const T = 160;
+    for (let y = Math.floor(WY0 / T) * T; y < WY0 + WH; y += T) for (let x = Math.floor(WX0 / T) * T; x < WX0 + WW; x += T) {
+      const h = hash(x * 0.37 + y * 1.71);
+      g.fillStyle = `rgb(${46 + h * 10},${48 + h * 10},${55 + h * 9})`; g.fillRect(x + 3, y + 3, T - 6, T - 6);
+      for (let k = 0; k < 14; k++) { const hx = hash(x + y * 3 + k * 7.7), hy = hash(y - x + k * 3.3); g.fillStyle = `rgba(0,0,0,${0.05 + 0.08 * hash(k + x)})`; g.fillRect(x + 6 + hx * (T - 14), y + 6 + hy * (T - 14), 3 + 5 * hash(k * x), 3); }
+    }
+    // marquages au sol : cercle jaune autour du joueur, bandes de danger
+    g.strokeStyle = 'rgba(255,200,60,0.18)'; g.lineWidth = 10; g.setLineDash([40, 30]);
+    g.beginPath(); g.arc(PL.PLAYER.x, PL.PLAYER.y, 190, 0, 7); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 8;
+    g.beginPath(); g.arc(PL.PLAYER.x, PL.PLAYER.y, 470, 0, 7); g.stroke();
+    // flaques d'huile
+    for (let k = 0; k < 10; k++) { const x = WX0 + WW * hash(k * 5.1), y = WY0 + WH * hash(k * 9.3); const gr = g.createRadialGradient(x, y, 0, x, y, 90); gr.addColorStop(0, 'rgba(10,10,14,0.35)'); gr.addColorStop(1, 'rgba(10,10,14,0)'); g.fillStyle = gr; g.fillRect(x - 90, y - 90, 180, 180); }
+    // caisses (couvertures), loin des places des soldats
+    const crate = (x, y, w, h, rot) => {
+      g.save(); g.translate(x, y); g.rotate(rot);
+      g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(-w / 2 + 12, -h / 2 + 14, w, h);
+      g.fillStyle = '#8a6a3c'; g.fillRect(-w / 2, -h / 2, w, h);
+      g.strokeStyle = '#5e4524'; g.lineWidth = 6; g.strokeRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6);
+      g.beginPath(); g.moveTo(-w / 2 + 6, -h / 2 + 6); g.lineTo(w / 2 - 6, h / 2 - 6); g.moveTo(w / 2 - 6, -h / 2 + 6); g.lineTo(-w / 2 + 6, h / 2 - 6); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(-w / 2, -h / 2, w, 8);
+      g.restore();
+    };
+    const CR = [[150, 860, 110, 110, 0.1], [930, 870, 120, 100, -0.2], [960, 1450, 110, 110, 0.3], [120, 1470, 130, 100, -0.1], [540, 700, 140, 90, 0.05],
+      [-150, 600, 130, 130, 0.2], [1230, 620, 120, 120, -0.3], [-200, 1700, 140, 110, 0.1], [1260, 1780, 120, 120, 0.25], [540, 1700, 150, 90, -0.05],
+      [-380, 1150, 120, 120, 0], [1460, 1160, 120, 120, 0.15], [200, 300, 130, 100, 0.2], [900, 300, 120, 120, -0.1], [300, 2050, 130, 110, 0.1], [820, 2060, 120, 120, -0.2]];
+    for (const c of CR) crate(...c);
+    // barils
+    for (const [x, y] of [[290, 760], [790, 1560], [-60, 1000], [1150, 1320], [640, 420], [400, 1880]]) {
+      g.fillStyle = 'rgba(0,0,0,0.4)'; g.beginPath(); g.arc(x + 10, y + 12, 40, 0, 7); g.fill();
+      g.fillStyle = '#55585e'; g.beginPath(); g.arc(x, y, 40, 0, 7); g.fill();
+      g.strokeStyle = '#3d4045'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 30, 0, 7); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.15)'; g.beginPath(); g.arc(x - 12, y - 12, 10, 0, 7); g.fill();
+    }
+    return c;
+  })();
+
+  // ---------- caméra ----------
+  let cam;
+  const sx = (x) => 540 + (x - cam.x) * cam.s, sy = (y) => cam.sy + (y - cam.y) * cam.s;
+
+  // ---------- un soldat (ennemi) ----------
+  function soldier(o, T) {
+    const p = PL.pos(o, T), alive = PL.alive(o, T), s = cam.s;
+    const x = sx(p.x), y = sy(p.y), r = 30 * s;
+    const aP = Math.atan2(PL.PLAYER.y - p.y, PL.PLAYER.x - p.x);
+    if (!alive) { // à terre, s'efface
+      const age = T - o.die, a = 1 - seg(age, 0.4, 0.9);
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(aP + Math.PI + 0.5);
+      const k = seg(age, 0, 0.15);
+      ctx.fillStyle = 'rgba(120,10,20,0.55)'; ctx.beginPath(); ctx.ellipse(-10 * s * k, 0, r * 1.6 * k, r * 1.1 * k, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#6a2a2a'; ctx.beginPath(); ctx.ellipse(-14 * s * k, 0, r * 1.15, r * 0.8, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#4a5530'; ctx.beginPath(); ctx.arc(-14 * s * k + r * 0.9, 0, r * 0.55, 0, 7); ctx.fill();
+      ctx.restore();
+      // flash de l'impact
+      if (age < 0.12) { ctx.fillStyle = `rgba(255,240,200,${1 - age / 0.12})`; ctx.beginPath(); ctx.arc(x, y, r * (1.2 + age * 8), 0, 7); ctx.fill(); }
+      return;
+    }
+    // vers où il regarde : le joueur, sauf quand il court (sa direction de course)
+    let face = aP;
+    if (p.v > 0.05) { const q = PL.pos(o, T + 0.05); const am = Math.atan2(q.y - p.y, q.x - p.x); if (Math.hypot(q.x - p.x, q.y - p.y) > 0.5) { let d = am - aP; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; face = aP + d * clamp(p.v * 1.5); } }
+    const tok = PL.hasToken(o, T);
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(6 * s, 9 * s, r * 1.15, r * 1.0, 0, 0, 7); ctx.fill();
+    ctx.rotate(face);
+    // jambes quand il court
+    if (p.v > 0.05) { const st = Math.sin(T * 26 + o.id) * 14 * s * p.v; ctx.fillStyle = '#3a2424'; ctx.beginPath(); ctx.ellipse(st, -11 * s, 13 * s, 8 * s, 0, 0, 7); ctx.ellipse(-st, 11 * s, 13 * s, 8 * s, 0, 0, 7); ctx.fill(); }
+    // arme
+    ctx.fillStyle = '#1c1c20'; ctx.fillRect(8 * s, 6 * s, 46 * s, 9 * s);
+    // corps (épaules)
+    ctx.fillStyle = tok ? '#d9413a' : '#b5473f'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.82, r, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#5a1c18'; ctx.lineWidth = 4 * s; ctx.stroke();
+    // bras vers l'arme
+    ctx.fillStyle = '#9a3a33'; ctx.beginPath(); ctx.ellipse(14 * s, 12 * s, 12 * s, 7 * s, 0.2, 0, 7); ctx.fill();
+    // casque
+    ctx.fillStyle = '#5b6a34'; ctx.beginPath(); ctx.arc(2 * s, 0, r * 0.6, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.arc(-3 * s, -5 * s, r * 0.25, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  // le jeton doré au-dessus de la tête (taille presque constante à l'écran)
+  function token(x, y, k, T, glow = 1) {
+    if (k <= 0) return;
+    const z = Math.max(cam.s * 0.8, 0.62) * k, w = 64 * z, h = 46 * z;
+    ctx.save(); ctx.translate(x, y);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 70 * z); g.addColorStop(0, `rgba(255,210,63,${0.45 * glow})`); g.addColorStop(1, 'rgba(255,210,63,0)');
+    ctx.fillStyle = g; ctx.fillRect(-70 * z, -70 * z, 140 * z, 140 * z);
+    ctx.fillStyle = C.ink; rr(-w / 2 - 4 * z, -h / 2 - 4 * z, w + 8 * z, h + 8 * z, 12 * z); ctx.fill();
+    ctx.fillStyle = C.gold; rr(-w / 2, -h / 2, w, h, 9 * z); ctx.fill();
+    // viseur
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 4.5 * z; ctx.beginPath(); ctx.arc(0, 0, 13 * z, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-21 * z, 0); ctx.lineTo(-7 * z, 0); ctx.moveTo(7 * z, 0); ctx.lineTo(21 * z, 0); ctx.moveTo(0, -19 * z); ctx.lineTo(0, -7 * z); ctx.moveTo(0, 7 * z); ctx.lineTo(0, 19 * z); ctx.stroke();
+    ctx.restore();
+  }
+  function bubble(x, y, str, age) {
+    if (age < 0 || age > 1.15) return;
+    const k = pop(age, 0.18) * (1 - seg(age, 0.95, 1.15)), z = Math.max(cam.s * 0.8, 0.72);
+    ctx.save(); ctx.font = FONT(30, 900); const w = ctx.measureText(str).width + 34, h = 52;
+    const bx = clamp(x, (w / 2 + 14) * z, 1080 - (w / 2 + 14) * z);
+    ctx.translate(bx, y); ctx.scale(k * z, k * z);
+    ctx.fillStyle = C.ink; rr(-w / 2 - 4, -h - 18, w + 8, h + 8, 16); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(0, 6); ctx.lineTo(10, -14); ctx.fill();
+    ctx.fillStyle = '#f4f1e8'; rr(-w / 2, -h - 14, w, h, 13); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-9, -16); ctx.lineTo(0, 0); ctx.lineTo(6, -16); ctx.fill();
+    ctx.fillStyle = '#26222c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, 0, -h / 2 - 14);
+    ctx.restore();
+  }
+
+  // ---------- le joueur ----------
+  function player(T) {
+    const x = sx(PL.PLAYER.x), y = sy(PL.PLAYER.y), s = cam.s, r = 34 * s, a = PL.aim(T);
+    const dead = PL.dead(T), hp = PL.hp(T);
+    // halo
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 260 * s); g.addColorStop(0, 'rgba(90,150,255,0.22)'); g.addColorStop(1, 'rgba(90,150,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - 260 * s, y - 260 * s, 520 * s, 520 * s);
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(7 * s, 10 * s, r * 1.15, r, 0, 0, 7); ctx.fill();
+    ctx.rotate(dead ? a + 0.9 : a);
+    if (dead) ctx.scale(1.15, 0.8);
+    ctx.fillStyle = '#18181d'; ctx.fillRect(8 * s, 7 * s, 56 * s, 11 * s);
+    ctx.fillStyle = dead ? '#3a4a6a' : '#2f7bff'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.84, r, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#0d2a66'; ctx.lineWidth = 4 * s; ctx.stroke();
+    ctx.fillStyle = dead ? '#4a5a7a' : '#2363d6'; ctx.beginPath(); ctx.ellipse(16 * s, 13 * s, 13 * s, 8 * s, 0.2, 0, 7); ctx.fill();
+    ctx.fillStyle = dead ? '#6a7a8a' : '#7fd3ff'; ctx.beginPath(); ctx.arc(2 * s, 0, r * 0.58, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(-4 * s, -6 * s, r * 0.22, 0, 7); ctx.fill();
+    ctx.restore();
+    // touché : anneau rouge
+    const hit = PL.enemyShots().filter((sh) => sh.hit && T >= sh.T + PL.TRAVEL && T < sh.T + PL.TRAVEL + 0.18).length;
+    if (hit && !dead) { ctx.strokeStyle = `rgba(255,60,70,${Math.min(1, 0.4 + 0.2 * hit)})`; ctx.lineWidth = 8 * s; ctx.beginPath(); ctx.arc(x, y, r * 1.35, 0, 7); ctx.stroke(); }
+    // nom et vie
+    const z = Math.max(s * 0.8, 0.7), bw = 150 * z, by = y + 66 * z;
+    text('YOU', x, y - 66 * z, 34 * z, { color: C.cyan, stroke: 9 * z });
+    ctx.fillStyle = C.ink; rr(x - bw / 2 - 5, by - 13 * z, bw + 10, 26 * z, 9 * z); ctx.fill();
+    ctx.fillStyle = hp > 50 ? C.green : hp > 25 ? C.gold : C.red; rr(x - bw / 2, by - 8 * z, Math.max(0.01, bw * hp / 100), 16 * z, 6 * z); ctx.fill();
+  }
+
+  // ---------- tirs ----------
+  function tracer(x0, y0, x1, y1, k, col, w) {
+    // un trait lumineux qui va de (x0,y0) à (x1,y1) ; k = avancement 0…1
+    const L = 0.35, a = clamp(k - L), b = clamp(k);
+    if (b <= a) return;
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(lerp(x0, x1, a), lerp(y0, y1, a)); ctx.lineTo(lerp(x0, x1, b), lerp(y0, y1, b)); ctx.stroke();
+  }
+  function shots(T) {
+    const s = cam.s, P0 = PL.PLAYER;
+    // tirs des ennemis
+    for (const sh of PL.enemyShots()) {
+      const age = T - sh.T; if (age < -0.02 || age > PL.TRAVEL * 1.6) continue;
+      const o = S[sh.from], p = PL.pos(o, sh.T);
+      const a = Math.atan2(P0.y - p.y, P0.x - p.x);
+      const gx = p.x + Math.cos(a) * 56 + Math.cos(a + 1.57) * 10, gy = p.y + Math.sin(a) * 56 + Math.sin(a + 1.57) * 10;
+      // éclair au canon
+      if (age < 0.05 && age >= 0) { ctx.fillStyle = 'rgba(255,220,120,0.95)'; ctx.beginPath(); ctx.arc(sx(gx), sy(gy), 16 * s, 0, 7); ctx.fill(); }
+      // la balle : vers le joueur, ou à côté (et plus loin) si elle rate
+      const miss = sh.hit ? 0 : (hash(sh.T * 13 + sh.from) < 0.5 ? -1 : 1) * (50 + 30 * hash(sh.T * 7));
+      const tx = P0.x + Math.cos(a + 1.57) * miss, ty = P0.y + Math.sin(a + 1.57) * miss;
+      const ex = sh.hit ? tx : gx + (tx - gx) * 1.6, ey = sh.hit ? ty : gy + (ty - gy) * 1.6;
+      tracer(sx(gx), sy(gy), sx(ex), sy(ey), age / (PL.TRAVEL * (sh.hit ? 1 : 1.6)), 'rgba(255,200,90,0.95)', 6 * s);
+    }
+    // tirs du joueur
+    for (const sh of PL.playerShots()) {
+      const age = T - sh.T; if (age < -0.02 || age > PL.TRAVEL) continue;
+      const a = PL.aim(sh.T), gx = P0.x + Math.cos(a) * 66 + Math.cos(a + 1.57) * 12, gy = P0.y + Math.sin(a) * 66 + Math.sin(a + 1.57) * 12;
+      const q = PL.pos(S[sh.to], sh.T + PL.TRAVEL);
+      if (age < 0.05 && age >= 0) { ctx.fillStyle = 'rgba(150,230,255,0.95)'; ctx.beginPath(); ctx.arc(sx(gx), sy(gy), 18 * s, 0, 7); ctx.fill(); }
+      tracer(sx(gx), sy(gy), sx(q.x), sy(q.y), age / PL.TRAVEL, 'rgba(140,225,255,1)', 7 * s);
+    }
+  }
+  // la ligne de visée rouge de ceux qui ont le droit de tirer
+  function lasers(T) {
+    const P0 = PL.PLAYER;
+    for (const o of S) {
+      if (!PL.hasToken(o, T)) continue;
+      const p = PL.pos(o, T), a = Math.atan2(P0.y - p.y, P0.x - p.x);
+      const gx = p.x + Math.cos(a) * 56 + Math.cos(a + 1.57) * 10, gy = p.y + Math.sin(a) * 56 + Math.sin(a + 1.57) * 10;
+      ctx.strokeStyle = 'rgba(255,50,60,0.55)'; ctx.lineWidth = 3.5 * Math.max(cam.s * 0.8, 0.7);
+      ctx.beginPath(); ctx.moveTo(sx(gx), sy(gy)); ctx.lineTo(sx(P0.x), sy(P0.y)); ctx.stroke();
+    }
+  }
+
+  // ---------- textes ----------
+  function badge() {
+    ctx.save(); ctx.font = FONT(34, 900); const w = ctx.measureText('GAMES ARE CHEATING').width + 120;
+    ctx.fillStyle = '#ff3d3d'; rr(540 - w / 2, 62, w, 62, 31); ctx.fill();
+    ctx.fillStyle = C.white; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('GAMES ARE CHEATING', 540 - 22, 94);
+    ctx.fillStyle = C.ink; rr(540 + w / 2 - 70, 70, 56, 46, 23); ctx.fill(); ctx.fillStyle = C.gold; ctx.fillText('#1', 540 + w / 2 - 42, 94);
+    ctx.restore();
+  }
+  const L1Y = 205, L2Y = 312;
+  function capt(T, a, l1, l2, col = C.gold, s2 = 104, a2 = a) {
+    if (l1) text(l1, 540, L1Y, 66, { scale: pop(T - a, 0.2) });
+    if (l2) text(l2, 540, L2Y, s2, { color: col, scale: pop(T - a2, 0.2), stroke: 18 });
+  }
+  function captions(T) {
+    const surv = PL.survive().toFixed(2);
+    if (T < K.acting) rich([['Only ', C.white], ['2', C.gold], [' can shoot you.', C.white]], 540, L2Y, 92, { stroke: 18 }), text('8 enemies.', 540, L1Y, 76);
+    else if (T < K.kill1 - 0.5) capt(T, K.acting, 'The other 6?', 'Just ACTING.', C.white, 110, K.acting + 0.35);
+    else if (T < K.wave1) capt(T, K.kill1 - 0.5, 'Kill a shooter…', 'the token moves.', C.gold, 104, K.kill1 + 0.3);
+    else if (T < K.wave2) capt(T, K.wave1, '20 enemies?', T >= K.still1 ? 'Still 2.' : '', C.gold, 130, K.still1);
+    else if (T < K.what) capt(T, K.wave2, '50 enemies?', T >= K.still2 ? 'STILL 2.' : '', C.gold, 130, K.still2);
+    else if (T < K.fire + 0.15) capt(T, K.what, 'What if all 50', 'could shoot?', C.red, 110);
+    else if (T < K.rw0) capt(T, K.fire + 0.15, "You'd last", `${surv} seconds.`, C.red, 110, PL.deathT());
+    else if (T < K.reveal) text('◀◀', 540, L2Y - 50, 140, { color: C.white, stroke: 18 });
+    else if (T < K.back1) reveal(T);
+    else capt(T, K.last, "They're not bad shots.", 'They take TURNS.', C.gold, 112, K.last + 0.45);
+  }
+  // le compteur en bas : combien ont le droit de tirer, sur combien
+  function hud(T) {
+    const a = 1 - seg(T, K.reveal, K.reveal + 0.3) + seg(T, K.back0, K.back1);
+    if (a <= 0.01) return;
+    const n = PL.count(T), shooting = S.filter((o) => PL.hasToken(o, T)).length;
+    const all = PL.allK(T) > 0.5;
+    ctx.save(); ctx.globalAlpha = clamp(a);
+    const y = 1690;
+    ctx.fillStyle = 'rgba(10,8,20,0.72)'; rr(270, y - 82, 540, 150, 30); ctx.fill();
+    text('ALLOWED TO SHOOT', 540, y - 46, 30, { color: 'rgba(255,250,240,0.75)', stroke: 0, w: 800 });
+    const cols = shooting > 2 ? C.red : C.gold;
+    rich([[`${shooting}`, cols], [` / ${n}`, C.white]], 540, y + 18, 84, { stroke: 14, scale: all ? 1.08 : 1 });
+    ctx.restore();
+  }
+  function reveal(T) {
+    const a = seg(T, K.reveal, K.reveal + 0.25) * (1 - seg(T, K.back0 - 0.1, K.back0 + 0.3));
+    if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(8,6,14,0.78)'; ctx.fillRect(0, 0, 1080, 1920);
+    const age = T - K.reveal;
+    text('This is real.', 540, 300, 60, { scale: pop(age, 0.2) });
+    // le nom du jeu, en grand, comme un tampon
+    const k = age < 0.2 ? lerp(2.0, 1, sm(age / 0.2)) : 1;
+    text('HALF-LIFE', 540, 470, 168, { color: '#ff9a2e', stroke: 22, scale: k, rot: -0.03 });
+    text('(1998)', 540, 590, 56, { color: C.white, scale: pop(age - 0.25, 0.2) });
+    // le code, tel qu'il est dans le SDK publié par Valve
+    const ca = clamp((age - 0.5) / 0.25);
+    ctx.save(); ctx.globalAlpha *= ca;
+    ctx.fillStyle = '#16141e'; rr(70, 680, 940, 250, 22); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 3; ctx.stroke();
+    text('squadmonster.h', 110, 718, 26, { align: 'left', stroke: 0, color: 'rgba(255,250,240,0.5)', font: MONO(26) });
+    const line = (str, y, n) => {
+      const typed = Math.floor(clamp((age - 0.55 - n * 0.35) / 0.3) * str.length);
+      ctx.font = MONO(31); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const s = str.slice(0, typed), p = s.indexOf('ENGAGE');
+      ctx.fillStyle = '#c792ea'; ctx.fillText(s.slice(0, 7), 106, y);
+      ctx.fillStyle = '#e8e6f0'; ctx.fillText(s.slice(7, p < 0 ? undefined : p), 106 + ctx.measureText(s.slice(0, 7)).width, y);
+      if (p >= 0) { const x0 = 106 + ctx.measureText(s.slice(0, p)).width; ctx.fillStyle = C.gold; ctx.fillText(s.slice(p, p + 7), x0, y); ctx.fillStyle = '#e8e6f0'; ctx.fillText(s.slice(p + 7), x0 + ctx.measureText(s.slice(p, p + 7)).width, y); }
+    };
+    line('#define bits_SLOT_HGRUNT_ENGAGE1 ( 1 << 0 )', 790, 0);
+    line('#define bits_SLOT_HGRUNT_ENGAGE2 ( 1 << 1 )', 860, 1);
+    ctx.restore();
+    rich([['2', C.gold], [' "engage" slots per squad.', C.white]], 540, 1010, 56, { stroke: 12, alpha: clamp((age - 1.4) / 0.2), scale: pop(age - 1.4, 0.2) });
+    // les autres
+    const o = T - K.others;
+    const stamp = (str, y, d, col) => { const kk = o - d < 0 ? 0 : o - d < 0.16 ? lerp(1.8, 1, sm((o - d) / 0.16)) : 1; if (o - d < 0) return;
+      ctx.save(); ctx.translate(540, y); ctx.rotate(-0.04); ctx.scale(kk, kk); ctx.font = FONT(58); const w = ctx.measureText(str).width + 70;
+      ctx.fillStyle = 'rgba(255,250,240,0.95)'; rr(-w / 2, -50, w, 100, 16); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 8; rr(-w / 2 + 10, -40, w - 20, 80, 10); ctx.stroke();
+      ctx.fillStyle = '#1a1420'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, 0, 2); ctx.restore(); };
+    stamp('Half-Life 2: same, 2 slots.', 1170, 0, '#ff9a2e');
+    stamp('DOOM: "attack tokens".', 1300, 0.5, C.red);
+    ctx.restore();
+  }
+
+  // ---------- une image ----------
+  function render(T) {
+    T = ((T % PL.DUR) + PL.DUR) % PL.DUR;
+    cam = PL.cam(T);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // secousse au déluge
+    const shake = T >= K.fire && T < K.rw0 ? 10 * (1 - seg(T, K.fire + 0.3, K.rw0)) : 0;
+    ctx.translate(shake * Math.sin(T * 91), shake * Math.cos(T * 77));
+    ctx.fillStyle = '#1d1e23'; ctx.fillRect(-20, -20, 1120, 1960);
+    ctx.drawImage(FLOOR, sx(WX0), sy(WY0), WW * cam.s, WH * cam.s);
+    // morts d'abord, puis vivants
+    const vis = S.filter((o) => PL.visible(o, T));
+    for (const o of vis) if (!PL.alive(o, T)) soldier(o, T);
+    lasers(T);
+    for (const o of vis) if (PL.alive(o, T)) soldier(o, T);
+    player(T);
+    shots(T);
+    // les jetons (au-dessus des têtes), et ceux qui volent d'un soldat à l'autre
+    for (const o of vis) {
+      if (!PL.hasToken(o, T)) continue;
+      const p = PL.pos(o, T);
+      let k = 1;
+      for (const [t, , to] of PL.PASS) if (to === o.id && T - t - PL.FLY < 0.25) k = Math.max(0.01, pop(T - t - PL.FLY, 0.25));
+      if (PL.allK(T) > 0 && !PL.holders(T).has(o.id)) k = pop(T - K.all - PL.allOrder(o), 0.2);
+      token(sx(p.x), sy(p.y) - 70 * Math.max(cam.s * 0.8, 0.62), k, T);
+    }
+    for (const [t, from, to] of PL.PASS) {
+      const u = (T - t) / PL.FLY; if (u < 0 || u >= 1) continue;
+      const a = PL.pos(S[from], t), b = PL.pos(S[to], t + PL.FLY), e = sm(u);
+      const x = lerp(a.x, b.x, e), y = lerp(a.y, b.y, e) - Math.sin(Math.PI * u) * 160;
+      for (let k = 1; k <= 6; k++) { const uu = Math.max(0, u - k * 0.04), ee = sm(uu); ctx.fillStyle = `rgba(255,210,63,${0.5 - k * 0.07})`; ctx.beginPath(); ctx.arc(sx(lerp(a.x, b.x, ee)), sy(lerp(a.y, b.y, ee) - Math.sin(Math.PI * uu) * 160) - 70 * cam.s, (12 - k) * cam.s, 0, 7); ctx.fill(); }
+      token(sx(x), sy(y) - 70 * Math.max(cam.s * 0.8, 0.62), 1.15, T, 1.4);
+    }
+    // les bulles
+    for (const o of vis) {
+      if (!PL.alive(o, T) || PL.hasToken(o, T)) continue;
+      for (const [bt, str] of o.bubbles) { const age = T - bt; if (age >= 0 && age < 1.2) { const p = PL.pos(o, T); bubble(sx(p.x), sy(p.y) - 40 * Math.max(cam.s * 0.8, 0.72), str, age); } }
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // mort : voile rouge et « YOU DIED »
+    if (PL.dead(T)) {
+      const d = T - PL.deathT();
+      ctx.fillStyle = `rgba(120,0,10,${0.45 * clamp(d / 0.15)})`; ctx.fillRect(0, 0, 1080, 1920);
+      text('YOU DIED', 540, 980, 150, { color: C.red, stroke: 20, scale: pop(d, 0.25) });
+    }
+    // rembobinage : lignes et teinte
+    if (T >= K.rw0 && T < K.reveal) {
+      ctx.fillStyle = 'rgba(120,160,255,0.12)'; ctx.fillRect(0, 0, 1080, 1920);
+      for (let y = (T * 2400) % 60; y < 1920; y += 60) { ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, y, 1080, 6); }
+    }
+    // bandeau sombre derrière les textes
+    const tg = ctx.createLinearGradient(0, 0, 0, 470); tg.addColorStop(0, 'rgba(10,8,20,0.85)'); tg.addColorStop(0.72, 'rgba(10,8,20,0.7)'); tg.addColorStop(1, 'rgba(10,8,20,0)');
+    ctx.fillStyle = tg; ctx.fillRect(0, 0, 1080, 480);
+    hud(T);
+    badge();
+    captions(T);
+    text('illustration · sources in the description', 540, 1860, 26, { color: 'rgba(255,250,240,0.4)', stroke: 0, w: 600 });
+  }
+
+  window.__render = null;
+  document.fonts.load(FONT(80)).then(() => document.fonts.load(MONO(30))).then(() => {
+    if (FRAMES) { window.__render = render; window.__plan = { start: 0 }; return; }
+    const t0 = performance.now();
+    const loop = () => { render((performance.now() - t0) / 1000); requestAnimationFrame(loop); };
+    loop();
+  });
+})();
+</script>
+</body>
+</html>
