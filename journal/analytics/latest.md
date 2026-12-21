@@ -1,4 +1,4 @@
-# YouTube Analytics — relevé du 2026-12-21 12:56 UTC
+# YouTube Analytics — relevé du 2026-12-21 16:19 UTC
 
 Chaîne : 29 abonnés, 38085 vues. Les chiffres d'Analytics ont 1 à 3 jours de retard ; « Vues (direct) » est le compteur public, à jour.
 
@@ -6,15 +6,15 @@ Connexion YouTube : jeton permanent (aucune date d'expiration annoncée par Goog
 
 | Publiée | Titre | Vues (direct) | Vues | Vues engagées | % regardé | Durée moy. (s) | Rétention 10 % / 50 % / 90 % | Partages | J'aime | Comm. | Abonnés + | 1re source |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-21 11:06 | Blowing in the cartridge NEVER fixed it 🎮 #shorts | 699 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-20 17:57 | Why do trees POP IN? 🌲 (1,000,000 trees, 4 tricks) | 1079 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-20 11:29 | Your GPU vs. 100,000 Christmas lights 🎄 | 1130 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-21 11:06 | Blowing in the cartridge NEVER fixed it 🎮 #shorts | 988 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-20 17:57 | Why do trees POP IN? 🌲 (1,000,000 trees, 4 tricks) | 1080 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-20 11:29 | Your GPU vs. 100,000 Christmas lights 🎄 | 1126 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-19 23:27 | A quiet night by the campfire 🔥 (every pixel is code) | 288 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-19 11:26 | Every game ocean starts FLAT 🌊 (7 tricks to make it real) | 1227 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-19 11:26 | Every game ocean starts FLAT 🌊 (7 tricks to make it real) | 1228 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-18 18:34 | The car behind you is cheating 🏎️ | 1258 | 929 | 506 | 54.3 | 14 | 111 % / 47 % / 20 % | 0 | 8 | 0 | 0 | SHORTS |
 | 2026-12-18 12:23 | Zoom into the screen. 54 years deep. 📺 | 1094 | 924 | 377 | 73.3 | 18 | 132 % / 64 % / 49 % | 0 | 10 | 0 | 1 | SHORTS |
 | 2026-12-18 01:21 | Why did PS1 games look like THIS? 🎮 (6 hardware limits) | 1861 | 1819 | 854 | 71.8 | 20 | 123 % / 65 % / 40 % | 0 | 20 | 0 | 2 | SHORTS |
-| 2026-12-17 16:52 | How a game draws ONE frame 🎮 (10 layers) | 2387 | 2262 | 1083 | 71.3 | 17 | 120 % / 66 % / 43 % | 2 | 54 | 0 | 0 | SHORTS |
+| 2026-12-17 16:52 | How a game draws ONE frame 🎮 (10 layers) | 2388 | 2262 | 1083 | 71.3 | 17 | 120 % / 66 % / 43 % | 2 | 54 | 0 | 0 | SHORTS |
 | 2026-12-17 11:21 | Every GTA map, to scale 🗺️ (2001 → GTA 6) | 1683 | 1373 | 642 | 76.5 | 19 | 113 % / 84 % / 42 % | 0 | 8 | 0 | 0 | SHORTS |
 | 2026-12-16 17:16 | This AI wins a race by driving in circles 🤖 | 2893 | 2882 | 1347 | 82.7 | 23 | 128 % / 78 % / 63 % | 0 | 18 | 2 | 0 | SHORTS |
 | 2026-12-16 10:53 | Why are game elevators SO slow? 🛗 | 1270 | 1253 | 571 | 75.3 | 18 | 124 % / 65 % / 44 % | 1 | 6 | 0 | 1 | SHORTS |
