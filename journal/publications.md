@@ -714,17 +714,17 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 **Lecture (21/12, 22h13)** : bon départ (1 164 en 10 h, 1,6 % de j'aime), dans le haut des clips récents.
 
 
-## 2026-12-21 · « Every game ocean starts FLAT 🌊 (7 tricks to make it real) » · Technique, 2e mise en ligne (extra-40-T-ocean ?)
+## 2026-12-21 · « This sea is 8 sine waves » (publié avec les textes de l'océan par erreur) · Technique
 
-- **Heure** : YouTube 19h03 (heure de l'API YouTube, 18:03 UTC) ; repéré par le relevé automatique
-- **Ce qu'on sait** : même titre que la vidéo du 19/12 (1 180 vues) ; repost ou nouvelle version, rien n'est noté dans le journal : **à confirmer avec l'auteur**. YouTube punit les vidéos republiées trop semblables (voir decisions.md, rythme).
+- **Heure** : YouTube 19h03 (heure de l'API YouTube, 18:03 UTC), vidéo 2xRX39M_3Ys ; repérée par le relevé automatique
+- **Ce qu'on sait** : ce n'est **pas** un repost d'extra-40 (correction de l'auteur, 21/12 23h40) : c'est un clip à part, « This sea is 8 sine waves », posté avec le titre et la légende de l'océan par erreur. Son titre va sans doute être corrigé. Dossier du clip pas trouvé dans main.
 
 | Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
 |---|---|---|---|---|---|---|---|---|
 | +3 h 10 (21/12 22h13, API) | YouTube | 228 | 1 | 0 | ? | ? | ? | ? |
+| +4 h 34 (21/12 22h37, API) | YouTube | 276 | ? | ? | ? | ? | ? | ? |
 
-**Lecture (21/12, 22h13)** : départ très faible (228 en 3 h 10, contre ~800 pour les clips du soir), cohérent avec un repost. Chaîne : 30 abonnés (+1), 38 173 vues.
-
+**Lecture (21/12, 23h40)** : départ faible (276 en 4 h 30) ; le mauvais titre peut y être pour quelque chose. À juger sous son vrai titre. Chaîne : 30 abonnés, 38 173 vues.
 
 ## Relevé Instagram du 20/12 (12h39, heure de Paris, captures de la grille du profil)
 
