@@ -1,4 +1,4 @@
-# YouTube Analytics — relevé du 2026-12-21 22:36 UTC
+# YouTube Analytics — relevé du 2026-12-21 23:36 UTC
 
 Chaîne : 30 abonnés, 38173 vues. Les chiffres d'Analytics ont 1 à 3 jours de retard ; « Vues (direct) » est le compteur public, à jour.
 
@@ -6,15 +6,15 @@ Connexion YouTube : jeton permanent (aucune date d'expiration annoncée par Goog
 
 | Publiée | Titre | Vues (direct) | Vues | Vues engagées | % regardé | Durée moy. (s) | Rétention 10 % / 50 % / 90 % | Partages | J'aime | Comm. | Abonnés + | 1re source |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-21 18:03 | Every game ocean starts FLAT 🌊 (7 tricks to make it real) | 276 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-21 18:03 | This sea is just 8 sine waves 🌊 | 353 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-21 11:06 | Blowing in the cartridge NEVER fixed it 🎮 #shorts | 1195 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-20 17:57 | Why do trees POP IN? 🌲 (1,000,000 trees, 4 tricks) | 1078 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-20 11:29 | Your GPU vs. 100,000 Christmas lights 🎄 | 1126 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-19 23:27 | A quiet night by the campfire 🔥 (every pixel is code) | 288 | 295 | 38 | 64.2 | 19 | 126 % / 50 % / 34 % | 0 | 3 | 0 | 0 | SHORTS |
-| 2026-12-19 11:26 | Every game ocean starts FLAT 🌊 (7 tricks to make it real) | 1232 | 1173 | 494 | 57.8 | 15 | 113 % / 51 % / 28 % | 0 | 9 | 0 | 1 | SHORTS |
-| 2026-12-18 18:34 | The car behind you is cheating 🏎️ | 1259 | 1251 | 672 | 55.5 | 14 | 111 % / 50 % / 20 % | 1 | 14 | 0 | 1 | SHORTS |
-| 2026-12-18 12:23 | Zoom into the screen. 54 years deep. 📺 | 1098 | 1035 | 417 | 78.4 | 19 | 136 % / 69 % / 54 % | 0 | 13 | 0 | 1 | SHORTS |
-| 2026-12-18 01:21 | Why did PS1 games look like THIS? 🎮 (6 hardware limits) | 1866 | 1835 | 864 | 71.8 | 20 | 123 % / 65 % / 40 % | 1 | 23 | 0 | 2 | SHORTS |
+| 2026-12-19 11:26 | Every game ocean starts FLAT 🌊 (7 tricks to make it real) | 1231 | 1173 | 494 | 57.8 | 15 | 113 % / 51 % / 28 % | 0 | 9 | 0 | 1 | SHORTS |
+| 2026-12-18 18:34 | The car behind you is cheating 🏎️ | 1260 | 1251 | 672 | 55.5 | 14 | 111 % / 50 % / 20 % | 1 | 14 | 0 | 1 | SHORTS |
+| 2026-12-18 12:23 | Zoom into the screen. 54 years deep. 📺 | 1097 | 1035 | 417 | 78.4 | 19 | 136 % / 69 % / 54 % | 0 | 13 | 0 | 1 | SHORTS |
+| 2026-12-18 01:21 | Why did PS1 games look like THIS? 🎮 (6 hardware limits) | 1864 | 1835 | 864 | 71.8 | 20 | 123 % / 65 % / 40 % | 1 | 23 | 0 | 2 | SHORTS |
 | 2026-12-17 16:52 | How a game draws ONE frame 🎮 (10 layers) | 2389 | 2344 | 1120 | 71.9 | 17 | 120 % / 66 % / 44 % | 2 | 59 | 0 | 0 | SHORTS |
 | 2026-12-17 11:21 | Every GTA map, to scale 🗺️ (2001 → GTA 6) | 1682 | 1602 | 758 | 76.8 | 19 | 114 % / 83 % / 42 % | 0 | 12 | 0 | 0 | SHORTS |
 | 2026-12-16 17:16 | This AI wins a race by driving in circles 🤖 | 2893 | 2890 | 1350 | 82.8 | 23 | 128 % / 78 % / 63 % | 0 | 19 | 2 | 0 | SHORTS |
