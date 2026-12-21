@@ -193,7 +193,7 @@
       if (leg !== (part.length === 2) || tail !== (part === 'tail')) return; if (leg && (part[0] === 'f') !== (c >= 8)) return;
       const col = hex(ch === 'a' ? '#262a38' : DOG.pal[ch]), y = (13 - r) * vs, x = (c - 8) * vs, bx = (z0, z1, mt = ch === 'f' ? M.GLOW : M.DOG) => box(dm, [x, y, z0 * vs], [x + vs, y + vs, z1 * vs], col, mt);
       if (leg) return part[1] === 'l' ? bx(-3, -1) : bx(1, 3); if (tail) return bx(-0.7, 0.7);
-      let d = 3; if (r >= 7 && r <= 11) d = 3.6; if (r <= 1) { bx(-2.6, -1.4); bx(1.4, 2.6); return; }
+      let d = 3; if (r >= 7 && r <= 11) d = 3.6; if (r <= 1) { if (c <= 11) bx(-2.6, -1.4); else bx(1.4, 2.6); return; }
       bx(-d, d); if (ch === 'f') bx(d - 0.7, d + 0.15);
     }));
     parts[part] = [i0, dm.I.length - i0];

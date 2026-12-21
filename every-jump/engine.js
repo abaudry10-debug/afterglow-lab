@@ -112,7 +112,7 @@ void main(){
   vec3 V = normalize(uCam - vW), d = -V; float dist = length(uCam - vW);
   vec3 N = normalize(vN), alb = vC; float gloss = 0., trans = 0., emi = 0.;
   if (m == 4) { if (uV < 9) discard; float r = dot(vC.xy, vC.xy), a = atan(vC.y, vC.x); if (r > 0.55 + 0.4 * abs(sin(a * 2.5))) discard; alb = mix(vec3(0.80,0.24,0.36), vec3(0.95,0.60,0.66), vC.z) * (0.85 + 0.3 * vR); alb = mix(alb, vec3(0.98,0.85,0.86), smoothstep(0.75, 1., vC.z)); trans = 0.75; ao = ao * ao; }
-  else if (m == 8) { float u = vC.x, k = vC.y; if (k < 4.) { float edge = abs(k), f = fract(u * 15. - edge * 1.6); if (edge > 0.18 && (f < 0.30 + 0.45 * edge)) discard; } alb = mix(vec3(0.018,0.060,0.030), vec3(0.065,0.145,0.045), clamp(u * 0.8 + vR * 0.35, 0., 1.)); trans = 0.35; }
+  else if (m == 8) { float u = vC.x, k = vC.y; if (k < 4.) { float edge = abs(k), f = fract(u * 15. - edge * 1.6); if (edge > 0.18 && (f < 0.30 + 0.45 * edge)) discard; } alb = mix(vec3(0.018,0.060,0.030), vec3(0.065,0.145,0.045), clamp(u * 0.8 + vR * 0.35, 0., 1.)); if (k > 4.) alb *= 0.45 + 1.1 * n3(W * vec3(2.2, 1.1, 2.2)); trans = 0.35; }
   else if (m == 11) { alb = mix(vec3(0.035,0.115,0.020), vec3(0.17,0.36,0.070), vC.x * (0.75 + 0.5 * vR)); alb = mix(alb, vec3(0.50,0.44,0.14), smoothstep(0.80, 1., vR) * vC.x * 0.8); trans = 0.62; }
   else if (m == 12) { vec3 pc = vR < 0.34 ? vec3(0.95,0.93,0.90) : vR < 0.58 ? vec3(0.62,0.20,0.72) : vR < 0.8 ? vec3(0.95,0.32,0.42) : vec3(0.98,0.62,0.10); alb = vC.x < 0.5 ? vec3(0.06,0.18,0.03) : vC.x < 1.5 ? pc * (0.62 + 0.38 * vC.y) : vec3(0.98,0.66,0.08); trans = 0.7; }
   else if (m == 1) { // la roche : des strates, des fissures, de la mousse en haut
@@ -127,7 +127,7 @@ void main(){
   else if (m == 5) { alb *= 0.6 + 0.9 * fbm3(vO * vec3(9., 3., 9.), 3); if (uV >= 10) N = bumpN(N, fbm3(vO * vec3(16., 4., 16.), 2) * 0.02, 1.); }
   else if (m == 6) { gloss = uV >= 10 ? 0.45 : 0.; }
   else if (m == 7) { o = vec4(uV >= 14 ? vec3(0.35, 2.4, 3.0) * 1.6 : pow(vC, vec3(0.8)), dist); return; }
-  else if (m == 9) { gloss = uV >= 7 ? 1. : 0.; emi = uV >= 14 ? 0.08 : 0.45; }
+  else if (m == 9) { float r = length(vO.xz); float star = smoothstep(0.02, 0., r - 0.10 - 0.045 * cos(atan(vO.z, vO.x) * 5.)); alb *= uV >= 7 ? mix(0.62, 1.0, max(star, smoothstep(0.215, 0.235, r))) : 1.; if (uV >= 14) alb *= vec3(0.80,0.62,0.55); gloss = uV >= 7 ? 0.7 : 0.; emi = uV >= 14 ? 0.08 : 0.45; }
   else if (m == 10) { float st = floor(vC.x * 16.); vec3 A = uTint, B = vec3(0.92,0.86,0.76); float z = step(0.5, fract((vC.x * 16. + 3. * abs(fract(vC.y * 3.) - 0.5)) * 0.5)); alb = mix(A, B, z); alb = mix(alb, A * 0.6, step(vC.y, 0.16)); trans = 0.5; emi = uV >= 14 ? 0.25 * smoothstep(0.6, 0.0, vC.y) : 0.; N = normalize(N + 0.25 * vec3(-sin(vC.x*6.283*1.), 0., 0.) * sin(vC.x * 16. * 6.283)); }
   else if (m == 15) { float b = step(0.08, fract(W.y * 1.1)) ; alb *= (0.75 + 0.4 * n3(W * vec3(2., 4., 2.))) * (0.8 + 0.2 * b); vec2 w = vec2(atan(N.z, N.x) * 2.2 + (abs(N.x) > 0.9 || abs(N.z) > 0.9 ? (W.x + W.z) * 0.45 : 0.), W.y * 0.32); vec2 f = fract(w) - 0.5; float win = step(abs(f.x), 0.13) * step(abs(f.y), 0.24) * step(0.35, h21(floor(w))) * step(abs(N.y), 0.3); if (win > 0.5) { o = vec4(air(vec3(4.2, 2.1, 0.7) * 0.9, vW), dist); return; } }
   if (m == 13) { // la cascade
@@ -135,7 +135,7 @@ void main(){
   if (m == 14) { float r = length(vC.xy); float a = smoothstep(1., 0.1, r) * (0.35 + 0.5 * n2(vC.xy * 2.5 + vec2(vC.z * 30., -uTime * 0.6))); o = vec4(air(vec3(1.25,0.92,0.80), vW), a * 0.42); return; }
   if (uV < 7) { alb *= mix(vec3(0.80), vec3(1.), step(0.3, N.y)); if (abs(N.x) > 0.6) alb *= 0.86; o = vec4(alb, dist); return; } // 6 : des volumes, sans lumière
   if (!gl_FrontFacing && (m == 4 || m == 11 || m == 12 || m == 8)) { if (m == 12) N = N; }
-  float sh = shadowAt(W, normalize(vN)); float nl = dot(N, uSun);
+  float sh = shadowAt(W, normalize(vN)); float nl = dot(N, uSun); if (m == 4) nl = nl * 0.6 + 0.4;
   vec3 c;
   if (uV < 14) { // le jour
     vec3 L = vec3(1.16,1.08,0.92) * max(nl, 0.) * sh + mix(vec3(0.13,0.15,0.15), vec3(0.20,0.27,0.40), 0.5 + 0.5 * N.y) * (uV >= 9 ? ao : 1.);
@@ -333,7 +333,7 @@ void main(){ vec2 q = (vUV - uC) * vec2(1080., 1920.); float d = length(q), e = 
       const s = project(cam.VP, cam.pos.map((c, i) => c + sun[i] * 1000)); target(F.rays); p = use(PR.rays); tex(p, 'uT', T.hdr); set(p, { uSunUV: [s[0], s[1]], uOn: s[2] > 0 ? clamp(1.6 - Math.abs(s[0] - 0.5) * 1.6) : 0 }); quad();
       let sr = src; T.bl.forEach((b, i) => { target(F.bl[i]); p = use(PR.down); tex(p, 'uT', sr); set(p, { uPx: [1 / sr.w, 1 / sr.h], uThr: i ? 0 : 1.1 }); quad(); sr = b; }); let low = T.bl[5]; for (let i = 4; i >= 0; i--) { target(F.bu[i]); p = use(PR.up); tex(p, 'uT', T.bl[i]); tex(p, 'uLow', low); set(p, { uPx: [1 / low.w, 1 / low.h] }); quad(); low = T.bu[i]; }
     }
-    target(F.out[slot]); p = use(PR.final); tex(p, 'uT', src); tex(p, 'uBloom', T.bu[0]); tex(p, 'uVol', T.vol2); tex(p, 'uRays', T.rays); set(p, { uV: v, uTime: t, uRes: [W, H], uExp: 0.86 - (v >= 20 ? 0.38 * cam.open : 0) }); quad();
+    target(F.out[slot]); p = use(PR.final); tex(p, 'uT', src); tex(p, 'uBloom', T.bu[0]); tex(p, 'uVol', T.vol2); tex(p, 'uRays', T.rays); set(p, { uV: v, uTime: t, uRes: [W, H], uExp: 0.86 - (v >= 20 ? 0.43 * cam.open : 0) }); quad();
     return T.out[slot];
   }
   function one(t, v, slot) { if (v > 5) return world(t, v, slot); FLAT.draw(c2, t, v); gl.bindTexture(gl.TEXTURE_2D, T.flat[slot].t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cv2); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); return T.flat[slot]; }
