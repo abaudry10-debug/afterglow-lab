@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI played hide and seek 380 million times</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101014; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="plan.js"></script>
+<script>
+// AI Found a Loophole #1 : « AI played hide and seek 380 million times. »
+// Une seule arène vue de trois quarts, les parties se succèdent, le compteur grimpe. Reconstitution (voir README.md).
+// ?film&frames : window.__render(T) dessine l'instant T pour tools/film.mjs.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return;
+  const PL = window.PLAN, K = PL.K, seg = PL.seg, sm = PL.sm, clamp = PL.clamp;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const backOut = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const pop = (age, d = 0.22) => (age < 0 ? 0 : age >= d ? 1 : backOut(age / d));
+  const FONT = (px, w = 900) => `${w} ${px}px "Inter", "Inter Display", sans-serif`;
+  const C = { gold: '#ffd23f', white: '#fffaf0', red: '#ff4a55', blue: '#4f9dff', ink: '#0b0814', purple: '#8b5cff' };
+
+  function text(str, x, y, px, { color = C.white, align = 'center', stroke = 14, scale = 1, alpha = 1, w = 900, rot = 0, maxW = 960 } = {}) {
+    if (alpha <= 0 || scale <= 0 || !str) return;
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.rotate(rot);
+    ctx.font = FONT(px, w); const tw = ctx.measureText(str).width; const fitK = Math.min(1, maxW / (tw + stroke));
+    ctx.scale(scale * fitK, scale * fitK);
+    ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (stroke) { ctx.lineWidth = stroke; ctx.strokeStyle = C.ink; ctx.strokeText(str, 0, 0); }
+    ctx.fillStyle = color; ctx.fillText(str, 0, 0); ctx.restore();
+  }
+  function rich(parts, x, y, px, opt = {}) {
+    ctx.save(); ctx.font = FONT(px); const ws = parts.map(([s]) => ctx.measureText(s).width); ctx.restore();
+    const tot = ws.reduce((a, b) => a + b, 0), fk = Math.min(1, 1000 / tot), sc = (opt.scale ?? 1) * fk;
+    let cx = x - (tot * sc) / 2;
+    parts.forEach(([s, col], i) => { text(s, cx + (ws[i] * sc) / 2, y, px, { ...opt, scale: sc, color: col, maxW: 5000 }); cx += ws[i] * sc; });
+  }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  // ---------- la projection : trois quarts (x → droite, y → bas et plus près, z → haut) ----------
+  const U = 100, OX = 40, OY = 560, D = 0.8, HZ = 0.95;
+  let cam = { s: 1, fx: 540, fy: 1010 };
+  const px0 = (x) => OX + x * U, py0 = (y, z = 0) => OY + y * U * D - z * U * HZ;
+  const sx = (x) => 540 + (px0(x) - cam.fx) * cam.s;
+  const sy = (y, z = 0) => 1010 + (py0(y, z) - cam.fy) * cam.s;
+  const camAt = (T) => {
+    // pendant le surf, la caméra s'approche du chercheur, puis revient
+    const k = seg(T, K.surf0 - 0.3, K.surf0 + 0.4) * (1 - seg(T, K.found5 + 0.3, K.reveal + 0.1));
+    const f = PL.at(PL.AGENTS[2].tr, Math.min(Math.max(T, K.surf0), K.found5));
+    const fx = lerp(540, px0(clamp(f.x + 0.9, 4.6, 6.3)), k), fy = lerp(1010, py0(clamp(f.y, 1.8, 4.2)) + 40, k);
+    return { s: 1 + 0.3 * k, fx, fy };
+  };
+
+  // ---------- le sol (dessiné une fois, à l'échelle 1) ----------
+  const A = PL.ARENA;
+  const FLOOR = (() => {
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, 1920); bg.addColorStop(0, '#14161f'); bg.addColorStop(1, '#0d0e14');
+    g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
+    // le sol de l'arène
+    g.fillStyle = '#2a3142'; g.fillRect(px0(A.x0), py0(A.y0), (A.x1 - A.x0) * U, (A.y1 - A.y0) * U * D);
+    // la pièce (le futur fort) : sol plus chaud
+    g.fillStyle = '#33394d'; g.fillRect(px0(5.6), py0(A.y0), (A.x1 - 5.6) * U, (4.8 - A.y0) * U * D);
+    // quadrillage
+    g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 2;
+    for (let x = 1; x < 10; x++) { g.beginPath(); g.moveTo(px0(x), py0(A.y0)); g.lineTo(px0(x), py0(A.y1)); g.stroke(); }
+    for (let y = 1; y < 12; y++) { g.beginPath(); g.moveTo(px0(A.x0), py0(y)); g.lineTo(px0(A.x1), py0(y)); g.stroke(); }
+    // bord de l'arène (muret bas)
+    g.fillStyle = '#8a93a8'; g.fillRect(px0(A.x0) - 14, py0(A.y1), (A.x1 - A.x0) * U + 28, 22);
+    g.fillStyle = '#c9cfdc'; g.fillRect(px0(A.x0) - 14, py0(A.y0) - 14, 14, (A.y1 - A.y0) * U * D + 14);
+    g.fillRect(px0(A.x1), py0(A.y0) - 14, 14, (A.y1 - A.y0) * U * D + 14);
+    g.fillRect(px0(A.x0) - 14, py0(A.y0) - 14, (A.x1 - A.x0) * U + 28, 14);
+    return c;
+  })();
+
+  // ---------- les volumes ----------
+  function poly(pts, fill, stroke) {
+    ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2.5 * cam.s; ctx.stroke(); }
+  }
+  // un pavé : [x0,x1] × [y0,y1] × [z0,z1] ; on voit le dessus et la face avant
+  function cuboid(x0, x1, y0, y1, z0, z1, top, front, line) {
+    poly([[sx(x0), sy(y1, z0)], [sx(x1), sy(y1, z0)], [sx(x1), sy(y1, z1)], [sx(x0), sy(y1, z1)]], front, line);
+    poly([[sx(x0), sy(y0, z1)], [sx(x1), sy(y0, z1)], [sx(x1), sy(y1, z1)], [sx(x0), sy(y1, z1)]], top, line);
+  }
+  function shadow(x, y, z, r, a = 0.35) {
+    ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.beginPath();
+    ctx.ellipse(sx(x), sy(y, z), r * U * cam.s, r * U * D * cam.s, 0, 0, 7); ctx.fill();
+  }
+  function lockIcon(x, y, s, col, alpha = 1) {
+    if (s <= 0) return;
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(s, s);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 11; ctx.beginPath(); ctx.arc(0, -12, 13, Math.PI, 0); ctx.stroke();
+    ctx.strokeStyle = C.white; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, -12, 13, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = C.ink; rr(-22, -16, 44, 36, 7); ctx.fill();
+    ctx.fillStyle = col; rr(-18, -12, 36, 28, 5); ctx.fill();
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, 7); ctx.fill(); ctx.fillRect(-2, 0, 4, 9);
+    ctx.restore();
+  }
+  const BOX = 0.95;
+  function box(o, T) {
+    const p = PL.at(o.tr, T), s = PL.popScale(o.tr, T); if (s <= 0.01) return;
+    const h = (BOX / 2) * s, hz = PL.BOXH * s, locked = PL.locked(o.id, T), age = PL.lockAge(o.id, T);
+    const flash = locked && age < 0.25 ? 1 - age / 0.25 : 0;
+    const top = locked ? '#5b9bff' : '#f2b046', front = locked ? '#2f62c9' : '#c47d20', line = 'rgba(10,8,20,0.55)';
+    cuboid(p.x - h, p.x + h, p.y - h, p.y + h, p.z, p.z + hz, top, front, line);
+    // planches
+    ctx.strokeStyle = locked ? 'rgba(255,255,255,0.22)' : 'rgba(90,45,0,0.35)'; ctx.lineWidth = 3 * cam.s;
+    const fx0 = sx(p.x - h), fx1 = sx(p.x + h), fy0 = sy(p.y + h, p.z), fy1 = sy(p.y + h, p.z + hz);
+    ctx.beginPath(); ctx.moveTo(fx0 + 6, fy1 + 6); ctx.lineTo(fx1 - 6, fy0 - 6); ctx.moveTo(fx0 + 6, fy0 - 6); ctx.lineTo(fx1 - 6, fy1 + 6); ctx.stroke();
+    if (flash) { ctx.fillStyle = `rgba(255,255,255,${0.6 * flash})`; ctx.fillRect(fx0, fy1, fx1 - fx0, fy0 - fy1); }
+    if (locked) lockIcon((fx0 + fx1) / 2, sy(p.y, p.z + hz) , 0.9 * cam.s * pop(age, 0.25), C.blue);
+  }
+  function ramp(o, T) {
+    const p = PL.at(o.tr, T), s = PL.popScale(o.tr, T); if (s <= 0.01) return;
+    const L = PL.RAMP.len * s, W = PL.RAMP.w * s, H = PL.RAMP.h * s, locked = PL.locked(o.id, T), age = PL.lockAge(o.id, T);
+    let shake = 0, deny = 0;
+    for (const d of PL.DENY) if (T >= d && T < d + 0.32) { deny = 1 - (T - d) / 0.32; shake = Math.sin((T - d) * 90) * 0.05 * deny; }
+    const x0 = p.x - L / 2 + shake, x1 = p.x + L / 2 + shake, y0 = p.y - W / 2, y1 = p.y + W / 2;
+    const top = locked ? '#5b9bff' : '#ff8a3d', front = locked ? '#2f62c9' : '#c4561c', line = 'rgba(10,8,20,0.55)';
+    poly([[sx(x0), sy(y1)], [sx(x1), sy(y1)], [sx(x1), sy(y1, H)]], front, line);
+    poly([[sx(x0), sy(y0)], [sx(x1), sy(y0, H)], [sx(x1), sy(y1, H)], [sx(x0), sy(y1)]], top, line);
+    // stries
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 3 * cam.s;
+    for (let k = 1; k < 5; k++) { const x = lerp(x0, x1, k / 5), z = H * k / 5; ctx.beginPath(); ctx.moveTo(sx(x), sy(y0 + 0.08, z)); ctx.lineTo(sx(x), sy(y1 - 0.08, z)); ctx.stroke(); }
+    if (locked) {
+      const lx = sx(lerp(x0, x1, 0.62)), ly = sy(p.y, H * 0.62);
+      lockIcon(lx, ly, 0.9 * cam.s * Math.max(pop(age, 0.25), 1 + 0.35 * deny), deny > 0 ? C.red : C.blue);
+      if (deny > 0) text('LOCKED', lx, ly - 60 * cam.s, 40, { color: C.red, scale: cam.s * pop(1 - deny, 0.12), stroke: 10 });
+    }
+  }
+  function wallPiece(x0, x1, y0, y1) { cuboid(x0, x1, y0, y1, 0, PL.WALLH, '#dfe3ec', '#98a1b6', 'rgba(10,8,20,0.35)'); }
+
+  // ---------- les agents ----------
+  const heading = (tr, T) => {
+    // pas plus loin que la dernière nouvelle partie : on ne regarde pas vers là d'où l'on a « sauté »
+    const last = Math.max(-1, ...PL.RESETS.map((r) => r + PL.SWAP).filter((r) => r <= T));
+    for (let d = 0.05; d < 1.5 && T - d > last; d += 0.1) {
+      const a = PL.at(tr, T - d), b = PL.at(tr, T + 0.05);
+      if (Math.hypot(b.x - a.x, b.y - a.y) > 0.04) return Math.atan2(b.y - a.y, b.x - a.x);
+    }
+    return 0;
+  };
+  function agent(ag, T) {
+    const p = PL.at(ag.tr, T), s = PL.popScale(ag.tr, T); if (s <= 0.01) return;
+    const seek = ag.team === "seek", r = 0.4 * s;
+    const found = !seek && PL.found(ag.id, T);
+    const sp = PL.speed(ag.tr, T), bob = sp > 0.3 ? Math.abs(Math.sin(T * 18 + (seek ? 1 : ag.id === 'H1' ? 0 : 2))) * 0.06 : 0;
+    const cx = sx(p.x), cy = sy(p.y, p.z + r + bob), R = r * U * cam.s * 1.08;
+    const base = seek ? C.red : C.blue;
+    const g = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+    g.addColorStop(0, seek ? '#ffb0b5' : '#bfe0ff'); g.addColorStop(0.45, base); g.addColorStop(1, seek ? '#a3141f' : '#1d4fb0');
+    ctx.fillStyle = g; ctx.strokeStyle = C.ink; ctx.lineWidth = 5 * cam.s;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); ctx.stroke();
+    if (found) { ctx.strokeStyle = C.red; ctx.lineWidth = 6 * cam.s; ctx.beginPath(); ctx.arc(cx, cy, R + 9 * cam.s, 0, 7); ctx.stroke(); }
+    // les yeux, tournés vers où l'on va
+    let h = heading(ag.tr, T);
+    const ex = Math.cos(h), ey = Math.sin(h) * 0.7;
+    const closed = seek && PL.counting(T);
+    for (const side of [-1, 1]) {
+      const ox = cx + ex * R * 0.38 - ey * side * R * 0.38 / 0.7 * 0.7, oy = cy - R * 0.15 + ey * R * 0.3 + ex * side * R * 0.25 * 0;
+      const exx = cx + (ex * 0.35 + side * 0.28 * Math.abs(Math.sin(h)) + side * 0.3 * Math.abs(Math.cos(h)) * 0) * R;
+      const X = cx + ex * R * 0.32 + side * R * 0.3 * (Math.abs(Math.cos(h)) < 0.5 ? 1 : 0.55), Y = cy - R * 0.18 + ey * R * 0.25;
+      if (closed) { ctx.strokeStyle = C.ink; ctx.lineWidth = 5 * cam.s; ctx.beginPath(); ctx.arc(X, Y, R * 0.16, 0.2, Math.PI - 0.2); ctx.stroke(); continue; }
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(X, Y, R * 0.19, R * 0.24, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(X + ex * R * 0.08, Y + ey * R * 0.08, R * 0.1, 0, 7); ctx.fill();
+    }
+    if (closed) {
+      const n = Math.floor(clamp((T - PL.COUNTING.find(([a, b]) => T >= a && T < b)[0]) * 6, 0, 99)) + 1;
+      text(`counting… ${Math.min(n, 10)}`, cx, cy - R - 34 * cam.s, 34, { color: C.white, stroke: 9, scale: cam.s });
+    }
+    if (found) {
+      const t0 = PL.FOUND.filter(([t, id]) => id === ag.id && t <= T).pop()[0];
+      text('!', cx, cy - R - 40 * cam.s, 70, { color: C.red, stroke: 12, scale: cam.s * pop(T - t0, 0.2) });
+    }
+  }
+  // le cône de vue du chercheur (au sol)
+  function cone(T) {
+    const sk = PL.AGENTS[2]; if (PL.counting(T)) return;
+    const s = PL.popScale(sk.tr, T); if (s < 0.5) return;
+    const p = PL.at(sk.tr, T), h = heading(sk.tr, T), R = 3.2, a = 0.6;
+    const g = ctx.createRadialGradient(sx(p.x), sy(p.y, p.z), 10, sx(p.x), sy(p.y, p.z), R * U * cam.s);
+    g.addColorStop(0, 'rgba(255,74,85,0.32)'); g.addColorStop(1, 'rgba(255,74,85,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(sx(p.x), sy(p.y, p.z));
+    for (let k = 0; k <= 16; k++) { const ang = h - a + (2 * a * k) / 16; ctx.lineTo(sx(p.x + Math.cos(ang) * R), sy(p.y + Math.sin(ang) * R, p.z)); }
+    ctx.closePath(); ctx.fill();
+  }
+  // traits « vu ! » du chercheur vers les cacheurs trouvés
+  function sightLines(T) {
+    const sk = PL.at(PL.AGENTS[2].tr, T);
+    for (const ag of PL.AGENTS) {
+      if (ag.team !== 'hide' || !PL.found(ag.id, T)) continue;
+      const t0 = PL.FOUND.filter(([t, id]) => id === ag.id && t <= T).pop()[0];
+      const k = clamp((T - t0) / 0.15), p = PL.at(ag.tr, T);
+      const ax = sx(sk.x), ay = sy(sk.y, sk.z + 0.4), bx = sx(p.x), by = sy(p.y, p.z + 0.4);
+      ctx.strokeStyle = 'rgba(255,60,70,0.85)'; ctx.lineWidth = 6 * cam.s; ctx.setLineDash([18 * cam.s, 12 * cam.s]);
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(lerp(ax, bx, k), lerp(ay, by, k)); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  function grabs(T) {
+    for (const [a, b, ai, oi] of PL.GRABS) {
+      if (T < a || T >= b) continue;
+      const ag = PL.AGENTS.find((x) => x.id === ai), o = PL.OBJ.find((x) => x.id === oi);
+      const p = PL.at(ag.tr, T), q = PL.at(o.tr, T);
+      ctx.strokeStyle = ag.team === 'seek' ? 'rgba(255,120,130,0.9)' : 'rgba(140,200,255,0.9)'; ctx.lineWidth = 7 * cam.s;
+      ctx.setLineDash([10 * cam.s, 9 * cam.s]); ctx.lineDashOffset = -T * 120;
+      ctx.beginPath(); ctx.moveTo(sx(p.x), sy(p.y, 0.35)); ctx.lineTo(sx(q.x), sy(q.y, 0.35)); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  // traînées du surf
+  function surfFx(T) {
+    if (T < K.surf0 || T > K.surf1 + 0.2) return;
+    const box = PL.OBJ[2].tr;
+    for (let k = 1; k <= 8; k++) {
+      const t = T - k * 0.045; if (t < K.surf0) break;
+      const p = PL.at(box, t);
+      ctx.fillStyle = `rgba(255,210,63,${0.2 - k * 0.022})`;
+      ctx.fillRect(sx(p.x - 0.47), sy(p.y + 0.47, 0.6), 0.95 * U * cam.s, 0.6 * U * HZ * cam.s);
+    }
+    const s = PL.at(PL.AGENTS[2].tr, T), a = seg(T, K.surf0, K.surf0 + 0.2) * (1 - seg(T, K.surf1, K.surf1 + 0.2));
+    const tx = sx(s.x) - 170 * cam.s, ty = sy(s.y, s.z + 1.25);
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.font = FONT(46); const w = ctx.measureText('BOX SURFING').width + 50;
+    ctx.translate(tx, ty); ctx.rotate(-0.06); ctx.scale(pop(T - K.surf0, 0.2), pop(T - K.surf0, 0.2));
+    ctx.fillStyle = C.gold; rr(-w / 2, -36, w, 72, 36); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 6; ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BOX SURFING', 0, 2);
+    ctx.restore();
+  }
+
+  // ---------- la scène, triée par profondeur ----------
+  const WALL_PIECES = [];
+  for (const [x0, y0, x1, y1] of PL.WALLS) {
+    const n = Math.max(1, Math.round(Math.max(x1 - x0, y1 - y0) / 0.4));
+    for (let k = 0; k < n; k++) {
+      if (x1 - x0 > y1 - y0) WALL_PIECES.push([lerp(x0, x1, k / n), lerp(x0, x1, (k + 1) / n), y0, y1]);
+      else WALL_PIECES.push([x0, x1, lerp(y0, y1, k / n), lerp(y0, y1, (k + 1) / n)]);
+    }
+  }
+  function scene(T) {
+    const items = [];
+    for (const w of WALL_PIECES) items.push({ y: w[3], z: 0, d: () => wallPiece(...w) });
+    for (const o of PL.OBJ) { const p = PL.at(o.tr, T); const hy = o.kind === 'ramp' ? PL.RAMP.w / 2 : BOX / 2;
+      items.push({ y: p.y + hy, z: p.z, d: () => (o.kind === 'ramp' ? ramp(o, T) : box(o, T)) }); }
+    for (const ag of PL.AGENTS) { const p = PL.at(ag.tr, T);
+      // un agent posé sur une caisse ou une rampe se dessine après elle
+      items.push({ y: p.y + (p.z > 0.05 ? 0.5 : 0.15), z: p.z + 0.01, d: () => agent(ag, T) }); }
+    items.sort((a, b) => a.y - b.y || a.z - b.z);
+    // ombres au sol d'abord
+    for (const o of PL.OBJ) { const p = PL.at(o.tr, T); if (o.kind === 'box') { const s = PL.popScale(o.tr, T); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(sx(p.x - 0.47 * s + 0.08), sy(p.y - 0.47 * s + 0.12), 0.95 * s * U * cam.s, 0.95 * s * U * D * cam.s); } }
+    for (const ag of PL.AGENTS) { const p = PL.at(ag.tr, T), s = PL.popScale(ag.tr, T);
+      // ombre sur ce qui est dessous : la caisse ou la rampe, sinon le sol
+      let ground = 0;
+      const cb = PL.at(PL.OBJ[2].tr, T); if (Math.abs(p.x - cb.x) < 0.5 && Math.abs(p.y - cb.y) < 0.5 && p.z > 0.3) ground = PL.BOXH;
+      if (s > 0.01 && ground === 0) shadow(p.x, p.y + 0.05, 0, 0.32 * s * (1 - Math.min(p.z, 1) * 0.4), 0.38); }
+    cone(T);
+    grabs(T);
+    for (const it of items) it.d();
+    sightLines(T);
+    surfFx(T);
+  }
+
+  // ---------- textes ----------
+  function badge() {
+    ctx.save(); ctx.font = FONT(34, 900); const w = ctx.measureText('AI FOUND A LOOPHOLE').width + 120;
+    ctx.fillStyle = C.purple; rr(540 - w / 2, 62, w, 62, 31); ctx.fill();
+    ctx.fillStyle = C.white; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('AI FOUND A LOOPHOLE', 540 - 22, 94);
+    ctx.fillStyle = C.ink; rr(540 + w / 2 - 70, 70, 56, 46, 23); ctx.fill(); ctx.fillStyle = C.gold; ctx.fillText('#1', 540 + w / 2 - 42, 94);
+    ctx.restore();
+  }
+  const L1Y = 205, L2Y = 312;
+  function capt(T, a, l1, l2, col = C.gold, s2 = 104, a2 = a) {
+    if (l1) text(l1, 540, L1Y, 66, { scale: pop(T - a, 0.2) });
+    if (l2) text(l2, 540, L2Y, s2, { color: col, scale: pop(T - a2, 0.2), stroke: 18 });
+  }
+  function captions(T) {
+    if (T < K.r1 || T >= K.r5 + 0.3) { text('AI played hide and seek', 540, L1Y, 70); rich([['380 MILLION', C.gold], [' times.', C.white]], 540, L2Y, 104, { stroke: 18 }); }
+    else if (T < K.r2) capt(T, K.r1, '25 million games:', 'Hiders build a FORT.', C.blue, 100, K.r1 + 0.3);
+    else if (T < K.r3) capt(T, K.r2, '100 million:', 'Seekers use RAMPS.', C.red, 104, K.r2 + 0.3);
+    else if (T < K.r4) capt(T, K.r3, '110 million:', 'Hiders LOCK the ramp.', C.blue, 100, K.r3 + 0.3);
+    else if (T < K.surf0) capt(T, K.r4, '380 million:', 'Then a seeker did THIS.', C.white, 96, K.r4 + 0.45);
+    else if (T < K.reveal) capt(T, K.r4, '380 million:', 'It SURFED on a box.', C.gold, 100, K.surf0);
+    else if (T < K.back) reveal(T);
+    else if (T < K.r5 + 0.3) capt(T, K.end1, "It didn't break the rules.", 'It broke the PHYSICS.', C.gold, 104, K.end2);
+  }
+  // le tampon du résultat de chaque partie
+  function result(T) {
+    let cur = null;
+    for (const [t, what] of PL.RESULTS) if (T >= t && T < PL.RESETS.find((r) => r > t)) cur = [t, what];
+    if (!cur || (T >= K.reveal && T < K.back)) return;
+    const [t, what] = cur, age = T - t, found = what === 'FOUND';
+    const k = age < 0.18 ? lerp(1.9, 1, sm(age / 0.18)) : 1;
+    ctx.save(); ctx.translate(540, 500); ctx.rotate(-0.05); ctx.scale(k, k); ctx.globalAlpha = clamp(age / 0.08);
+    const str = found ? 'FOUND!' : 'HIDDEN';
+    ctx.font = FONT(80); const w = ctx.measureText(str).width + 80 + (found ? 0 : 70);
+    ctx.fillStyle = 'rgba(255,250,240,0.96)'; rr(-w / 2, -58, w, 116, 18); ctx.fill();
+    ctx.strokeStyle = found ? C.red : C.blue; ctx.lineWidth = 10; rr(-w / 2 + 12, -46, w - 24, 92, 12); ctx.stroke();
+    ctx.fillStyle = found ? '#d81e2c' : '#1f5fd6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(str, found ? 0 : -32, 4);
+    if (!found) { ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.strokeStyle = '#1f5fd6'; const x = w / 2 - 70; ctx.beginPath(); ctx.moveTo(x - 22, 2); ctx.lineTo(x - 6, 20); ctx.lineTo(x + 24, -18); ctx.stroke(); }
+    ctx.restore();
+  }
+  // le compteur de parties
+  function hud(T) {
+    const a = 1 - seg(T, K.reveal, K.reveal + 0.3) + seg(T, K.back - 0.1, K.back + 0.2);
+    if (a <= 0.01) return;
+    const n = PL.games(T), roll = PL.rolling(T);
+    ctx.save(); ctx.globalAlpha = clamp(a);
+    const y = 1640;
+    ctx.fillStyle = 'rgba(10,8,20,0.78)'; rr(170, y - 92, 740, 170, 30); ctx.fill();
+    text('GAMES PLAYED', 540, y - 52, 32, { color: 'rgba(255,250,240,0.75)', stroke: 0, w: 800 });
+    text(n.toLocaleString('en-US'), 540, y + 18, 96, { color: roll ? C.white : C.gold, stroke: 14, scale: roll ? 1.06 : 1 });
+    ctx.restore();
+  }
+  function reveal(T) {
+    const a = seg(T, K.reveal, K.reveal + 0.25) * (1 - seg(T, K.back - 0.25, K.back + 0.05));
+    if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(8,6,14,0.82)'; ctx.fillRect(0, 0, 1080, 1920);
+    const age = T - K.reveal;
+    text('This really happened.', 540, 290, 62, { scale: pop(age, 0.2) });
+    const k = age < 0.2 ? lerp(2.0, 1, sm(age / 0.2)) : age < 0.2 ? 1 : 1;
+    text('OpenAI', 540, 460, 170, { color: C.white, stroke: 22, scale: age < 0.12 ? 0 : k, rot: -0.03 });
+    text('2019 · hide-and-seek experiment', 540, 585, 46, { color: 'rgba(255,250,240,0.8)', scale: pop(age - 0.3, 0.2), stroke: 10 });
+    const b = age - 0.75;
+    if (b >= 0) {
+      ctx.save(); ctx.globalAlpha *= clamp(b / 0.2);
+      ctx.fillStyle = '#1b1830'; rr(70, 690, 940, 250, 26); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 3; ctx.stroke();
+      text('THE BUG', 120, 735, 30, { align: 'left', stroke: 0, color: C.gold, w: 900 });
+      text('Agents could still "walk"', 540, 805, 56, { stroke: 0 });
+      text('while NOT touching the ground.', 540, 880, 56, { stroke: 0 });
+      ctx.restore();
+    }
+    rich([['Nobody taught it to ', C.white], ['surf.', C.gold]], 540, 1040, 64, { stroke: 12, alpha: clamp((age - 1.5) / 0.15), scale: pop(age - 1.5, 0.2) });
+    const o = age - 2.15;
+    if (o >= 0) {
+      const kk = o < 0.16 ? lerp(1.8, 1, sm(o / 0.16)) : 1;
+      ctx.save(); ctx.translate(540, 1200); ctx.rotate(-0.04); ctx.scale(kk, kk); ctx.font = FONT(50);
+      const str = 'Fix: hiders locked EVERY box.'; const w = ctx.measureText(str).width + 70;
+      ctx.fillStyle = 'rgba(255,250,240,0.95)'; rr(-w / 2, -48, w, 96, 16); ctx.fill(); ctx.strokeStyle = C.blue; ctx.lineWidth = 8; rr(-w / 2 + 10, -38, w - 20, 76, 10); ctx.stroke();
+      ctx.fillStyle = '#1a1420'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, 0, 2); ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ---------- une image ----------
+  function render(T) {
+    T = ((T % PL.DUR) + PL.DUR) % PL.DUR;
+    cam = camAt(T);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#0d0e14'; ctx.fillRect(0, 0, 1080, 1920);
+    ctx.save(); ctx.translate(540, 1010); ctx.scale(cam.s, cam.s); ctx.translate(-cam.fx, -cam.fy); ctx.drawImage(FLOOR, 0, 0); ctx.restore();
+    scene(T);
+    // éclair blanc à chaque reset (nouvelle partie)
+    for (const r of PL.RESETS) if (T >= r && T < r + 0.3) { ctx.fillStyle = `rgba(255,255,255,${0.12 * (1 - (T - r) / 0.3)})`; ctx.fillRect(0, 0, 1080, 1920); }
+    // bandeau sombre derrière les textes
+    const tg = ctx.createLinearGradient(0, 0, 0, 440); tg.addColorStop(0, 'rgba(10,8,20,0.9)'); tg.addColorStop(0.75, 'rgba(10,8,20,0.7)'); tg.addColorStop(1, 'rgba(10,8,20,0)');
+    ctx.fillStyle = tg; ctx.fillRect(0, 0, 1080, 440);
+    result(T);
+    hud(T);
+    badge();
+    captions(T);
+    text('recreation · real experiment: OpenAI (2019) · sources in description', 540, 1862, 25, { color: 'rgba(255,250,240,0.42)', stroke: 0, w: 600 });
+  }
+
+  window.__render = null;
+  document.fonts.load(FONT(80)).then(() => {
+    if (FRAMES) { window.__render = render; window.__plan = { start: 0 }; return; }
+    const t0 = performance.now();
+    const loop = () => { render((performance.now() - t0) / 1000); requestAnimationFrame(loop); };
+    loop();
+  });
+})();
+</script>
+</body>
+</html>
