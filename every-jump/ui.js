@@ -15,12 +15,12 @@
     const ha = 1 - sm((t - 4.3) / 0.35);
     if (ha > 0) { text(g, 'Every jump, Opus 5.6', 540, 262, 88, { a: ha }); text(g, 'makes this game prettier.', 540, 364, 80, { a: ha, c: GOLD }); }
     // le compteur
-    const v = P.ver(t), n = v.b, since = v.k >= 0 ? t - P.L[v.k] : 9, ca = 1 - sm((t - P.LINE1 + 0.35) / 0.3);
+    const v = P.ver(t), n = v.b, since = v.k >= 0 ? t - P.L[v.k] : 9, ca = 1 - sm((t - 19.75) / 0.3);
     if (ca > 0) {
-      const y = 1560, s = pop(since);
-      text(g, 'VERSION', 470, y - 74, 38, { a: ca, ls: '6px', w: 800, align: 'right', blur: 14 });
-      text(g, String(n), 548, y, 148, { a: ca, s, c: n === 20 ? GOLD : '#fff' });
-      text(g, '/ 20', 648, y - 74, 38, { a: ca, ls: '2px', w: 800, align: 'left', blur: 14 });
+      const y = 1470, s = pop(since);
+      text(g, 'VERSION', n > 9 ? 440 : 480, y - 74, 38, { a: ca, ls: '6px', w: 800, align: 'right', blur: 14 });
+      text(g, String(n), 540, y, 148, { a: ca, s, c: n === 20 ? GOLD : '#fff' });
+      text(g, '/ 20', n > 9 ? 648 : 606, y - 74, 38, { a: ca, ls: '2px', w: 800, align: 'left', blur: 14 });
       // ce qui vient d'être ajouté
       text(g, n === 1 ? P.NAMES[0] : '+ ' + P.NAMES[n - 1], 540, y + 92, 62, { a: ca * sm(since / 0.08), s: pop(since - 0.04) || 1, c: GOLD });
       // la jauge des 20 versions
@@ -28,8 +28,8 @@
     }
     // la fin
     const ea = 1;
-    if (t > P.LINE1) text(g, '20 versions. All code.', 540, 320, 84, { a: ea * sm((t - P.LINE1) / 0.15), s: pop(t - P.LINE1) });
-    if (t > P.LINE2) text(g, 'By Claude Opus 5.6.', 540, 430, 84, { a: ea * sm((t - P.LINE2) / 0.15), s: pop(t - P.LINE2), c: GOLD });
+    if (t > P.LINE1) text(g, '20 versions. All code.', 540, 1510, 88, { a: ea * sm((t - P.LINE1) / 0.15), s: pop(t - P.LINE1) });
+    if (t > P.LINE2) text(g, 'By Claude Opus 5.6.', 540, 1615, 88, { a: ea * sm((t - P.LINE2) / 0.15), s: pop(t - P.LINE2), c: GOLD });
   }
   window.UI = { draw };
 })();

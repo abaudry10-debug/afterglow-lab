@@ -10,7 +10,7 @@
 
   // ce que chaque version ajoute à la précédente
   const NAMES = ['RECTANGLES', 'COLOR', 'A HERO', 'PIXEL ART', 'A WORLD', '3D', 'LIGHT', 'SHADOWS', 'MOUNTAINS', 'REAL ROCK',
-    'WATER', 'TREES', 'GRASS', 'SUNSET', 'CLOUDS', 'MIST', 'FLOWERS', 'FLOATING ISLANDS', 'LIFE', 'A CAMERA'];
+    'WATER', 'TREES', 'GRASS', 'SUNSET', 'CLOUDS', 'MIST', 'FLOWERS', 'FLOATING ISLANDS', 'LIFE', 'CINEMATIC CAMERA'];
 
   // les sauts : atterrissage k à 0,5 + k secondes ; le premier est déjà en l'air à l'image 0
   const NJ = 19, AIR = 0.55;
@@ -60,15 +60,15 @@
   function cam(t) {
     const d = dog(Math.min(t, LEAP)), h = hSmooth(t);
     const yaw1 = 0.62 * sm((t - 5.6) / 12.5), o = sm((t - 18.35) / 2.9), slow = clamp((t - 18.4) / 5.6);
-    const yaw = lerp(yaw1, 1.36 + 0.05 * slow, o);
-    const D = lerp(12.5, 7.4 - 0.5 * slow, o), up = lerp(3.4, 2.5 + 0.25 * slow, o), pitch = lerp(-0.105, -0.075, o);
+    const yaw = lerp(yaw1, 1.42 + 0.07 * slow, o);
+    const D = lerp(12.5, 9.8 - 0.5 * slow, o), up = lerp(3.4, 2.9 + 0.2 * slow, o), pitch = lerp(-0.105, -0.075, o);
     const F = [d.x + lerp(1.5, -0.1, o), h + 0.3 * o, lerp(0, 0.4, o)];
     const pos = [F[0] - Math.sin(yaw) * D, F[1] + up, F[2] + Math.cos(yaw) * D];
     const s = 100, dir = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
     return { pos, target: pos.map((p, i) => p + dir[i] * s), dir, fov: 0.99, open: o, yaw };
   }
   // les pièces : une au sommet de chaque saut
-  const COINS = L.map((l, k) => { const u = 0.5, tt = k ? lerp(TO[k], l, u) : 0.12, d = dog(tt); return { t: tt, x: d.x + 0.2, y: d.y + 0.75, z: 0 }; });
+  const COINS = L.map((l, k) => { const u = 0.5, tt = k ? lerp(TO[k], l, u) : 0.12, d = dog(tt); return { t: tt, x: d.x + 0.85, y: d.y + 0.72, z: 0 }; });
   const LINE1 = 20.9, LINE2 = 22.0;
   const CUE = { land: L, coins: COINS.map((c) => c.t), open: 18.5, line1: LINE1, line2: LINE2, leap: LEAP };
   const PLAN = { DUR, FPS, V, NV, NAMES, L, TO, HT, PF, NJ, AIR, STOP, LEAP, XEND, WAVE, LINE1, LINE2, COINS, CUE, dog, ver, cam, clamp, sm, lerp };
