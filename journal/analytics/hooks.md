@@ -1,4 +1,4 @@
-# Bilan des accroches — relevé du 2026-12-21 23:36 UTC
+# Bilan des accroches — relevé du 2026-12-22 12:41 UTC
 
 Généré par `tools/hook-report.mjs` (ne pas modifier à la main). Méthode et boucle : `journal/amelioration-continue.md`.
 
@@ -13,15 +13,16 @@ Repères (médiane des 18 vidéos jugées) : restés 44 %, rétention à 3 s 117
 
 | Publiée | Clip | Forme d'accroche | Texte d'accroche | Restés | Rét. 3 s | Perf. 3 s | Rét. 50 % | % regardé | Abonnés /1 000 | Vues J0–J2 | Vues | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-22 | **à enregistrer** (Every jump, Opus 5.6 makes this game prettier 🤯 #shorts) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-21 | **à enregistrer** (This sea is just 8 sine waves 🌊) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-21 | **à enregistrer** (Blowing in the cartridge NEVER fixed it 🎮 #shorts) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-20 | **à enregistrer** (Why do trees POP IN? 🌲 (1,000,000 trees, 4 tricks)) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-20 | extra-43-T-xmas-lights | defi | YOUR GPU vs. / 100,000 CHRISTMAS LIGHTS | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
-| 2026-12-19 | extra-45-T-campfire | contemplatif | No camera. No footage. / Every pixel is code. | 13 % ▼ | 126 % | 0,46 | 50 % ▼ | 64 ▼ | 0,0 | ? | 295 | trop tôt (2 j) |
-| 2026-12-19 | extra-40-T-ocean | affirmation | Every game ocean / starts FLAT. | 42 % | 111 % | 0,34 ▼ | 51 % ▼ | 58 ▼ | 0,9 ▲ | ? | 1173 | trop tôt (2.5 j) |
-| 2026-12-18 | extra-29-T-rubber-band | affirmation | The car behind you / is cheating. | 54 % ▲ | 111 % | 0,31 ▼ | 50 % ▼ | 55 ▼ | 0,8 ▲ | ? | 1251 | trop tôt (3.2 j) |
-| 2026-12-18 | extra-36-T-screen-zoom | progression | Zoom into the screen. / 54 years deep. | 40 % | 135 % ▲ | 0,49 | 69 % | 78 | 1,0 ▲ | ? | 1035 | trop tôt (3.5 j) |
-| 2026-12-18 | extra-39-T-ps1 | question | Why did PS1 games / look like THIS? | 47 % | 121 % | 0,46 | 65 % | 72 | 1,1 ▲ | ? | 1835 | trop tôt (3.9 j) |
+| 2026-12-19 | extra-45-T-campfire | contemplatif | No camera. No footage. / Every pixel is code. | 13 % ▼ | 126 % | 0,46 | 50 % ▼ | 64 ▼ | 0,0 | ? | 295 | trop tôt (2.6 j) |
+| 2026-12-19 | extra-40-T-ocean | affirmation | Every game ocean / starts FLAT. | 42 % | 111 % | 0,34 ▼ | 51 % ▼ | 58 ▼ | 0,9 ▲ | ? | 1173 | trop tôt (3.1 j) |
+| 2026-12-18 | extra-29-T-rubber-band | affirmation | The car behind you / is cheating. | 54 % ▲ | 111 % | 0,31 ▼ | 50 % ▼ | 55 ▼ | 0,8 ▲ | ? | 1251 | trop tôt (3.8 j) |
+| 2026-12-18 | extra-36-T-screen-zoom | progression | Zoom into the screen. / 54 years deep. | 40 % | 135 % ▲ | 0,49 | 69 % | 78 | 1,0 ▲ | ? | 1035 | trop tôt (4 j) |
+| 2026-12-18 | extra-39-T-ps1 | question | Why did PS1 games / look like THIS? | 47 % | 121 % | 0,46 | 65 % | 72 | 1,1 ▲ | ? | 1835 | trop tôt (4.5 j) |
 | 2026-12-17 | extra-38-T-one-frame | affirmation | How a game draws / ONE frame. | 48 % | 119 % | 0,44 | 66 % | 72 | 0,0 | 2344 ▲ | 2344 | accroche moyenne |
 | 2026-12-17 | extra-34-T-map-scale | progression | Every GTA map. / To scale. | 47 % | 112 % | 0,42 | 83 % ▲ | 77 | 0,0 | 1602 ▲ | 1602 | accroche moyenne |
 | 2026-12-16 | extra-28-A-ia-triche | affirmation | It's going in circles. / And it's winning. | 47 % | 127 % | 0,58 ▲ | 78 % ▲ | 83 ▲ | 0,0 | 2879 ▲ | 2890 | accroche forte |
@@ -60,10 +61,10 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 À reporter dans `journal/enseignements.md` dès que le clip est jugeable.
 
 - **extra-43-T-xmas-lights** — « un retournement au milieu (lag puis astuce) retient mieux à mi-vidéo qu'une escalade simple » → pas encore de données
-- **extra-45-T-campfire** — « une ambiance pure retient et se partage (contemplatif) » → trop tôt (2 j)
-- **extra-40-T-ocean** — « affirmation surprenante prouvée sous les yeux 1 » → trop tôt (2.5 j)
-- **extra-29-T-rubber-band** — « phénomène vécu par le joueur + accroche centrée sur le spectateur (YOU) » → trop tôt (3.2 j)
-- **extra-36-T-screen-zoom** — « aucune coupe (C4) ; escalade vers destination annoncée (C5) ; émerveillement jusqu'au bout fait des abonnés (S2) » → trop tôt (3.5 j)
+- **extra-45-T-campfire** — « une ambiance pure retient et se partage (contemplatif) » → trop tôt (2.6 j)
+- **extra-40-T-ocean** — « affirmation surprenante prouvée sous les yeux 1 » → trop tôt (3.1 j)
+- **extra-29-T-rubber-band** — « phénomène vécu par le joueur + accroche centrée sur le spectateur (YOU) » → trop tôt (3.8 j)
+- **extra-36-T-screen-zoom** — « aucune coupe (C4) ; escalade vers destination annoncée (C5) ; émerveillement jusqu'au bout fait des abonnés (S2) » → trop tôt (4 j)
 - **extra-38-T-one-frame** — « escalade comptée sans coupe (C4 C5) ; un sujet « comment marchent les jeux » tient comme 50 years (S1) » → accroche moyenne (restés 48 %, perf. 3 s 0,44, rét. 50 % 66 %)
 - **extra-34-T-map-scale** — « une escalade vers une destination retient hors du sujet graphismes (C5) » → accroche moyenne (restés 47 %, perf. 3 s 0,42, rét. 50 % 83 %)
 - **extra-26-T-triches-2** — « une suite reprend le public de la partie 1 » → accroche forte (restés 49 %, perf. 3 s 0,49, rét. 50 % 74 %)
@@ -74,6 +75,7 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 
 ## Vidéos à enregistrer dans journal/hooks.csv
 
+- x_KxxXyNDfI · 2026-12-22 · Every jump, Opus 5.6 makes this game prettier 🤯 #shorts
 - 2xRX39M_3Ys · 2026-12-21 · This sea is just 8 sine waves 🌊
 - 6UyO0z4jYo0 · 2026-12-21 · Blowing in the cartridge NEVER fixed it 🎮 #shorts
 - M7DzgVGwOTM · 2026-12-20 · Why do trees POP IN? 🌲 (1,000,000 trees, 4 tricks)
