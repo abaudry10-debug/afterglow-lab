@@ -765,7 +765,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 |---|---|---|---|---|---|---|---|---|
 | +10 h 35 (22/12 22h14, API) | YouTube | 2 065 | 38 | 4 | ? | ? | ? | ? |
 
-**Lecture (22/12, 22h14)** : très fort départ (2 065 en 10 h 35, le meilleur à cet âge depuis 50 years), 1,8 % de j'aime et 4 commentaires le 1er jour, du jamais vu sur la chaîne.
+**Lecture (22/12, 22h14)** : très fort départ (2 065 en 10 h 35, le meilleur départ de la chaîne à cet âge ; 50 years avait ~1 200 à +6 h), 1,8 % de j'aime et 4 commentaires le 1er jour, du jamais vu sur la chaîne.
 
 
 ## 2026-12-22 · « What if light was SLOW? 💡 » · Technique (extra-58-T-slow-light)
