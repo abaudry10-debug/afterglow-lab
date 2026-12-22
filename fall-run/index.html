@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>We told AI to run. It did THIS.</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101014; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  #c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script src="creatures.js"></script>
+<script src="plan.js"></script>
+<script src="pixel-dog.js"></script>
+<script>
+// AI Found a Loophole #2 : un stade en plein soleil, une piste, et les vraies championnes de notre évolution.
+// ?film&frames : window.__render(T) dessine l'instant T pour tools/film.mjs.
+(() => {
+  const Q = new URLSearchParams(location.search), FILM = Q.has('film'), FRAMES = Q.has('frames');
+  if (Q.has('audioonly')) return;
+  const PL = window.PLAN, CR = window.CREATURES, K = PL.K, seg = PL.seg, sm = PL.sm, clamp = PL.clamp;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = FILM ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const ctx = document.getElementById('c').getContext('2d');
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const backOut = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+  const pop = (age, d = 0.2) => (age < 0 ? 0 : age >= d ? 1 : backOut(age / d));
+  const FONT = (px, w = 900) => `${w} ${px}px "Inter", "Inter Display", sans-serif`;
+  const C = { gold: '#ffd23f', white: '#fffaf0', red: '#ff5a4f', blue: '#5cc8ff', ink: '#171226', purple: '#8b5cff' };
+  const hash = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  const mk = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
+  const GY = 1470; // la ligne où les créatures touchent la piste
+
+  function text(str, x, y, px, { color = C.white, align = 'center', stroke = 14, scale = 1, alpha = 1, w = 900, rot = 0, maxW = 980 } = {}) {
+    if (alpha <= 0 || scale <= 0) return;
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.font = FONT(px, w);
+    const k = scale * Math.min(1, maxW / (ctx.measureText(str).width + stroke)); ctx.scale(k, k);
+    ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (stroke) { ctx.lineWidth = stroke; ctx.strokeStyle = C.ink; ctx.strokeText(str, 0, 0); }
+    ctx.fillStyle = color; ctx.fillText(str, 0, 0); ctx.restore();
+  }
+  function rr(x, y, w, h, r, g = ctx) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+
+  // ---------- la caméra : suit la créature, calculée d'avance (ressort amorti), en boucle ----------
+  const CH = 120, CN = PL.DUR * CH, CAM = new Float32Array(CN * 2);
+  { let x = 0, v = 0, s = 88, vs = 0;
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < CN; i++) {
+      const T = i / CH, S = PL.SEGS[PL.segAt(T)], p = PL.pose(S, PL.simT(S, T)), dt = 1 / CH;
+      const tx = p.x + (CR[S.id].mode === 'run' ? 130 / S.s : 0), w = T - S.a < 0.6 && !S.hook ? 13 : 9;
+      v += (w * w * (tx - x) - 2 * w * v) * dt; x += v * dt; vs += (100 * (Math.log(S.s) - Math.log(s)) - 20 * vs) * dt; s *= Math.exp(vs * dt);
+      CAM[2 * i] = x; CAM[2 * i + 1] = s;
+    } }
+  let cam = { x: 0, s: 88, dx: 0, dy: 0 };
+  const camAt = (T) => { const i = Math.min(CN - 1, Math.round(T * CH)); let a = 0;
+    for (const h of PL.HITS) if (T >= h.T && T < h.T + 0.45) a = Math.max(a, Math.min(26, 5 + h.e * 0.55) * (h.e > 3 ? 1 : 0) * (1 - (T - h.T) / 0.45) ** 2);
+    return { x: CAM[2 * i], s: CAM[2 * i + 1], dx: a * Math.sin(T * 71), dy: a * Math.cos(T * 93) }; };
+  const sx = (x) => 540 + (x - cam.x) * cam.s, sy = (y) => GY - y * cam.s;
+
+  // ---------- le décor (dessiné une fois) ----------
+  const SKY = mk(1080, 1500, (g) => {
+    const l = g.createLinearGradient(0, 0, 0, 1300); l.addColorStop(0, '#2b6fd6'); l.addColorStop(0.45, '#6fb6f2'); l.addColorStop(0.8, '#ffe3b0'); l.addColorStop(1, '#ffc98a');
+    g.fillStyle = l; g.fillRect(0, 0, 1080, 1500);
+    const s = g.createRadialGradient(880, 700, 20, 880, 700, 620); s.addColorStop(0, 'rgba(255,250,225,1)'); s.addColorStop(0.12, 'rgba(255,240,190,0.75)'); s.addColorStop(1, 'rgba(255,220,150,0)');
+    g.fillStyle = s; g.fillRect(0, 0, 1080, 1500);
+  });
+  const CLOUDS = mk(1600, 420, (g) => {
+    for (let c = 0; c < 5; c++) { const x = 170 + c * 320, y = 130 + hash(c + 2) * 210, k = 0.8 + hash(c + 9) * 0.6;
+      for (const [col, oy, q] of [['#ffdcae', 7, 1], ['#ffffff', 0, 0.97]]) { g.fillStyle = col;
+        g.beginPath(); g.roundRect(x - 105 * k, y - 18 * k + oy, 210 * k, 36 * k, 18 * k); g.fill();
+        for (const [dx, dy, r] of [[-55, -22, 34], [-8, -44, 48], [46, -26, 38], [78, -8, 24]]) { g.beginPath(); g.arc(x + dx * k, y + dy * k + oy, r * k * q, 0, 7); g.fill(); } } }
+  });
+  const BW = 1440, TOP = 900; // tribunes : motif qui se répète tous les 1440 px
+  const STANDS = mk(BW, 500, (g) => {
+    const roof = g.createLinearGradient(0, 0, 0, 60); roof.addColorStop(0, '#fdf6ea'); roof.addColorStop(1, '#c9bfd8');
+    const st = g.createLinearGradient(0, 60, 0, 430); st.addColorStop(0, '#3a2f63'); st.addColorStop(1, '#5a4a90'); g.fillStyle = st; g.fillRect(0, 40, BW, 400);
+    for (let r = 0; r < 11; r++) { g.fillStyle = `rgba(255,255,255,${0.05 + (r % 2) * 0.04})`; g.fillRect(0, 74 + r * 32, BW, 16); }
+    g.fillStyle = '#2c2350'; g.fillRect(0, 232, BW, 26); g.fillStyle = '#efe6f7'; g.fillRect(0, 226, BW, 8);
+    g.fillStyle = roof; g.fillRect(0, 0, BW, 44); g.fillStyle = 'rgba(30,20,60,0.35)'; g.fillRect(0, 44, BW, 26);
+    for (let x = 0; x < BW; x += 240) { g.fillStyle = '#d8cfe6'; g.fillRect(x + 110, 44, 14, 186); g.fillStyle = '#7e6fb0'; g.fillRect(x, 60, 7, 380); }
+    // panneaux au bord de la piste
+    const COL = ['#ff5a4f', '#8b5cff', '#1fb5a8', '#ffb02e'];
+    for (let i = 0; i < 4; i++) { g.fillStyle = COL[i]; g.fillRect(i * 360, 428, 360, 72); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(i * 360, 428, 360, 8);
+      g.fillStyle = '#fff'; g.font = FONT(33); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(['GO FAST', 'AI GAMES', 'RUN RUN RUN', 'NO RULES?'][i], i * 360 + 180, 467); }
+  });
+  const PEOPLE = [0, 1, 2].map((k) => mk(BW, 460, (g) => {
+    const skin = ['#f6c9a0', '#c98d5e', '#8a5a3c', '#ffdcb8'], sh = ['#ff5a4f', '#ffd23f', '#5cc8ff', '#7ee08a', '#ff8ad0', '#fff3df', '#ff9d3d'];
+    let n = 0;
+    for (let r = 0; r < 10; r++) { if (r === 5) continue; for (let x = 12 + (r % 2) * 14; x < BW - 8; x += 28) { n++; if (n % 3 !== k || hash(n * 3.3) < 0.1) continue;
+      const y = 96 + r * 33 + (r > 5 ? 0 : -8), X = x + hash(n) * 7; g.fillStyle = sh[Math.floor(hash(n * 1.7) * 7)]; rr(X - 9, y, 18, 20, 7, g); g.fill();
+      if (hash(n * 2.9) < 0.3) { g.lineWidth = 5; g.lineCap = 'round'; g.strokeStyle = g.fillStyle; g.beginPath(); g.moveTo(X - 8, y + 6); g.lineTo(X - 14, y - 12); g.moveTo(X + 8, y + 6); g.lineTo(X + 14, y - 12); g.stroke(); }
+      g.fillStyle = skin[Math.floor(hash(n * 5.1) * 4)]; g.beginPath(); g.arc(X, y - 6, 8, 0, 7); g.fill(); } }
+  }));
+  const TRACK = mk(1080, 560, (g) => { // y 0 = 1395 à l'écran
+    const l = g.createLinearGradient(0, 0, 0, 230); l.addColorStop(0, '#c9472f'); l.addColorStop(1, '#ea6a45'); g.fillStyle = l; g.fillRect(0, 0, 1080, 230);
+    for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${hash(i) < 0.5 ? '255,200,170' : '90,20,10'},0.10)`; g.fillRect(hash(i * 1.3) * 1080, hash(i * 2.1) * 230, 3, 2); }
+    g.fillStyle = '#fff3e4'; for (const [y, h] of [[0, 6], [34, 4], [116, 7], [224, 9]]) g.fillRect(0, y, 1080, h);
+    const v = g.createLinearGradient(0, 233, 0, 560); v.addColorStop(0, '#58b04a'); v.addColorStop(1, '#2c7a3c'); g.fillStyle = v; g.fillRect(0, 233, 1080, 330);
+  });
+  const DOG = mk(16, 16, (g) => window.PIXEL_DOG.rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') { g.fillStyle = window.PIXEL_DOG.pal[c]; g.fillRect(x, y, 1, 1); } })));
+
+  const cheer = (T) => { let a = 0; for (const h of PL.HITS) if (T > h.T && T < h.T + 1.2 && h.e > 6) a = Math.max(a, 1 - (T - h.T) / 1.2); return a; };
+  function tile(img, off, y) { let x = ((off % BW) + BW) % BW - BW; for (; x < 1080; x += BW) ctx.drawImage(img, Math.round(x), y); }
+  function backdrop(T) {
+    ctx.drawImage(SKY, -30 + cam.dx * 0.2, cam.dy * 0.2, 1140, 1500);
+    const cx = ((-cam.x * 6 - T * (1600 / 24)) % 1600 + 1600) % 1600; ctx.drawImage(CLOUDS, cx - 1600, 440); ctx.drawImage(CLOUDS, cx, 440);
+    const off = -cam.x * 26 + cam.dx * 0.6, y = TOP + cam.dy * 0.6, c = cheer(T);
+    tile(STANDS, off, y);
+    PEOPLE.forEach((p, k) => tile(p, off, y - Math.abs(Math.sin(Math.PI * (T * 2 + k / 3))) * (3 + 13 * c)));
+    ctx.drawImage(TRACK, 0, 1395 + cam.dy);
+  }
+  // la piste graduée : une ligne par mètre, un chiffre peint de temps en temps
+  function marks() {
+    const a = Math.floor(cam.x - 560 / cam.s) - 1, b = Math.ceil(cam.x + 560 / cam.s) + 1, y0 = 1395 + cam.dy, step = cam.s > 150 ? 1 : cam.s > 75 ? 2 : 5;
+    for (let m = a; m <= b; m++) { const X = sx(m) + cam.dx, start = m === 0;
+      if (m < 0) continue;
+      ctx.strokeStyle = start ? '#fff' : 'rgba(255,243,228,0.55)'; ctx.lineWidth = start ? 14 : m % 5 ? 3 : 6;
+      ctx.beginPath(); ctx.moveTo(X + 14, y0); ctx.lineTo(X - 40, y0 + 228); ctx.stroke();
+      if (m && m % step === 0) { ctx.save(); ctx.translate(X - 8, y0 + 172); ctx.transform(1, 0, -0.22, 0.72, 0, 0); text(m + ' m', 0, 0, 54, { stroke: 0, color: 'rgba(255,248,236,0.95)' }); ctx.restore(); } }
+    const X = sx(0) + cam.dx; ctx.save(); ctx.translate(X - 74, y0 + 172); ctx.transform(1, 0, -0.22, 0.72, 0, 0); text('START', 0, 0, 46, { stroke: 0 }); ctx.restore();
+  }
+  function flags(T) {
+    if (T < 2 || T > 15.7) return;
+    for (const f of PL.FLAGS) { const k = pop(T - f.T, 0.25) * (1 - seg(T, 15.4, 15.7)); if (k <= 0) continue;
+      const X = sx(f.x) + cam.dx, Y = 1412 + cam.dy, last = f.gen === 50, h = (last ? 470 : 150) * k; if (X < -200 || X > 1280) continue;
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 13; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X, Y - h); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.save(); ctx.translate(X, Y - h); const w = 158, wv = Math.sin(T * 6 + f.x) * 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(w / 2, wv - 6, w, wv); ctx.lineTo(w, 62 + wv); ctx.quadraticCurveTo(w / 2, 62 - wv, 0, 62); ctx.closePath();
+      ctx.fillStyle = last ? C.gold : '#fff'; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.stroke();
+      text(f.x.toFixed(1) + ' m', w / 2, 33, 40, { stroke: 0, color: C.ink }); ctx.restore(); }
+  }
+
+  // ---------- les créatures ----------
+  const PALS = { run: ['#ff9b2f', '#ffc04a', '#ff7a3d', '#ffd98a'], jump1: ['#3fc6e8', '#7fe0f2', '#2f9fd8', '#b6f0fa'], jump2: ['#ff6fae', '#ffa0cb', '#e0509a', '#ffc7df'] };
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map((c) => Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k)).toString(16).padStart(2, '0')).join(''); };
+  const INFO = {}; for (const id in CR) { const c = CR[id], ar = c.blocks.map(([w, h]) => w * h), head = ar.indexOf(Math.max(...ar)), a = c.fr[0][3 * head + 2];
+    INFO[id] = { head, up: Math.round(-a / (Math.PI / 2)) * Math.PI / 2, order: ar.map((_, i) => i).sort((p, q) => ar[q] - ar[p]) }; }
+  function face(w, h, id, S, t, T) {
+    const p0 = PL.pose(S, Math.max(0, t - 0.05)), p1 = PL.pose(S, t), i = INFO[id].head, vx = (p1.q[i][0] - p0.q[i][0]) / 0.05, vy = (p1.q[i][1] - p0.q[i][1]) / 0.05, sp = Math.hypot(vx, vy);
+    const up = INFO[id].up * (S.mir ? -1 : 1), sw = Math.abs(Math.sin(up)) > 0.5, W = sw ? h : w, H = sw ? w : h, r = Math.min(W, H) * 0.17;
+    ctx.save(); ctx.rotate(-up); const a = p1.q[i][2] + up, scared = clamp((sp - 2) / 4), done = T >= S.go && sp < 0.15 && t > 1;
+    const lx = clamp((vx * Math.cos(a) + vy * Math.sin(a)) / 5, -1, 1) || 0.4, ly = clamp((-vx * Math.sin(a) + vy * Math.cos(a)) / 5, -1, 1), bl = (T * 0.7 + 0.35) % 1 < 0.05;
+    for (const d of [-1, 1]) { const x = W * 0.08 + d * W * 0.2, y = -H * 0.08, R = r * (1 + 0.18 * scared);
+      ctx.lineCap = 'round'; ctx.strokeStyle = C.ink; ctx.lineWidth = r * 0.3;
+      if (done || bl) { ctx.beginPath(); done ? ctx.arc(x, y + r * 0.3, r * 0.65, Math.PI * 1.1, Math.PI * 1.9) : (ctx.moveTo(x - r * 0.6, y), ctx.lineTo(x + r * 0.6, y)); ctx.stroke(); continue; }
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.lineWidth = r * 0.16; ctx.stroke();
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x + lx * R * 0.38, y - ly * R * 0.38, R * (0.52 - 0.14 * scared), 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + lx * R * 0.38 - R * 0.16, y - ly * R * 0.38 - R * 0.18, R * 0.15, 0, 7); ctx.fill(); }
+    ctx.lineWidth = r * 0.2; const mx = W * 0.08, my = H * 0.2; ctx.beginPath();
+    if (scared > 0.25) { ctx.ellipse(mx, my, r * 0.42, r * (0.3 + 0.4 * scared), 0, 0, 7); ctx.fillStyle = '#7a1f2e'; ctx.fill(); ctx.stroke(); }
+    else { ctx.arc(mx, my - r * 0.35, r * 0.75, 0.25, Math.PI - 0.25); ctx.stroke(); }
+    ctx.restore();
+  }
+  function creature(S, T, k) {
+    if (k <= 0.01) return; const c = CR[S.id], t = PL.simT(S, T), P = PL.pose(S, t), pal = PALS[c.mode], I = INFO[S.id], m = cam.s * k;
+    // ombre
+    ctx.save(); let lo = 1e9, hi = -1e9; P.q.forEach((q, i) => { const e = c.blocks[i][0] / 2 + 0.1; lo = Math.min(lo, q[0] - e); hi = Math.max(hi, q[0] + e); });
+    ctx.fillStyle = 'rgba(70,10,20,0.28)'; ctx.beginPath(); ctx.ellipse(sx((lo + hi) / 2) + cam.dx, GY + 8 + cam.dy, (hi - lo) / 2 * m * 1.05, 17, 0, 0, 7); ctx.fill(); ctx.restore();
+    const ox = sx(0) + cam.dx, oy = GY + cam.dy, lw = Math.max(5, Math.min(8, m * 0.05));
+    for (const i of I.order) { const [x, y, a] = P.q[i], w = c.blocks[i][0] * m, h = c.blocks[i][1] * m, low = c.mode === 'jump2' && i === c.low, col = low ? C.gold : pal[i === I.head ? 0 : 1 + i % 3];
+      ctx.save(); ctx.translate(ox + x * m, oy - y * m); ctx.rotate(-a);
+      const L = Math.max(w, h) / 2, gx = Math.sin(a) * L, gy = Math.cos(a) * L; // lumière du haut
+      const g = ctx.createLinearGradient(-gx, -gy, gx, gy); g.addColorStop(0, shade(col, 0.32)); g.addColorStop(0.5, col); g.addColorStop(1, shade(col, -0.28));
+      const r = Math.min(w, h) * 0.14; rr(-w / 2, -h / 2, w, h, r); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = lw; ctx.stroke();
+      if (Math.min(w, h) > 26) { ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = lw * 0.6; rr(-w / 2 + lw, -h / 2 + lw, w - 2 * lw, h - 2 * lw, r * 0.7); ctx.stroke(); }
+      if (c.parent[i] >= 0) { ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(0, h / 2, lw * 1.35, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, h / 2, lw * 0.6, 0, 7); ctx.fill(); }
+      ctx.restore(); }
+    { const i = I.head, [x, y, a] = P.q[i]; ctx.save(); ctx.translate(ox + x * m, oy - y * m); ctx.rotate(-a); face(c.blocks[i][0] * m, c.blocks[i][1] * m, S.id, S, t, T); ctx.restore(); } // le visage par-dessus les membres
+  }
+  // l'arc doré que trace la tête
+  function trail(S, T, k) {
+    const t = PL.simT(S, T), h = INFO[S.id].head; if (k < 1 || CR[S.id].mode !== 'run' || S.id === 'g1') return;
+    for (let u = Math.max(0.6, t - 2.6); u < t - 0.05; u += 0.075) { u = Math.ceil(u / 0.075 - 1e-6) * 0.075; const q = PL.pose(S, u).q[h], a = clamp(1 - (t - u) / 2.6);
+      ctx.fillStyle = `rgba(255,250,235,${0.85 * a})`; ctx.beginPath(); ctx.arc(sx(q[0]) + cam.dx, sy(q[1]) + cam.dy, 4 + 6 * a, 0, 7); ctx.fill(); }
+  }
+  function dust(T) {
+    PL.HITS.forEach((h, j) => { const age = T - h.T; if (age < 0 || age > 0.8 || PL.SEGS[h.i].b <= T) return; const n = Math.min(16, 5 + h.e * 0.5 | 0), pw = Math.min(1, 0.3 + h.e / 25);
+      for (let i = 0; i < n; i++) { const d = (i / (n - 1) - 0.5) * 2, u = 1 - (1 - age / 0.8) ** 3, X = sx(h.x) + cam.dx + d * u * 330 * pw, Y = GY - Math.abs(Math.sin(i * 2.3)) * 95 * u * pw + 8;
+        ctx.fillStyle = `rgba(255,226,200,${0.75 * (1 - age / 0.8)})`; ctx.beginPath(); ctx.arc(X, Y, (10 + 30 * hash(i + j * 9)) * pw * (0.5 + u), 0, 7); ctx.fill(); } });
+  }
+  // repères de hauteur des deux sauts
+  function heights(T) {
+    const S = PL.SEGS[PL.segAt(T)], c = CR[S.id]; if (c.mode === 'run') return;
+    const line = (y, k, label, col, dash = true) => { if (k <= 0) return; const Y = sy(y) + cam.dy; ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 12; if (dash) ctx.setLineDash([30, 18]); ctx.beginPath(); ctx.moveTo(60, Y); ctx.lineTo(60 + 960 * sm(k), Y); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.font = FONT(42); const w = ctx.measureText(label).width + 44; ctx.translate(70 + w / 2, Y - 46); ctx.scale(pop(k * 0.3), pop(k * 0.3)); ctx.fillStyle = col; rr(-w / 2, -32, w, 64, 18); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 6; ctx.stroke(); text(label, 0, 2, 42, { stroke: 0, color: C.ink }); ctx.restore(); };
+    if (c.mode === 'jump1') line(c.score * seg(T, K.meter - 0.35, K.meter + 0.1), clamp((T - K.meter + 0.35) / 0.35) , `${PL.score(T).toFixed(1)} m`, C.gold);
+    else if (T > S.go + 0.5) { const v = PL.score(T); line(v, clamp((T - S.go - 0.5) / 0.3), `${v.toFixed(1)} m`, C.gold); }
+  }
+
+  // ---------- textes et tableau ----------
+  function badge() {
+    ctx.save(); ctx.font = FONT(34); const w = ctx.measureText('AI FOUND A LOOPHOLE').width + 120;
+    ctx.fillStyle = C.purple; rr(540 - w / 2, 62, w, 62, 31); ctx.fill(); ctx.fillStyle = C.white; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('AI FOUND A LOOPHOLE', 518, 94);
+    ctx.fillStyle = C.ink; rr(540 + w / 2 - 72, 70, 60, 46, 23); ctx.fill(); ctx.fillStyle = C.gold; ctx.fillText('#2', 540 + w / 2 - 42, 94); ctx.restore();
+  }
+  const cap = (T, a, l1, l2, col = C.gold, a2 = a, px = 116) => { text(l1, 540, 212, 74, { scale: pop(T - a), stroke: 16 }); if (T >= a2) text(l2, 540, 330, px, { color: col, scale: pop(T - a2), stroke: 22 }); };
+  function captions(T) {
+    if (T < 2 || T >= 23.6) { text('We told AI to RUN.', 540, 212, 88, { stroke: 18 }); text('It did THIS.', 540, 336, 128, { color: C.gold, stroke: 24 }); }
+    else if (T < 4) cap(T, 2, 'Generation 1:', 'It just FLOPS.', C.gold, 2.9);
+    else if (T < 6) cap(T, 4, 'Generation 10:', 'It gets TALLER.', C.gold, 4.3);
+    else if (T < 8.5) cap(T, 6, 'Generation 20:', 'Even TALLER.', C.gold, 6.3);
+    else if (T < K.flip) cap(T, 8.5, 'Generation 50:', 'It just FALLS.', C.gold, 9.6);
+    else if (T < K.reveal) cap(T, 8.5, 'Generation 50:', 'Then it ROLLS.', C.gold, K.flip);
+    else if (T < 15.5) { cap(T, K.reveal, 'It also happened in 1994', 'to Karl Sims.', C.gold, K.reveal + 0.25);
+      const k = pop(T - K.rule); if (k > 0) { ctx.save(); ctx.translate(540, 540); ctx.scale(k, k); ctx.rotate(-0.025); ctx.fillStyle = C.white; rr(-400, -100, 800, 200, 26); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 9; ctx.stroke();
+        text('SCORE = average speed', 0, -42, 58, { stroke: 0, color: C.ink }); if (T >= K.rule + 0.6) text('Falling counts.', 0, 40, 66, { stroke: 0, color: '#d8332a', scale: pop(T - K.rule - 0.6) }); ctx.restore(); } }
+    else if (T < K.tall) cap(T, 15.5, 'Another test: JUMP.', 'Score = height', C.blue, 15.8);
+    else if (T < 18.5) cap(T, 15.5, 'Another test: JUMP.', "It's just TALL.", C.gold, K.tall);
+    else if (T < K.foot) cap(T, 18.5, 'New rule: lift your', 'LOWEST block.', C.gold, 18.75);
+    else if (T < K.end1) cap(T, 18.5, 'New rule: lift your', 'It FLIPS OVER.', C.gold, K.foot);
+    else cap(T, K.end1, 'It did exactly', 'what we asked.', C.gold, K.end2);
+  }
+  function hud(T) {
+    const S = PL.SEGS[PL.segAt(T)], c = CR[S.id], run = c.mode === 'run', y = 1652;
+    ctx.fillStyle = 'rgba(23,18,38,0.86)'; rr(90, y, 900, 158, 34); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(428, y + 26, 4, 106);
+    text('GENERATION', 260, y + 40, 31, { stroke: 0, color: 'rgba(255,250,240,0.7)', w: 800 }); text(String(c.gen), 260, y + 100, 82, { stroke: 0, scale: S.hook ? 1 : pop(T - S.a - 0.1) });
+    text(run ? 'DISTANCE' : c.mode === 'jump1' ? 'HEIGHT OF ITS CENTER' : 'HEIGHT OF ITS LOWEST BLOCK', 710, y + 40, 31, { stroke: 0, color: 'rgba(255,250,240,0.7)', w: 800, maxW: 520 });
+    text(PL.score(T).toFixed(1) + ' m', 710, y + 100, 82, { stroke: 0, color: C.gold });
+  }
+
+  function render(T) {
+    T = ((T % PL.DUR) + PL.DUR) % PL.DUR; cam = camAt(T); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    backdrop(T); marks(); flags(T);
+    // Pixel, le juge, à gauche du départ
+    const c = cheer(T), dx = sx(0) + cam.dx - 330, hop = Math.abs(Math.sin(T * Math.PI * 2)) * 34 * c; ctx.imageSmoothingEnabled = false; if (dx > -140) { ctx.fillStyle = 'rgba(0,30,10,0.25)'; ctx.beginPath(); ctx.ellipse(dx + 58, 1640, 54, 9, 0, 0, 7); ctx.fill(); ctx.drawImage(DOG, dx, 1640 - 98 - hop, 112, 112); } ctx.imageSmoothingEnabled = true;
+    const i = PL.segAt(T), S = PL.SEGS[i], age = T - S.a, h = PL.POP / 2;
+    if (i > 0 && age < h) creature(PL.SEGS[i - 1], S.a - 1e-4, 1 - sm(age / h));
+    else { const k = i === 0 ? 1 : i === PL.SEGS.length - 1 ? sm((age - h) / 0.2) : backOut((age - h) / 0.22); trail(S, T, k); creature(S, T, k); }
+    dust(T); heights(T);
+    const tg = ctx.createLinearGradient(0, 0, 0, 470); tg.addColorStop(0, 'rgba(20,24,70,0.6)'); tg.addColorStop(0.7, 'rgba(20,24,70,0.32)'); tg.addColorStop(1, 'rgba(20,24,70,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, 1080, 470);
+    hud(T); badge(); captions(T);
+    text('our own evolution · after K. Sims (1994) and P. Krčah · sources in description', 540, 1850, 25, { color: 'rgba(255,255,255,0.75)', stroke: 0, w: 600 });
+  }
+  window.__render = null;
+  document.fonts.load(FONT(80)).then(() => {
+    if (FRAMES) { window.__render = render; window.__plan = { start: 0 }; return; }
+    const t0 = performance.now(), loop = () => { render((performance.now() - t0) / 1000); requestAnimationFrame(loop); }; loop();
+  });
+})();
+</script>
+</body>
+</html>
