@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your dog sees this game like THIS. (Afterglow Studio)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { position: absolute; left: 0; top: 0; display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<canvas id="ui" width="1080" height="1920"></canvas>
+<script src="pixel-dog.js"></script>
+<script src="plan.js"></script>
+<script src="pines.js"></script>
+<script src="world.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+<script>
+// La page se dessine à l'instant t : window.__render(t) (filmée image par image).
+// ?t=… montre un instant ; ?scale=1.5 calcule en plus grand ; sans rien : lecture en boucle.
+const Q = new URLSearchParams(location.search), ui = document.getElementById('ui').getContext('2d');
+function render(t, _, noui = Q.has('noui')) { const s = ENGINE.render(t); if (noui) ui.clearRect(0, 0, 1080, 1920); else UI.draw(ui, t, s); }
+Promise.all(['900 100px', '800 40px'].map((f) => document.fonts.load(f + ' "Inter Display"'))).then(async () => {
+  await ENGINE.init(document.getElementById('gl'), +(Q.get('scale') ?? 1));
+  window.__render = render; window.__ready = true;
+  if (!Q.has('frames')) {
+    if (Q.has('t')) render(+Q.get('t'));
+    else { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % PLAN.DUR); requestAnimationFrame(loop); }; loop(); }
+  }
+});
+</script>
+</body>
+</html>
