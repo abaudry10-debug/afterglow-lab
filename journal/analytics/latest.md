@@ -1,4 +1,4 @@
-# YouTube Analytics — relevé du 2026-12-23 14:44 UTC
+# YouTube Analytics — relevé du 2026-12-23 14:48 UTC
 
 Chaîne : 38 abonnés, 43684 vues. Les chiffres d'Analytics ont 1 à 3 jours de retard ; « Vues (direct) » est le compteur public, à jour.
 
@@ -6,12 +6,12 @@ Connexion YouTube : jeton permanent (aucune date d'expiration annoncée par Goog
 
 | Publiée | Titre | Vues (direct) | Vues | Vues engagées | % regardé | Durée moy. (s) | Rétention 10 % / 50 % / 90 % | Partages | J'aime | Comm. | Abonnés + | 1re source |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-23 10:42 | Every hit, Opus 5.6 makes this boss scarier 🐉 #shorts | 2844 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-23 10:42 | Every hit, Opus 5.6 makes this boss scarier 🐉 #shorts | 2901 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
 | 2026-12-22 18:25 | What if light was SLOW? 💡 #shorts | 831 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-22 10:39 | Every jump, Opus 5.6 makes this game prettier 🤯 #shorts | 2901 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-21 18:03 | This sea is just 8 sine waves 🌊 | 697 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-21 11:06 | Blowing in the cartridge NEVER fixed it 🎮 #shorts | 1557 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-20 17:57 | Why do trees POP IN? 🌲 (1,000,000 trees, 4 tricks) | 1320 | 1079 | 427 | 54.7 | 14 | 116 % / 44 % / 23 % | 0 | 6 | 0 | 0 | SHORTS |
+| 2026-12-22 10:39 | Every jump, Opus 5.6 makes this game prettier 🤯 #shorts | 2899 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-21 18:03 | This sea is just 8 sine waves 🌊 | 693 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-21 11:06 | Blowing in the cartridge NEVER fixed it 🎮 #shorts | 1541 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-20 17:57 | Why do trees POP IN? 🌲 (1,000,000 trees, 4 tricks) | 1319 | 1079 | 427 | 54.7 | 14 | 116 % / 44 % / 23 % | 0 | 6 | 0 | 0 | SHORTS |
 | 2026-12-20 11:29 | Your GPU vs. 100,000 Christmas lights 🎄 | 1220 | 1131 | 398 | 57.6 | 14 | 113 % / 51 % / 26 % | 1 | 11 | 0 | 1 | SHORTS |
 | 2026-12-19 23:27 | A quiet night by the campfire 🔥 (every pixel is code) | 289 | 298 | 39 | 63.0 | 19 | 126 % / 49 % / 33 % | 0 | 3 | 0 | 0 | SHORTS |
 | 2026-12-19 11:26 | Every game ocean starts FLAT 🌊 (7 tricks to make it real) | 1270 | 1221 | 512 | 58.0 | 15 | 112 % / 51 % / 29 % | 0 | 10 | 0 | 1 | SHORTS |

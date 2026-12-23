@@ -1,5 +1,5 @@
 {
- "releve_utc": "2026-12-23 14:44",
+ "releve_utc": "2026-12-23 14:48",
  "token": "jeton permanent (aucune date d'expiration annoncée par Google)",
  "channel": {
   "title": "Afterglow Studio",
@@ -192,8 +192,8 @@
    "published": "2026-12-23T10:42:08Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "2844",
-    "likeCount": "55",
+    "viewCount": "2901",
+    "likeCount": "56",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -548,7 +548,7 @@
    "published": "2026-12-22T10:39:08Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "2901",
+    "viewCount": "2899",
     "likeCount": "43",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -726,7 +726,7 @@
    "published": "2026-12-21T18:03:53Z",
    "duration": "PT29S",
    "public": {
-    "viewCount": "697",
+    "viewCount": "693",
     "likeCount": "7",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -904,7 +904,7 @@
    "published": "2026-12-21T11:06:08Z",
    "duration": "PT23S",
    "public": {
-    "viewCount": "1557",
+    "viewCount": "1541",
     "likeCount": "23",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -1082,7 +1082,7 @@
    "published": "2026-12-20T17:57:34Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1320",
+    "viewCount": "1319",
     "likeCount": "10",
     "dislikeCount": "0",
     "favoriteCount": "0",

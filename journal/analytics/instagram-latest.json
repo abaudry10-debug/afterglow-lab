@@ -1,9 +1,9 @@
 {
- "releve_utc": "2026-12-23 14:44",
- "token": "clé en place, date d'expiration inconnue",
+ "releve_utc": "2026-12-23 14:48",
+ "token": "clé acceptée (créée sans date d'expiration ; Meta ne laisse pas la clé le vérifier elle-même)",
  "compte": {
   "id": "17841412567147081",
-  "followers_count": 270,
+  "followers_count": 271,
   "follows_count": 1,
   "media_count": 30,
   "username": "afterglowstudiodev"
@@ -146,19 +146,19 @@
    "published": "2026-12-23T10:45:15+0000",
    "permalink": "https://www.instagram.com/reel/DhScXT3Rgbe/",
    "caption": "Every hit, Opus 5.6 makes this boss scarier 🐉 Send this to a friend who’d run at version 10. Which version beats you? 👇 #gamedev #ai #claude #gaming #fyp",
-   "like_count": 114,
+   "like_count": 115,
    "comments_count": 2,
    "stats": {
-    "views": 5408,
+    "views": 5485,
     "reach": 3527,
-    "likes": 114,
+    "likes": 115,
     "comments": 2,
-    "shares": 6,
-    "saved": 29,
-    "total_interactions": 153,
+    "shares": 1,
+    "saved": 30,
+    "total_interactions": 150,
     "ig_reels_avg_watch_time": 16639,
     "ig_reels_video_view_total_time": 59337336,
-    "reels_skip_rate": 28.5,
+    "reels_skip_rate": 28.1,
     "reposts": 2
    },
    "erreur": null
@@ -171,16 +171,16 @@
    "like_count": 51,
    "comments_count": 0,
    "stats": {
-    "views": 3688,
-    "reach": 2491,
+    "views": 3702,
+    "reach": 2531,
     "likes": 51,
     "comments": 0,
     "shares": 1,
     "saved": 5,
     "total_interactions": 57,
-    "ig_reels_avg_watch_time": 14806,
-    "ig_reels_video_view_total_time": 36853074,
-    "reels_skip_rate": 31.6,
+    "ig_reels_avg_watch_time": 14814,
+    "ig_reels_video_view_total_time": 37494776,
+    "reels_skip_rate": 31.5,
     "reposts": 0
    },
    "erreur": null
@@ -190,20 +190,20 @@
    "published": "2026-12-22T10:39:48+0000",
    "permalink": "https://www.instagram.com/reel/DhP28bnR7RX/",
    "caption": "Every jump, Opus 5.6 makes this game prettier 🤯 Version 1 → 20, all code. Which one would you play? 👇 #gamedev #ai #claude #gaming #fyp",
-   "like_count": 8792,
+   "like_count": 8817,
    "comments_count": 66,
    "stats": {
-    "views": 337691,
-    "reach": 244209,
-    "likes": 8792,
+    "views": 338596,
+    "reach": 245994,
+    "likes": 8817,
     "comments": 66,
-    "shares": 775,
-    "saved": 1991,
-    "total_interactions": 11801,
-    "ig_reels_avg_watch_time": 17552,
-    "ig_reels_video_view_total_time": 4378104362,
-    "reels_skip_rate": 26.3,
-    "reposts": 177
+    "shares": 772,
+    "saved": 1995,
+    "total_interactions": 11829,
+    "ig_reels_avg_watch_time": 17553,
+    "ig_reels_video_view_total_time": 4420582149,
+    "reels_skip_rate": 26.5,
+    "reposts": 179
    },
    "erreur": null
   },
@@ -215,7 +215,7 @@
    "like_count": 6,
    "comments_count": 0,
    "stats": {
-    "views": 943,
+    "views": 944,
     "reach": 778,
     "likes": 6,
     "comments": 0,
@@ -224,7 +224,7 @@
     "total_interactions": 9,
     "ig_reels_avg_watch_time": 10958,
     "ig_reels_video_view_total_time": 8789002,
-    "reels_skip_rate": 52.6,
+    "reels_skip_rate": 52.5,
     "reposts": 0
    },
    "erreur": null
@@ -237,7 +237,7 @@
    "like_count": 12,
    "comments_count": 0,
    "stats": {
-    "views": 1953,
+    "views": 1954,
     "reach": 1389,
     "likes": 12,
     "comments": 0,
@@ -259,16 +259,16 @@
    "like_count": 30,
    "comments_count": 2,
    "stats": {
-    "views": 3565,
+    "views": 3568,
     "reach": 2780,
     "likes": 30,
     "comments": 2,
-    "shares": 10,
+    "shares": 8,
     "saved": 25,
-    "total_interactions": 67,
+    "total_interactions": 65,
     "ig_reels_avg_watch_time": 11546,
     "ig_reels_video_view_total_time": 32433566,
-    "reels_skip_rate": 34.6,
+    "reels_skip_rate": 34.5,
     "reposts": 0
    },
    "erreur": null
@@ -281,15 +281,15 @@
    "like_count": 41,
    "comments_count": 1,
    "stats": {
-    "views": 2941,
-    "reach": 2210,
+    "views": 2944,
+    "reach": 2213,
     "likes": 41,
     "comments": 1,
     "shares": 1,
     "saved": 4,
     "total_interactions": 48,
-    "ig_reels_avg_watch_time": 13738,
-    "ig_reels_video_view_total_time": 30388512,
+    "ig_reels_avg_watch_time": 13730,
+    "ig_reels_video_view_total_time": 30412511,
     "reels_skip_rate": 36.9,
     "reposts": 1
    },
@@ -303,7 +303,7 @@
    "like_count": 76,
    "comments_count": 0,
    "stats": {
-    "views": 1772,
+    "views": 1773,
     "reach": 1539,
     "likes": 76,
     "comments": 0,
@@ -325,7 +325,7 @@
    "like_count": 26,
    "comments_count": 0,
    "stats": {
-    "views": 1738,
+    "views": 1739,
     "reach": 1404,
     "likes": 26,
     "comments": 0,
@@ -347,16 +347,16 @@
    "like_count": 11,
    "comments_count": 1,
    "stats": {
-    "views": 2087,
+    "views": 2088,
     "reach": 1626,
     "likes": 11,
     "comments": 1,
     "shares": 1,
     "saved": 0,
     "total_interactions": 14,
-    "ig_reels_avg_watch_time": 13087,
-    "ig_reels_video_view_total_time": 21647336,
-    "reels_skip_rate": 31,
+    "ig_reels_avg_watch_time": 13080,
+    "ig_reels_video_view_total_time": 21648212,
+    "reels_skip_rate": 31.1,
     "reposts": 1
    },
    "erreur": null
@@ -369,7 +369,7 @@
    "like_count": 23,
    "comments_count": 0,
    "stats": {
-    "views": 1640,
+    "views": 1641,
     "reach": 1191,
     "likes": 23,
     "comments": 0,
@@ -391,16 +391,16 @@
    "like_count": 101,
    "comments_count": 0,
    "stats": {
-    "views": 5623,
+    "views": 5624,
     "reach": 4655,
     "likes": 101,
     "comments": 0,
     "shares": 12,
     "saved": 59,
     "total_interactions": 173,
-    "ig_reels_avg_watch_time": 19942,
-    "ig_reels_video_view_total_time": 74346005,
-    "reels_skip_rate": 33.6,
+    "ig_reels_avg_watch_time": 19933,
+    "ig_reels_video_view_total_time": 74352367,
+    "reels_skip_rate": 33.5,
     "reposts": 1
    },
    "erreur": null
@@ -413,7 +413,7 @@
    "like_count": 39,
    "comments_count": 1,
    "stats": {
-    "views": 1630,
+    "views": 1632,
     "reach": 1374,
     "likes": 39,
     "comments": 1,
@@ -435,7 +435,7 @@
    "like_count": 24,
    "comments_count": 0,
    "stats": {
-    "views": 1939,
+    "views": 1940,
     "reach": 1462,
     "likes": 24,
     "comments": 0,
@@ -444,7 +444,7 @@
     "total_interactions": 28,
     "ig_reels_avg_watch_time": 13037,
     "ig_reels_video_view_total_time": 18929984,
-    "reels_skip_rate": 40,
+    "reels_skip_rate": 39.9,
     "reposts": 0
    },
    "erreur": null
@@ -457,7 +457,7 @@
    "like_count": 20,
    "comments_count": 0,
    "stats": {
-    "views": 3046,
+    "views": 3047,
     "reach": 2083,
     "likes": 20,
     "comments": 0,
@@ -479,7 +479,7 @@
    "like_count": 15,
    "comments_count": 0,
    "stats": {
-    "views": 1542,
+    "views": 1544,
     "reach": 1200,
     "likes": 15,
     "comments": 0,
@@ -501,7 +501,7 @@
    "like_count": 24,
    "comments_count": 0,
    "stats": {
-    "views": 2343,
+    "views": 2345,
     "reach": 1550,
     "likes": 24,
     "comments": 0,
@@ -523,7 +523,7 @@
    "like_count": 26,
    "comments_count": 0,
    "stats": {
-    "views": 1603,
+    "views": 1604,
     "reach": 1303,
     "likes": 26,
     "comments": 0,
@@ -545,7 +545,7 @@
    "like_count": 28,
    "comments_count": 0,
    "stats": {
-    "views": 2005,
+    "views": 2006,
     "reach": 1392,
     "likes": 28,
     "comments": 0,
@@ -554,7 +554,7 @@
     "total_interactions": 35,
     "ig_reels_avg_watch_time": 13146,
     "ig_reels_video_view_total_time": 19010467,
-    "reels_skip_rate": 35.9,
+    "reels_skip_rate": 35.8,
     "reposts": 0
    },
    "erreur": null
@@ -564,16 +564,16 @@
    "published": "2026-12-14T11:37:11+0000",
    "permalink": "https://www.instagram.com/reel/Dg7XI3_Rdek/",
    "caption": "100 robots, 1 tiny brain each, 1000 generations 🤖 Gen 10: too high. Gen 80: too low. Gen 91: the FIRST one makes it. Gen 1000: 89 out of 100. Real training, nothing faked. Which generation would you be? 😅 #ai #machinelearning #gamedev #pixelart #coding",
-   "like_count": 34,
+   "like_count": 35,
    "comments_count": 1,
    "stats": {
     "views": 2218,
     "reach": 1523,
-    "likes": 34,
+    "likes": 35,
     "comments": 1,
     "shares": 2,
     "saved": 2,
-    "total_interactions": 39,
+    "total_interactions": 40,
     "ig_reels_avg_watch_time": 16056,
     "ig_reels_video_view_total_time": 24502277,
     "reels_skip_rate": 37.5,
@@ -589,7 +589,7 @@
    "like_count": 557,
    "comments_count": 6,
    "stats": {
-    "views": 37862,
+    "views": 37865,
     "reach": 23551,
     "likes": 557,
     "comments": 6,
@@ -608,18 +608,18 @@
    "published": "2026-12-13T11:40:20+0000",
    "permalink": "https://www.instagram.com/reel/Dg4ytXNR16f/",
    "caption": "Same game. 50 years of graphics 🎮\n\n1976 → 1985 → 1991 → 1996 → 2026. My robot dog Pixel runs the same level through every era.\n\nEverything is drawn in code, music included. 0 image files.\n\nWhich era would you play? 👇\n\nPixel is from Vesper, the game I’m making alone (demo link in bio).\n\n#gamedev #p",
-   "like_count": 25,
+   "like_count": 26,
    "comments_count": 0,
    "stats": {
-    "views": 2396,
+    "views": 2398,
     "reach": 1695,
-    "likes": 25,
+    "likes": 26,
     "comments": 0,
     "shares": 1,
     "saved": 3,
-    "total_interactions": 31,
-    "ig_reels_avg_watch_time": 12978,
-    "ig_reels_video_view_total_time": 22336091,
+    "total_interactions": 32,
+    "ig_reels_avg_watch_time": 12977,
+    "ig_reels_video_view_total_time": 22347941,
     "reels_skip_rate": 44.5,
     "reposts": 2
    },
@@ -633,7 +633,7 @@
    "like_count": 8,
    "comments_count": 0,
    "stats": {
-    "views": 246,
+    "views": 248,
     "reach": 186,
     "likes": 8,
     "comments": 0,
@@ -642,7 +642,7 @@
     "total_interactions": 9,
     "ig_reels_avg_watch_time": 7260,
     "ig_reels_video_view_total_time": 1393934,
-    "reels_skip_rate": 68.9,
+    "reels_skip_rate": 68.6,
     "reposts": 0
    },
    "erreur": null
@@ -655,7 +655,7 @@
    "like_count": 6,
    "comments_count": 0,
    "stats": {
-    "views": 206,
+    "views": 208,
     "reach": 171,
     "likes": 6,
     "comments": 0,
@@ -664,7 +664,7 @@
     "total_interactions": 7,
     "ig_reels_avg_watch_time": 9872,
     "ig_reels_video_view_total_time": 1776993,
-    "reels_skip_rate": 59.2,
+    "reels_skip_rate": 58.9,
     "reposts": 0
    },
    "erreur": null
@@ -677,7 +677,7 @@
    "like_count": 9,
    "comments_count": 2,
    "stats": {
-    "views": 240,
+    "views": 241,
     "reach": 201,
     "likes": 9,
     "comments": 2,
@@ -686,7 +686,7 @@
     "total_interactions": 13,
     "ig_reels_avg_watch_time": 6532,
     "ig_reels_video_view_total_time": 1358662,
-    "reels_skip_rate": 58,
+    "reels_skip_rate": 57.8,
     "reposts": 0
    },
    "erreur": null
@@ -699,7 +699,7 @@
    "like_count": 5,
    "comments_count": 0,
    "stats": {
-    "views": 187,
+    "views": 188,
     "reach": 160,
     "likes": 5,
     "comments": 0,
@@ -708,7 +708,7 @@
     "total_interactions": 5,
     "ig_reels_avg_watch_time": 6644,
     "ig_reels_video_view_total_time": 1089662,
-    "reels_skip_rate": 63.1,
+    "reels_skip_rate": 62.7,
     "reposts": 0
    },
    "erreur": null
@@ -721,16 +721,16 @@
    "like_count": 6,
    "comments_count": 0,
    "stats": {
-    "views": 176,
-    "reach": 146,
+    "views": 177,
+    "reach": 147,
     "likes": 6,
     "comments": 0,
     "shares": 0,
     "saved": 1,
     "total_interactions": 7,
-    "ig_reels_avg_watch_time": 3453,
-    "ig_reels_video_view_total_time": 559398,
-    "reels_skip_rate": 73.5,
+    "ig_reels_avg_watch_time": 3433,
+    "ig_reels_video_view_total_time": 559688,
+    "reels_skip_rate": 73.7,
     "reposts": 0
    },
    "erreur": null
@@ -743,7 +743,7 @@
    "like_count": 12,
    "comments_count": 2,
    "stats": {
-    "views": 218,
+    "views": 219,
     "reach": 183,
     "likes": 12,
     "comments": 2,
@@ -752,7 +752,7 @@
     "total_interactions": 16,
     "ig_reels_avg_watch_time": 5816,
     "ig_reels_video_view_total_time": 1180794,
-    "reels_skip_rate": 63.5,
+    "reels_skip_rate": 63.2,
     "reposts": 0
    },
    "erreur": null
@@ -765,7 +765,7 @@
    "like_count": 10,
    "comments_count": 0,
    "stats": {
-    "views": 331,
+    "views": 332,
     "reach": 255,
     "likes": 10,
     "comments": 0,
@@ -774,7 +774,7 @@
     "total_interactions": 10,
     "ig_reels_avg_watch_time": 8405,
     "ig_reels_video_view_total_time": 2235901,
-    "reels_skip_rate": 48,
+    "reels_skip_rate": 47.9,
     "reposts": 0
    },
    "erreur": null
@@ -787,7 +787,7 @@
    "like_count": 9,
    "comments_count": 2,
    "stats": {
-    "views": 396,
+    "views": 399,
     "reach": 300,
     "likes": 9,
     "comments": 2,
@@ -796,7 +796,7 @@
     "total_interactions": 13,
     "ig_reels_avg_watch_time": 6251,
     "ig_reels_video_view_total_time": 1994214,
-    "reels_skip_rate": 47.4,
+    "reels_skip_rate": 47.2,
     "reposts": 0
    },
    "erreur": null
