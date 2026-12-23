@@ -6,6 +6,7 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 
 ### Strategic Growth Update (20/12, adopté par l'auteur ; prime sur la stratégie du 16/12 là où elles diffèrent)
 
+- **23/12 (soir)** — Fait : **extra-64-A-exact-ai** (« This AI does EXACTLY what you say. »), demandé par l'auteur (« plus tourné jeu vidéo, développement avec l'IA, ou éducatif »), concept de Claude validé avec sa consigne : de belles parties techniques visuelles, pas de code à l'écran. 1er rendu Blender. Hypothèse testée : une suite de consignes dont on devine la bêtise retient comme une escalade (perte 4→7 s ≤ 15 points, mi-vidéo ≥ 80 %) et fait commenter (chacun propose sa consigne). Aucune règle nouvelle.
 - **Objectif** : croissance de l'audience et conversion en abonnés, pas le volume, la complexité technique ni le poli visuel.
 - **Sujets** : expériences de jeu reconnaissables, mécaniques surprenantes, astuces cachées, bugs, failles, comportements d'IA inattendus.
   Les chiffres guident sans sur-interpréter ~25 vidéos. **Plus de quotas rigides de piliers** (les parts du 16/12 ne sont plus des cibles).

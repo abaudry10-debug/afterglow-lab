@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>This AI does EXACTLY what you say. (Afterglow Studio)</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:1080px;height:1920px}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><canvas id="b" width="1080" height="1920" style="display:none"></canvas>
+<script src="overlay.js"></script><script src="plan.data.js"></script>
+<script>
+// Pose l'habillage sur les images 3D (dossier ?dir=…, une image sur ?step=…). window.__render(t) dessine l'instant t.
+const Q = new URLSearchParams(location.search), DIR = Q.get('dir'), STEP = +(Q.get('step') ?? 1), g = document.getElementById('c').getContext('2d'), bc = document.getElementById('b'), b = bc.getContext('2d'); OV.load(window.PLAN);
+const N = Math.round(PLAN.UNDO * PLAN.FPS), cache = new Map();
+async function img(i) { i = Math.max(0, Math.round(i / STEP) * STEP); while (i >= N) i -= STEP; if (!cache.has(i)) { const m = new Image(); m.src = `file://${DIR}/${String(i).padStart(4, '0')}.jpg`; await m.decode(); if (cache.size > 40) cache.delete(cache.keys().next().value); cache.set(i, m); } return cache.get(i); }
+window.__render = async (t) => {
+  b.imageSmoothingQuality = 'high'; b.globalAlpha = 1; b.globalCompositeOperation = 'source-over'; b.filter = 'contrast(1.10) saturate(1.22) brightness(1.03)';
+  if (t < PLAN.UNDO) b.drawImage(await img(t * PLAN.FPS), 0, 0, 1080, 1920);
+  else { const L = 4; for (let k = 0; k < L; k++) { const m = await img(OV.src(Math.min(PLAN.DUR, t + k / L / PLAN.FPS)) * PLAN.FPS); b.globalAlpha = 1 / (k + 1); b.drawImage(m, 0, 0, 1080, 1920); } b.globalAlpha = 1; } // traînée du rembobinage
+  g.filter = 'none'; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(bc, 0, 0);
+  g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.16; g.filter = 'blur(28px) brightness(0.9) contrast(1.5)'; g.drawImage(bc, 0, 0); g.restore(); // léger halo
+  OV.draw(g, t, bc);
+};
+Promise.all(['900 100px', '800 40px'].map((f) => document.fonts.load(f + ' "Inter Display"'))).then(() => { window.__ready = true; if (Q.has('t')) __render(+Q.get('t')); });
+</script></body></html>
