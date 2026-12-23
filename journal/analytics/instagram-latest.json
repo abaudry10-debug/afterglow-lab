@@ -1,0 +1,805 @@
+{
+ "releve_utc": "2026-12-23 14:44",
+ "token": "clé en place, date d'expiration inconnue",
+ "compte": {
+  "id": "17841412567147081",
+  "followers_count": 270,
+  "follows_count": 1,
+  "media_count": 30,
+  "username": "afterglowstudiodev"
+ },
+ "mesures": [
+  "views",
+  "reach",
+  "likes",
+  "comments",
+  "shares",
+  "saved",
+  "total_interactions",
+  "ig_reels_avg_watch_time",
+  "ig_reels_video_view_total_time",
+  "reels_skip_rate",
+  "reposts"
+ ],
+ "mesures_refusees": {},
+ "followers": [
+  {
+   "day": "2026-11-25",
+   "value": 0
+  },
+  {
+   "day": "2026-11-26",
+   "value": 0
+  },
+  {
+   "day": "2026-11-27",
+   "value": 0
+  },
+  {
+   "day": "2026-11-28",
+   "value": 0
+  },
+  {
+   "day": "2026-11-29",
+   "value": 0
+  },
+  {
+   "day": "2026-11-30",
+   "value": 0
+  },
+  {
+   "day": "2026-12-01",
+   "value": 0
+  },
+  {
+   "day": "2026-12-02",
+   "value": 0
+  },
+  {
+   "day": "2026-12-03",
+   "value": 0
+  },
+  {
+   "day": "2026-12-04",
+   "value": 0
+  },
+  {
+   "day": "2026-12-05",
+   "value": 0
+  },
+  {
+   "day": "2026-12-06",
+   "value": 0
+  },
+  {
+   "day": "2026-12-07",
+   "value": 0
+  },
+  {
+   "day": "2026-12-08",
+   "value": 0
+  },
+  {
+   "day": "2026-12-09",
+   "value": 4
+  },
+  {
+   "day": "2026-12-10",
+   "value": 1
+  },
+  {
+   "day": "2026-12-11",
+   "value": 0
+  },
+  {
+   "day": "2026-12-12",
+   "value": 1
+  },
+  {
+   "day": "2026-12-13",
+   "value": 10
+  },
+  {
+   "day": "2026-12-14",
+   "value": 9
+  },
+  {
+   "day": "2026-12-15",
+   "value": 4
+  },
+  {
+   "day": "2026-12-16",
+   "value": 3
+  },
+  {
+   "day": "2026-12-17",
+   "value": 11
+  },
+  {
+   "day": "2026-12-18",
+   "value": 10
+  },
+  {
+   "day": "2026-12-19",
+   "value": 15
+  },
+  {
+   "day": "2026-12-20",
+   "value": 5
+  },
+  {
+   "day": "2026-12-21",
+   "value": 4
+  },
+  {
+   "day": "2026-12-22",
+   "value": 0
+  },
+  {
+   "day": "2026-12-23",
+   "value": 0
+  }
+ ],
+ "reels": [
+  {
+   "id": "18124130150128137",
+   "published": "2026-12-23T10:45:15+0000",
+   "permalink": "https://www.instagram.com/reel/DhScXT3Rgbe/",
+   "caption": "Every hit, Opus 5.6 makes this boss scarier 🐉 Send this to a friend who’d run at version 10. Which version beats you? 👇 #gamedev #ai #claude #gaming #fyp",
+   "like_count": 114,
+   "comments_count": 2,
+   "stats": {
+    "views": 5408,
+    "reach": 3527,
+    "likes": 114,
+    "comments": 2,
+    "shares": 6,
+    "saved": 29,
+    "total_interactions": 153,
+    "ig_reels_avg_watch_time": 16639,
+    "ig_reels_video_view_total_time": 59337336,
+    "reels_skip_rate": 28.5,
+    "reposts": 2
+   },
+   "erreur": null
+  },
+  {
+   "id": "18003026529022501",
+   "published": "2026-12-22T19:02:16+0000",
+   "permalink": "https://www.instagram.com/reel/DhQvtIfxTdl/",
+   "caption": "What if light was SLOW? 💡 Your reflection would be 1 second late… and the last part is REAL ☀️ (colors softened, artist’s view) #physics #gaming #gamedev #science #fyp",
+   "like_count": 51,
+   "comments_count": 0,
+   "stats": {
+    "views": 3688,
+    "reach": 2491,
+    "likes": 51,
+    "comments": 0,
+    "shares": 1,
+    "saved": 5,
+    "total_interactions": 57,
+    "ig_reels_avg_watch_time": 14806,
+    "ig_reels_video_view_total_time": 36853074,
+    "reels_skip_rate": 31.6,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18122692517150618",
+   "published": "2026-12-22T10:39:48+0000",
+   "permalink": "https://www.instagram.com/reel/DhP28bnR7RX/",
+   "caption": "Every jump, Opus 5.6 makes this game prettier 🤯 Version 1 → 20, all code. Which one would you play? 👇 #gamedev #ai #claude #gaming #fyp",
+   "like_count": 8792,
+   "comments_count": 66,
+   "stats": {
+    "views": 337691,
+    "reach": 244209,
+    "likes": 8792,
+    "comments": 66,
+    "shares": 775,
+    "saved": 1991,
+    "total_interactions": 11801,
+    "ig_reels_avg_watch_time": 17552,
+    "ig_reels_video_view_total_time": 4378104362,
+    "reels_skip_rate": 26.3,
+    "reposts": 177
+   },
+   "erreur": null
+  },
+  {
+   "id": "18100616426153327",
+   "published": "2026-12-21T18:05:05+0000",
+   "permalink": "https://www.instagram.com/reel/DhOFFGWgXJB/",
+   "caption": "This sea is just 8 sine waves 🌊 No footage, only math. How many before it looked real to you? 👇 #gamedev #math #ocean #graphics #gaming",
+   "like_count": 6,
+   "comments_count": 0,
+   "stats": {
+    "views": 943,
+    "reach": 778,
+    "likes": 6,
+    "comments": 0,
+    "shares": 1,
+    "saved": 2,
+    "total_interactions": 9,
+    "ig_reels_avg_watch_time": 10958,
+    "ig_reels_video_view_total_time": 8789002,
+    "reels_skip_rate": 52.6,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18069990101543029",
+   "published": "2026-12-21T11:06:44+0000",
+   "permalink": "https://www.instagram.com/reel/DhNVMaCAMik/",
+   "caption": "Blowing in the cartridge NEVER fixed it 🎮 It was the re-insert all along. Nintendo even said « Do not blow ». Gaming Myths 👇 #gaming #retrogaming #nes #gamingmyths #fyp",
+   "like_count": 12,
+   "comments_count": 0,
+   "stats": {
+    "views": 1953,
+    "reach": 1389,
+    "likes": 12,
+    "comments": 0,
+    "shares": 0,
+    "saved": 1,
+    "total_interactions": 14,
+    "ig_reels_avg_watch_time": 12657,
+    "ig_reels_video_view_total_time": 17467745,
+    "reels_skip_rate": 44.9,
+    "reposts": 1
+   },
+   "erreur": null
+  },
+  {
+   "id": "18173054350485238",
+   "published": "2026-12-20T17:53:30+0000",
+   "permalink": "https://www.instagram.com/reel/DhLe7oCxq7-/",
+   "caption": "Why do trees POP IN? 🌲\n1 tree: 6,800 triangles. 1,000,000 trees: 6.8 billion. Every frame.\nSkip what you can’t see. Simpler models far away. A flat photo even further. And the switch? That’s the pop.\nSend this to the friend who complains about pop-in in every open world. 👀",
+   "like_count": 30,
+   "comments_count": 2,
+   "stats": {
+    "views": 3565,
+    "reach": 2780,
+    "likes": 30,
+    "comments": 2,
+    "shares": 10,
+    "saved": 25,
+    "total_interactions": 67,
+    "ig_reels_avg_watch_time": 11546,
+    "ig_reels_video_view_total_time": 32433566,
+    "reels_skip_rate": 34.6,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "17921723454514963",
+   "published": "2026-12-20T11:30:26+0000",
+   "permalink": "https://www.instagram.com/reel/DhKzJ9hxmtw/",
+   "caption": "Your GPU vs. 100,000 Christmas lights 🎄",
+   "like_count": 41,
+   "comments_count": 1,
+   "stats": {
+    "views": 2941,
+    "reach": 2210,
+    "likes": 41,
+    "comments": 1,
+    "shares": 1,
+    "saved": 4,
+    "total_interactions": 48,
+    "ig_reels_avg_watch_time": 13738,
+    "ig_reels_video_view_total_time": 30388512,
+    "reels_skip_rate": 36.9,
+    "reposts": 1
+   },
+   "erreur": null
+  },
+  {
+   "id": "18092489063295405",
+   "published": "2026-12-19T23:25:47+0000",
+   "permalink": "https://www.instagram.com/reel/DhJgKDbgAo_/",
+   "caption": "A quiet night by the campfire 🔥 (every pixel is code)",
+   "like_count": 76,
+   "comments_count": 0,
+   "stats": {
+    "views": 1772,
+    "reach": 1539,
+    "likes": 76,
+    "comments": 0,
+    "shares": 3,
+    "saved": 16,
+    "total_interactions": 97,
+    "ig_reels_avg_watch_time": 3196,
+    "ig_reels_video_view_total_time": 5085003,
+    "reels_skip_rate": 83.7,
+    "reposts": 2
+   },
+   "erreur": null
+  },
+  {
+   "id": "18136982563702377",
+   "published": "2026-12-19T11:27:19+0000",
+   "permalink": "https://www.instagram.com/reel/DhIN98NRSap/",
+   "caption": "Every game ocean starts FLAT 🌊 7 tricks turn 1 million flat triangles into this. Which game has the best water? 👇 #gamedev #graphics #shaders #ocean #gaming",
+   "like_count": 26,
+   "comments_count": 0,
+   "stats": {
+    "views": 1738,
+    "reach": 1404,
+    "likes": 26,
+    "comments": 0,
+    "shares": 3,
+    "saved": 13,
+    "total_interactions": 42,
+    "ig_reels_avg_watch_time": 10371,
+    "ig_reels_video_view_total_time": 14665743,
+    "reels_skip_rate": 40.1,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18120400538274987",
+   "published": "2026-12-18T18:35:06+0000",
+   "permalink": "https://www.instagram.com/reel/DhGaGs1RXFr/",
+   "caption": "Fair game design or straight-up cheating? 👇",
+   "like_count": 11,
+   "comments_count": 1,
+   "stats": {
+    "views": 2087,
+    "reach": 1626,
+    "likes": 11,
+    "comments": 1,
+    "shares": 1,
+    "saved": 0,
+    "total_interactions": 14,
+    "ig_reels_avg_watch_time": 13087,
+    "ig_reels_video_view_total_time": 21647336,
+    "reels_skip_rate": 31,
+    "reposts": 1
+   },
+   "erreur": null
+  },
+  {
+   "id": "18145273913507422",
+   "published": "2026-12-18T12:23:46+0000",
+   "permalink": "https://www.instagram.com/reel/DhFvq_3RTVX/",
+   "caption": "Zoom into the screen. 54 years deep. 📺 2026 → 1972, one zoom, no cuts. Which year did you start playing? 👇 #gaming #retrogaming #pixelart #videogames #nostalgia",
+   "like_count": 23,
+   "comments_count": 0,
+   "stats": {
+    "views": 1640,
+    "reach": 1191,
+    "likes": 23,
+    "comments": 0,
+    "shares": 1,
+    "saved": 1,
+    "total_interactions": 27,
+    "ig_reels_avg_watch_time": 12363,
+    "ig_reels_video_view_total_time": 14885828,
+    "reels_skip_rate": 37.6,
+    "reposts": 2
+   },
+   "erreur": null
+  },
+  {
+   "id": "18144178379496795",
+   "published": "2026-12-18T01:22:24+0000",
+   "permalink": "https://www.instagram.com/reel/DhEj8W_RKMH/",
+   "caption": "Why did PS1 games look like THIS? 🎮 6 hardware limits, fixed one by one. Which PS1 game does this remind you of? 👇 #ps1 #playstation #retrogaming #gamedev #gaming",
+   "like_count": 101,
+   "comments_count": 0,
+   "stats": {
+    "views": 5623,
+    "reach": 4655,
+    "likes": 101,
+    "comments": 0,
+    "shares": 12,
+    "saved": 59,
+    "total_interactions": 173,
+    "ig_reels_avg_watch_time": 19942,
+    "ig_reels_video_view_total_time": 74346005,
+    "reels_skip_rate": 33.6,
+    "reposts": 1
+   },
+   "erreur": null
+  },
+  {
+   "id": "18506114755097212",
+   "published": "2026-12-17T16:50:42+0000",
+   "permalink": "https://www.instagram.com/reel/DhDpFIoxLOj/",
+   "caption": "Which layer surprised you the most? 👇 (mine: the shadows, the whole world is drawn a 2nd time from the sun’s point of view)",
+   "like_count": 39,
+   "comments_count": 1,
+   "stats": {
+    "views": 1630,
+    "reach": 1374,
+    "likes": 39,
+    "comments": 1,
+    "shares": 4,
+    "saved": 18,
+    "total_interactions": 62,
+    "ig_reels_avg_watch_time": 11325,
+    "ig_reels_video_view_total_time": 14258896,
+    "reels_skip_rate": 38.6,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18130409020713391",
+   "published": "2026-12-17T11:22:22+0000",
+   "permalink": "https://www.instagram.com/reel/DhDD1__Ryn7/",
+   "caption": "Every GTA map, to scale 🗺️ 2001 → 2026. GTA 4 got SMALLER, and GTA 6 is roughly 2× GTA 5. Which map was your favorite? 👇 #gta6 #gta #gtav #gaming #gamingfacts rockstargames",
+   "like_count": 24,
+   "comments_count": 0,
+   "stats": {
+    "views": 1939,
+    "reach": 1462,
+    "likes": 24,
+    "comments": 0,
+    "shares": 2,
+    "saved": 2,
+    "total_interactions": 28,
+    "ig_reels_avg_watch_time": 13037,
+    "ig_reels_video_view_total_time": 18929984,
+    "reels_skip_rate": 40,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18121518782019323",
+   "published": "2026-12-16T17:16:51+0000",
+   "permalink": "https://www.instagram.com/reel/DhBHlBmxTlv/",
+   "caption": "An AI was trained to win a race 🏁 By gen 400, 65 of 100 cars just drive in circles… and win. Real training, nothing faked. Would you have caught the loophole? 👀 #ai #machinelearning #gamedev #coding #pixelart",
+   "like_count": 20,
+   "comments_count": 0,
+   "stats": {
+    "views": 3046,
+    "reach": 2083,
+    "likes": 20,
+    "comments": 0,
+    "shares": 1,
+    "saved": 2,
+    "total_interactions": 23,
+    "ig_reels_avg_watch_time": 18367,
+    "ig_reels_video_view_total_time": 38295291,
+    "reels_skip_rate": 27.5,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18122961377084081",
+   "published": "2026-12-16T10:54:25+0000",
+   "permalink": "https://www.instagram.com/reel/DhAb0WGx934/",
+   "caption": "Why are game elevators SO slow? 🛗 Because the elevator IS the loading screen. While you ride, the next level loads block by block and the old one gets deleted, because memory can’t hold both. Make it 5× faster and the doors open on a world that’s only 28% there. What’s the longest « elevator » you’",
+   "like_count": 15,
+   "comments_count": 0,
+   "stats": {
+    "views": 1542,
+    "reach": 1200,
+    "likes": 15,
+    "comments": 0,
+    "shares": 1,
+    "saved": 2,
+    "total_interactions": 18,
+    "ig_reels_avg_watch_time": 11639,
+    "ig_reels_video_view_total_time": 13908746,
+    "reels_skip_rate": 36,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18104013227426016",
+   "published": "2026-12-15T16:32:53+0000",
+   "permalink": "https://www.instagram.com/reel/Dg-duWrxmvb/",
+   "caption": "Your game is STILL cheating… for you 👀 Part 2: the first shot misses on purpose, the health bar lies, gravity halves at the top of your jump, and a secret easy mode. Which one did you know? 🎮 #gamedev #indiedev #pixelart #gamedesign #coding",
+   "like_count": 24,
+   "comments_count": 0,
+   "stats": {
+    "views": 2343,
+    "reach": 1550,
+    "likes": 24,
+    "comments": 0,
+    "shares": 2,
+    "saved": 12,
+    "total_interactions": 39,
+    "ig_reels_avg_watch_time": 19150,
+    "ig_reels_video_view_total_time": 29492311,
+    "reels_skip_rate": 29.3,
+    "reposts": 1
+   },
+   "erreur": null
+  },
+  {
+   "id": "18174547183414432",
+   "published": "2026-12-15T11:00:12+0000",
+   "permalink": "https://www.instagram.com/reel/Dg93PEPxmfp/",
+   "caption": "Zoom into 1 pixel 🔍 Yellow? There’s no yellow light, just red + green. 3 numbers, 24 bits, 1 line of code… and it runs 20,736 times per frame 🤯 #pixelart #gamedev #coding #programming #indiedev",
+   "like_count": 26,
+   "comments_count": 0,
+   "stats": {
+    "views": 1603,
+    "reach": 1303,
+    "likes": 26,
+    "comments": 0,
+    "shares": 1,
+    "saved": 3,
+    "total_interactions": 32,
+    "ig_reels_avg_watch_time": 12520,
+    "ig_reels_video_view_total_time": 16364048,
+    "reels_skip_rate": 31.7,
+    "reposts": 2
+   },
+   "erreur": null
+  },
+  {
+   "id": "17908408380364607",
+   "published": "2026-12-14T18:53:02+0000",
+   "permalink": "https://www.instagram.com/reel/Dg8I4RWRJTa/",
+   "caption": "1 ray per pixel → 10,000 ✨ Same scene, only the number of rays changes. 12 min 27 s for ONE frame… games do it 60 times a second. How? 👀 #raytracing #gamedev #coding #pixelart #3d",
+   "like_count": 28,
+   "comments_count": 0,
+   "stats": {
+    "views": 2005,
+    "reach": 1392,
+    "likes": 28,
+    "comments": 0,
+    "shares": 0,
+    "saved": 7,
+    "total_interactions": 35,
+    "ig_reels_avg_watch_time": 13146,
+    "ig_reels_video_view_total_time": 19010467,
+    "reels_skip_rate": 35.9,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18381930766243664",
+   "published": "2026-12-14T11:37:11+0000",
+   "permalink": "https://www.instagram.com/reel/Dg7XI3_Rdek/",
+   "caption": "100 robots, 1 tiny brain each, 1000 generations 🤖 Gen 10: too high. Gen 80: too low. Gen 91: the FIRST one makes it. Gen 1000: 89 out of 100. Real training, nothing faked. Which generation would you be? 😅 #ai #machinelearning #gamedev #pixelart #coding",
+   "like_count": 34,
+   "comments_count": 1,
+   "stats": {
+    "views": 2218,
+    "reach": 1523,
+    "likes": 34,
+    "comments": 1,
+    "shares": 2,
+    "saved": 2,
+    "total_interactions": 39,
+    "ig_reels_avg_watch_time": 16056,
+    "ig_reels_video_view_total_time": 24502277,
+    "reels_skip_rate": 37.5,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18042731960650473",
+   "published": "2026-12-13T19:57:49+0000",
+   "permalink": "https://www.instagram.com/reel/Dg5rpPlx7GA/",
+   "caption": "Your game is cheating… for you 👀 4 tricks hidden in almost every platformer: coyote time, jump buffering, smaller hitboxes, corner correction. Which one did you know? 🎮 #gamedev #indiedev #pixelart #gamedesign #coding",
+   "like_count": 557,
+   "comments_count": 6,
+   "stats": {
+    "views": 37862,
+    "reach": 23551,
+    "likes": 557,
+    "comments": 6,
+    "shares": 47,
+    "saved": 347,
+    "total_interactions": 976,
+    "ig_reels_avg_watch_time": 20369,
+    "ig_reels_video_view_total_time": 489934302,
+    "reels_skip_rate": 27.8,
+    "reposts": 19
+   },
+   "erreur": null
+  },
+  {
+   "id": "18186368182440026",
+   "published": "2026-12-13T11:40:20+0000",
+   "permalink": "https://www.instagram.com/reel/Dg4ytXNR16f/",
+   "caption": "Same game. 50 years of graphics 🎮\n\n1976 → 1985 → 1991 → 1996 → 2026. My robot dog Pixel runs the same level through every era.\n\nEverything is drawn in code, music included. 0 image files.\n\nWhich era would you play? 👇\n\nPixel is from Vesper, the game I’m making alone (demo link in bio).\n\n#gamedev #p",
+   "like_count": 25,
+   "comments_count": 0,
+   "stats": {
+    "views": 2396,
+    "reach": 1695,
+    "likes": 25,
+    "comments": 0,
+    "shares": 1,
+    "saved": 3,
+    "total_interactions": 31,
+    "ig_reels_avg_watch_time": 12978,
+    "ig_reels_video_view_total_time": 22336091,
+    "reels_skip_rate": 44.5,
+    "reposts": 2
+   },
+   "erreur": null
+  },
+  {
+   "id": "18109978226533686",
+   "published": "2026-12-12T17:49:48+0000",
+   "permalink": "https://www.instagram.com/reel/Dg23OtQxGYp/",
+   "caption": "A whole world in one tweet 🌄 270 characters of code draw every pixel. The music? Also one tweet. 🎵 #ai #coding #creativecoding #shader #generativeart gamedev",
+   "like_count": 8,
+   "comments_count": 0,
+   "stats": {
+    "views": 246,
+    "reach": 186,
+    "likes": 8,
+    "comments": 0,
+    "shares": 1,
+    "saved": 0,
+    "total_interactions": 9,
+    "ig_reels_avg_watch_time": 7260,
+    "ig_reels_video_view_total_time": 1393934,
+    "reels_skip_rate": 68.9,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18139711876676734",
+   "published": "2026-12-12T11:30:39+0000",
+   "permalink": "https://www.instagram.com/reel/Dg2M0F0RT1m/",
+   "caption": "I asked AI to paint a landscape using only letters 🌄\nNo images, just text: every dot of colour is a character, 50 × 80 of them.\nGolden hour → stars → fireflies. Even the music is code.\nPause anywhere and look closer 👀 Which detail did you spot first?\n#asciiart #generativeart #creativecoding #pixel",
+   "like_count": 6,
+   "comments_count": 0,
+   "stats": {
+    "views": 206,
+    "reach": 171,
+    "likes": 6,
+    "comments": 0,
+    "shares": 0,
+    "saved": 1,
+    "total_interactions": 7,
+    "ig_reels_avg_watch_time": 9872,
+    "ig_reels_video_view_total_time": 1776993,
+    "reels_skip_rate": 59.2,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18123478603969917",
+   "published": "2026-12-11T17:19:08+0000",
+   "permalink": "https://www.instagram.com/reel/Dg0PoglRoUs/",
+   "caption": "I’m making this game alone.\nA dead city to explore, tools to scan and dig, codes to crack… and a sky that burns. 🔥\n🎮 Free demo in my bio, it runs in your browser.\n\n#indiegame #gamedev #pixelart #indiedev #solodev retrogaming",
+   "like_count": 9,
+   "comments_count": 2,
+   "stats": {
+    "views": 240,
+    "reach": 201,
+    "likes": 9,
+    "comments": 2,
+    "shares": 0,
+    "saved": 2,
+    "total_interactions": 13,
+    "ig_reels_avg_watch_time": 6532,
+    "ig_reels_video_view_total_time": 1358662,
+    "reels_skip_rate": 58,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18049838885841935",
+   "published": "2026-12-11T11:09:12+0000",
+   "permalink": "https://www.instagram.com/reel/DgzljwQoyiq/",
+   "caption": "Same prompt, 3 Claude models: « Make a game playable with ONE button. »\nOne try each, no edits.\nOpus, Sonnet or Haiku: who made which? Comment 1, 2 or 3 👇\nSend this to the friend who swears by their favorite AI 🤖\n#gamedev #indiedev #ai #claude #coding gamedevelopment",
+   "like_count": 5,
+   "comments_count": 0,
+   "stats": {
+    "views": 187,
+    "reach": 160,
+    "likes": 5,
+    "comments": 0,
+    "shares": 0,
+    "saved": 0,
+    "total_interactions": 5,
+    "ig_reels_avg_watch_time": 6644,
+    "ig_reels_video_view_total_time": 1089662,
+    "reels_skip_rate": 63.1,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18094931057371879",
+   "published": "2026-12-10T17:20:36+0000",
+   "permalink": "https://www.instagram.com/reel/DgxrQoIoLZB/",
+   "caption": "You wake up. No memory. No name.\n4,211 people transferred… except you.\n\nVesper, the pixel story game I’m making solo.\n🎮 Play the free demo: link in bio\n\n#indiegame #gamedev #pixelart #indiedev #storygame",
+   "like_count": 6,
+   "comments_count": 0,
+   "stats": {
+    "views": 176,
+    "reach": 146,
+    "likes": 6,
+    "comments": 0,
+    "shares": 0,
+    "saved": 1,
+    "total_interactions": 7,
+    "ig_reels_avg_watch_time": 3453,
+    "ig_reels_video_view_total_time": 559398,
+    "reels_skip_rate": 73.5,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "17981003529158406",
+   "published": "2026-12-10T10:28:40+0000",
+   "permalink": "https://www.instagram.com/reel/Dgw8G9NxklZ/",
+   "caption": "I asked AI to write my game’s music. 0 audio files 🎵\nEvery note is generated live by code: oscillators only. Sound ON 🔊\nCity theme or lullaby? Tell me below 👇\n\n#gamedev #indiedev #coding #chiptune #ai",
+   "like_count": 12,
+   "comments_count": 2,
+   "stats": {
+    "views": 218,
+    "reach": 183,
+    "likes": 12,
+    "comments": 2,
+    "shares": 0,
+    "saved": 2,
+    "total_interactions": 16,
+    "ig_reels_avg_watch_time": 5816,
+    "ig_reels_video_view_total_time": 1180794,
+    "reels_skip_rate": 63.5,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18115778237222179",
+   "published": "2026-12-09T20:14:07+0000",
+   "permalink": "https://www.instagram.com/reel/DgvaWR-x5TI/",
+   "caption": "I asked AI to put a black hole in a paddle game 🕳️\nTwo AIs. One very hungry black hole.\nBuilt in a browser, code only — no engine, no assets.\nWhat should I make AI build next? Comment below 👇\n#gamedev #indiedev #pixelart #madewithai #retrogaming",
+   "like_count": 10,
+   "comments_count": 0,
+   "stats": {
+    "views": 331,
+    "reach": 255,
+    "likes": 10,
+    "comments": 0,
+    "shares": 0,
+    "saved": 0,
+    "total_interactions": 10,
+    "ig_reels_avg_watch_time": 8405,
+    "ig_reels_video_view_total_time": 2235901,
+    "reels_skip_rate": 48,
+    "reposts": 0
+   },
+   "erreur": null
+  },
+  {
+   "id": "18012687791785522",
+   "published": "2026-12-09T14:29:05+0000",
+   "permalink": "https://www.instagram.com/reel/Dguyzh9sl7D/",
+   "caption": "This robot dog is made of 0 image files.\nEvery pixel is drawn in code, one at a time. Meet Pixel. 🐕\n\nVesper — a pixel-art game made by one person.\nFree demo: link in bio.\n\n#indiegame #pixelart #gamedev #solodev #indiedev",
+   "like_count": 9,
+   "comments_count": 2,
+   "stats": {
+    "views": 396,
+    "reach": 300,
+    "likes": 9,
+    "comments": 2,
+    "shares": 2,
+    "saved": 0,
+    "total_interactions": 13,
+    "ig_reels_avg_watch_time": 6251,
+    "ig_reels_video_view_total_time": 1994214,
+    "reels_skip_rate": 47.4,
+    "reposts": 0
+   },
+   "erreur": null
+  }
+ ]
+}

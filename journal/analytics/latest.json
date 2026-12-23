@@ -1,9 +1,9 @@
 {
- "releve_utc": "2026-12-23 12:17",
+ "releve_utc": "2026-12-23 14:44",
  "token": "jeton permanent (aucune date d'expiration annoncée par Google)",
  "channel": {
   "title": "Afterglow Studio",
-  "subscribers": "33",
+  "subscribers": "38",
   "views": "43684",
   "ageGender": [
    {
@@ -192,8 +192,8 @@
    "published": "2026-12-23T10:42:08Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "1030",
-    "likeCount": "20",
+    "viewCount": "2844",
+    "likeCount": "55",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -370,7 +370,7 @@
    "published": "2026-12-22T18:25:25Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "818",
+    "viewCount": "831",
     "likeCount": "8",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -548,8 +548,8 @@
    "published": "2026-12-22T10:39:08Z",
    "duration": "PT25S",
    "public": {
-    "viewCount": "2824",
-    "likeCount": "42",
+    "viewCount": "2901",
+    "likeCount": "43",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "5"
@@ -726,8 +726,8 @@
    "published": "2026-12-21T18:03:53Z",
    "duration": "PT29S",
    "public": {
-    "viewCount": "692",
-    "likeCount": "6",
+    "viewCount": "697",
+    "likeCount": "7",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -904,8 +904,8 @@
    "published": "2026-12-21T11:06:08Z",
    "duration": "PT23S",
    "public": {
-    "viewCount": "1513",
-    "likeCount": "22",
+    "viewCount": "1557",
+    "likeCount": "23",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -1082,8 +1082,8 @@
    "published": "2026-12-20T17:57:34Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1318",
-    "likeCount": "9",
+    "viewCount": "1320",
+    "likeCount": "10",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "0"
@@ -1801,7 +1801,7 @@
    "duration": "PT26S",
    "public": {
     "viewCount": "1220",
-    "likeCount": "13",
+    "likeCount": "14",
     "dislikeCount": "0",
     "favoriteCount": "0",
     "commentCount": "1"
@@ -3251,7 +3251,7 @@
    "published": "2026-12-19T11:26:06Z",
    "duration": "PT26S",
    "public": {
-    "viewCount": "1271",
+    "viewCount": "1270",
     "likeCount": "10",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -5425,7 +5425,7 @@
    "published": "2026-12-18T01:21:31Z",
    "duration": "PT28S",
    "public": {
-    "viewCount": "1884",
+    "viewCount": "1885",
     "likeCount": "23",
     "dislikeCount": "0",
     "favoriteCount": "0",
@@ -5437,7 +5437,7 @@
     "engagedViews": 879,
     "estimatedMinutesWatched": 323,
     "averageViewDuration": 20,
-    "averageViewPercentage": 71.66,
+    "averageViewPercentage": 71.63,
     "likes": 23,
     "dislikes": 0,
     "comments": 0,
@@ -6130,7 +6130,7 @@
      "day": "2026-12-18",
      "views": 585,
      "engagedViews": 296,
-     "averageViewPercentage": 69.87,
+     "averageViewPercentage": 69.79,
      "shares": 0,
      "subscribersGained": 1
     },
@@ -6170,7 +6170,7 @@
     "engagedViews": 1137,
     "estimatedMinutesWatched": 372,
     "averageViewDuration": 18,
-    "averageViewPercentage": 72.36,
+    "averageViewPercentage": 72.41,
     "likes": 60,
     "dislikes": 0,
     "comments": 0,
@@ -6858,7 +6858,7 @@
      "day": "2026-12-18",
      "views": 973,
      "engagedViews": 478,
-     "averageViewPercentage": 75.21,
+     "averageViewPercentage": 75.31,
      "shares": 2,
      "subscribersGained": 0
     },
@@ -7609,7 +7609,7 @@
    "published": "2026-12-16T17:16:15Z",
    "duration": "PT28S",
    "public": {
-    "viewCount": "2893",
+    "viewCount": "2894",
     "likeCount": "19",
     "dislikeCount": "0",
     "favoriteCount": "0",

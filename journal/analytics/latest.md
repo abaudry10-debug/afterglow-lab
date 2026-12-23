@@ -1,26 +1,26 @@
-# YouTube Analytics — relevé du 2026-12-23 12:17 UTC
+# YouTube Analytics — relevé du 2026-12-23 14:44 UTC
 
-Chaîne : 33 abonnés, 43684 vues. Les chiffres d'Analytics ont 1 à 3 jours de retard ; « Vues (direct) » est le compteur public, à jour.
+Chaîne : 38 abonnés, 43684 vues. Les chiffres d'Analytics ont 1 à 3 jours de retard ; « Vues (direct) » est le compteur public, à jour.
 
 Connexion YouTube : jeton permanent (aucune date d'expiration annoncée par Google)
 
 | Publiée | Titre | Vues (direct) | Vues | Vues engagées | % regardé | Durée moy. (s) | Rétention 10 % / 50 % / 90 % | Partages | J'aime | Comm. | Abonnés + | 1re source |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-23 10:42 | Every hit, Opus 5.6 makes this boss scarier 🐉 #shorts | 1030 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-22 18:25 | What if light was SLOW? 💡 #shorts | 818 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-22 10:39 | Every jump, Opus 5.6 makes this game prettier 🤯 #shorts | 2824 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-21 18:03 | This sea is just 8 sine waves 🌊 | 692 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-21 11:06 | Blowing in the cartridge NEVER fixed it 🎮 #shorts | 1513 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
-| 2026-12-20 17:57 | Why do trees POP IN? 🌲 (1,000,000 trees, 4 tricks) | 1318 | 1079 | 427 | 54.7 | 14 | 116 % / 44 % / 23 % | 0 | 6 | 0 | 0 | SHORTS |
+| 2026-12-23 10:42 | Every hit, Opus 5.6 makes this boss scarier 🐉 #shorts | 2844 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-22 18:25 | What if light was SLOW? 💡 #shorts | 831 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-22 10:39 | Every jump, Opus 5.6 makes this game prettier 🤯 #shorts | 2901 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-21 18:03 | This sea is just 8 sine waves 🌊 | 697 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-21 11:06 | Blowing in the cartridge NEVER fixed it 🎮 #shorts | 1557 | ? | ? | ? | ? | ? / ? / ? | ? | ? | ? | ? | ? |
+| 2026-12-20 17:57 | Why do trees POP IN? 🌲 (1,000,000 trees, 4 tricks) | 1320 | 1079 | 427 | 54.7 | 14 | 116 % / 44 % / 23 % | 0 | 6 | 0 | 0 | SHORTS |
 | 2026-12-20 11:29 | Your GPU vs. 100,000 Christmas lights 🎄 | 1220 | 1131 | 398 | 57.6 | 14 | 113 % / 51 % / 26 % | 1 | 11 | 0 | 1 | SHORTS |
 | 2026-12-19 23:27 | A quiet night by the campfire 🔥 (every pixel is code) | 289 | 298 | 39 | 63.0 | 19 | 126 % / 49 % / 33 % | 0 | 3 | 0 | 0 | SHORTS |
-| 2026-12-19 11:26 | Every game ocean starts FLAT 🌊 (7 tricks to make it real) | 1271 | 1221 | 512 | 58.0 | 15 | 112 % / 51 % / 29 % | 0 | 10 | 0 | 1 | SHORTS |
+| 2026-12-19 11:26 | Every game ocean starts FLAT 🌊 (7 tricks to make it real) | 1270 | 1221 | 512 | 58.0 | 15 | 112 % / 51 % / 29 % | 0 | 10 | 0 | 1 | SHORTS |
 | 2026-12-18 18:34 | The car behind you is cheating 🏎️ | 1265 | 1261 | 673 | 55.5 | 14 | 111 % / 50 % / 20 % | 1 | 13 | 0 | 1 | SHORTS |
 | 2026-12-18 12:23 | Zoom into the screen. 54 years deep. 📺 | 1100 | 1096 | 441 | 82.4 | 20 | 139 % / 74 % / 59 % | 0 | 14 | 0 | 1 | SHORTS |
-| 2026-12-18 01:21 | Why did PS1 games look like THIS? 🎮 (6 hardware limits) | 1884 | 1861 | 879 | 71.7 | 20 | 123 % / 65 % / 39 % | 1 | 23 | 0 | 2 | SHORTS |
+| 2026-12-18 01:21 | Why did PS1 games look like THIS? 🎮 (6 hardware limits) | 1885 | 1861 | 879 | 71.6 | 20 | 123 % / 65 % / 39 % | 1 | 23 | 0 | 2 | SHORTS |
 | 2026-12-17 16:52 | How a game draws ONE frame 🎮 (10 layers) | 2395 | 2386 | 1137 | 72.4 | 18 | 121 % / 67 % / 45 % | 2 | 60 | 0 | 0 | SHORTS |
 | 2026-12-17 11:21 | Every GTA map, to scale 🗺️ (2001 → GTA 6) | 1682 | 1684 | 789 | 76.7 | 19 | 114 % / 83 % / 42 % | 0 | 13 | 0 | 0 | SHORTS |
-| 2026-12-16 17:16 | This AI wins a race by driving in circles 🤖 | 2893 | 2893 | 1350 | 82.8 | 23 | 128 % / 78 % / 63 % | 0 | 19 | 2 | 0 | SHORTS |
+| 2026-12-16 17:16 | This AI wins a race by driving in circles 🤖 | 2894 | 2893 | 1350 | 82.8 | 23 | 128 % / 78 % / 63 % | 0 | 19 | 2 | 0 | SHORTS |
 | 2026-12-16 10:53 | Why are game elevators SO slow? 🛗 | 1274 | 1270 | 578 | 76.1 | 18 | 125 % / 66 % / 45 % | 1 | 8 | 0 | 1 | SHORTS |
 | 2026-12-15 16:31 | Games secretly cheat in your favor — Part 2 🎮 | 1842 | 1839 | 905 | 76.7 | 19 | 128 % / 74 % / 45 % | 0 | 8 | 0 | 0 | SHORTS |
 | 2026-12-15 10:55 | Zoom into 1 pixel 🔍 How deep does it go? | 1478 | 1476 | 815 | 70.1 | 17 | 118 % / 69 % / 35 % | 0 | 16 | 0 | 1 | SHORTS |

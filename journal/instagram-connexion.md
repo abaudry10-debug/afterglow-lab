@@ -14,18 +14,18 @@ Fichiers : `journal/analytics/instagram-latest.md` (lisible), `instagram-latest.
 et une section « Instagram » dans `journal/analytics/hooks.md` (bilan des accroches). Script : `tools/ig-insights.mjs`,
 lancé par le même workflow que YouTube (`.github/workflows/yt-analytics.yml`). Un échec Instagram ne bloque jamais le relevé YouTube.
 
-## Ce qui est en place (côté dépôt)
+## Ce qui est en place (branché le 23/12, premier relevé réussi : 30 Reels)
 
-- Une appli Meta à toi, en **mode développement** (jamais publiée, aucune validation Meta : elle ne sert qu'à ton compte).
-  Elle a seulement la lecture : `instagram_business_basic` et `instagram_business_manage_insights`. Elle ne peut rien publier.
-- Deux secrets GitHub du dépôt (Settings → Secrets and variables → Actions), jamais écrits dans le dépôt ni collés dans une conversation :
-  - `IG_TOKEN` : le jeton Instagram (valable 60 jours) ;
-  - `GH_SECRETS_TOKEN` : un jeton GitHub qui a seulement le droit de modifier les secrets de ce dépôt. Il sert à ranger le nouveau
-    jeton Instagram que le relevé demande chaque jour : ainsi le jeton n'expire jamais. Sans lui, tout marche quand même 60 jours.
-- L'état du jeton est écrit en haut de `instagram-latest.md` : « renouvelé automatiquement le … » (tout va bien) ou
-  « ⚠️ … expire vers le … » (refaire l'étape 3).
+Meta ne propose plus l'ancienne « connexion Instagram » : on passe par **API setup with Unified login**.
 
-## Les étapes pour l'auteur (20 à 30 minutes, une seule fois)
+- Une appli Meta à l'auteur, en mode développement (elle ne sert qu'à son compte).
+- Un seul secret GitHub du dépôt, `IG_TOKEN` : la clé d'un **utilisateur système**, à qui le compte @afterglowstudiodev est confié.
+  L'écran de Meta l'annonce **sans date d'expiration** : il n'y a donc plus de renouvellement, et `GH_SECRETS_TOKEN` ne sert plus.
+- Le script appelle `https://graph.facebook.com/v26.0` : `me/assigned_instagram_accounts` donne l'identifiant du compte, puis `<id>/media`
+  et `<reel>/insights`. (`me` désigne l'utilisateur système, pas le compte Instagram.) Le script ne fait que lire.
+- Le dépôt est public : la clé part dans un en-tête, jamais dans une adresse, et elle est retirée des messages d'erreur.
+
+## Les étapes pour l'auteur (à refaire seulement si la clé est perdue ou révoquée)
 
 Les menus de Meta changent souvent de nom : si un libellé ne correspond pas exactement, cherche le plus proche.
 
@@ -47,42 +47,31 @@ L'appli n'est qu'un outil ; le compte Instagram de la chaîne s'y branche à l'�
 4. Portefeuille d'entreprise (« Business portfolio ») : **I don't want to connect a business portfolio yet** (« pas maintenant ») → **Next** → **Create app**
    (Meta peut redemander ton mot de passe).
 
-### 3. Donner l'accès aux statistiques et créer le jeton (5 à 10 min)
+### 3. Donner l'accès aux statistiques et créer la clé
 
-1. Dans le tableau de bord de l'appli : **Use cases** (menu de gauche) → **Customize** (« Personnaliser ») à côté de « Manage messaging & content on Instagram ».
-2. Onglet **Permissions and features** : à la ligne `instagram_business_manage_insights`, clique **Add** (« Ajouter »).
-   Vérifie que `instagram_business_basic` est aussi ajoutée. Les autres (messages, commentaires, publication) ne servent à rien : laisse-les.
-3. Menu **API setup with Instagram login** (« Configuration de l'API avec la connexion Instagram ») → section **2. Generate access tokens** → **Add account**.
-4. Connecte-toi avec le compte Instagram de la chaîne (@afterglowstudiodev) et accepte les autorisations.
-   - Si Meta dit que le compte doit être testeur : menu **App roles** → **Roles** → **Add people** → **Instagram Tester** → le nom du compte ;
-     puis dans l'appli Instagram : Paramètres → **Sites web et applis** (ou « Apps and websites ») → **Invitations de testeur** → **Accepter**. Recommence le point 3.
-5. Le compte apparaît dans la liste : clique **Generate token** à côté, coche la case qui confirme, et **copie le jeton**
-   (une longue suite de lettres, il n'est montré qu'une fois). Ne le colle nulle part ailleurs qu'à l'étape 4.
+1. Tableau de bord de l'appli : **Use cases** → **Customize** à côté du cas d'usage Instagram → **API setup with Unified login**.
+2. Autorisations : `instagram_basic` et surtout **`instagram_manage_insights`** (sans elle, aucune statistique).
+3. Le compte @afterglowstudiodev doit être testeur : **App roles** → **Roles** → **Add people** → **Instagram Tester**, puis accepter l'invitation
+   dans l'appli Instagram (Paramètres → Sites web et applis → Invitations de testeur).
+4. **Generate access tokens** → choisir le compte → copier la clé. Elle n'est montrée **qu'une fois** ; ne la coller qu'à l'étape 4.
 
 ### 4. Ranger le jeton dans GitHub (2 min)
 
 1. Sur GitHub, dépôt **afterglow-lab** → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
 2. Name : `IG_TOKEN`, Secret : le jeton copié → **Add secret**.
 
-### 5. Le jeton GitHub qui renouvelle tout seul (5 min, conseillé)
-
-1. Ouvre https://github.com/settings/personal-access-tokens/new (jeton « fine-grained »).
-2. Nom : `afterglow ig token`, **Expiration** : *No expiration* (ou 1 an, à refaire alors dans un an).
-3. **Repository access** : *Only select repositories* → `afterglow-lab`.
-4. **Permissions** → **Repository permissions** → **Secrets** : *Read and write* (rien d'autre ; GitHub ajoute « Metadata : Read » tout seul).
-5. **Generate token**, copie-le, puis comme à l'étape 4 : nouveau secret nommé `GH_SECRETS_TOKEN`.
-
-### 6. Premier relevé
+### 5. Premier relevé
 
 Dis-le à Claude : il lance le relevé et vérifie le résultat. Ou toi-même : dépôt → **Actions** → « Stats YouTube Analytics (et Instagram) » →
-**Run workflow**. Tant que la PR qui ajoute Instagram n'est pas fusionnée dans main, choisir sa branche dans la liste « Use workflow from ».
-Après ~1 min, `journal/analytics/instagram-latest.md` apparaît.
+**Run workflow**. Après ~1 min, `journal/analytics/instagram-latest.md` apparaît.
 
 ## Pour les sessions Claude
 
 - Relevé immédiat : `gh api -X POST repos/abaudry10-debug/afterglow-lab/actions/workflows/yt-analytics.yml/dispatches -f ref=main`, ~1 min, `git pull`.
 - À la publication d'un Reel : mettre son identifiant (colonne `media_id` de `instagram.csv`, ou liste « Reels à relier » de `hooks.md`)
   dans la colonne `ig_media_id` de `journal/hooks.csv`, sur la ligne du clip.
-- Erreur « jeton expiré » (code 190) dans le journal du workflow : refaire les étapes 3.5 et 4.
+- Erreur code 190 (clé révoquée ou expirée) dans le journal du workflow : refaire les étapes 3.4 et 4.
+- Tester une modification du script : lancer le workflow avec `-f ref=<branche>`, il committe le relevé sur cette branche.
+- L'API ne donne pas les abonnés gagnés par Reel (seulement par jour, avec environ 2 jours de retard) : pour un Reel précis, capture de l'auteur.
 - « Mesures refusées par Instagram » : Meta retire ou renomme parfois une mesure ; le script continue avec les autres et le note.
 - TikTok reste par captures (son API ne donne pas la rétention pour un compte personnel ou créateur).
