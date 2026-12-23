@@ -301,7 +301,9 @@ def bridges():  # de l'île i à l'île i - 2 (les deux premières rejoignent la
     a, b = named(s, 'a'), named(s, 'b'); span = s.v('SUBTRACT', b, a)
     arch = s.m('MULTIPLY', s.m('MULTIPLY', s.m('MULTIPLY', f, s.m('SUBTRACT', 1.0, f)), 4.0), s.m('MULTIPLY', s.v('LENGTH', span), .055))
     P = s.v('ADD', s.v('ADD', a, s.v('SCALE', span, scale=f)), s.n('ShaderNodeCombineXYZ', ins={2: s.m('ADD', arch, .03)}).outputs[0])
-    sp = s.n('GeometryNodeSetPosition', ins={'Geometry': r.outputs[0], 'Position': P}); sp = s.n('GeometryNodeSetCurveNormal', mode='Z_UP', ins={'Curve': sp.outputs[0]})
+    sp = s.n('GeometryNodeSetPosition', ins={'Geometry': r.outputs[0], 'Position': P}); sp = s.n('GeometryNodeSetCurveNormal', ins={'Curve': sp.outputs[0]})
+    if hasattr(sp, 'mode'): sp.mode = 'Z_UP'
+    else: sp.inputs['Mode'].default_value = 'Z Up'   # Blender 5
     ql = s.n('GeometryNodeCurvePrimitiveQuadrilateral', ins={0: .62, 1: .10}); qr = store(s, s.n('GeometryNodeResampleCurve', ins={'Curve': ql.outputs[0], 'Count': 24}).outputs[0], 'side', s.n('GeometryNodeInputPosition').outputs[0])
     sl = s.n('GeometryNodeSplineParameter').outputs['Length']; ways = store(s, sp.outputs[0], 'len', sl, 'FLOAT')
     cm = s.n('GeometryNodeCurveToMesh', ins={'Curve': ways, 'Profile Curve': qr}); side = s.n('ShaderNodeSeparateXYZ', ins={0: named(s, 'side')})
