@@ -1,0 +1,6 @@
+// Cherche les courses les plus serrées : node thousand-dogs/scan.js <1re graine> <nombre> (300 courses ≈ 1 min 30)
+const S=require('./sim.js');const {isMainThread,Worker,workerData,parentPort}=require('worker_threads');
+if(isMainThread){const [a,n]=[+process.argv[2],+process.argv[3]];let out=[],done=0;for(let w=0;w<4;w++){new Worker(__filename,{workerData:{a:a+w,n}}).on('message',m=>{out.push(...m);if(++done==4){out.sort((x,y)=>y.score-x.score);console.log(n,'courses;',out.length,'duels');for(const o of out.slice(0,14))console.log(JSON.stringify(o))}})}}
+else{const res=[];for(let s=workerData.a;s<workerData.a+workerData.n;s+=4){const r=S.run(s,{rec:false});const L=r.last;const A=t=>r.alive[Math.round(t*60)];
+if(L[0].dead===99&&L[1].dead<99&&L[1].dead>23.0&&L[2].dead<22.9&&L[0].c!==L[1].c&&['04','02','42','24','14','41','36','63','05','35','53','06','74','47','07','70','26','25','52'].includes(''+L[0].c+L[1].c)&&L[1].dead>23.3&&L[1].dead<24.25){const nc=t=>{let k=0;for(let c=0;c<8;c++)if(r.byCol[Math.round(t*60)*8+c])k++;return k};
+res.push({s,w:L[0].c,l:L[1].c,d2:+L[1].dead.toFixed(2),d3:+L[2].dead.toFixed(2),a:[2,4,6,8,10,12,14,16,18,19,20,21,22].map(A),nc:[12,14,16,18,20,21].map(nc),score:nc(16)+nc(18)*2+nc(20)*2+(A(20)>=6?2:0)+(L[2].dead<22.3?1:0)})}}parentPort.postMessage(res)}
