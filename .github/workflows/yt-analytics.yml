@@ -38,22 +38,7 @@ jobs:
         continue-on-error: true
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          IG_CAN_SAVE: ${{ secrets.GH_SECRETS_TOKEN != '' && '1' || '' }}
-          IG_NEW_TOKEN_FILE: ${{ runner.temp }}/ig_token
         run: node tools/ig-insights.mjs
-      # Le jeton Instagram dure 60 jours : le script en demande un nouveau une fois par jour, on le range dans le secret IG_TOKEN.
-      - name: Ranger le nouveau jeton Instagram
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
-          F: ${{ runner.temp }}/ig_token
-        run: |
-          if [ -s "$F" ] && [ -n "$GH_TOKEN" ]; then
-            gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY" < "$F" && echo "Secret IG_TOKEN mis à jour."
-            rm -f "$F"
-          else
-            echo "Rien à ranger."
-          fi
       - name: Bilan des accroches
         run: node tools/hook-report.mjs
       - name: Veille des sujets proches
