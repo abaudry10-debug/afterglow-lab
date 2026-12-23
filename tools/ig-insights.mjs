@@ -34,7 +34,7 @@ async function get(path, params = {}) {
 }
 
 // 1. Le jeton : autorisations et date d'expiration (information seulement, le relevé continue si Meta ne répond pas).
-let tokenLine = 'clé en place, date d\'expiration inconnue';
+let tokenLine = 'clé acceptée (créée sans date d\'expiration ; Meta ne laisse pas la clé le vérifier elle-même)';
 try {
   const { data: d } = await get('debug_token', { input_token: TOKEN });
   const jours = d.expires_at ? Math.round((d.expires_at * 1000 - now) / 864e5) : null;

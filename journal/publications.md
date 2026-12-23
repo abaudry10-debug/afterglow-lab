@@ -767,6 +767,10 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 
 **Lecture (22/12, 22h14)** : très fort départ (2 065 en 10 h 35, le meilleur départ de la chaîne à cet âge ; 50 years avait ~1 200 à +6 h), 1,8 % de j'aime et 4 commentaires le 1er jour, du jamais vu sur la chaîne.
 
+**Instagram (23/12, 14h44 UTC, +28 h, API)** : **337 691 vues**, 244 209 comptes touchés, 26 % balayés à 3 s (le plus bas du compte), visionnage moyen 17,6 s
+(73 % de la durée), 8 792 j'aime, 775 partages, 1 991 enregistrements, 177 republications, 66 commentaires. 159 abonnés gagnés selon l'auteur (13h36, Paris).
+YouTube au même moment : 2 901 vues. L'explosion est propre à Instagram.
+
 
 ## 2026-12-22 · « What if light was SLOW? 💡 » · Technique (extra-58-T-slow-light)
 
@@ -807,3 +811,20 @@ Vues affichées sous chaque Reel. Analyse complète : `journal/analyse-hooks-202
 **Lecture** : les j'aime ne prédisent pas les vues (corrélation −0,12 sur YouTube) ; ce qui les prédit, c'est le % regardé (+0,71),
 la rétention à la fin (+0,65) et une faible perte entre 4 et 7 s (−0,66). Sujet le plus fort : le jeu ou l'IA qui triche / trouve une faille.
 Instagram aime les comparaisons d'époques (PS1, 2e Reel du compte). Chaîne YouTube : 28 abonnés, 34 865 vues.
+
+## Relevé Instagram du 23/12 (14h44 UTC, premier relevé automatique)
+
+Tableau complet : `journal/analytics/instagram-latest.md`. Compte : 270 abonnés, 30 Reels, 427 633 vues au total, dont 79 % pour « Every jump ».
+Comparaison avec les 21 autres Reels publiés depuis le 13/12 (médiane) ; « % regardé » = visionnage moyen / durée du clip, relectures comprises.
+
+| Reel | Vues | Balayés 3 s | % regardé | J'aime /1 000 | Enreg. /1 000 | Partages /1 000 |
+|---|---|---|---|---|---|---|
+| Every jump (extra-54) | 337 691 | 26 % | 73 % | 26,0 | 5,9 | 2,3 |
+| Triches partie 1 (extra-22) | 37 862 | 28 % | 81 % | 14,7 | 9,2 | 1,2 |
+| PS1 (extra-39) | 5 623 | 34 % | 74 % | 18,0 | 10,5 | 2,1 |
+| Every hit (extra-60, +4 h) | 5 408 | 28 % | 69 % | 21,1 | 5,4 | 1,1 |
+| Médiane des 21 autres | 2 087 | 36 % | 54 % | 13,9 | 1,9 | 0,9 |
+
+**Lecture** : ce qui suit les vues, c'est peu de balayés (Spearman −0,66) et un fort % regardé (+0,71) ; j'aime, enregistrements et partages seuls ne les suivent presque pas
+(+0,10 à +0,21). L'IA qui tourne en rond retient aussi bien (28 %, 67 %) mais fait peu réagir (6,6 j'aime /1 000) : 3 046 vues. « Every jump » a les deux. Limite : un seul Reel de cette
+taille, sorti le lendemain de la sortie d'Opus 5.6 ; l'effet d'actualité ne se sépare pas du format.

@@ -1,25 +1,30 @@
 video_id,clip,publie,serie,pilier,methode,forme_accroche,ouverture,texte_accroche,hypothese_testee,ig_media_id
-4yFXQhaS6-Y,01-V-pixel,2026-12-09,V,,M1,je-fabrique,lente,"I draw every pixel of my game in code",
-CUj_oIiEwMY,extra-01-A-trou-noir-v4,2026-12-09,A,,M1,ia-demande,directe,"I asked AI to put a black hole in a paddle game",
-UW-NuhAy-eQ,09-A-musique-v2,2026-12-10,A,,M1,ia-demande,directe,"My game's music is 100% code. Listen.",accroche qui demande le son
-vfOfukmuHVQ,02-V-reveil,2026-12-10,V,4,M2,mystere,directe,"Earlier…",
-u9gh48sETC0,extra-16-A-un-bouton,2026-12-11,A,,M1,question,directe,"Opus, Haiku or Sonnet?",question de quiz pour faire commenter
-NFvlDlvXIhg,extra-19-V-vitrine,2026-12-11,V,4,M2,je-fabrique,directe,"I'm making this game ALONE.",
-hORXlJO4LeQ,extra-18-A-vallee-ascii,2026-12-12,A,3,M1,ia-demande,directe,"I asked AI to paint a landscape using only letters.",
-1AOXdBiR3cI,extra-20-A-un-tweet,2026-12-12,A,3,M1,ia-demande,directe,"I asked AI for something beautiful. / It fit a whole world in one tweet.",un beau 1er plan suffit
-IJWIJFGlYTQ,extra-21-A-50-ans,2026-12-13,A,3,M1,comparaison,directe,"Same game. / 50 years of graphics.",
-vCRCO1u-LXA,extra-22-T-triches,2026-12-13,T,1,M1,affirmation,directe,"Games secretly cheat / in YOUR favor.",accroche centrée sur le spectateur (YOUR)
-jVs4kKlGcAs,extra-23-A-apprend-a-sauter,2026-12-14,A,3,M1,progression,directe,"AI learns to jump. (GEN 1)",
-OUtjdogj7yE,extra-24-T-rayons,2026-12-14,T,3,M1,comparaison,directe,"Same scene. / Only the number of rays changes.",
-_IhCRMp0yno,extra-25-T-un-pixel,2026-12-15,T,3,M1,question,directe,"Zoom into 1 pixel. / How deep does it go?",
-dBLiRslfxmw,extra-26-T-triches-2,2026-12-15,T,1,M1,affirmation,directe,"Games secretly cheat / in YOUR favor. (PART 2)",une suite reprend le public de la partie 1
-dKMFiQzMMRg,extra-30-T-elevator,2026-12-16,T,3,M1,question,directe,"Why are game elevators / SO slow?",
-Q1o7ayfaZ9c,extra-28-A-ia-triche,2026-12-16,A,2,M1,affirmation,directe,"It's going in circles. / And it's winning.",
-Rf06fcOnMUM,extra-34-T-map-scale,2026-12-17,T,3,M3,progression,directe,"Every GTA map. / To scale.",une escalade vers une destination retient hors du sujet graphismes (C5)
-wSJTeDqEZps,extra-38-T-one-frame,2026-12-17,T,3,M1,affirmation,directe,"How a game draws / ONE frame.",escalade comptée sans coupe (C4 C5) ; un sujet « comment marchent les jeux » tient comme 50 years (S1)
--VKFsgoIbhU,extra-39-T-ps1,2026-12-18,T,1,M1,question,directe,"Why did PS1 games / look like THIS?",
-9t2rMQv5deQ,extra-36-T-screen-zoom,2026-12-18,T,3,M1,progression,directe,"Zoom into the screen. / 54 years deep.",aucune coupe (C4) ; escalade vers destination annoncée (C5) ; émerveillement jusqu'au bout fait des abonnés (S2)
-SSsLihK5OLc,extra-29-T-rubber-band,2026-12-18,T,2,M1,affirmation,directe,"The car behind you / is cheating.",phénomène vécu par le joueur + accroche centrée sur le spectateur (YOU)
-4HCY0OVYAaE,extra-40-T-ocean,2026-12-19,T,3,M1,affirmation,directe,"Every game ocean / starts FLAT.",affirmation surprenante prouvée sous les yeux 1,5 s plus tard
-2DZaRhGAN3U,extra-45-T-campfire,2026-12-19,T,3,M1,contemplatif,directe,"No camera. No footage. / Every pixel is code.",une ambiance pure retient et se partage (contemplatif)
-EY_EOTAqHjk,extra-43-T-xmas-lights,2026-12-20,T,3,M1,defi,directe,"YOUR GPU vs. / 100,000 CHRISTMAS LIGHTS",un retournement au milieu (lag puis astuce) retient mieux à mi-vidéo qu'une escalade simple
+4yFXQhaS6-Y,01-V-pixel,2026-12-09,V,,M1,je-fabrique,lente,"I draw every pixel of my game in code",,
+CUj_oIiEwMY,extra-01-A-trou-noir-v4,2026-12-09,A,,M1,ia-demande,directe,"I asked AI to put a black hole in a paddle game",,18115778237222179
+UW-NuhAy-eQ,09-A-musique-v2,2026-12-10,A,,M1,ia-demande,directe,"My game's music is 100% code. Listen.",accroche qui demande le son,17981003529158406
+vfOfukmuHVQ,02-V-reveil,2026-12-10,V,4,M2,mystere,directe,"Earlier…",,18094931057371879
+u9gh48sETC0,extra-16-A-un-bouton,2026-12-11,A,,M1,question,directe,"Opus, Haiku or Sonnet?",question de quiz pour faire commenter,18049838885841935
+NFvlDlvXIhg,extra-19-V-vitrine,2026-12-11,V,4,M2,je-fabrique,directe,"I'm making this game ALONE.",,18123478603969917
+hORXlJO4LeQ,extra-18-A-vallee-ascii,2026-12-12,A,3,M1,ia-demande,directe,"I asked AI to paint a landscape using only letters.",,18139711876676734
+1AOXdBiR3cI,extra-20-A-un-tweet,2026-12-12,A,3,M1,ia-demande,directe,"I asked AI for something beautiful. / It fit a whole world in one tweet.",un beau 1er plan suffit,18109978226533686
+IJWIJFGlYTQ,extra-21-A-50-ans,2026-12-13,A,3,M1,comparaison,directe,"Same game. / 50 years of graphics.",,18186368182440026
+vCRCO1u-LXA,extra-22-T-triches,2026-12-13,T,1,M1,affirmation,directe,"Games secretly cheat / in YOUR favor.",accroche centrée sur le spectateur (YOUR),18042731960650473
+jVs4kKlGcAs,extra-23-A-apprend-a-sauter,2026-12-14,A,3,M1,progression,directe,"AI learns to jump. (GEN 1)",,18381930766243664
+OUtjdogj7yE,extra-24-T-rayons,2026-12-14,T,3,M1,comparaison,directe,"Same scene. / Only the number of rays changes.",,17908408380364607
+_IhCRMp0yno,extra-25-T-un-pixel,2026-12-15,T,3,M1,question,directe,"Zoom into 1 pixel. / How deep does it go?",,18174547183414432
+dBLiRslfxmw,extra-26-T-triches-2,2026-12-15,T,1,M1,affirmation,directe,"Games secretly cheat / in YOUR favor. (PART 2)",une suite reprend le public de la partie 1,18104013227426016
+dKMFiQzMMRg,extra-30-T-elevator,2026-12-16,T,3,M1,question,directe,"Why are game elevators / SO slow?",,18122961377084081
+Q1o7ayfaZ9c,extra-28-A-ia-triche,2026-12-16,A,2,M1,affirmation,directe,"It's going in circles. / And it's winning.",,18121518782019323
+Rf06fcOnMUM,extra-34-T-map-scale,2026-12-17,T,3,M3,progression,directe,"Every GTA map. / To scale.",une escalade vers une destination retient hors du sujet graphismes (C5),18130409020713391
+wSJTeDqEZps,extra-38-T-one-frame,2026-12-17,T,3,M1,affirmation,directe,"How a game draws / ONE frame.",escalade comptée sans coupe (C4 C5) ; un sujet « comment marchent les jeux » tient comme 50 years (S1),18506114755097212
+-VKFsgoIbhU,extra-39-T-ps1,2026-12-18,T,1,M1,question,directe,"Why did PS1 games / look like THIS?",,18144178379496795
+9t2rMQv5deQ,extra-36-T-screen-zoom,2026-12-18,T,3,M1,progression,directe,"Zoom into the screen. / 54 years deep.",aucune coupe (C4) ; escalade vers destination annoncée (C5) ; émerveillement jusqu'au bout fait des abonnés (S2),18145273913507422
+SSsLihK5OLc,extra-29-T-rubber-band,2026-12-18,T,2,M1,affirmation,directe,"The car behind you / is cheating.",phénomène vécu par le joueur + accroche centrée sur le spectateur (YOU),18120400538274987
+4HCY0OVYAaE,extra-40-T-ocean,2026-12-19,T,3,M1,affirmation,directe,"Every game ocean / starts FLAT.","affirmation surprenante prouvée sous les yeux 1,5 s plus tard",18136982563702377
+2DZaRhGAN3U,extra-45-T-campfire,2026-12-19,T,3,M1,contemplatif,directe,"No camera. No footage. / Every pixel is code.",une ambiance pure retient et se partage (contemplatif),18092489063295405
+EY_EOTAqHjk,extra-43-T-xmas-lights,2026-12-20,T,3,M1,defi,directe,"YOUR GPU vs. / 100,000 CHRISTMAS LIGHTS",un retournement au milieu (lag puis astuce) retient mieux à mi-vidéo qu'une escalade simple,17921723454514963
+M7DzgVGwOTM,extra-41-T-pop-in,2026-12-20,T,3,M1,question,directe,"Why do trees / POP IN?",,18173054350485238
+6UyO0z4jYo0,extra-51-T-cartridge,2026-12-21,T,2,M1,affirmation,directe,"Blowing in the cartridge / NEVER fixed it.",,18069990101543029
+x_KxxXyNDfI,extra-54-A-every-jump,2026-12-22,A,3,M1,progression,directe,"Every jump, Opus 5.6 / makes this game prettier.",une transformation comptée (20 versions en 24 s) retient jusqu'au bout,18122692517150618
+gz9QZmobmXw,extra-58-T-slow-light,2026-12-22,T,3,M1,question,directe,"What if light / was SLOW?",,18003026529022501
+9dGO6KSp9fY,extra-60-A-every-hit,2026-12-23,A,3,M1,progression,directe,"Every hit, Opus 5.6 / makes this boss scarier.",même format que every-jump avec un boss : le format se répète-t-il ?,18124130150128137

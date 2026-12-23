@@ -17,7 +17,7 @@ Après un relevé, reporter les nouveaux chiffres dans `journal/publications.md`
 **Statistiques YouTube Studio** (rétention, % regardé, partages, abonnés, sources de trafic, public) : relevées 2 fois par jour par GitHub Actions
 (`tools/yt-analytics.mjs`, secrets GitHub YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN) dans `journal/analytics/` (`latest.md`, `latest.json`, `videos.csv`) : faire `git pull` avant de les lire.
 **Statistiques Instagram** (vues, partages, enregistrements, « balayés 3 s », visionnage moyen) : relevées par le même workflow
-(`tools/ig-insights.mjs`, secrets IG_TOKEN / GH_SECRETS_TOKEN) dans `journal/analytics/instagram-latest.md` et la section Instagram de `hooks.md` ;
+(`tools/ig-insights.mjs`, secret IG_TOKEN, connexion unifiée de Meta, branchée le 23/12) dans `journal/analytics/instagram-latest.md` et la section Instagram de `hooks.md` ;
 connexion et réparation : `journal/instagram-connexion.md` (décidé le 16/12). TikTok : uniquement par captures.
 
 **Boucle d'amélioration continue** (décidée par l'auteur le 16/12, fait partie du processus) : suivre `journal/amelioration-continue.md`.
