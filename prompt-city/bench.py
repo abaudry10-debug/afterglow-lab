@@ -20,7 +20,7 @@ if mode == 'rendu':
                 for d in p.devices: d.use = d.type == k
                 c.device = 'GPU'; R['carte'] = [d.name for d in g]; break
     except Exception as e: R['carte'] = f'aucune ({e})'
-    for n in (1, 2):  # la 1re image compile les programmes de la carte graphique : seule la 2e compte
+    for n in (1, 2) if R.get('carte') else (1,):  # la 1re image compile les programmes de la carte graphique : seule la 2e compte
         sc.render.filepath = os.path.join(out, f'rendu-{n}.png'); t = time.time(); bpy.ops.render.render(write_still=True); R[f'image_{n}_s'] = round(time.time() - t, 1)
     R['echantillons'] = c.samples; done()
 else:

@@ -109,8 +109,10 @@ def at(T, draw=True):
         if f'Sky lane {i+1}' in D.objects: D.objects[f'Sky lane {i+1}'].hide_set(1.3 < T < 13.9)
     if 'City' in D.node_groups: nodes(T, ng())
     if 'Sky' in D.worlds: sky(T)
+    if 'Sun' in D.objects: D.objects['Sun'].data.use_shadow = T < 17   # ombres rasantes invisibles à contre-jour, et très lentes sans carte graphique
     lower(T)
     if draw: G['redraw']()
+
 
 def script(T):  # le vrai script s'exécute ligne par ligne dans Blender ; chaque objet créé se déploie en une demi-seconde
     if 'env' not in ST:
@@ -168,7 +170,7 @@ def sky(T):  # ciel et matières
     put(D.materials['Tower'].node_tree.nodes['Windows'].outputs[0], 1 if T < 2 else lerp(.35, 1, ramp(T, 18.05, 18.6)))
     L = 1 if T < 2 else ramp(T, 17.85, 18.2)
     for m in ('Trim',): put(D.materials[m].node_tree.nodes['Windows'].outputs[0], L)
-    for m in ('Streets', 'Hull'): put(D.materials[m].node_tree.nodes['Road light'].outputs[0], L)
+    for m in ('Streets', 'Hull', 'Bridge'): put(D.materials[m].node_tree.nodes['Road light'].outputs[0], L)
     for m, s in (('Neon', 7), ('Tail lights', 9)): put(D.materials[m].node_tree.nodes['Neon'].inputs['Strength'], lerp(.15, s, L))
 
 def only(names, tree):  # nœuds choisis : aucun, sauf ceux qu'on manipule
