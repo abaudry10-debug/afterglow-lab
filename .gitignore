@@ -1,3 +1,4 @@
 film/
 node_modules/
 rays/frames
+__pycache__/
