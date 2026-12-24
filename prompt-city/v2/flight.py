@@ -1,0 +1,67 @@
+# Le vol : un seul mouvement de 20 à 30 s ; 20-27 = révélation finale, 27-30 = ouverture (0-3 s). La fin de la vidéo entre donc dans son début.
+# Rendu : flight.py fly|assemble|wave SORTIE T0 T1 IPS [% taille] [échantillons] [pas] [décalage]      (blender -b -P flight.py -- …  ou  python3 flight.py …) ; reprend où il s'est arrêté
+import math, sys, os, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy, world
+from mathutils import Vector, Matrix
+KEYS = [ # T, œil, visée, focale, inclinaison°
+    (20.0, (15.5, -37, 12.5), (0, 2, 3.0), 25, 0),
+    (21.6, (10.5, -28, 5.0), (0, 0, 2.0), 25, -2),
+    (23.0, (5.4, -20.5, -4.6), (0, -4, -.4), 23, -5),
+    (24.2, (1.5, -17.4, -3.8), (0, -7, .4), 21, -4),
+    (25.2, (.15, -14.4, .9), (0, -2.0, 3.0), 20, 0),
+    (26.0, (0, -11.6, 1.75), (0, 0, 3.5), 20, 0),
+    (27.0, (0, -8.1, .70), (0, 0, 3.9), 20, 0),
+    (28.0, (.25, -4.9, .95), (0, .3, 5.2), 20, 3),
+    (28.7, (1.62, -2.05, 3.1), (-.15, .6, 7.4), 20, 9),
+    (29.4, (2.65, -.75, 7.0), (-1.6, 6, 8.8), 20, 6),
+    (30.2, (2.7, -.3, 10.2), (-6.0, 26, 10.6), 20, 0)]
+def herm(T, f):
+    K = KEYS; T = max(K[0][0], min(K[-1][0], T)); i = max(q for q in range(len(K) - 1) if T >= K[q][0]); a, b = K[i], K[i + 1]; h = b[0] - a[0]; u = (T - a[0]) / h
+    m = lambda q: (f(K[min(len(K) - 1, q + 1)]) - f(K[max(0, q - 1)])) / (K[min(len(K) - 1, q + 1)][0] - K[max(0, q - 1)][0])
+    return (2*u**3 - 3*u*u + 1) * f(a) + (u**3 - 2*u*u + u) * h * m(i) + (3*u*u - 2*u**3) * f(b) + (u**3 - u*u) * h * m(i + 1)
+def cam(T):
+    if T < 10: T += 27
+    return [herm(T, lambda k, j=j: k[1][j]) for j in range(3)], [herm(T, lambda k, j=j: k[2][j]) for j in range(3)], herm(T, lambda k: k[3]), math.radians(herm(T, lambda k: k[4]))
+# deux navettes accompagnent le vol : (T, position)
+SHIPS = [[(25.0, (-1.8, -17, 2.4)), (26.0, (-.52, -9.9, 1.80)), (27.0, (-.30, -6.5, 1.02)), (27.8, (-.34, -3.9, 1.75)), (28.5, (-1.75, -2.2, 3.7)), (29.3, (-2.6, 1.2, 6.9)), (30.4, (-1.2, 6.5, 10.4))],
+         [(26.0, (.62, -14.5, 2.5)), (26.9, (.38, -7.3, 1.2)), (27.6, (.30, -4.0, 1.5)), (28.2, (1.75, -2.0, 4.4)), (28.8, (2.7, .4, 7.4)), (29.6, (1.0, 5.6, 10.0)), (30.6, (-3, 14, 12))],
+         [(19.5, (26, -31, 7.5)), (21.0, (13.5, -29.6, 8.2)), (22.5, (2.0, -24, 6.6)), (24.0, (-9, -15, 4.5))]]
+def path(K, T):
+    T = max(K[0][0], min(K[-1][0], T)); i = max(q for q in range(len(K) - 1) if T >= K[q][0]); a, b = K[i], K[i + 1]; h = b[0] - a[0]; u = (T - a[0]) / h; o = []
+    for j in range(3):
+        m = lambda q: (K[min(len(K) - 1, q + 1)][1][j] - K[max(0, q - 1)][1][j]) / (K[min(len(K) - 1, q + 1)][0] - K[max(0, q - 1)][0]); o.append((2*u**3 - 3*u*u + 1) * a[1][j] + (u**3 - 2*u*u + u) * h * m(i) + (3*u*u - 2*u**3) * b[1][j] + (u**3 - u*u) * h * m(i + 1))
+    return Vector(o)
+def ships(T):
+    M = bpy.data.materials
+    for k, K in enumerate(SHIPS):
+        n = f'Shuttle {k + 1}'; o = bpy.data.objects.get(n)
+        if not o: o = world.mesh_obj(n, lambda b: world.hull_pod(b, Matrix(), .27 if k < 2 else .62), [M['Metal'], M['Neon'], M['Tail lights']], bpy.context.scene.collection)
+        t = T + 27 if 0 <= T < 10 else T; ok = K[0][0] <= t <= K[-1][0]; o.hide_render = not ok
+        if ok: p = path(K, t); v = path(K, t + .05) - path(K, t - .05); w = path(K, t + .2) - path(K, t); o.location = p; e = v.to_track_quat('Y', 'Z').to_matrix(); side = v.cross(w); o.rotation_euler = (e @ Matrix.Rotation(max(-.9, min(.9, -side.z * 6 / max(.02, v.length * w.length) * .25)), 3, 'Y')).to_euler()
+def grow(k):  # 0 : île nue ; 1 : ville debout (vrais réglages des nœuds et de la flèche)
+    bpy.data.node_groups['City'].nodes['Grow'].inputs['Progress'].default_value = k; bpy.data.objects['Spire'].scale = (1, 1, max(.001, min(1, k * 1.25)))
+sm = lambda x: (lambda q: q * q * (3 - 2 * q))(max(0., min(1., x)))
+def shot(name, T):
+    if name == 'fly': world.look(*cam(T)); world.set_time(T); ships(T)
+    if name == 'assemble':  # accroche C : la ville sort du sol puis s'allume (T de 0 à 3)
+        world.look((.0, -11.6 + 1.1 * T, 1.9 - .1 * T), (0, 0, 3.3), 20); grow(sm(T / 1.9) * 1.0); world.set_power(1.15 * sm((T - 1.1) / 1.5)); world.set_time(T + 5); ships(-99)
+    if name == 'wave':  # l'allumage, vu du ciel (T de 0 à 2,6)
+        a = math.radians(-74 - 5 * T); d = 30 - 2.0 * T; world.look((d * math.cos(a), d * math.sin(a), 11.5 - .5 * T), (0, 0, 2.2), 25); world.set_power(-.02 + 1.12 * max(0, min(1, (T - .25) / 1.7)) ** 1.15); world.set_time(T + 12); ships(-99)
+def setup(pc, spp):
+    sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.max_bounces = 4; c.transparent_max_bounces = 16; c.use_denoising = True; c.sample_clamp_indirect = 4; c.sample_clamp_direct = 30; r.resolution_percentage = pc; r.use_persistent_data = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '8'
+    try:
+        p = bpy.context.preferences.addons['cycles'].preferences
+        for k in ('METAL', 'OPTIX', 'CUDA'):
+            try: p.compute_device_type = k
+            except TypeError: continue
+            p.get_devices(); g = [d for d in p.devices if d.type == k]
+            if g: [setattr(d, 'use', d.type == k) for d in p.devices]; c.device = 'GPU'; print('GPU', [d.name for d in g]); break
+    except Exception as e: print('CPU', e)
+if __name__ == '__main__':
+    A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]; NAME = A.pop(0); out, T0, T1, fps = os.path.abspath(A[0]), *map(float, A[1:4]); pc, spp, step, off = [int(A[i]) if len(A) > i else d for i, d in ((4, 25), (5, 12), (6, 1), (7, 0))]
+    os.makedirs(out, exist_ok=True); world.build(); setup(pc, spp)
+    for k in range(off, round((T1 - T0) * fps), step):
+        p = os.path.join(out, f'{k:04d}.png')
+        if os.path.exists(p): continue
+        T = T0 + k / fps; t = time.time(); shot(NAME, T); bpy.context.scene.render.filepath = p; bpy.ops.render.render(write_still=True); print(f'>> {k} {time.time() - t:.1f} s', flush=True)
