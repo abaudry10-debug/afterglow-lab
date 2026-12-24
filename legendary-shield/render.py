@@ -18,7 +18,7 @@ def shutter(objs, place, t):
 def name(dst, L, i): return os.path.join(dst, f'{L:02d}_{i:04d}.png')
 if __name__ == '__main__':
     L, dst, w, spp = int(ARG[0]), ARG[1], int(ARG[2]), int(ARG[3]); os.makedirs(dst, exist_ok=True); step = int(os.environ.get('STEP', 1)); part, parts = map(int, os.environ.get('PART', '0/1').split('/'))
-    todo = [round(float(x) * P.FPS) for x in ARG[4].split(',')] if len(ARG) > 4 else [i for i in P.frames(L) if i % step == 0 and not os.path.exists(name(dst, L, i))][part::parts]
+    todo = [round(float(x) * P.FPS) for x in ARG[4].split(',')] if len(ARG) > 4 else [i for i in [i for i in P.frames(L) if i % step == 0][part::parts] if not os.path.exists(name(dst, L, i))]
     if not todo: print('rien à faire'); sys.exit()
     t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); expo = decor.build(L); s = RE.settings(w, spp, expo); cam = K.obj('cam', bpy.data.cameras.new('cam')); s.camera = cam; cam.data.clip_end = 9000; cam.data.clip_start = .02; print('version', L, 'décor', round(time.time() - t0, 1), 's,', len(todo), 'images', flush=True); lim = float(os.environ.get('LIMIT', 1e9))
     s.render.use_motion_blur = True; s.render.motion_blur_shutter = 2.; s.render.motion_blur_position = 'CENTER'; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; cam.data.dof.focus_distance = float(np.linalg.norm(P.AIM - P.CAM)) - .20
