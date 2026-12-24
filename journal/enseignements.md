@@ -21,6 +21,7 @@ rétention à mi-vidéo, % regardé, abonnés et partages pour 1 000 vues, vues 
 | A3 | L'accroche centrée sur le spectateur (« YOUR ») marche. | triches 1 (48 %) | hypothèse (1 clip) | partie 2 (même accroche) à juger dès que ses J0–J2 arrivent |
 | A4 | Un beau premier plan ne suffit pas à retenir. | 270 caractères (perf. 3 s 0,29, la pire) | hypothèse | — |
 | A5 | L'ouverture lente n'est pas forcément punie si l'image est claire. | pixel (ouverture lente, meilleur taux de restés) | hypothèse (1 clip, ancien) | — |
+| A6 | Les deux plus gros succès commencent simples, clairs et calmes, puis s'enrichissent et accélèrent ; ils ne montrent pas la récompense au début. Luminosité moyenne 0–3 s (sur 255) : every-jump 169, every-hit 109, prompt-city 68. | pour : every-jump, every-hit · 14 clips mesurés : clarté et vues Instagram, Spearman 0,55 ; saturation 0,60 (deux succès pèsent lourd, clips d'avant le 16/12 non mesurés) | hypothèse (24/12) | prompt-city : comparer sa perte 4→7 s et sa fin aux succès si elle est publiée |
 
 ## Corps du clip (mi-vidéo et fin)
 
