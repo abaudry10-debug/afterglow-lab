@@ -1,0 +1,95 @@
+{
+ "modeles": 14,
+ "maillages_differents": 14,
+ "immeubles": 2506,
+ "par_modele": {
+  "House 01": 268,
+  "House 02": 253,
+  "House 03": 275,
+  "House 04": 259,
+  "House 05": 271,
+  "House 06": 254,
+  "Tower 07": 125,
+  "Tower 08": 107,
+  "Tower 09": 112,
+  "Tower 10": 134,
+  "Tower 11": 124,
+  "Tower 12": 95,
+  "Tower 13": 108,
+  "Tower 14": 121
+ },
+ "par_ile": {
+  "autres": 1846,
+  "centrale": 660
+ },
+ "autres_objets_de_la_ville": {
+  "Tree 3": 2001,
+  "Tree 1": 1896,
+  "Tree 0": 1894,
+  "Tree 2": 1906
+ },
+ "fleche_centrale": "objet a part « Spire », ni dans les 14 ni dans les 2 506",
+ "sommets_faces": {
+  "House 01": [
+   32,
+   20
+  ],
+  "House 02": [
+   280,
+   147
+  ],
+  "House 03": [
+   32,
+   20
+  ],
+  "House 04": [
+   64,
+   40
+  ],
+  "House 05": [
+   36,
+   21
+  ],
+  "House 06": [
+   40,
+   25
+  ],
+  "Tower 07": [
+   136,
+   81
+  ],
+  "Tower 08": [
+   348,
+   326
+  ],
+  "Tower 09": [
+   376,
+   358
+  ],
+  "Tower 10": [
+   256,
+   219
+  ],
+  "Tower 11": [
+   96,
+   60
+  ],
+  "Tower 12": [
+   140,
+   83
+  ],
+  "Tower 13": [
+   334,
+   250
+  ],
+  "Tower 14": [
+   416,
+   391
+  ]
+ },
+ "decor_lointain": {
+  "villes": 7,
+  "tours_par_ville": 150,
+  "modeles": "les memes 14, non comptes"
+ }
+}
