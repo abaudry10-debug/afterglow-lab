@@ -192,14 +192,14 @@ if __name__ == '__main__':
         with Pool(4) as p:
             for t, b in zip(stills.split(','), p.map(job, [(root, float(t), style, sysd) for t in stills.split(',')])): open(f'{out}/{float(t):05.2f}.jpg', 'wb').write(b)
         sys.exit()
-    N = range(round(t0 * FPS), round(t1 * FPS)); src = ['-f', 'image2pipe', '-c:v', 'mjpeg', '-r', str(FPS), '-i', '-']
+    N = range(round(t0 * FPS), round(t1 * FPS)); src = ['-f', 'image2pipe', '-c:v', 'mjpeg', '-r', str(FPS), '-i', '-']; lim = []
     if imgs:   # images rangées sur le disque, reprise possible ; SORTIE = - pour s'arrêter là
         os.makedirs(imgs, exist_ok=True); F_ = [k for k in N if not os.path.exists(f'{imgs}/{k:04d}.jpg')]
         with Pool(4) as p:
             for k, b in zip(F_, p.imap(job, [(root, k / FPS, style, sysd) for k in F_], chunksize=2)): open(f'{imgs}/{k:04d}.jpg', 'wb').write(b)
         if out == '-': sys.exit()
-        src = ['-r', str(FPS), '-start_number', str(N[0]), '-i', f'{imgs}/%04d.jpg', '-frames:v', str(len(N))]
-    cmd = ['ffmpeg', '-v', 'error', '-y'] + src[:8] + (['-ss', str(t0), '-t', str(t1 - t0), '-i', son] if son else []) + src[8:] + ['-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '40M', '-bufsize', '60M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'] + (['-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-shortest'] if son else []) + ['-movflags', '+faststart', out]
+        src = ['-framerate', str(FPS), '-start_number', str(N[0]), '-i', f'{imgs}/%04d.jpg']; lim = ['-frames:v', str(len(N))]
+    cmd = ['ffmpeg', '-v', 'error', '-y'] + src + (['-ss', str(t0), '-t', str(t1 - t0), '-i', son] if son else []) + lim + ['-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '40M', '-bufsize', '60M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'] + (['-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-shortest'] if son else []) + ['-movflags', '+faststart', out]
     if imgs: sys.exit(subprocess.call(cmd))
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(4) as p:

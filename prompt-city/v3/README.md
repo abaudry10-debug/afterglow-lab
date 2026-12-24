@@ -18,7 +18,19 @@ Révision du 24/12 : la ville reste plein écran du début à la fin et la techn
 | Sur un téléphone | on reconnaît Blender, mais on regarde deux choses à la fois | l'œil suit le trait du réglage jusqu'aux immeubles |
 | Limite | la ville et la technique restent deux images | moins « logiciel » : le nom de l'outil est écrit en petit au-dessus |
 
-La version recommandée est B, avec la vraie fenêtre de Claude Code de A au début.
+La version recommandée (`--style c`) est B. Les deux montrent la vraie session de Claude Code au début : c'est la seule incrustation que B garde.
+
+## Ce que chaque changement a coûté
+| Changement | Coût |
+|---|---|
+| Nouveau plan de 6 à 17,5 s, seule image 3D recalculée | environ 1 h 40 sur le MacBook Pro M1 Pro (345 images, 16 à 17 s chacune) |
+| Vraie session de Claude Code | deux prises de moins de 2 min sur le Mac |
+| Nœuds refilmés en grand et détourés | moins d'une minute par nœud, dans le cloud |
+| Montage | 4 min de calcul, 3 min d'encodage |
+| Bande-son recalée | 40 s |
+| Accroche, vague de lumière, révélation, vol final | rien : images de la v2 réutilisées |
+
+Changer un texte, un trait, un compteur ou la place d'un nœud ne demande que le montage. Changer un mouvement de caméra ou un geste entre 6 et 17,5 s demande de recalculer les images concernées sur le Mac.
 
 ## Fichiers
 | Fichier | Rôle |
@@ -43,6 +55,10 @@ La version recommandée est B, avec la vraie fenêtre de Claude Code de A au dé
     python3 music3.py son
     python3 edit3.py $R sortie.mp4 --style c --son son/mix.wav
 Images de contrôle : `python3 edit3.py $R dossier --style b --stills 4.2,8.2,12.4,14.2`.
+
+## Rushes livrés
+Avec la vidéo, dossier `rushes/` : `system-paires.mp4` (images 0, 2, 4… 344) et `system-impaires.mp4` (1, 3… 343), à remettre dans l'ordre dans `<rushes>/system/%04d.png` ; `noeuds.tar` ; `session.tar` (les 75 images de la session, sans l'en-tête personnel). Les autres plans sont dans la livraison de la v2, dossier `rushes/`.
+    ffmpeg -i system-paires.mp4 -start_number 0 -vf "scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=rgb24" paires/%04d.png    # l'image n devient 2n ; pour les impaires, 2n+1
 
 ## Régler
 - Déplacer un geste : les couples de `flow.py`. Si un geste change, il faut recalculer les images concernées (`system.py`), refilmer le nœud (`film3.py`) et relancer le son.
