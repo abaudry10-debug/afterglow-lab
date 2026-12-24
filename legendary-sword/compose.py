@@ -54,11 +54,11 @@ def ui(im, t):
     if t >= P.END: s = t - P.END - .15; ca = (s > 0) * 1.
     elif L == 12: ca = P.ramp(t, P.BURST, P.BURST + .05) * (1 - P.ramp(t, 19.3, 19.6)); s = t - P.BURST
     else: ca = 1.
-    y = 1590
+    y = 1452  # tout tient au-dessus de 1580 : plus bas, les applis posent leurs textes
     if ca > 0: n = str(L); dx = 62 if L < 10 else 100; text(im, 'LEVEL', CX - dx, y - 34, 40, '#ffffff', ca, 1, 'r'); text(im, '/ 12', CX + dx, y - 34, 40, '#ffffff', ca, 1, 'l'); text(im, n, CX, y, 150, '#ffffff' if L < 12 else '#ffd23f', ca, pop(s)); text(im, P.NAMES[L - 1], CX, y + 112, 66, RAR[L], ca * P.sm(s / .08), pop(s - .04) or 1)
     for k, h in enumerate(P.HITS[:-1]):  # les points de puissance qui jaillissent
         s = t - h
-        if 0 < s < .95: x, y_ = centre(h); text(im, DMG[k], x + 120 + 30 * s, y_ - 190 - 210 * (1 - math.exp(-s * 4)), 74 + 5 * k, RAR[k + 2], 1 - P.ramp(s, .6, .95), pop(s))
+        if 0 < s < .95: x, y_ = centre(h); text(im, DMG[k], x + 120 + 30 * s, y_ - 190 - 210 * (1 - math.exp(-s * 4)), 74 + 5 * k, RAR[k + 2], 1 - (P.ramp(s, .6, .95) if k < 10 else P.ramp(s, .42, .60)), pop(s))
     if t >= P.LINE: a = P.ramp(t, P.LINE, P.LINE + .12) * (1 - P.ramp(t, 23.66, 23.76)); text(im, 'He just wanted', 540, 300, 112, '#ffffff', a, pop(t - P.LINE)); text(im, 'the stick.', 540, 420, 112, '#ffd23f', a * (t > P.LINE + .25), pop(t - P.LINE - .25))
 def frame(t):
     L, s = P.level(t)
