@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/robot.gd" id="1_wpobb"]
+[ext_resource type="ArrayMesh" path="res://meshes/body.res" id="2_doy2i"]
+[ext_resource type="ArrayMesh" path="res://meshes/head.res" id="3_6skqc"]
+[ext_resource type="ArrayMesh" path="res://meshes/eye.res" id="4_e4tyb"]
+[ext_resource type="ArrayMesh" path="res://meshes/lantern.res" id="5_fo4go"]
+[ext_resource type="ArrayMesh" path="res://meshes/spark.res" id="6_7d83v"]
+[ext_resource type="ArrayMesh" path="res://meshes/lantern_glass.res" id="7_8offl"]
+[ext_resource type="ArrayMesh" path="res://meshes/arm_l.res" id="8_7jvri"]
+[ext_resource type="ArrayMesh" path="res://meshes/arm_r.res" id="9_il3iw"]
+[ext_resource type="ArrayMesh" path="res://meshes/leg_l.res" id="10_fm6ka"]
+[ext_resource type="ArrayMesh" path="res://meshes/leg_r.res" id="11_wwe5b"]
+[ext_resource type="Material" path="res://materials/scarf.tres" id="12_sji5y"]
+[ext_resource type="Script" path="res://scripts/scarf.gd" id="13_2k1v2"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_r0kqm"]
+radius = 0.3
+height = 1.15
+
+[sub_resource type="TorusMesh" id="TorusMesh_c4ynn"]
+inner_radius = 0.135
+outer_radius = 0.235
+rings = 24
+ring_segments = 10
+
+[node name="Robot" type="CharacterBody3D" unique_id=1765148644]
+floor_max_angle = 0.87266463
+floor_snap_length = 0.35
+script = ExtResource("1_wpobb")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1436551362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
+shape = SubResource("CapsuleShape3D_r0kqm")
+
+[node name="Rig" type="Node3D" parent="." unique_id=289974114]
+
+[node name="Body" type="MeshInstance3D" parent="Rig" unique_id=1955424025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+mesh = ExtResource("2_doy2i")
+
+[node name="Head" type="MeshInstance3D" parent="Rig" unique_id=27115884]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = ExtResource("3_6skqc")
+
+[node name="EyeL" type="MeshInstance3D" parent="Rig/Head" unique_id=17650923]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.105, 0.245, 0.302)
+mesh = ExtResource("4_e4tyb")
+
+[node name="EyeR" type="MeshInstance3D" parent="Rig/Head" unique_id=474048911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.105, 0.245, 0.302)
+mesh = ExtResource("4_e4tyb")
+
+[node name="Lantern" type="MeshInstance3D" parent="Rig" unique_id=513950658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, -0.315)
+mesh = ExtResource("5_fo4go")
+
+[node name="Spark" type="MeshInstance3D" parent="Rig/Lantern" unique_id=1698696752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+cast_shadow = 0
+mesh = ExtResource("6_7d83v")
+
+[node name="Glass" type="MeshInstance3D" parent="Rig/Lantern" unique_id=442857694]
+cast_shadow = 0
+mesh = ExtResource("7_8offl")
+
+[node name="Light" type="OmniLight3D" parent="Rig/Lantern" unique_id=1051743642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.42)
+light_color = Color(1, 0.58, 0.24, 1)
+light_energy = 1.5
+
+[node name="ArmL" type="MeshInstance3D" parent="Rig" unique_id=1308301832]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.262, 0.555, 0)
+mesh = ExtResource("8_7jvri")
+
+[node name="ArmR" type="MeshInstance3D" parent="Rig" unique_id=1435262477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.262, 0.555, 0)
+mesh = ExtResource("9_il3iw")
+
+[node name="LegL" type="MeshInstance3D" parent="Rig" unique_id=2025280906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115, 0.27, 0)
+mesh = ExtResource("10_fm6ka")
+
+[node name="LegR" type="MeshInstance3D" parent="Rig" unique_id=1213714982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115, 0.27, 0)
+mesh = ExtResource("11_wwe5b")
+
+[node name="HandsLight" type="OmniLight3D" parent="Rig" unique_id=1843951042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0.42)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 0.0
+omni_range = 3.0
+
+[node name="ScarfKnot" type="Node3D" parent="Rig" unique_id=1632724554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.665, -0.13)
+
+[node name="Collar" type="MeshInstance3D" parent="Rig" unique_id=1718232794]
+transform = Transform3D(1, 0, 0, 0, 0.85, 0, 0, 0, 0.95, 0, 0.675, 0)
+material_override = ExtResource("12_sji5y")
+mesh = SubResource("TorusMesh_c4ynn")
+
+[node name="Scarf" type="MeshInstance3D" parent="." unique_id=309539905 node_paths=PackedStringArray("anchor")]
+material_override = ExtResource("12_sji5y")
+script = ExtResource("13_2k1v2")
+anchor = NodePath("../Rig/ScarfKnot")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ScatterLayer" format=3]
+
+[ext_resource type="ArrayMesh" path="res://meshes/coral.res" id="1_g31d8"]
+[ext_resource type="Script" path="res://scripts/scatter_layer.gd" id="2_2ebxg"]
+
+[resource]
+resource_name = "coral"
+script = ExtResource("2_2ebxg")
+meshes = Array[Mesh]([ExtResource("1_g31d8")])
+density = 14.0
+size = Vector2(0.5, 1.2)
+height = Vector2(-0.35, 0.35)
+path_gap = 2.0
+clump_size = 7.0
+clump = 0.45
+reflected = true
+salt = 6
