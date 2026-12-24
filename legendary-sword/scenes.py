@@ -1,4 +1,4 @@
-"""Assemble chaque niveau en trois dimensions (5 à 12) : décor, lumières, épée, marteau, Pixel. build(L) renvoie l'exposition ; G.tick reçoit le temps."""
+"""Assemble chaque niveau en trois dimensions (5 à 12) : décor, lumières, épée, marteau, Pixel. build(L) renvoie l'exposition ; G.tick reçoit le temps ; G.move place l'épée et le marteau (à part, pour le flou de mouvement)."""
 import math
 import numpy as np
 from kit import *
@@ -21,16 +21,16 @@ def softboxes(e, cold=(.35, .66, 1.), top=1.):
     for a in A: a.visible_camera = False
     base = [a.data.energy for a in A]; return A, base
 def build(L):
-    G.tick = []; G.fog = None; flash_lamp()
+    G.tick = []; G.move = []; G.fog = None; flash_lamp()
     if L == 5: r = toy()
     elif L <= 8: r = small(L)
     else: r = great(L)
     dog(L); return r
 def toy():
-    FO.room(5); q = lambda nm, hx, r=.55, **k: mat(nm, lin(hx), r, False, **k); FO.toy_anvil(q('enc', '#59637f'), q('bil', '#8a5a34')); H = FO.toy_hammer(q('mar', '#aab4cc'), q('man', '#b97a44')); S = FO.ToySword(q('lam', '#d5deef', .35), q('gar', '#ffc93c'), q('poi', '#7a4524')); G.tick.append(lambda t: (S.set(P.sword(t)), setm(H, P.hammer(t))))
+    FO.room(5); q = lambda nm, hx, r=.55, **k: mat(nm, lin(hx), r, False, **k); FO.toy_anvil(q('enc', '#59637f'), q('bil', '#8a5a34')); H = FO.toy_hammer(q('mar', '#aab4cc'), q('man', '#b97a44')); S = FO.ToySword(q('lam', '#d5deef', .35), q('gar', '#ffc93c'), q('poi', '#7a4524')); G.move.append(lambda t: (S.set(P.sword(t)), setm(H, P.hammer(t))))
     sky(lambda n, v, z: (.42, .46, .72), st=1.); sun((-.5, -.8, 1.1), 2.6, (1., .93, .82), .02); lamp((0, 2.0, 1.2), 30, (1., .5, .15), .3); return 0.
 def small(L):
-    FO.room(L); FO.add_anvil(L); FO.pedestal(woodblock(), FO.iron('cercle fer')); S = SW.Sword(L); H = FO.add_hammer() ; G.tick.append(lambda t: (S.set(P.sword(t)), setm(H, P.hammer(t)))); sky(lambda n, v, z: (.10, .13, .22), st=.35); softboxes(.42 if L == 6 else .55)
+    FO.room(L); FO.add_anvil(L); FO.pedestal(woodblock(), FO.iron('cercle fer')); S = SW.Sword(L); H = FO.add_hammer() ; G.move.append(lambda t: (S.set(P.sword(t)), setm(H, P.hammer(t)))); sky(lambda n, v, z: (.10, .13, .22), st=.35); softboxes(.42 if L == 6 else .55)
     fl = [lamp((0, 2.35, 1.15), 85, (1., .36, .09), .35), lamp((0, 1.7, .9), 34, (1., .42, .13), .25)]; b = [f.data.energy for f in fl]
     if L >= 8:
         w = lamp((2.6, -.6, 3.0), 120, (.45, .62, 1.), kind='AREA', size=(.7, .9), look=(-2.3, 1.0, -2.0)); w.visible_camera = False
@@ -68,7 +68,7 @@ def great(L):
         FO.brazier((s * 1.42, 1.55, .13), 1.05, SW.gold(), ir, fm, 3 + s); B.append(lamp((s * 1.42, 1.45, 1.75), 36, (1., .40, .11), .16))
         for y in (6.8, 12.3, 17.8): FO.brazier((s * 3.75, y, 0), 1.5, M['gold'], ir, fm, y + s); B.append(lamp((s * 3.75, y - .1, 2.4), 210, (1., .40, .11), .3))
         for y in (8.1, 13.6, 19.1): FO.banner(s * 4.95, y, 10.5, 1.5, 4.6, s, cloth, M['gold'])
-    A, base = softboxes(.46 if day else .55, top=.02 if day else .8 if L == 9 else .38); S = SW.Sword(L); H = FO.add_hammer(); bl = [(f, f.data.energy) for f in B]; mt = bpy.data.materials
+    A, base = softboxes(.46 if day else .55, top=.02 if day else .8 if L == 9 else .38); S = SW.Sword(L); H = FO.add_hammer(); G.move.append(lambda t: (S.set(P.sword(t)), setm(H, P.hammer(t)))); bl = [(f, f.data.energy) for f in B]; mt = bpy.data.materials
     C_ = []
     if L >= 10: C_ = [lamp((0, -.30, 2.0), 5, (.05, .42, 1.), .15), lamp((0, .35, 2.1), 12, (.05, .42, 1.), .15)]
     au = None
@@ -76,7 +76,7 @@ def great(L):
     eb = [FO.embers('braise', 420, (-2.8, -.7, .3), (2.8, 8., 5.), (1., .26, .03), 9., 3, (.0025, .0058))[0]]
     if L >= 10: eb.append(FO.embers('eclat', 140, (-.55, -.35, 1.0), (.55, .45, 3.2), (.08, .55, 1.), 12., 4, (.0015, .0045))[0])
     def tick(t):
-        Ms = P.sword(t); S.set(Ms); setm(H, P.hammer(t)); k = 1 + .09 * math.sin(t * 17) + .06 * math.sin(t * 29 + 1); dk = 1.
+        Ms = P.sword(t); k = 1 + .09 * math.sin(t * 17) + .06 * math.sin(t * 29 + 1); dk = 1.
         if day: dk = P.ramp(t, P.BURST - .01, P.BURST + .22)  # l'onde apporte le noir, puis le soleil entre
         for f, e in bl: f.data.energy = e * k * dk
         for a, e in zip(A, base): a.data.energy = e * max(dk, .05)

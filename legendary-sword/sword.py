@@ -1,16 +1,16 @@
 """L'épée légendaire, sculptée en code : lame, garde en ailes d'or, poignée de cuir, gemme, runes. Repère local : z vers la pointe, x la largeur, y l'épaisseur ; origine au centre de la garde."""
 import math, os
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
 from kit import *
 BL = 1.27  # longueur de la lame
 FU = .40   # demi-largeur de la gouttière, en fraction de la demi-largeur de la lame
-TEX = os.environ.get('TEX', '/tmp/sword/tex'); os.makedirs(TEX, exist_ok=True)
+CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cache'); os.makedirs(CACHE, exist_ok=True)  # gravures et volumes sculptés, déjà calculés : effacer un fichier le fait recalculer (demande pillow et scikit-image)
 
 # ── la lame ──
 _z = [0, .035, .07, .10, .125, .15, .30, .50, .75, .92, 1.02, 1.10, 1.17, 1.225, 1.258, 1.27]
 _w = [.040, .042, .050, .068, .086, .0745, .0665, .0655, .0725, .0745, .0700, .0585, .0415, .0220, .0070, .0004]
-def halfw(z): from scipy.interpolate import PchipInterpolator as I; return I(_z, _w)(np.clip(z, 0, BL)) * 1.16
+halfw_ = P.pchip(_z, _w)
+def halfw(z): return halfw_(np.clip(z, 0, BL)) * 1.16
 def blade_mesh(nz=700, nu=48):
     z = np.unique(np.r_[np.linspace(0, .2, nz // 4), np.linspace(.2, 1.0, nz // 3), np.linspace(1.0, BL, nz // 3)]); w = halfw(z)
     u = np.unique(np.r_[np.linspace(-1, -.93, 4), np.linspace(-.93, -FU - .07, nu // 3), np.linspace(-FU - .07, -FU + .05, 7), np.linspace(-FU + .05, FU - .05, nu // 3), np.linspace(FU - .05, FU + .07, 7), np.linspace(FU + .07, .93, nu // 3), np.linspace(.93, 1, 4)])
@@ -29,6 +29,9 @@ def blade_mesh(nz=700, nu=48):
 # les gravures : une texture dont l'axe horizontal suit la lame. Canal R : lettres et ornements lumineux ; canal V : filets et entrelacs creusés
 LET = dict(G=[[(.95, 1.05), (.5, 1.3), (.05, .65), (.5, 0), (.95, .3), (.95, .65), (.55, .65)]], O=[[(.5, 1.3), (.95, .65), (.5, 0), (.05, .65), (.5, 1.3)], [(.5, .78), (.5, .52)]], D=[[(.15, 0), (.15, 1.3), (.92, .65), (.15, 0)]], B=[[(.18, 0), (.18, 1.3), (.85, 1.0), (.18, .68), (.9, .33), (.18, 0)]], Y=[[(.05, 1.3), (.5, .68), (.95, 1.3)], [(.5, .68), (.5, 0)]])
 def engravings():
+    p = f'{CACHE}/gravures.png'
+    if os.path.exists(p): return p
+    from PIL import Image, ImageDraw, ImageFilter
     W, H = 6000, 986; px = W / BL; im = Image.new('L', (W, H)); d = ImageDraw.Draw(im); g = Image.new('L', (W, H)); dg = ImageDraw.Draw(g); cy = H / 2
     def P_(z, x): return (z * px, cy - x * px)
     word, s, step, z0 = 'GOOD BOY', .036, .0745, .90
@@ -52,7 +55,7 @@ def engravings():
     for sd in (-1, 1):
         for (zc, xc, r0, n_, dr) in ((.095, .030, .017, 2.1, 1), (.128, .052, .012, 1.9, -1), (.062, .018, .012, 1.8, -1), (.150, .022, .010, 1.7, 1)):
             th = np.linspace(0, TAU * n_, 160); r = r0 * (1 - th / th[-1] * .88); dg.line([P_(zc + a * math.cos(b * dr), sd * (xc + a * math.sin(b * dr))) for a, b in zip(r, th)], fill=255, width=int(.0016 * px), joint='curve')
-    B = Image.merge('RGB', (im, g, im.filter(ImageFilter.GaussianBlur(.006 * px)))); p = f'{TEX}/grav.png'; B.save(p); return p
+    B = Image.merge('RGB', (im, g, im.filter(ImageFilter.GaussianBlur(.006 * px)))); B.save(p); return p
 
 def attr3(me, name, A): me.attributes.new(name, 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.asarray(A, np.float32).ravel())
 def tex(n, path, vec, inter='Cubic'):

@@ -1,13 +1,16 @@
 """Le décor : enclume, marteau, grande salle des forges (colonnes, voûtes, gardiens de pierre, lave, rosace), accessoires."""
-import math
+import math, os
 import numpy as np
-from skimage.measure import marching_cubes
 from kit import *
 import sword as SW
 AZ = .98  # hauteur du dessus de l'enclume
 def smin(a, b, k): h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b * (1 - h) + a * h - k * h * (1 - h)
-def sdf(fn, lo, hi, step):
-    ax = [np.arange(a, b + step, step, dtype=np.float32) for a, b in zip(lo, hi)]; X, Y, Z = np.meshgrid(*ax, indexing='ij'); D = fn(X, Y, Z); V, F, _, _ = marching_cubes(D, 0., spacing=(step,) * 3); return V + np.array(lo), F[:, ::-1]
+def sdf(name, fn, lo, hi, step):
+    """volume → maillage, gardé dans cache/ ; effacer le fichier après avoir changé la forme"""
+    p = f'{SW.CACHE}/{name}.npz'
+    if os.path.exists(p): q = np.load(p); return q['V'].astype(np.float64), q['F']
+    from skimage.measure import marching_cubes
+    ax = [np.arange(a, b + step, step, dtype=np.float32) for a, b in zip(lo, hi)]; X, Y, Z = np.meshgrid(*ax, indexing='ij'); D = fn(X, Y, Z); V, F, _, _ = marching_cubes(D, 0., spacing=(step,) * 3); V, F = (V + np.array(lo)).astype(np.float32), F[:, ::-1].astype(np.int32); np.savez_compressed(p, V=V, F=F); return V.astype(np.float64), F
 def dbox(X, Y, Z, c, h, r): q = [np.abs(a - b) - d + r for a, b, d in zip((X, Y, Z), c, h)]; return np.sqrt(sum(np.maximum(a, 0) ** 2 for a in q)) + np.minimum(np.maximum(np.maximum(q[0], q[1]), q[2]), 0) - r
 def dcap(X, Y, Z, a, b, ra, rb):
     a, b = np.array(a, float), np.array(b, float); d = b - a; L = d @ d + 1e-9; u = np.clip(((X - a[0]) * d[0] + (Y - a[1]) * d[1] + (Z - a[2]) * d[2]) / L, 0, 1); return np.sqrt((X - a[0] - u * d[0]) ** 2 + (Y - a[1] - u * d[1]) ** 2 + (Z - a[2] - u * d[2]) ** 2) - (ra + (rb - ra) * u)
@@ -19,7 +22,7 @@ def anvil_mesh(step=.007):
         d = smin(waist, dbox(X, Y, Z, (0, 0, -.455), (.31, .185, .035), .012), .03); d = smin(d, dbox(X, Y, Z, (.05, 0, -.075), (.36, .098, .075), .010), .02)
         u = np.clip((-X - .30) / .36, 0, 1); r = .092 * (1 - u ** 1.5) + .004; horn = np.sqrt((Y / 1.0) ** 2 + ((Z + .088 - .052 * u ** 1.6) / .86) ** 2) - r; horn = np.maximum(np.maximum(horn, X + .28), -X - .655) * .75; d = smin(d, horn, .025)
         d = np.maximum(d, -dbox(X, Y, Z, (.345, 0, -.0), (.015, .015, .05), .003)); return d
-    return sdf(f, (-.70, -.22, AZ - .52), (.45, .22, AZ + .03), step)
+    return sdf('enclume', f, (-.70, -.22, AZ - .52), (.45, .22, AZ + .03), step)
 def iron(name, dark=(.045, .043, .045), worn=(.55, .55, .56), wear=1., rune=0.):
     """fer forgé : piqûres, dessus poli par les coups, arêtes usées"""
     m, n = newmat(name); g = n('NewGeometry'); pos = n('TexCoord').outputs['Object']; nz = n('SeparateXYZ', g.outputs['Normal']).outputs[2]; no = n('TexNoise', pos, None, 9., 9., .68).outputs[0]; pit = n('TexVoronoi', pos, None, 85.).outputs[0]
@@ -29,7 +32,7 @@ def iron(name, dark=(.045, .043, .045), worn=(.55, .55, .56), wear=1., rune=0.):
 def add_hammer(level=12):
     root = obj('marteau', None); g = SW.gold(); st = iron('acier marteau', (.10, .105, .115), (.72, .74, .77)); q = []
     def f(X, Y, Z): a = np.maximum(np.maximum(np.abs(X), np.abs(Y)), (np.abs(X) + np.abs(Y)) * .76); z = Z - .15; r = .070 - .016 * np.clip(1 - np.abs(np.abs(z) - .055) / .05, 0, 1); return np.maximum(a - r, np.abs(z) - .15) * .8
-    V, F = sdf(f, (-.10, -.10, -.02), (.10, .10, .32), .0045); o = obj('tete', mkmesh('t', V, F, st)); o.parent = root; p = []
+    V, F = sdf('marteau', f, (-.10, -.10, -.02), (.10, .10, .32), .0045); o = obj('tete', mkmesh('t', V, F, st)); o.parent = root; p = []
     for z in (.036, .264): V, F = rbox((0, 0, z), (.0735, .0735, .012), .006, 4); p.append((V, F))
     for z in (.095, .205): V, F = rbox((0, 0, z), (.062, .062, .006), .003, 4); p.append((V, F))
     for sg in (-1, 1): p.append(SW.torus(.030, .005, 48, 10, 'y', (0, sg * .060, .15)))
@@ -70,7 +73,7 @@ def guardian_mesh(step=.0145):
         cheek = np.clip((Z - 1.29) / .03, 0, 1) * np.clip((1.62 - Z) / .08, 0, 1) * np.clip((Y + .19) / .06, 0, 1); d = d - .011 * tufts(6.5, 15.) * cheek
         col = np.maximum(np.abs(np.sqrt(X ** 2 + (Y + .02) ** 2) - .235) - .028, np.abs(Z - 1.125) - .042); d = np.minimum(d, col); d = np.minimum(d, dcap(X, Y, Z, (0, -.285, 1.07), (0, -.30, 1.07), .055, .055))
         return d
-    return sdf(f, (-.62, -.72, -.02), (.62, .55, 1.95), step)
+    return sdf('gardien', f, (-.62, -.72, -.02), (.62, .55, 1.95), step)
 GM = {}
 def guardian(x, y, h, mats, eye):
     k = h / 1.95; V, F = GM.setdefault('g', None) or guardian_mesh(); GM['g'] = (V, F); M = tr(x, y, 1.6) @ sc(k); setm(obj('gardien', mkmesh('gardien', V, F, mats['statue'])), M); vs = []

@@ -24,6 +24,12 @@ def level(t):
     if t >= END: return 1, t - END
     k = sum(t >= h for h in HITS); return k + 1, t - HITS[k - 1] if k else 9.
 def since(t): k = [h for h in HITS if t >= h]; return t - k[-1] if k else 9.
+HOLD, BACK = 2 / 30, .24  # à l'impact, le monde se fige deux images, puis rattrape son retard en douceur
+def warp(t):
+    """instant de la vidéo → instant du monde"""
+    s = since(t)
+    if t >= END or s >= BACK or t < HITS[0]: return t
+    return t - s + (0. if s < HOLD else BACK * ramp(s, HOLD, BACK) * .35 + BACK * (s - HOLD) / (BACK - HOLD) * .65)
 def span(L):
     """l'intervalle où le niveau L est à l'image (avec l'onde qui le recouvre à la fin)"""
     return (HITS[L - 2] if L > 1 else END), HITS[L - 1] + (WAVE if L < 12 else .1)
@@ -33,14 +39,27 @@ def lying(t):
     s = since(t); hop = .030 * math.exp(-s * 7) * abs(math.sin(s * 17)); return tr(-.40 * SK, -.03, AZ + .068 + hop) @ rot('x', -math.radians(52) + .05 * math.exp(-s * 6) * math.sin(s * 30)) @ rot('y', math.pi / 2) @ rot('z', math.pi / 2 * 0) @ sc(SK)
 def standing(t):
     q = t - BURST; return tr(0, 0, 1.60 + .035 * math.sin(q * 1.6)) @ rot('z', -.30 + .13 * q + (2 * math.pi * (1 - (1 - clamp(q / 1.25)) ** 3) if q > 0 else 0)) @ sc(SK)
-def quat(M):
-    from scipy.spatial.transform import Rotation as R; return R.from_matrix(M[:3, :3] / np.linalg.norm(M[:3, 0]))
+def pchip(X, Y):
+    """courbe cubique monotone (Fritsch-Carlson, comme scipy) : ce fichier ne demande que numpy, pour tourner dans le Python fourni avec Blender"""
+    X, Y = np.asarray(X, float), np.asarray(Y, float); h, d = np.diff(X), np.diff(Y) / np.diff(X); m = np.zeros(len(X))
+    if len(X) == 2: m[:] = d[0]
+    else:
+        w1, w2 = 2 * h[1:] + h[:-1], h[1:] + 2 * h[:-1]; ok = d[:-1] * d[1:] > 0; a, b = np.where(ok, d[:-1], 1.), np.where(ok, d[1:], 1.); m[1:-1] = np.where(ok, (w1 + w2) / (w1 / a + w2 / b), 0.)
+        for i, (h0, h1, d0, d1) in ((0, (h[0], h[1], d[0], d[1])), (-1, (h[-1], h[-2], d[-1], d[-2]))):
+            e = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1); m[i] = 0. if e * d0 <= 0 else 3 * d0 if d0 * d1 <= 0 and abs(e) > 3 * abs(d0) else e
+    def f(x): x = np.asarray(x, float); i = np.clip(np.searchsorted(X, x, 'right') - 1, 0, len(h) - 1); u = (x - X[i]) / h[i]; return Y[i] * (1 + 2 * u) * (1 - u) ** 2 + h[i] * m[i] * u * (1 - u) ** 2 + Y[i + 1] * u * u * (3 - 2 * u) + h[i] * m[i + 1] * u * u * (u - 1)
+    return f
+def turn(R, u):
+    """fraction u de la rotation R, autour de son axe"""
+    a = math.acos(clamp((np.trace(R) - 1) / 2, -1, 1))
+    if a < 1e-6: return np.eye(3)
+    v = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]) / (2 * math.sin(a)) if a < 3.1 else np.sqrt(np.maximum((np.diag(R) + 1) / 2, 0)) * [1, *(np.sign(R[0, 1:]) + (R[0, 1:] == 0))]
+    v = v / np.linalg.norm(v); K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]); return np.eye(3) + math.sin(a * u) * K + (1 - math.cos(a * u)) * K @ K
 def between(A, B, u):
     """d'une pose à l'autre : position en ligne droite, rotation au plus court"""
     if u <= 0: return A
     if u >= 1: return B
-    from scipy.spatial.transform import Slerp, Rotation as R
-    k = np.linalg.norm(A[:3, 0]) * (1 - u) + np.linalg.norm(B[:3, 0]) * u; M = np.eye(4); M[:3, :3] = Slerp([0, 1], R.concatenate([quat(A), quat(B)]))(u).as_matrix() * k; M[:3, 3] = A[:3, 3] * (1 - u) + B[:3, 3] * u; return M
+    a, b = np.linalg.norm(A[:3, 0]), np.linalg.norm(B[:3, 0]); Ra, Rb = A[:3, :3] / a, B[:3, :3] / b; M = np.eye(4); M[:3, :3] = Ra @ turn(Ra.T @ Rb, u) * (a * (1 - u) + b * u); M[:3, 3] = A[:3, 3] * (1 - u) + B[:3, 3] * u; return M
 def sword(t):
     if t < HITS[10]: return lying(t)
     return between(lying(HITS[10]), standing(t), ramp(t, HITS[10] + .10, LET0 + .25))
@@ -61,13 +80,15 @@ def hammer(t):
 FOV = math.radians(42)
 def track(t, keys):
     """interpolation douce entre (instant, valeur)"""
-    from scipy.interpolate import PchipInterpolator; a = np.array([k[0] for k in keys], float); return float(PchipInterpolator(a, np.array([k[1] for k in keys], float))(np.clip(t, a[0], a[-1])))
+    a = np.array([k[0] for k in keys], float); return float(pchip(a, [k[1] for k in keys])(np.clip(t, a[0], a[-1])))
 def shake(t):
     s = since(t); L = level(t)[0]; a = (.004 + .0016 * L) * math.exp(-s * 8); return a * math.sin(t * 91), a * math.sin(t * 77 + 1)
 def camera(t):
-    """position, cible, roulis"""
-    yaw = track(t, [(4.0, 0), (5.5, -.26), (8.5, -.50), (9.4, -.36), (10., -.20), (11., -.115), (12., -.10), (14., -.34), (16., -.10), (17., 0), (17.5, -.04), (21.5, .04)]); D = track(t, [(4., 4.55), (5.5, 4.4), (8.5, 3.95), (10., 3.95), (10.8, 4.7), (12., 4.5), (14., 4.3), (16., 4.4), (17.4, 4.9), (17.8, 5.05), (21.5, 4.7)])
-    z = track(t, [(4., 1.42), (6., 1.95), (8.5, 2.0), (10., 1.75), (11., 1.42), (14., 1.62), (16., 1.45), (17.4, 1.15), (21.5, 1.22)]); tz = track(t, [(4., 1.22), (8.5, 1.10), (10., 1.20), (11., 1.55), (14., 1.40), (16., 1.45), (17.4, 1.62), (21.5, 1.68)])
+    """position, cible, roulis. À partir de 16 s : dans le noir, on s'approche de la lame et on descend le long des lettres ; au soleil, un seul long recul découvre la salle"""
+    yaw = track(t, [(4.0, 0), (5.5, -.26), (8.5, -.50), (9.4, -.36), (10., -.20), (11., -.115), (12., -.10), (14., -.34), (16., -.10), (16.95, -.34), (17.5, -.22), (18.7, -.03), (21.5, .04)])
+    D = track(t, [(4., 4.55), (5.5, 4.4), (8.5, 3.95), (10., 3.95), (10.8, 4.7), (12., 4.5), (14., 4.3), (16., 4.4), (16.95, 1.42), (17.5, 1.20), (18.7, 5.0), (21.5, 4.7)])
+    z = track(t, [(4., 1.42), (6., 1.95), (8.5, 2.0), (10., 1.75), (11., 1.42), (14., 1.62), (16., 1.45), (16.95, 2.36), (17.5, 2.12), (18.7, 1.15), (21.5, 1.22)])
+    tz = track(t, [(4., 1.22), (8.5, 1.10), (10., 1.20), (11., 1.55), (14., 1.40), (16., 1.45), (16.95, 2.32), (17.5, 2.16), (18.7, 1.64), (21.5, 1.68)])
     a, b = shake(t); return np.array([math.sin(yaw) * D + a, -math.cos(yaw) * D, z + b]), np.array([a * .5, 0, tz + b * .5]), 0.
 def project(t, p, W=1080, H=1920):
     """points du monde → pixels ; profondeur"""
