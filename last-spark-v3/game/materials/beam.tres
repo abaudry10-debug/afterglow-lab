@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/beam.gdshader" id="1_kw73y"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="2_nqmxa"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_kw73y")
+shader_parameter/color = null
+shader_parameter/power = null
+shader_parameter/noise_tex = ExtResource("2_nqmxa")
