@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/energy_line.gdshader" id="1_c3krw"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_c3krw")
+shader_parameter/color = null
+shader_parameter/progress = null
+shader_parameter/len = null
+shader_parameter/strength = null
