@@ -54,3 +54,7 @@ Dans la scène `scenes/main.tscn`, le nœud **WavePreview** a quatre curseurs (b
     # montage (numpy, scipy, numba, opencv, pillow, ffmpeg ; polices Inter et JetBrains Mono)
     cd ../video && python3 music.py SON && python3 edit.py RUSHES extra-69-A-last-spark.mp4 --son SON/mix.wav --plantes 17336
 Les dossiers de sortie doivent exister. Images de contrôle : ajouter `--stills 0.5,4,9,16,24` (la sortie est alors un dossier).
+
+## Fichiers livrés avec le clip (hors dépôt)
+Dossier `clips/extra-69-A-last-spark/` des fichiers du projet : le MP4 final, `versions-jouables/`, `rushes/` (prises de jeu et captures d'éditeur), `son/` (musique, effets, mélange), `projet/` (tout le code source, modèles et scènes en un seul zip).
+Pour remonter sans refilmer : extraire les MP4 de `rushes/` en images `%04d.jpg` à partir de 0000 dans les dossiers `hook`, `tide`, `ember`, `heart`, `ed_build`, `ed_shader`, `ed_particles`, puis `ed_script` (images fournies) et `cc` (`replay.cjs`).

@@ -15,7 +15,7 @@ Aucun modèle, texture, son ou image pris ailleurs. Seules les polices (Inter, J
 |---|---|---|
 | 0–3 s | prise de jeu | le robot est commandé par de vrais événements clavier ; caméra de film à la place de celle du joueur |
 | 3–6 s | la même prise à l'envers, Claude Code devant | vraie interface de Claude Code v2.1.358 ; le texte est un extrait mot pour mot du brief, tapé pour la capture. Le brief complet a été envoyé dans le projet, pas dans ce terminal. Ce Claude Code n'était pas connecté à un compte : l'image est coupée au-dessus de la ligne qui le dit, et aucune réponse n'est montrée |
-| 6–11 s | éditeur Godot | vraie fenêtre, vraie scène ; un plugin change des valeurs réelles (relief, visibilité, croissance du jardin, taille) pour que la scène se remonte dans l'ordre. L'exposition est plus forte que dans le jeu pour y voir clair |
+| 6–11 s | éditeur Godot | vraie fenêtre, vraie scène ; un plugin change des valeurs réelles (relief, visibilité, croissance du jardin, taille) pour que la scène se remonte dans l'ordre. L'exposition et le contraste de la vue 3D sont plus forts que dans le jeu pour y voir clair |
 | 11–13 s | éditeur de shaders | le shader commun à toutes les plantes ; la valeur affichée est celle envoyée au shader |
 | 13–15 s | inspecteur de particules | la vraie gerbe du cristal, 420 particules |
 | 15–18,5 s | prise de jeu, caméra du joueur | le script affiché est `robot.gd` ; les lignes surlignées suivent les instants réels, légèrement étalés pour être lisibles |

@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 from timeline import FPS, DUR, SEG, HIT, STEPS, CODE, seg, src, when
 cv2.setNumThreads(1); W, H = 1080, 1920; F = '/usr/share/fonts/opentype/inter/InterDisplay-'; MONO = '/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Medium.ttf'
 PLANTS = 0   # rempli par --plantes : nombre d'instances du jardin, lu dans Godot (tools/count.gd)
-CYAN, GOLD, VIOLET = (.98, .92, .42), (.45, .76, 1.0), (1.0, .62, .74)   # BGR
+CYAN, GOLD = (.98, .94, .50), (.50, .80, 1.0)   # BGR
 clamp = lambda x: max(0., min(1., x)); sm = lambda x: (lambda q: q * q * (3 - 2 * q))(clamp(x)); ramp = lambda t, a, b: sm((t - a) / (b - a)); out3 = lambda x: 1 - (1 - clamp(x)) ** 3; lerp = lambda a, b, k: a + (b - a) * k
 def frame(root, name, T):
     k = max(0, round(T * FPS))
@@ -64,14 +64,15 @@ def selected(raw):   # la ligne sélectionnée dans l'arbre de scène, trouvée 
     return (on[0] + 160, on[-1] + 160) if 15 < len(on) < 45 else None
 def lit_row(raw, x0, x1, y0, y1):   # la ligne de code où se trouve le curseur (fond un peu plus clair), trouvée dans l'image
     q = np.median(raw[y0:y1, x0:x1].astype(int).max(axis=2), axis=1); on = np.where((q >= 38) & (q <= 56))[0]
-    return (on[0] + y0, on[-1] + y0) if 15 < len(on) < 60 else None
+    runs = [r for r in np.split(on, np.where(np.diff(on) > 2)[0] + 1) if 15 < len(r) < 45] if len(on) else []; r = max(runs, key=len) if runs else None
+    return None if r is None else (r[0] + y0, r[-1] + y0)
 def outline(im, x0, y0, x1, y1, op, r=10):
     m = mask(x0, y0, x1, y1, r); e = np.clip(cv2.dilate(m, np.ones((7, 7))) - m, 0, 1)[..., None] * op; im[:] = im * (1 - e) + e * np.array(CYAN, np.float32)
 def line(im, pts, col, op, w=3):
     m = np.zeros((H, W), np.uint8); cv2.polylines(m, [np.int32(np.array(pts) * 8)], False, 255, w, cv2.LINE_AA, 3); a = m.astype(np.float32)[..., None] / 255 * op; im[:] = im * (1 - a) + a * np.array(col, np.float32)
 def tag(im, tx, sub, cx, cy, op, col=CYAN, dy=0, s=78):
     stamp(im, T_(tx, F + 'Bold.otf', s, -1), cx, cy + dy, op, shadow=.75)
-    if sub: stamp(im, T_(sub, F + 'SemiBold.otf', 34, 1.5), cx, cy + dy + s * .5 + 38, op, col, shadow=.8)
+    if sub: stamp(im, T_(sub, F + 'Bold.otf', 44, 1), cx, cy + dy + s * .5 + 42, op, col, shadow=1.)
 def key(im, x, y, down, op):   # la touche pressée
     s = 118 - 8 * down; m = mask(x - s / 2, y - s / 2, x + s / 2, y + s / 2, 28)[..., None] * op; c = np.array((1, 1, 1) if down < .5 else CYAN, np.float32); im[:] = im * (1 - m * .92) + c * m * .92; stamp(im, T_('E', F + 'Bold.otf', 72), x, y - 2, op, (.16, .08, .05), shadow=0)
 # ── les plans ──
@@ -87,16 +88,17 @@ def shot(root, t):
         k = out3((t - a) / .4) * (1 - ramp(t, b - .22, b)); P = frame(root, 'cc', t - a); im *= 1 - .18 * k; window(im, P, 100, lerp(H + 40, 780, out3((t - a) / .45)) + 120 * ramp(t, b - .22, b), 880, 1 - ramp(t, b - .22, b), (22, 15, 13))
         words(im, t, 'IT STARTED', 300, 3.35, 5.95, s=112, tr=-2); words(im, t, 'WITH A PROMPT.', 420, 3.55, 5.95, s=112, tr=-2)
     if n == 'build':
+        v = im[192:1858, 385:1075]; v[:] = v + .55 * (v - v * v) * (2 * v - 1) + .05 * (v - v * v); l = v.mean(axis=2, keepdims=True); v[:] = np.clip(l + (v - l) * 1.12, 0, 1)   # un peu de contraste dans la vue 3D seulement
         i = max(i for i, s in enumerate(STEPS) if s[0] <= T + 1e-6); t0 = when('build', STEPS[i][0]); k = out3((t - t0) / .22); last = i == len(STEPS) - 1; r = selected(raw); tx = STEPS[i][1]; cy = 1640; A = T_(tx, F + 'Bold.otf', 78, -1); lx = 732 - (A[0].shape[1] - 120) / 2
         if r:
             y0, y1 = r; ym = (y0 + y1) / 2; outline(im, 40, y0 - 4, 282, y1 + 4, 1)
             P = [(284, ym), (404, ym), (404, cy), (lx - 26, cy)]; line(im, P, CYAN, .9 * k)
-        if last: stamp(im, T_('PLAYER 1', F + 'SemiBold.otf', 34, 5), 732, cy + 74, k, CYAN)
-        elif tx == 'GARDEN' and PLANTS: stamp(im, T_(f'{PLANTS:,} PLANTS', F + 'SemiBold.otf', 34, 3), 732, cy + 74, k, CYAN)
+        if last: stamp(im, T_('PLAYER 1', F + 'Bold.otf', 44, 3), 732, cy + 74, k, CYAN)
+        elif tx == 'GARDEN' and PLANTS: stamp(im, T_(f'{PLANTS:,} PLANTS', F + 'Bold.otf', 44, 1), 732, cy + 74, k, CYAN)
         stamp(im, A, 732, cy + 16 * (1 - k), k, shadow=.8)
     if n == 'shader':
         v = 40 * clamp((T - .15) / 1.9) ** 1.5; o = out3((t - a) / .25); tag(im, 'SHADER', f'wave_bloom.z = {v:4.1f}', 540, 268, o);
-        q = lit_row(raw, 700, 950, 1310, 1790)
+        q = lit_row(raw, 328, 332, 1310, 1790)
         if q: outline(im, 326, q[0] - 3, 966, q[1] + 3, o)
         im = np.clip(zoom(im, 1 + .05 * ramp(t, a, b), 540, 700), 0, 1)
     if n == 'particles':
@@ -109,10 +111,10 @@ def shot(root, t):
             window(im, P, 74, 190 - 60 * (1 - o), 932, o, (26, 26, 26))
             k = ramp(t, h - 1.1, h - .85); key(im, 880, 1330, 1 - clamp(abs(t - h + .56) / .12 - .5), k * (1 - ramp(t, h - .15, h + .1)))
     if n == 'heart':
-        words(im, t, 'ONE PROMPT.', 1370, 25.3, 28, s=112, tr=-2); words(im, t, 'ONE LIVING WORLD.', 1490, 25.65, 28, s=104, tr=-2, col=GOLD)
+        words(im, t, 'ONE PROMPT.', 1380, 25.3, 28, s=112, tr=-2); words(im, t, 'ONE LIVING WORLD.', 1490, 25.65, 28, s=92, tr=-1.6, col=GOLD)
     for c, g in ((6, .25), (11, .18), (13, .14), (15, .30), (18.5, .10), (20.5, .10)):   # raccords : éclat très bref
         if c <= t < c + .2: im += (g * (1 - (t - c) / .2) ** 2) * (1 - im)
-    if t > DUR - .3: im += (.55 * ((t - DUR + .3) / .3) ** 2) * (np.array([.72, .86, 1.], np.float32) - im)   # la lumière monte : l'accroche repart du noir
+    if t > DUR - .2: im += (.40 * ((t - DUR + .2) / .2) ** 2) * (np.array([.72, .86, 1.], np.float32) - im)   # la lumière monte : l'accroche repart du noir
     return np.clip(im * 255 + .5, 0, 255).astype(np.uint8)
 def job(a): return cv2.imencode('.jpg', shot(*a), [cv2.IMWRITE_JPEG_QUALITY, 98, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111])[1].tobytes()
 if __name__ == '__main__':
@@ -125,7 +127,7 @@ if __name__ == '__main__':
         with Pool(3) as p:
             for t, b in zip(L, p.map(job, [(root, float(t)) for t in L])): open(f'{out}/{float(t):05.2f}.jpg', 'wb').write(b)
         sys.exit()
-    cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', str(FPS), '-i', '-'] + (['-ss', str(t0), '-t', str(t1 - t0), '-i', son] if son else []) + ['-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-maxrate', '28M', '-bufsize', '40M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'] + (['-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-shortest'] if son else []) + ['-movflags', '+faststart', out]
+    cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', str(FPS), '-i', '-'] + (['-ss', str(t0), '-t', str(t1 - t0), '-i', son] if son else []) + ['-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-maxrate', '22M', '-bufsize', '33M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'] + (['-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-shortest'] if son else []) + ['-movflags', '+faststart', out]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(4) as p:
         for b in p.imap(job, [(root, k / FPS) for k in range(round(t0 * FPS), round(t1 * FPS))], chunksize=2): ff.stdin.write(b)
