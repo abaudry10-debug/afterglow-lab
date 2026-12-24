@@ -103,6 +103,7 @@ def shot(root, t):
         if n == 'nodes': raw = zoom(raw, 1 + .05 * ramp(t, 10.0, 10.75) * (1 - ramp(t, 11.0, 11.6)) + .035 * ramp(t, 14.4, 16), 540, 1350 if t < 13 else 700)
         im = raw.astype(np.float32) / 255
         if n == 'life': im[88:1088] = im[88:1088] * .35 + grade(raw, .8)[88:1088] / np.maximum(VIG[88:1088], .5) * .65
+        if n == 'life': im = np.clip(zoom(im, 1 + .75 * max(0, min(1, (t - 16.85) / .65)) ** 2.2, 540, 647), 0, 1)   # on entre dans la vue 3D : la fenêtre s'efface, le monde passe en plein écran
     if n == 'hook': words(im, t, 'Can one sentence', 1424, .35, 2.2); words(im, t, 'build a city?', 1516, .62, 2.2)
     if n == 'claude': panel_prompt(im, t, root); o = ramp(t, 3.8, 4.2) * (1 - ramp(t, 6.75, 7.0)); o > 0 and stamp(im, T_('BEHIND THE PROMPT  01', F + 'InterDisplay-Medium.otf', 32, 9), 540, 236, o, shadow=.7)
     if n == 'nodes' and t > 10.8:
