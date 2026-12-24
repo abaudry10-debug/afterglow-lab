@@ -368,7 +368,8 @@ def clouds():  # cumulus de sky.py, en décors qui font toujours face à la cam�
         for q, x in (('blend_method', 'BLEND'), ('shadow_method', 'NONE')):
             try: setattr(m, q, x)
             except Exception: pass
-        fog(t, em, .0022, 0., alpha=t.m('MULTIPLY', tx.outputs[1], sp.outputs['Fac']))
+        base = t.ss(t.m('ADD', t.n('ShaderNodeSeparateXYZ', ins={0: t.n('ShaderNodeTexCoord').outputs['UV']}).outputs[1], t.m('MULTIPLY', t.n('ShaderNodeTexNoise', ins={'Vector': t.n('ShaderNodeTexCoord').outputs['UV'], 'Scale': 7.0}).outputs[0], .16)), .10, .44)   # la base se dissout dans la brume
+        fog(t, em, .0022, 0., alpha=t.m('MULTIPLY', t.m('MULTIPLY', tx.outputs[1], base), sp.outputs['Fac']))
     for i, (x, y, z, w, k) in enumerate(CLOUDS):
         me = D.meshes.new('Cloud'); me.from_pydata([(-.5, 0, 0), (.5, 0, 0), (.5, .5, 0), (-.5, .5, 0)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new().data
         for q, p in zip(uv, ((0, 0), (1, 0), (1, 1), (0, 1))): q.uv = p

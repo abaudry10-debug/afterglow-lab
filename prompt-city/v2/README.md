@@ -14,7 +14,7 @@ L'arbre Geometry Nodes « City » est sur l'objet `City` : densité, courbe `Sky
 | `sky.py`, `to_exr.py` | le ciel : nuages calculés en volume (numba), rangés dans `sky.exr` et `cloud0..3.exr` (déjà fournis) |
 | `flight.py` | les caméras et leurs réglages de rendu (Cycles, 28 échantillons, débruiteur, flou de mouvement) |
 | `render_final.sh` | tous les plans plein écran à la suite, reprend où il s'est arrêté |
-| `render_fix.sh` | la reprise de la nuit du 24/12 : le vol final et l'accroche refaits avec la falaise habitée (inutile pour repartir de zéro) |
+| `render_fix.sh` | la reprise de la nuit du 24/12 : le vol final, l'accroche et la vague de lumière refaits avec la falaise habitée et des nuages plus doux (inutile pour repartir de zéro) |
 | `studio2.py`, `shots2.py`, `film2.py`, `run2.sh` | les plans filmés dans la vraie fenêtre de Blender |
 | `timeline.py` | le minutage, partagé par l'image et le son |
 | `edit.py`, `music.py` | le montage et la bande-son |
