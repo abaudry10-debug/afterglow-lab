@@ -1,3 +1,11 @@
+# Building blocks for BEHIND THE PROMPT, episode 01. The real scene script (make_world.py) only has to call these, one per line, in this order:
+#   ocean(depth=-11)                       the sea, far below
+#   rock_island(radius=10, waterfalls=6)   the floating rock and its waterfalls
+#   spire(height=13.6)                     the central tower
+#   tower_kit()                            the 14 building models that get multiplied
+#   geometry_nodes("City", islands=9)      the Geometry Nodes tree that builds the city from the kit
+#   sunset()                               sky, clouds, sun, distant islands
+# These values are the ones used in the episode.
 # Épisode 01, version 2 : le monde final (île de roche, cascades, canal, huit quartiers d'immeubles, jardins, panorama de nuages).
 # Part de city.py (prototype, intact) : même arbre Geometry Nodes, enrichi. Marche dans Blender 4.0 (interface filmée) et 5.x (rendu).
 #   blender -b -P world.py -- sortie.blend
@@ -109,7 +117,7 @@ def simple(name, col, rough=.6, metal=0., emit=None):
     m, t = mat(name); b = t.n('ShaderNodeBsdfPrincipled', ins={'Base Color': (*col, 1), 'Roughness': rough, 'Metallic': metal})
     if name == 'Trees': n = t.n('ShaderNodeTexNoise', ins={'Vector': t.n('ShaderNodeNewGeometry').outputs['Position'], 'Scale': 9.0}); r = t.n('ShaderNodeMix', data_type='RGBA', ins={0: n.outputs[0], 6: (.020, .062, .034, 1), 7: (.115, .190, .060, 1)}); t.put(b.inputs['Base Color'], r.outputs[2])
     fog(t, b); return m
-CLAY = {**city.CLAY, 'Rock': (.40, .37, .42), 'Waterfall': (.45, .72, .95), 'Trees': (.30, .46, .40), 'Metal': (.55, .57, .64), 'Core': (.15, .75, 1), 'Streets': (.27, .30, .38), 'Ocean': (.045, .10, .19)}
+CLAY = {**city.CLAY, 'Rock': (.23, .19, .42), 'Waterfall': (.45, .72, .95), 'Trees': (.15, .25, .36), 'Metal': (.62, .68, .88), 'Core': (.15, .75, 1), 'Streets': (.13, .17, .34), 'Ocean': (.015, .07, .17), 'Tower': (.50, .57, .82), 'Trim': (.62, .68, .88)}
 def materials():
     if 'Tower' in D.materials: return D.materials
     city.mat_trim(); mat_tower(); city.mat_neon('Neon', (.05, .62, 1, 1), 5); city.mat_neon('Core', (.06, .52, 1, 1), 1.9); city.mat_neon('Tail lights', (1, .22, .05, 1), 7); mat_ground(); city.mat_hull(); city.mat_ocean(); city.mat_bridge(); mat_rock(); mat_fall()
@@ -365,7 +373,7 @@ SKYLIGHT = .62
 def panorama():
     p = os.path.join(HERE, 'sky.exr'); im = D.images.get('sky.exr') or D.images.load(p); im.name = 'sky.exr'; im.colorspace_settings.name = 'Linear Rec.709' if 'Linear Rec.709' in im.colorspace_settings.bl_rna.properties['name'].enum_items else im.colorspace_settings.name; return im
 def set_sun(k):  # 0 : jour gris ; 1 : couchant
-    o = D.objects['Sun']; o.rotation_euler = Vector(S).to_track_quat('Z', 'Y').to_euler(); o.data.color = (1, .47, .20); o.data.energy = 5.2 * k; D.worlds['Sky'].node_tree.nodes['Sunset amount'].outputs[0].default_value = k
+    o = D.objects['Sun']; o.rotation_euler = Vector(S).to_track_quat('Z', 'Y').to_euler(); o.data.color = (1, .47, .20); o.data.energy = 5.2 * k; D.worlds['Sky'].node_tree.nodes['Sunset amount'].outputs[0].default_value = k; f = D.objects['Fill'].data; f.energy = 1.5 + 3.4 * (1 - k); f.color = [a + (1 - a) * .75 * (1 - k) for a in (.36, .50, 1)]
     for m in D.materials:
         q = m.use_nodes and m.node_tree and m.node_tree.nodes.get('Sunset amount')
         if q: q.outputs[0].default_value = k

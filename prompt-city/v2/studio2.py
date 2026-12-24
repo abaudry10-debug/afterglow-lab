@@ -16,10 +16,10 @@ def setup():
         if not o: break
         with bpy.context.temp_override(window=w, screen=scr, area=o, region=o.regions[0]): bpy.ops.screen.area_close()
         keep = max(scr.areas, key=lambda a: a.width * a.height)
-    with bpy.context.temp_override(window=w, screen=scr, area=keep, region=region(keep)): bpy.ops.screen.area_split(direction='HORIZONTAL', factor=.2 if CUT == 'build' else .43)
+    with bpy.context.temp_override(window=w, screen=scr, area=keep, region=region(keep)): bpy.ops.screen.area_split(direction='HORIZONTAL', factor=.25 if CUT == 'build' else .43)
     A = sorted(scr.areas, key=lambda a: a.y); G['low'], G['top'] = A[0], A[-1]
     G['top'].type = 'VIEW_3D'; G['low'].type = 'NODE_EDITOR'; G['low'].ui_type = 'GeometryNodeTree'
-    if CUT == 'build': G['low'].ui_type = 'OUTLINER'
+    if CUT == 'build': G['low'].ui_type = 'TEXT_EDITOR'
     import stages; G['S'] = stages; stages.G = G; stages.init()
     if CUT: import shots2; G['C'] = shots2; shots2.start(CUT)
     print([(a.type, a.x, a.y, a.width, a.height) for a in scr.areas], flush=True)
