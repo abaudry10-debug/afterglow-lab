@@ -21,6 +21,7 @@ Ce qui est vrai, ce qui est accéléré, ce qui est mis en scène. À relire ava
 - La ville qui sort du sol dans l'accroche et qui se replie à la fin : le réglage « Grow » de l'arbre Geometry Nodes, animé pour la caméra.
 - Le prompt affiché est la traduction de la phrase d'origine d'alex (« construire une ville futuriste flottant au-dessus d'un océan, avec des bâtiments gigantesques, des routes lumineuses, des îles et une atmosphère cinématographique »). Il a été suivi de plusieurs briefs et de nombreuses corrections.
 - `make_world.py` tient en 7 appels parce que le travail est dans `world.py` (environ 400 lignes denses).
+- Le vol final et l'accroche sont calculés aux instants exacts du clip (`timeline.py`) : aucune image doublée ni sautée.
 - Les plans plein écran sont calculés par Cycles (Blender 5.3), pas dans la fenêtre filmée ; halo, ombres bleutées et vignettage ajoutés au montage.
 
 ## À ne pas dire
