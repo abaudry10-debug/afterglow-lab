@@ -58,21 +58,26 @@ def glass(im, y0, y1, op, x0=36, x1=W - 36, r=44):   # panneau sombre translucid
     m = cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR)[..., None] * op; b = cv2.resize(cv2.GaussianBlur(cv2.resize(im, (W // 8, H // 8), interpolation=cv2.INTER_AREA), (0, 0), 7), (W, H)); edge = np.clip(cv2.dilate(m[..., 0], np.ones((3, 3))) - m[..., 0] * .999, 0, 1)
     im[:] = im * (1 - m) + (b * .30 + np.array([.075, .038, .030], np.float32) * .85) * m
 # ── les plans ──
-def panel_prompt(im, t):   # le prompt, puis le script qu'il a donné ; ce n'est pas une interface de logiciel (le vrai plan de Claude Code se branche ici : session.npz, voir README)
-    a = SEG['claude'][0]; y0 = lerp(H + 20, 1090, out3((t - a - .10) / .45)); glass(im, y0, y0 + 760, 1); f = font(MONO, 40); n = int(max(0, (t - a - .35)) / 1.35 * len(PROMPT)); shown = PROMPT[:n]; L = ['']
+def panel_prompt(im, t, root):   # le prompt, puis le script qu'il a donné ; ce n'est pas une interface de logiciel (le vrai plan de Claude Code se branche ici : session.npz, voir README)
+    a = SEG['claude'][0]
+    if os.path.isdir(f'{root}/session'):   # la vraie session de Claude Code, rejouée par replay.cjs
+        P = cv2.imread(f'{root}/session/{min(89, max(0, round((t - a - .15) * FPS))):04d}.png'); w = W - 2 * 56; P = cv2.resize(P, (w, round(P.shape[0] * w / P.shape[1])), interpolation=cv2.INTER_AREA)[:830]; h = P.shape[0]; y = round(lerp(H + 20, H - 250 - h, out3((t - a - .10) / .45))); glass(im, y - 26, y + h + 26, 1); bg = np.array([22, 15, 13], np.float32)
+        if y < H: n = min(h, H - y); q = P[:n].astype(np.float32); k = np.clip(np.abs(q - bg).max(axis=2, keepdims=True) / 40, 0, 1); im[y:y + n, 56:56 + w] = im[y:y + n, 56:56 + w] * (1 - k) + q / 255 * k
+        return
+    y0 = lerp(H + 20, 1090, out3((t - a - .10) / .45)); glass(im, y0, y0 + 760, 1); f = font(MONO, 49); n = int(max(0, (t - a - .35)) / 1.5 * len(PROMPT)); shown = PROMPT[:n]; L = ['']
     for w in PROMPT.split(' '):
-        if len(L[-1]) + len(w) + 1 > 37: L.append('')
+        if len(L[-1]) + len(w) + 1 > 31: L.append('')
         L[-1] += (' ' if L[-1] else '') + w
-    k = ramp(t, a + 1.95, a + 2.25); c = 0; up = 0
+    k = ramp(t, a + 2.25, a + 2.5); c = 0; up = 0
     for i, l in enumerate(L):
         s = shown[c:c + len(l)]; c += len(l) + 1
-        if s and k < 1: A = T_(s, MONO, 41); stamp(im, A, 92 + (A[0].shape[1] - 120) / 2, y0 + 110 + i * 62 - 40 * k, 1 - k, shadow=0)
+        if s and k < 1: A = T_(s, MONO, 49); stamp(im, A, 92 + (A[0].shape[1] - 120) / 2, y0 + 118 + i * 78 - 40 * k, 1 - k, shadow=0)
     if n < len(PROMPT) and k == 0 or int(t * 4) % 2 and k == 0:
         i, cc = 0, n
         while i < len(L) - 1 and cc > len(L[i]): cc -= len(L[i]) + 1; i += 1
-        x = 92 + f.getlength('m') * min(cc, len(L[i])); y = y0 + 110 + i * 62; im[int(max(0, min(H, y - 26))):int(max(0, min(H, y + 26))), int(x) + 4:int(x) + 24] = (1, .82, .35)
+        x = 92 + f.getlength('m') * min(cc, len(L[i])); y = y0 + 118 + i * 78; im[int(max(0, min(H, y - 32))):int(max(0, min(H, y + 32))), int(x) + 4:int(x) + 30] = (1, .82, .35)
     if k > 0:
-        nl = (t - a - 2.05) / .75 * len(SCRIPT)
+        nl = (t - a - 2.35) / .75 * len(SCRIPT)
         for i, l in enumerate(SCRIPT):
             o = max(0., min(1., nl - i))
             if o > 0 and l: code(im, l, 92, y0 + 105 + i * 74, o)
@@ -98,12 +103,13 @@ def shot(root, t):
         if n == 'nodes': raw = zoom(raw, 1 + .05 * ramp(t, 10.0, 10.75) * (1 - ramp(t, 11.0, 11.6)) + .035 * ramp(t, 14.4, 16), 540, 1350 if t < 13 else 700)
         im = raw.astype(np.float32) / 255
         if n == 'life': im[88:1088] = im[88:1088] * .35 + grade(raw, .8)[88:1088] / np.maximum(VIG[88:1088], .5) * .65
-    if n == 'hook': words(im, t, 'Can one sentence', 1424, .55, 2.6); words(im, t, 'build a city?', 1516, .85, 2.6)
-    if n == 'claude': panel_prompt(im, t); o = ramp(t, 4.3, 4.7) * (1 - ramp(t, 6.75, 7.0)); o > 0 and stamp(im, T_('BEHIND THE PROMPT  01', F + 'InterDisplay-Medium.otf', 32, 9), 540, 236, o, shadow=.7)
+    if n == 'hook': words(im, t, 'Can one sentence', 1424, .35, 2.2); words(im, t, 'build a city?', 1516, .62, 2.2)
+    if n == 'claude': panel_prompt(im, t, root); o = ramp(t, 3.8, 4.2) * (1 - ramp(t, 6.75, 7.0)); o > 0 and stamp(im, T_('BEHIND THE PROMPT  01', F + 'InterDisplay-Medium.otf', 32, 9), 540, 236, o, shadow=.7)
     if n == 'nodes' and t > 10.8:
-        c = count(root, T); o = ramp(t, 10.8, 11.0) * (1 - ramp(t, 15.85, 16)); g = f'{c:,}'; f = F + 'InterDisplay-SemiBold.otf'; bump = 1 + .05 * max(0, 1 - (t - 15.5) / .25) * (t >= 15.5); stamp(im, T_(g, f, 128, -2), 540, 960, o, scale=bump, shadow=.8); stamp(im, T_('BUILDINGS', F + 'InterDisplay-Medium.otf', 30, 9), 540, 1048, o * .9, shadow=.8)
+        c = count(root, T); o = ramp(t, 10.95, 11.2) * (1 - ramp(t, 15.85, 16)); f = F + 'InterDisplay-SemiBold.otf'; bump = 1 + .07 * max(0, 1 - (t - 15.5) / .3) * (t >= 15.5); A = T_(f'{c:,}', f, 132, -3); B = T_('BUILDINGS', F + 'InterDisplay-Medium.otf', 32, 8)
+        stamp(im, A, 64 + (A[0].shape[1] - 120) / 2, 232, o, scale=bump, shadow=.6); stamp(im, B, 70 + (B[0].shape[1] - 120) / 2, 326, o * .92, shadow=.6)
     # raccords : éclat très bref sur les temps forts
-    for a, g in ((4.0, .10), (13.0, .20), (17.5, .22), (20.0, .32)):
+    for a, g in ((3.5, .10), (13.0, .20), (17.5, .22), (20.0, .32)):
         if a <= t < a + .2: im += (g * (1 - (t - a) / .2) ** 2) * (1 - im)
     return np.clip(im * 255 + .5, 0, 255).astype(np.uint8)
 def job(a): root, t = a; return cv2.imencode('.jpg', shot(root, t), [cv2.IMWRITE_JPEG_QUALITY, 98, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111])[1].tobytes()
