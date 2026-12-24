@@ -37,7 +37,7 @@ def ships(T):
     M = bpy.data.materials
     for k, K in enumerate(SHIPS):
         n = f'Shuttle {k + 1}'; o = bpy.data.objects.get(n)
-        if not o: o = world.mesh_obj(n, lambda b: world.hull_pod(b, Matrix(), .27 if k < 2 else .62, 20), [M['Metal'], M['Neon'], M['Glass']], bpy.context.scene.collection)
+        if not o: o = world.mesh_obj(n, lambda b: world.hull_pod(b, Matrix(), .13 if k < 2 else .30, 20), [M['Shuttle hull'], M['Neon'], M['Shuttle canopy']], bpy.context.scene.collection)
         t = T + 27 if 0 <= T < 10 else T; ok = K[0][0] <= t <= K[-1][0]; o.hide_render = not ok
         if ok: p = path(K, t); v = path(K, t + .05) - path(K, t - .05); w = path(K, t + .2) - path(K, t); o.location = p; e = v.to_track_quat('Y', 'Z').to_matrix(); side = v.cross(w); o.rotation_euler = (e @ Matrix.Rotation(max(-.9, min(.9, -side.z * 6 / max(.02, v.length * w.length) * .25)), 3, 'Y')).to_euler()
 def grow(k):  # 0 : île nue ; 1 : ville debout (vrais réglages des nœuds et de la flèche)

@@ -114,14 +114,14 @@ def mat_fall():  # cascade : filets d'eau qui tombent, dissous en bruine vers le
     return m
 
 def simple(name, col, rough=.6, metal=0., emit=None):
-    m, t = mat(name); b = t.n('ShaderNodeBsdfPrincipled', ins={'Base Color': (*col, 1), 'Roughness': rough, 'Metallic': metal})
+    m, t = mat(name); b = t.n('ShaderNodeBsdfPrincipled', ins={'Base Color': (*col, 1), 'Roughness': rough, 'Metallic': metal, **({'Emission Color': (*emit[:3], 1), 'Emission Strength': emit[3]} if emit else {})})
     if name == 'Trees': n = t.n('ShaderNodeTexNoise', ins={'Vector': t.n('ShaderNodeNewGeometry').outputs['Position'], 'Scale': 9.0}); r = t.n('ShaderNodeMix', data_type='RGBA', ins={0: n.outputs[0], 6: (.020, .062, .034, 1), 7: (.115, .190, .060, 1)}); t.put(b.inputs['Base Color'], r.outputs[2])
     fog(t, b); return m
 CLAY = {**city.CLAY, 'Rock': (.23, .19, .42), 'Waterfall': (.45, .72, .95), 'Trees': (.15, .25, .36), 'Metal': (.62, .68, .88), 'Core': (.15, .75, 1), 'Streets': (.13, .17, .34), 'Ocean': (.015, .07, .17), 'Tower': (.50, .57, .82), 'Trim': (.62, .68, .88)}
 def materials():
     if 'Tower' in D.materials: return D.materials
     city.mat_trim(); mat_tower(); city.mat_neon('Neon', (.05, .62, 1, 1), 5); city.mat_neon('Core', (.06, .52, 1, 1), 1.9); city.mat_neon('Tail lights', (1, .22, .05, 1), 7); mat_ground(); city.mat_hull(); city.mat_ocean(); city.mat_bridge(); mat_rock(); mat_fall()
-    simple('Trees', (.03, .07, .03), .9); simple('Glass', (.01, .02, .04), .08); simple('Metal', (.62, .64, .70), .34, .35)
+    simple('Trees', (.03, .07, .03), .9); simple('Glass', (.01, .02, .04), .08); simple('Shuttle hull', (.035, .045, .075), .38, .85); simple('Shuttle canopy', (.01, .012, .02), .25, 0, (1, .55, .22, 1.6)); simple('Metal', (.62, .64, .70), .34, .35)
     for n, k in (('Trim', 'Windows'), ('Bridge', 'Road light'), ('Hull', 'Road light')): add_wave(D.materials[n], k)
     for n in ('Neon', 'Core', 'Tail lights'):
         nt = D.materials[n].node_tree; e = nt.nodes['Neon']; t = T(nt); v = t.n('ShaderNodeValue', label='Glow'); v.outputs[0].default_value = e.inputs['Strength'].default_value; t.put(e.inputs['Strength'], t.m('MULTIPLY', v.outputs[0], wave(t)))
