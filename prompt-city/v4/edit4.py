@@ -80,9 +80,9 @@ def designs(im, root, t):
     k = 1 - ramp(t, 7.9, 8.3); im = lift(im, 1.06 + .22 * ramp(t, 7.4, 8.3), 1.10); idx = ids(root, 'designs', round((t - 6.0) * FPS)); w = np.zeros(15, np.float32)
     for i in range(14): a = t - F4.POP(i); w[i + 1] = 0 if a < 0 else max(.50, .95 - 1.2 * a)
     im = tint(im, idx, w, .9, .45); m = {}
-    for i in range(14):   # une onde colorée au pied de chaque modèle qui sort
+    for i in range(14):   # une onde colorée au pied de chaque modèle qui sort, cachée par les bâtiments devant elle
         a = t - F4.POP(i)
-        if 0 <= a < .45: x, y, _ = F4.SPOT[i]; u, v, d = F4.project((x, y, 0), 'designs', t); q = np.zeros((HH, W), np.uint8); ring(q, u, v, 30 + 120 * out3(a / .45), 255 * (1 - a / .45), w=4); glow(im, q, .9, tuple(float(c) for c in COL[i + 1]), k=.8)
+        if 0 <= a < .45: x, y, _ = F4.SPOT[i]; u, v, d = F4.project((x, y, 0), 'designs', t); q = np.zeros((HH, W), np.uint8); ring(q, u, v, 30 + 120 * out3(a / .45), 255 * (1 - a / .45), w=4); q[idx > 0] = 0; glow(im, q, .9, tuple(float(c) for c in COL[i + 1]), k=.8)
     if t < 6.25: hub = F4.project((0, -3.2, 0), 'designs', t); q = np.zeros((HH, W), np.uint8); ring(q, hub[0], hub[1], 40 + 900 * out3((t - 6.0) / .4), 255 * (1 - (t - 6.0) / .25)); glow(im, q, .9)
     n = sum(t >= F4.POP(i) for i in range(14)); o = 1 - ramp(t, 8.0, 8.12)
     if n and o > 0: shade(im, 200, 500, .22 * o); b = 1 + .08 * max(0, 1 - (t - max(F4.POP(i) for i in range(14) if t >= F4.POP(i))) / .1); A = T_(str(n), BLACK, 230, -6.); stamp(im, A, 540, 318, o, GOLD, shadow=.7, scale=b); stamp(im, T_('BUILDING DESIGN' + 'S' * (n > 1), BOLD, 54, 5.), 540, 462, o, WHITE, shadow=.8)

@@ -24,7 +24,7 @@ for k in range(int(DUR * 8)):   # arpège : présent dès l'accroche, absent sou
     if 3 <= t < 5 or t >= 21.5 or (5 <= t < 6 and k % 2): continue
     m = (list(c) + [c[0] + 12, c[1] + 12])[PAT[k % 16]] + (12 if t < 3 or t >= 11.5 else 0); g = .40 if t < 3 else .22 if t < 6 else .26 if t < 8 else .34 + .14 * (t - 8) / 9 if t < 17 else .46; put(arp, t, bell(m, .5, 1.1 if t < 3 or t > 17 else .7 + .05 * (t - 6)), .44 * g * [1, .6, .75, .6][k % 4], math.sin(k * 1.7) * .55)
 # batterie
-kicks = [0, .5, 1, 1.5, 2, 2.5, 3] + [4, 5] + [6, 6.5, 7] + [8 + .5 * k for k in range(13)] + [14.5, 15.5, 16, 16.5] + [17 + .5 * k for k in range(9)]
+kicks = [0, .5, 1, 1.5, 2, 2.5, 3] + [4, 5] + [6, 6.5, 7] + [8 + .5 * k for k in range(13)] + [14.5, 15, 15.5, 16, 16.5, 16.75] + [17 + .5 * k for k in range(9)]
 for t in kicks: put(drums, t, kick(), .56 if t < 4 else .36 if t < 6 else .42 + .05 * (t - 6) if t < 8 else .52 if t < 14.5 else .44 if t < 17 else .60)
 for t in [.5, 1.5, 2.5] + [8.5 + k for k in range(6)] + [17.5 + k for k in range(4)]: put(drums, t, clap(), .34 if t < 4 else .28 + .02 * (t - 8) if t < 14.5 else .55)
 for k in range(int(DUR * 8)):
@@ -88,8 +88,8 @@ hall, room = ir(3.0, 180, 3800), ir(1.1, 250, 7000); arpd = arp + .55 * pingpong
 mus = (pads * duck + .35 * verb(pads, hall)) + bass * duck + arpd * duck + .40 * verb(arpd, hall) + drums + .10 * verb(drums, room) + big + .26 * verb(big, hall) + lead + .50 * verb(lead, hall); fxs = fx + .22 * verb(fx, hall)
 mus, fxs = [tone(wrap(b)).astype(np.float64) for b in (mus, fxs)]; tt = np.arange(N) / SR
 # courbe d'énergie voulue (dB, relative) : chaque partie est ramenée vers sa cible, par glissements lents
-SEG = [(0, 2, -1.), (2, 4, -1.), (4, 6, -5.), (6, 8, -3.), (8, 10.5, -1.6), (10.5, 13, -1.), (13, 14.5, -.6), (14.5, 17, -.4), (17, 21, 1.4), (21, 22, 1.)]
-m = mus + 1.6 * fxs; lvl = [db(np.sqrt((m[:, int(a * SR):int(b * SR)] ** 2).mean())) for a, b, _ in SEG]; ref = np.mean([l - c for l, (_, _, c) in zip(lvl, SEG)]); G = [max(-5, min(5, c + ref - l)) for l, (_, _, c) in zip(lvl, SEG)]
+SEG = [(0, 2, -1.), (2, 4, -1.), (4, 5, -4.2), (5, 6, -4.2), (6, 7.5, -2.6), (7.5, 8, -3.4), (8, 9, -1.4), (9, 10.5, -1.2), (10.5, 13, -.8), (13, 14.5, -.4), (14.5, 15.75, -.4), (15.75, 17, .6), (17, 21, 1.4), (21, 22, 1.)]
+m = mus + 1.6 * fxs; lvl = [db(np.sqrt((m[:, int(a * SR):int(b * SR)] ** 2).mean())) for a, b, _ in SEG]; ref = np.mean([l - c for l, (_, _, c) in zip(lvl, SEG)]); G = [max(-5, min(6, c + ref - l)) for l, (_, _, c) in zip(lvl, SEG)]
 P = [(x, g) for (a, b, _), g in zip(SEG, G) for x in (a + .06, b - .06)]; ride = 10 ** (np.interp(tt, [p[0] for p in P], [p[1] for p in P]) / 20); mus = mus * ride; fxs = fxs * 1.6 * ride; print('corrections (dB)', [round(g, 1) for g in G])
 mus = np.tanh(mus * 1.1) / 1.1; g = 1.; m = mus + fxs
 for _ in range(5): y = limit(m * g, 10 ** (-1.35 / 20)); g *= 10 ** ((-14.0 - loud(y)) / 20)
