@@ -32,6 +32,7 @@ Version « rétention d'abord » demandée par alex le 24/12. Les versions préc
 | `shots4.py` | rendu des deux plans, et des masques « quel modèle est ce bâtiment ? » (`ids:…`) pour tous les plans |
 | `edit4.py` | montage : couleurs, textes, compteur, traits, étalonnage |
 | `synth.py`, `music4.py` | musique et effets, entièrement synthétisés |
+| `save_blend.py` | projet Blender des deux plans nouveaux, prêt à ouvrir (`behind-the-prompt-01-2506.blend`, 189 images animées) |
 | `verifier.py`, `chiffres.json` | les nombres ci-dessus |
 | `debout.py`, `debout.json` | combien d'immeubles sont vraiment sortis du sol, image par image, pendant la première vague |
 
