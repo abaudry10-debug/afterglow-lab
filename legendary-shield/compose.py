@@ -50,7 +50,7 @@ def compteur(im, L, s, a, x=CX, sous=None, ss=9.):
     n = str(L); dx = 62; text(im, 'LEVEL', x - dx, Y - 34, 40, '#ffffff', a, 1, 'r'); text(im, '/ 5', x + dx, Y - 34, 40, '#ffffff', a, 1, 'l'); text(im, n, x, Y, 150, '#ffffff' if L < 5 else '#ffd23f', a, pop(s)); text(im, sous or P.NAMES[L - 1], x, Y + 112, 66, RAR[L], a * P.sm(ss / .08), pop(ss - .03) or 1)
 def ui(im, t):
     ha = 1 - P.ramp(t, 4.2, 4.5) if t < P.CUT3 else P.ramp(t, 21.45, 21.6)
-    for s, y, c in (('Every hit, Opus 5.6', 230, '#ffffff'), ('makes this shield', 334, '#ffffff'), ('more legendary.', 442, '#ffd23f')): text(im, s, 540, y, 100, c, ha)
+    for s, y, c in (('Every hit, Opus 5.6', 190, '#ffffff'), ('makes this shield', 294, '#ffffff'), ('more legendary.', 400, '#ffd23f')): text(im, s, 540, y, 100, c, ha)
     L, s = P.level(t)
     if t < P.CUT0:
         k = [h for h in P.HITS if t >= h]; last = k[-1] if k else None; ca = 1.
