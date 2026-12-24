@@ -26,6 +26,10 @@ def params(t):
 LIVE = {}
 for _f in sorted(glob.glob(os.path.join(HERE, 'film', 'valeurs_*.json'))):
     for _k, _v in json.load(open(_f)).items(): LIVE.setdefault(int(_k), {}).update(_v)
+for _k in STEP:   # plan filmé une image sur deux : la valeur de l'image manquante est entre ses deux voisines
+    _q = sorted(f for f in LIVE if _k in LIVE[f])
+    for _a, _b in zip(_q, _q[1:]):
+        for _f in range(_a + 1, _b) if _b - _a < 4 else (): LIVE.setdefault(_f, {})[_k] = LIVE[_a][_k] + (LIVE[_b][_k] - LIVE[_a][_k]) * (_f - _a) / (_b - _a)
 for _k in A_:
     _e = [v[_k] for f, v in sorted(LIVE.items()) if _k in v and f >= round(STEP[_k][2] * FPS)]
     if _e: A_[_k] = _e[-1]
