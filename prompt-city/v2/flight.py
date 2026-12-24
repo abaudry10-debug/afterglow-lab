@@ -1,5 +1,6 @@
-# Le vol : un seul mouvement de 20 à 30 s ; 20-27 = révélation finale, 27-30 = ouverture (0-3 s). La fin de la vidéo entre donc dans son début.
-# Rendu : flight.py fly|assemble|wave SORTIE T0 T1 IPS [% taille] [échantillons] [pas] [décalage]      (blender -b -P flight.py -- …  ou  python3 flight.py …) ; reprend où il s'est arrêté
+# Le vol : un seul mouvement (KEYS), parcouru deux fois : `finale` (de l'île entière au canal) puis `hook` (du canal au sommet de la flèche).
+# La dernière image de `finale` et la première de `hook` ont la même caméra et la même île nue : la fin de la vidéo entre dans son début.
+# Rendu : flight.py hook|finale|wave|scale|fly|assemble SORTIE T0 T1 IPS [% taille] [échantillons] [pas] [décalage]      (blender -b -P flight.py -- …  ou  python3 flight.py …) ; reprend où il s'est arrêté
 import math, sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, world
@@ -36,18 +37,41 @@ def ships(T):
     M = bpy.data.materials
     for k, K in enumerate(SHIPS):
         n = f'Shuttle {k + 1}'; o = bpy.data.objects.get(n)
-        if not o: o = world.mesh_obj(n, lambda b: world.hull_pod(b, Matrix(), .27 if k < 2 else .62), [M['Metal'], M['Neon'], M['Tail lights']], bpy.context.scene.collection)
+        if not o: o = world.mesh_obj(n, lambda b: world.hull_pod(b, Matrix(), .27 if k < 2 else .62, 20), [M['Metal'], M['Neon'], M['Glass']], bpy.context.scene.collection)
         t = T + 27 if 0 <= T < 10 else T; ok = K[0][0] <= t <= K[-1][0]; o.hide_render = not ok
         if ok: p = path(K, t); v = path(K, t + .05) - path(K, t - .05); w = path(K, t + .2) - path(K, t); o.location = p; e = v.to_track_quat('Y', 'Z').to_matrix(); side = v.cross(w); o.rotation_euler = (e @ Matrix.Rotation(max(-.9, min(.9, -side.z * 6 / max(.02, v.length * w.length) * .25)), 3, 'Y')).to_euler()
 def grow(k):  # 0 : île nue ; 1 : ville debout (vrais réglages des nœuds et de la flèche)
     bpy.data.node_groups['City'].nodes['Grow'].inputs['Progress'].default_value = k; bpy.data.objects['Spire'].scale = (1, 1, max(.001, min(1, k * 1.25)))
 sm = lambda x: (lambda q: q * q * (3 - 2 * q))(max(0., min(1., x)))
+def ease(T, K):  # temps du clip -> temps du vol, vitesse continue
+    k = [((t,), (v,)) for t, v in K]; return path([(t, (v, v, v)) for t, v in K], T).x
+HOOK = [(0, 26.0), (.8, 26.10), (1.7, 26.42), (2.3, 27.0), (3.0, 28.15), (3.6, 29.1), (4.2, 29.75), (5.0, 30.2)]
+WIDE = [(0, (1.7, -6.2, 10.6), (-.2, 0, 9.0)), (.9, (4.6, -13.5, 9.6), (0, 0, 7.2)), (1.9, (10.5, -29, 9.6), (0, 1, 4.2)), (3.0, (15.5, -41, 12.0), (0, 3, 3.4)), (3.6, (17.0, -45, 13.0), (0, 3, 3.2))]
+END = [(0, 20.7), (1.5, 21.75), (3.0, 23.1), (4.2, 24.35), (5.2, 25.3), (6.0, 25.75), (7.0, 26.0)]
 def shot(name, T):
+    if name == 'hook':   # accroche retenue (C enchaînée à A) : l'île est nue, la ville sort du sol, s'allume, puis la caméra remonte le canal et la flèche
+        q = ease(T, HOOK); world.look(*cam(q)); grow(sm((T - .12) / 1.6)); world.set_power(1.15 * sm((T - .85) / 1.25)); world.set_time(T); ships(q if T > 1.5 else -99)
+    if name == 'finale': # le vol final : de l'île entière à la flèche ; sa dernière image a la caméra de la première image de l'accroche, puis la ville se replie en .45 s
+        q = ease(T, END); world.look(*cam(q)); k = sm((T - 6.62) / .38); grow(1 - k); world.set_power(1.15 * (1 - sm((T - 6.52) / .3))); world.set_time(T - 7); ships(q)
     if name == 'fly': world.look(*cam(T)); world.set_time(T); ships(T)
     if name == 'assemble':  # accroche C : la ville sort du sol puis s'allume (T de 0 à 3)
         world.look((.0, -11.6 + 1.1 * T, 1.9 - .1 * T), (0, 0, 3.3), 20); grow(sm(T / 1.9) * 1.0); world.set_power(1.15 * sm((T - 1.1) / 1.5)); world.set_time(T + 5); ships(-99)
+    if name == 'scale':  # accroche B : du sommet de la flèche au grand large (T de 0 à 3)
+        world.look(path([(k[0], k[1]) for k in WIDE], T), path([(k[0], k[2]) for k in WIDE], T), 22); world.set_time(T); ships(-99)
     if name == 'wave':  # l'allumage, vu du ciel (T de 0 à 2,6)
-        a = math.radians(-74 - 5 * T); d = 30 - 2.0 * T; world.look((d * math.cos(a), d * math.sin(a), 11.5 - .5 * T), (0, 0, 2.2), 25); world.set_power(-.02 + 1.12 * max(0, min(1, (T - .25) / 1.7)) ** 1.15); world.set_time(T + 12); ships(-99)
+        a = math.radians(-74 - 5 * T); d = 28 - 2.2 * T; world.look((d * math.cos(a), d * math.sin(a), 11.0 - .5 * T), (0, 0, 2.9), 25); world.set_power(-.02 + 1.12 * max(0, min(1, (T - .25) / 1.7)) ** 1.15); world.set_time(T + 12); ships(-99)
+def camera_at(name, T):
+    if name == 'hook': return cam(ease(T, HOOK))
+    if name == 'finale': return cam(ease(T, END))
+    if name == 'fly': return cam(T)
+    if name == 'scale': return path([(k[0], k[1]) for k in WIDE], T), path([(k[0], k[2]) for k in WIDE], T), 22
+def blur(name, T, fps=30, shutter=.30):  # flou de mouvement de la caméra : trois clés autour de l'image
+    c = bpy.data.objects['Camera']; sc = bpy.context.scene; sc.frame_set(1); c.animation_data_clear()
+    if not camera_at(name, T): sc.render.use_motion_blur = False; return
+    sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = shutter
+    for k in (0, 2, 1):
+        r = c.rotation_euler.copy(); world.look(*camera_at(name, T + (k - 1) / fps)); c.rotation_euler.make_compatible(r); c.keyframe_insert('location', frame=k); c.keyframe_insert('rotation_euler', frame=k)
+    sc.frame_set(1)
 def setup(pc, spp):
     sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = spp; c.max_bounces = 4; c.transparent_max_bounces = 16; c.use_denoising = True; c.sample_clamp_indirect = 4; c.sample_clamp_direct = 30; r.resolution_percentage = pc; r.use_persistent_data = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '8'
     try:
@@ -64,4 +88,4 @@ if __name__ == '__main__':
     for k in range(off, round((T1 - T0) * fps), step):
         p = os.path.join(out, f'{k:04d}.png')
         if os.path.exists(p): continue
-        T = T0 + k / fps; t = time.time(); shot(NAME, T); bpy.context.scene.render.filepath = p; bpy.ops.render.render(write_still=True); print(f'>> {k} {time.time() - t:.1f} s', flush=True)
+        T = T0 + k / fps; t = time.time(); shot(NAME, T); blur(NAME, T); bpy.context.scene.render.filepath = p; bpy.ops.render.render(write_still=True); print(f'>> {k} {time.time() - t:.1f} s', flush=True)
