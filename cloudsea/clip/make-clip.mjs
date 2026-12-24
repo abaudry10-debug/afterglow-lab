@@ -45,7 +45,7 @@ for (let k = 0; k < 5; k++) {
 // 3. les deux vidéos (gradfun : pas de bandes dans le dégradé du ciel)
 const common = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'];
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${TMP}/loop.mkv`, '-vf', 'gradfun=1.6:24', ...common, '-an', `${EXP}/extra-49-T-cloudsea-clean.mp4`], { stdio: 'inherit' });
-const FONT = '/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf';
+const FONT = `${process.env.CLIPS_FONTS ?? '/usr/share/fonts/opentype/inter'}/InterDisplay-SemiBold.otf`;
 const line = (txt, y, t0, t1, size) => `drawtext=fontfile=${FONT}:text='${txt}':fontsize=${size}:fontcolor=0xFBF4E6:x=(w-text_w)/2:y=${y}:shadowcolor=0x0A0C18@0.55:shadowx=0:shadowy=3:` +
   `alpha='if(lt(t,${t0}),0,if(lt(t,${t0 + 0.6}),(t-${t0})/0.6,if(lt(t,${t1 - 0.8}),1,if(lt(t,${t1}),(${t1}-t)/0.8,0))))'`;
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${TMP}/loop.mkv`, '-i', WAV,

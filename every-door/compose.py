@@ -58,7 +58,7 @@ def radial(im, amt):  # filé de vitesse au passage d'une porte
     for i in range(1, n): s = 1 + amt * i / n; M = np.array([[s, 0, W / 2 * (1 - s)], [0, s, 900 * (1 - s)]], F32); acc += cv2.warpAffine(im, M, (W, H), borderMode=cv2.BORDER_REPLICATE)
     y, x = np.mgrid[0:H, 0:W]; m = np.clip((np.hypot((x - W / 2) / 540, (y - 900) / 960) - .35) * 1.6, 0, 1)[..., None].astype(F32); return im * (1 - m) + acc / n * m
 # ── textes ──
-FD = '/usr/share/fonts/opentype/inter/InterDisplay-%s.otf'; _fc, _tc = {}, {}
+FD = os.environ.get('CLIPS_FONTS', '/usr/share/fonts/opentype/inter') + '/InterDisplay-%s.otf'; _fc, _tc = {}, {}
 def font(w, s): return _fc.setdefault((w, s), ImageFont.truetype(FD % w, s))
 def label(s, size, col, w='Black', ls=0):
     k = (s, size, col, w, ls)

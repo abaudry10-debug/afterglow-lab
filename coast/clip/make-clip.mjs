@@ -8,7 +8,7 @@ import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { renderAmbience, SR, DUR } from './sound.mjs';
 const require = createRequire(import.meta.url);
-const { chromium } = require(require.resolve('playwright', { paths: ['/opt/node-tools'] }));
+const { chromium } = require(require.resolve('playwright', { paths: [process.env.CLIPS_TOOLS ? require('path').dirname(process.env.CLIPS_TOOLS) : '/opt/node-tools'] }));
 
 const ROOT = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
 const FILM = `${ROOT}/film/coast`, TXT = `${FILM}/text`, EXP = `${ROOT}/coast/export`;
