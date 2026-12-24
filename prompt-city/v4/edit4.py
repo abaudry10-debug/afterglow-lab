@@ -64,9 +64,9 @@ def opening(im, root, t):
     return im
 # ── 4-6 s : le prompt ; la ville rentre dans le sol ──
 PROMPT = ['Build a futuristic city', 'floating above an ocean']   # le début exact du vrai prompt de la session Claude Code
-def rewind(t): k = round((t - 4.0) * FPS); return 84 - k if k <= 34 else 50 - 2 * (k - 34)
+def rewind(t): k = round((t - 4.0) * FPS); return 72 - k if k <= 34 else 38 - 38 * (k - 34) / 25   # d'abord image par image, puis plus vite quand la ville se replie
 def prompt(im, t):
-    im = lift(im, 1.10, 1.08); o = ramp(t, 4.05, 4.2) * (1 - ramp(t, 5.72, 5.9)); shade(im, 180, 560, .46 * o); left(im, 'IT STARTED WITH A PROMPT', BOLD, 36, 76, 232, o, 4., col=GOLD, sh=.8); f = E.font(MONO, 66); n = int(max(0, t - 4.18) / 1.05 * sum(map(len, PROMPT)))
+    im = lift(im, 1.34, 1.10, .86); o = ramp(t, 4.05, 4.2) * (1 - ramp(t, 5.72, 5.9)); shade(im, 180, 520, .40 * o); left(im, 'IT STARTED WITH A PROMPT', BOLD, 36, 76, 232, o, 4., col=GOLD, sh=.8); f = E.font(MONO, 66); n = int(max(0, t - 4.18) / 1.05 * sum(map(len, PROMPT)))
     for i, l in enumerate(PROMPT):
         s = l[:max(0, n - (len(PROMPT[0]) if i else 0))]; y = 338 + 92 * i
         if s: left(im, s, MONO, 66, 76, y, o, 0., sh=.9)
@@ -85,7 +85,7 @@ def designs(im, root, t):
         if 0 <= a < .45: x, y, _ = F4.SPOT[i]; u, v, d = F4.project((x, y, 0), 'designs', t); q = np.zeros((HH, W), np.uint8); ring(q, u, v, 30 + 120 * out3(a / .45), 255 * (1 - a / .45), w=4); glow(im, q, .9, tuple(float(c) for c in COL[i + 1]), k=.8)
     if t < 6.25: hub = F4.project((0, -3.2, 0), 'designs', t); q = np.zeros((HH, W), np.uint8); ring(q, hub[0], hub[1], 40 + 900 * out3((t - 6.0) / .4), 255 * (1 - (t - 6.0) / .25)); glow(im, q, .9)
     n = sum(t >= F4.POP(i) for i in range(14)); o = 1 - ramp(t, 8.0, 8.12)
-    if n and o > 0: shade(im, 200, 500, .22 * o); b = 1 + .08 * max(0, 1 - (t - max(F4.POP(i) for i in range(14) if t >= F4.POP(i))) / .1); A = T_(str(n), BLACK, 230, -6.); stamp(im, A, 540, 318, o, GOLD, shadow=.7, scale=b); stamp(im, T_('BUILDING DESIGNS', BOLD, 54, 5.), 540, 462, o, WHITE, shadow=.8)
+    if n and o > 0: shade(im, 200, 500, .22 * o); b = 1 + .08 * max(0, 1 - (t - max(F4.POP(i) for i in range(14) if t >= F4.POP(i))) / .1); A = T_(str(n), BLACK, 230, -6.); stamp(im, A, 540, 318, o, GOLD, shadow=.7, scale=b); stamp(im, T_('BUILDING DESIGN' + 'S' * (n > 1), BOLD, 54, 5.), 540, 462, o, WHITE, shadow=.8)
     return im
 def landmark(im, t):   # la flèche centrale est à part : elle n'est ni dans les 14 modèles ni dans les 2 506 immeubles
     if not 7.5 <= t < 8.6: return
