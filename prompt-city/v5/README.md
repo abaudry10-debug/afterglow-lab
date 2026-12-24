@@ -9,7 +9,7 @@ Analyse, accroches comparées, chiffres : https://claude.ai/artifact/2tF6ZVhShpR
 - `tree5.py` : croissance réglable modèle par modèle dans les Geometry Nodes
 - `shots5.py` : rendu (`--ids` : quel modèle est chaque immeuble ; `--camera quartier|lumieres` : accroches B et C de `hooks5.py`)
 - `edit5.py` : montage ; `music5.py` : son ; `verifier5.py` et `chiffres.json` : comptage dans Blender ; `compte5.json` : immeubles debout image par image
-- `rendu_pc.cmd` : calcul final sur le PC Windows, par plan entier
+- `rendu_mac.sh` : calcul final sur le Mac d'Intech, par plan entier (choix de l'auteur, 24/12 au soir) ; `rendu_pc.cmd` : la même chose pour le PC Windows, non utilisé
 
 Prévisualisation : `python shots5.py film 0 24 30 6 3`, `python shots5.py ids 0 18.5 30 1 3 --ids`, puis `python edit5.py DOSSIER sortie.mp4 --son mix.wav`.
 Final : 100 %, 24 échantillons, toutes les images.
