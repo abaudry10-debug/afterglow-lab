@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ScatterLayer" format=3]
+
+[ext_resource type="ArrayMesh" path="res://meshes/flower_a.res" id="1_2dd7i"]
+[ext_resource type="ArrayMesh" path="res://meshes/flower_b.res" id="2_14bau"]
+[ext_resource type="Script" path="res://scripts/scatter_layer.gd" id="3_lji6q"]
+
+[resource]
+resource_name = "flowers"
+script = ExtResource("3_lji6q")
+meshes = Array[Mesh]([ExtResource("1_2dd7i"), ExtResource("1_2dd7i"), ExtResource("2_14bau")])
+density = 34.0
+size = Vector2(0.6, 1.25)
+path_gap = 1.2
+clump_size = 6.0
+clump = 0.6
+border = Vector2(0, 40)
+salt = 4

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://meshes/stairs.res" id="1_3630p"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xrvhp"]
+size = Vector3(3.4, 0.4, 4.4)
+
+[node name="Stairs" type="StaticBody3D" unique_id=121556426]
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1609494029]
+mesh = ExtResource("1_3630p")
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=903411739]
+transform = Transform3D(1, 0, 0, 0, 0.9325681, -0.3609941, 0, 0.3609941, 0.9325681, 0, 0.55, -1.42)
+shape = SubResource("BoxShape3D_xrvhp")

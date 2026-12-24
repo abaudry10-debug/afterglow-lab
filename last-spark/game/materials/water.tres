@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/water.gdshader" id="1_7nphg"]
+[ext_resource type="Texture2D" path="res://textures/caustics.png" id="2_3ylq7"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="3_yxvnp"]
+[ext_resource type="Texture2D" path="res://textures/water_n.png" id="4_i1yoc"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_7nphg")
+shader_parameter/waves = ExtResource("4_i1yoc")
+shader_parameter/caustics = ExtResource("2_3ylq7")
+shader_parameter/noise_tex = ExtResource("3_yxvnp")
+shader_parameter/deep = null
+shader_parameter/tide_a = null
+shader_parameter/tide_b = null
+shader_parameter/ripple = null
+shader_parameter/reflect_power = null
+shader_parameter/rings = null
