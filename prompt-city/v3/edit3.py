@@ -1,12 +1,12 @@
 # Montage de la version intégrée : la ville reste à l'écran, la technique vient se poser dessus.   python3 edit3.py RUSHES SORTIE.mp4 --style a|b|c [--son mix.wav] [--stills t,t] [t0 t1]
 #   a : studio intégré (vraies fenêtres en incrustation) ; b : cause et effet (vrais nœuds détourés, reliés aux immeubles) ; c : la version retenue
-# RUSHES : hook/ wave/ reveal/ finale/ (v2), system/ (v3 ; à défaut system_lo/), build/ (éditeur de texte de Blender, v2), noeuds/ (film3.py), session/ (vraie session de Claude Code, si elle existe)
+# RUSHES : hook/ wave/ reveal/ finale/ (v2), system/ (v3 ; à défaut system_lo/), build/ (éditeur de texte de Blender, v2), noeuds/ (film3.py), session/ (vraie session de Claude Code, replay3.cjs)
 import sys, os, json, math, subprocess, glob, bisect
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, '..', 'v2')]
 from multiprocessing import Pool
 import numpy as np, cv2
 import edit as E, flow
-from edit import grade, frame, stamp, words, glass, T_, F, MONO, ramp, lerp, out3, sm, font, PROMPT, SCRIPT, code
+from edit import grade, frame, stamp, words, T_, F, ramp, lerp, out3, sm
 from flow import project, cam, params
 W, HH, FPS, DUR = 1080, 1920, 30, 27.0; MED, SEMI = F + 'InterDisplay-Medium.otf', F + 'InterDisplay-SemiBold.otf'; CY = (1., .80, .36); WHITE = (1, 1, 1); IDEA, SYS, WAVE = 3.5, flow.A, flow.B
 CNT = {int(k): v for k, v in json.load(open(f'{H}/compte.json')).items()}; BLD = json.load(open(f'{H}/reperes.json'))['immeubles']
@@ -72,33 +72,29 @@ def node(im, root, i, t, t0, t1, tr=(0, 0)):   # un vrai nœud, détouré, posé
     Y = slice(120, 1000); sh = cv2.resize(cv2.GaussianBlur(cv2.resize(a[Y, :, 0], (W // 4, 220), interpolation=cv2.INTER_AREA), (0, 0), 7), (W, 880))[..., None]; r = im[Y]; r *= 1 - .50 * sh; r *= 1 - a[Y]; r += q[Y, :, :3] * o
     p = mouse(root, f'b{i}/{f}')
     if p: u, v = (p[0] - 540) / k0 + c['c'][0], (YC - p[1]) / k0 + c['c'][1]; return n2s(i, u, v), o
-def window(im, root, src, y, h, crop, op, dy=0, x=60, w=960):   # une vraie fenêtre en incrustation : fond légèrement translucide, coins arrondis
+def window(im, root, src, y, h, crop, op, dy=0, x=60, w=960, al=.74, bg=None):   # une vraie fenêtre en incrustation : fond légèrement translucide, coins arrondis
     if op <= 0: return
     q = cv2.imread(src).astype(np.float32) / 255; q = q[crop:crop + round(h * 1080 / w)]; q = cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA); y = round(y + dy); m = np.zeros((h, w), np.uint8); r = 26
     cv2.rectangle(m, (r, 0), (w - r, h), 255, -1); cv2.rectangle(m, (0, r), (w, h - r), 255, -1); [cv2.circle(m, (a, b), r, 255, -1, cv2.LINE_AA) for a in (r, w - r - 1) for b in (r, h - r - 1)]; m = (m.astype(np.float32) / 255)[..., None]
     sh = np.zeros((HH // 4, W // 4), np.float32); cv2.rectangle(sh, (x // 4, (y + 14) // 4), ((x + w) // 4, (y + h + 14) // 4), 1, -1); sh = cv2.resize(cv2.GaussianBlur(sh, (0, 0), 8), (W, HH))[..., None]; im *= 1 - .45 * sh * op
-    z = im[y:y + h, x:x + w]; b = cv2.resize(cv2.GaussianBlur(cv2.resize(z, (w // 8, h // 8), interpolation=cv2.INTER_AREA), (0, 0), 5), (w, h)); bg = np.median(q[90:, :, :], axis=(0, 1)) if h > 200 else q[-20, 20]; k = np.clip(np.abs(q - bg).max(axis=2, keepdims=True) / .10, 0, 1); a = .74 + .26 * k
+    z = im[y:y + h, x:x + w]; b = cv2.resize(cv2.GaussianBlur(cv2.resize(z, (w // 8, h // 8), interpolation=cv2.INTER_AREA), (0, 0), 5), (w, h)); bg = bg if bg is not None else np.median(q[90:, :, :], axis=(0, 1)) if h > 200 else q[-20, 20]; k = np.clip(np.abs(q - bg).max(axis=2, keepdims=True) / .10, 0, 1); a = al + (1 - al) * k
     c = q * a + b * (1 - a); e = np.clip(m - cv2.erode(m[..., 0], np.ones((3, 3)))[..., None], 0, 1); c = c * (1 - .25 * e) + .25 * e; z[:] = z * (1 - m * op) + c * m * op
     return lambda px, py: (x + px * w / 1080, y + (py - crop) * w / 1080)
 # ── les moments ──
 def darken(im, y0, y1, op):   # un voile doux derrière un texte posé sur le ciel
     y = np.arange(HH, dtype=np.float32); k = np.clip((y - y0 + 140) / 140, 0, 1) * np.clip((y1 + 200 - y) / 200, 0, 1); im *= (1 - op * k)[:, None, None]
-def idea(im, root, t, style):   # 3,5-6 s : la phrase, puis le script ; la vraie session de Claude Code prend cette place dès qu'elle existe
-    a = IDEA; o = ramp(t, a + .1, a + .35) * (1 - ramp(t, 5.85, 6.05)); left(im, 'BEHIND THE PROMPT  01', MED, 30, 62, 156, o, 8, sh=.8)
-    if os.path.isdir(f'{root}/session'):
-        q = f'{root}/session/{min(74, max(0, round((t - a) * FPS))):04d}.png'; p = cv2.imread(q); window(im, root, q, 200, 560, 0, o, 30 * (1 - o)); return
-    L = ['']
-    for w in PROMPT.split(' '):
-        if len(L[-1]) + len(w) + 1 > 33: L.append('')
-        L[-1] += (' ' if L[-1] else '') + w
-    if style == 'a': glass(im, 200, 200 + 110 + 70 * len(L), o)
-    else: darken(im, 200, 560, .50 * o)
-    n = int(max(0, (t - a - .3)) / 1.15 * len(PROMPT)); shown = PROMPT[:n]; c = 0; f = font(MONO, 47)
-    for i, l in enumerate(L):
-        s = shown[c:c + len(l)]; y = 268 + i * 70
-        if s: left(im, s, MONO, 47, 76, y, o, sh=.0 if style == 'a' else .8)
-        if c <= n <= c + len(l) or i == len(L) - 1 and n > len(PROMPT) and int(t * 4) % 2: x = 76 + f.getlength('m') * min(len(s), len(l)); im[y - 30:y + 30, int(x) + 4:int(x) + 28] = im[y - 30:y + 30, int(x) + 4:int(x) + 28] * (1 - o) + np.array(CY, np.float32) * o
-        c += len(l) + 1
+SEP = {}
+def crop_(root, f):   # ce que l'incrustation montre de la vraie fenêtre : d'abord la phrase qui se tape (sous son filet), puis le fichier proposé ; jamais l'en-tête ni le bas de l'écran
+    f = max(0, min(74, f))
+    if f not in SEP:
+        q = cv2.imread(f'{root}/session/{f:04d}.png', 0).astype(int); L = lambda y0, y1: [y for y in range(y0, y1) if q[y, 40:1040].min() > 90]
+        if f >= 37: y = L(340, 420)[-1]; SEP[f] = (y + 10, 1160 - y - 10)
+        else: y = L(1240, 1640)[-1]; SEP[f] = (y + 4, L(1640, 1710)[0] - y - 8)
+    return SEP[f]
+def idea(im, root, t, style):   # 3,5-6 s : la vraie session de Claude Code, en incrustation : la phrase, puis le script qu'il propose
+    a = IDEA; f = min(74, max(0, round((t - a) * FPS))); o = ramp(t, a + .05, a + .3) * (1 - ramp(t, 5.85, 6.05)); c = ramp(t, a + 1.0, a + 1.15), ramp(t, a + 1.23, a + 1.38)
+    left(im, 'BEHIND THE PROMPT  01', MED, 28, 62, 160, o * (1 - c[0]), 8, sh=.8); left(im, 'CLAUDE CODE   REAL SESSION, SPED UP', MED, 28, 62, 160, o * c[1], 6, sh=.8)
+    h = np.mean([crop_(root, min(k, 36) if f < 37 else k)[1] for k in (range(f, f + 5) if f < 37 else range(f - 4, f + 1))]) * 960 / 1080; window(im, root, f'{root}/session/{f:04d}.png', 200, round(h), crop_(root, f)[0], o, 24 * (1 - o), al=.62, bg=np.array([22, 15, 13]) / 255)
 def script(im, root, t, style):   # 6-7,3 s : l'éditeur de texte de Blender ; la ligne exécutée fait sortir la flèche
     T = min(3.4, 1.5 + (t - 6.0)); src = f'{root}/build/{round(T * 30):04d}.jpg'; o = ramp(t, 5.95, 6.15) * (1 - ramp(t, 7.15, 7.35)); z = params(t)['spire']
     if o <= 0: return
@@ -107,7 +103,7 @@ def script(im, root, t, style):   # 6-7,3 s : l'éditeur de texte de Blender ; l
     k = k * np.where(act, 1., .42)[:, None, None]; k = k * np.clip((q.shape[1] - np.arange(q.shape[1])) / 130., 0, 1)[None, :, None]; k *= np.clip(np.arange(h) / 14., 0, 1)[:, None, None] * np.clip((h - np.arange(h)) / 40., 0, 1)[:, None, None]; Y, X = 215, 66; darken(im, 215, 560, .42 * o); r = im[Y:Y + h, X:X + q.shape[1]]; r[:] = r * (1 - k * o) + q * k * o
     a = np.array([X + 652, Y + 2.5 * 76]); tip = np.array(project((0, 0, 13.6 * z), t)[:2]); ft = np.array(project((0, 0, 0), t)[:2]); m = np.zeros((HH, W), np.uint8); e = ramp(t, 6.5, 6.75) * (1 - ramp(t, 7.2, 7.4))
     if e > 0:   # cote de hauteur, attachée à la flèche
-        dx = 232; P = bez(a, a + (tip[0] + dx - a[0] - 20, 0), (tip[0] + dx, a[1] + 10), (tip[0] + dx, max(tip[1], a[1] + 40))); poly(m, part(P, 0, out3((t - 6.5) / .25)), 4); dot(m, *a, 8); poly(m, [(tip[0] + dx, tip[1]), (ft[0] + dx, ft[1])], 3); [poly(m, [(q_[0] + dx - 16, q_[1]), (q_[0] + dx + 16, q_[1])], 3) for q_ in (tip, ft)]; glow(im, m, e); left(im, f'{13.6 * z:.1f}', SEMI, 60, tip[0] + dx + 26, (tip[1] + ft[1]) / 2, e)
+        dx = 232; P = bez(a, a + (tip[0] + dx - a[0] - 20, 0), (tip[0] + dx, a[1] + 10), (tip[0] + dx, max(tip[1], a[1] + 40))); poly(m, part(P, 0, out3((t - 6.5) / .25)), 4); dot(m, *a, 8); poly(m, [(tip[0] + dx, tip[1]), (ft[0] + dx, ft[1])], 3); [poly(m, [(q_[0] + dx - 16, q_[1]), (q_[0] + dx + 16, q_[1])], 3) for q_ in (tip, ft)]; glow(im, m, e); left(im, f'{min(13.6, 13.6 * z):.1f}', SEMI, 60, tip[0] + dx + 26, (tip[1] + ft[1]) / 2, e)
 def beams(im, t):   # chaque immeuble qui naît laisse un trait de lumière à sa vraie place
     m = np.zeros((HH, W), np.uint8); any_ = False
     for x, y, z, name, h, w, b in BLD:
@@ -123,6 +119,9 @@ def widget_pts(t):   # la même courbe, dans le nœud
 def counter(im, t, x, y, op, sub=None, s=132):
     if op <= 0: return
     c = CNT.get(round((t - SYS) * FPS), 2506); b = 1 + .06 * max(0, 1 - (t - 14.55) / .3) * (t >= 14.55); left(im, f'{c:,}', SEMI, s, x, y, op, -3, sc=b); left(im, 'BUILDINGS', MED, 32, x + 6, y + 92, op * .95, 8); sub and left(im, sub[0], MED, 32, x + 6, y + 146, op * sub[1], 8, col=(1, .86, .55))
+def born(i):   # l'instant où l'île n° i est vraiment visible : comptée par le réglage « Islands » et sortie de l'eau au tiers
+    return next(k / FPS for k in range(396, 480) if params(k / FPS)['islands'] > i and params(k / FPS)['rise'] - i > .55)
+BORN = {i: born(i) for i in range(1, 9)}
 def sun_pos(t): e = cam(t)[0]; return project([a + 2000 * b for a, b in zip(e, WF.SUN)], t)[:2]
 def tools(im, t):   # le nom du vrai logiciel, discret, au-dessus de ce qu'il montre
     for a, b, tx in ((6.0, 7.3, 'BLENDER  PYTHON'), (7.35, 15.0, 'BLENDER  GEOMETRY NODES'), (15.05, 16.85, 'BLENDER  SKY SHADER')):
@@ -143,21 +142,22 @@ def tech_b(im, root, t):
     if 12.95 <= t < 15.15:
         p = n2s(3, -860, 104); rise = params(t)['rise']; m = np.zeros((HH, W), np.uint8)
         for i in range(1, 9):
-            x, y, z, s = WF.island(i, rise); b = 13.25 + (i + .1 - 1.6) / 10 if i > 1 else 13.25; a = t - max(13.25, b) - .10
-            if not 0 < a < .85: continue
-            u, v, dz = project((x, y, z), t); r = 10 * s / dz * cam(t)[2] / 36 * 1920; o = min(1, a / .1) * (1 - ramp(a, .5, .85))
+            x, y, z, s = WF.island(i, rise); a = t - BORN[i]
+            if not 0 < a < .75: continue
+            u, v, dz = project((x, y, z), t); r = 10 * s / dz * cam(t)[2] / 36 * 1920; o = min(1, a / .1) * (1 - ramp(a, .42, .75))
             if -r < u < W + r and v < HH: bracket(im, u - r * 1.05, v - r * .95, u + r * 1.05, v + r * .85, o, l=max(12, r * .25)); P = bez(p, (p[0] + 46, p[1] + 330), (u + (p[0] - u) * .25, v - r - 170), (u, v - r * .95)); poly(m, part(P, 0, out3(a / .2)), 3, 255 * o)
         glow(im, m, .8); C.append(node(im, root, 3, t, 13.0, 15.1))
     # 5. la lumière
-    if 14.95 <= t < 16.95: p = n2s(4, -380, 27); s = sun_pos(t); P = bez(p, (p[0] + 90, p[1]), (s[0] - 40, s[1] - 170), (s[0], s[1] - 34)); cable(im, P, t, 15.25, 16.8); C.append(node(im, root, 4, t, 15.0, 16.85))
+    if 14.95 <= t < 16.95: p = n2s(4, -380, 27); s = sun_pos(t); P = bez(p, (p[0] + 60, p[1]), (s[0] + 8, s[1] - 150), (s[0], s[1] - 36)); cable(im, P, t, 15.25, 16.8); C.append(node(im, root, 4, t, 15.0, 16.85))
     for c in C:
-        if c: (x, y), o = c; pointer(im, x, y, o)
+        if c: (x, y), o = c; pointer(im, x, y, o * (1 if t < 8 or t > 8.8 else 1 - ramp(t, 8.3, 8.45)))
     o = ramp(t, 8.95, 9.15) * (1 - ramp(t, 15.3, 15.6)); counter(im, t, 632, 330, o, ('FROM 14 MODELS', ramp(t, 10.3, 10.5) * (1 - ramp(t, 13.0, 13.2))) if t < 13.2 else ('ON 9 ISLANDS', ramp(t, 14.5, 14.7)))
 def tech_a(im, root, t):
     script(im, root, t, 'a'); f = round(t * FPS); o = ramp(t, 7.25, 7.5) * (1 - ramp(t, 16.35, 16.65))
     if t >= 7.25 and o > 0 and os.path.exists(f'{root}/noeuds/a/{f:04d}.png'):
-        g = window(im, root, f'{root}/noeuds/a/{f:04d}.png', 180, 560, 284, o, -24 * (1 - o)); p = mouse(root, f'a{f}'); p and pointer(im, *g(*p), o)
-    counter(im, t, 64, 1330, ramp(t, 8.2, 8.4) * (1 - ramp(t, 15.3, 15.6)), ('FROM 14 MODELS', ramp(t, 10.3, 10.5) * (1 - ramp(t, 13.0, 13.2))) if t < 13.2 else ('ON 9 ISLANDS', ramp(t, 14.5, 14.7)))
+        g = window(im, root, f'{root}/noeuds/a/{f:04d}.png', 180, 640, 284, o, -24 * (1 - o)); p = mouse(root, f'a{f}'); p and pointer(im, *g(*p), o)
+    o = ramp(t, 8.2, 8.4) * (1 - ramp(t, 15.3, 15.6)); y, x = np.ogrid[1180:1620, :800]; o > 0 and np.multiply(im[1180:1620, :800], (1 - .5 * o * np.exp(-((x - 250) / 230.) ** 2 - ((y - 1390) / 110.) ** 2))[..., None].astype(np.float32), out=im[1180:1620, :800])   # une ombre douce derrière le compteur, posé sur les immeubles
+    counter(im, t, 64, 1330, o, ('FROM 14 MODELS', ramp(t, 10.3, 10.5) * (1 - ramp(t, 13.0, 13.2))) if t < 13.2 else ('ON 9 ISLANDS', ramp(t, 14.5, 14.7)))
 def shot(root, t, style):
     n = seg(t); im = base(root, t)
     if n == 'hook':

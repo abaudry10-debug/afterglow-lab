@@ -118,7 +118,7 @@ for k in range(16): put(fx, ev('hook', .95) + 1.0 * k / 16, bell(LIT[k % 12], .5
 x = sweep(1.5, 250, 2600, .55); put(fx, 1.95, x * np.sin(np.pi * np.linspace(0, 1, len(x)) ** 1.6) ** 1.3, .30, -.1)
 # Claude Code : la bande se rembobine, touches du clavier, réponse
 x = sweep(2.5, 3200, 240, .5, .8); t = np.linspace(0, 1, len(x)); put(fx, 3.5, x * (1 - t) ** .5 * np.minimum(1, t * 25) * (.65 + .35 * np.sin(TAU * 13 * t * t * 2)), .34)
-keys = [3.82 + 1.15 * k / 34 for k in range(34)]
+keys = [3.58 + .97 * k / 34 for k in range(34)]   # la frappe visible dans la vraie session, puis le fichier apparaît à 4,73 s
 for t in keys: d = T_(.035); put(fx, t, (filt(noise(.035), 'band', [1800, 6500]) * np.exp(-d * 190) + .5 * np.sin(TAU * 190 * d) * np.exp(-d * 120)), rng.uniform(.10, .16), rng.uniform(-.25, .25))
 put(fx, keys[-1] + .12, bell(74, .6, .4) + 0, .10); put(fx, keys[-1] + .20, bell(81, .7, .4), .10)
 # le script : la ligne s'exécute, la flèche sort du sol
