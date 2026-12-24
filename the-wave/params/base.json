@@ -29,7 +29,9 @@
   "foam_trough": 0.34,
   "foam_patch": 0.42,
   "foam_relief": 1.5,
-  "foam_shore": 0.5
+  "foam_shore": 0.5,
+  "small": 0.16,
+  "widen": 1.1
  },
  "sea": {
   "tile": 48.0,

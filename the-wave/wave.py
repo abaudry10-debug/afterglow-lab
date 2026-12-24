@@ -15,12 +15,12 @@ def control_points():
     P = np.stack([PR.P[..., 0], 0 * PR.P[..., 0], PR.P[..., 1]], -1).reshape(-1, 3); me = bpy.data.meshes.new('Wave curves'); me.from_pydata(P.tolist(), [], []); ob = bpy.data.objects.new('Wave curves', me); bpy.context.scene.collection.objects.link(ob); ob.hide_render = True; return ob
 def image(name, a):
     n, m = a.shape[:2]; im = bpy.data.images.get(name) or bpy.data.images.new(name, m, n, alpha=False, float_buffer=True, is_data=True); im.pixels.foreach_set(np.dstack([a, np.ones((n, m))]).astype(np.float32).ravel()); im.update(); return im
-CONTROLS = [('Wave', 'Float', 1., 0., 1.), ('Height', 'Float', 11., 0., 40.), ('Position', 'Float', 0.), ('Time', 'Float', 0.), ('Chop', 'Float', 1., 0., 4.), ('Foam', 'Float', 1., 0., 3.), ('Ring', 'Float', 0.), ('Ring age', 'Float', 0.)]
+CONTROLS = [('Wave', 'Float', 1., 0., 1., 'FACTOR'), ('Height', 'Float', 11., 0., 40.), ('Position', 'Float', 0.), ('Time', 'Float', 0.), ('Chop', 'Float', 1., 0., 4.), ('Foam', 'Float', 1., 0., 3.), ('Ring', 'Float', 0.), ('Ring age', 'Float', 0.), ('Flow', 'Float', 0.), ('Peel', 'Float', 0.)]
 def build(p, curves, sea_img, sea_foam_img, tile, floor_img, floor_box, mat, sun):
     """p: parameters (see params/*.json)"""
     g = Geo('The Wave', CONTROLS); W, H, X, T = (g.inp(k) for k in ('Wave', 'Height', 'Position', 'Time')); u, y, _ = g.sep(g.pos()); N = PR.N
     # 1. how far along its life each part of the crest is: it breaks first in the middle, the near shoulder stays open
-    along = g.sm(y, p['near_y0'], p['near_y1'], p['near_stage'], 1.) * g.sm(y, p['far_y0'], p['far_y1'], 1., p['far_stage']); wob = (g.noise(g.xyz(y * .045, 3.1, T * .05), 1., 2.) - .5) * p['stage_noise']
+    width = p['x_scale'] * (p['small'] + (1. - p['small']) * W ** p['widen']); along = g.sm(y - g.inp('Peel'), p['near_y0'], p['near_y1'], p['near_stage'], 1.) * g.sm(y, p['far_y0'], p['far_y1'], 1., p['far_stage']); wob = (g.noise(g.xyz(y * .045, 3.1, T * .05), 1., 2.) - .5) * p['stage_noise']
     st = g.min(g.max((W * along + wob * W) * 5., 0.), 4.999); s0 = g.floor(st); a = st - s0; k0 = g.floor(u); b = u - k0
     bs = [(1. - b) ** 3., 3. * b ** 3. - 6. * b ** 2. + 4., -3. * b ** 3. + 3. * b ** 2. + 3. * b + 1., b ** 3.]; cs = [-.5 * a + a * a - .5 * a ** 3., 1. - 2.5 * a * a + 1.5 * a ** 3., .5 * a + 2. * a * a - 1.5 * a ** 3., -.5 * a * a + .5 * a ** 3.]
     ob = g.node('GeometryNodeObjectInfo', curves); cp = g.o(ob, 'Geometry'); pos = g.pos(); prof = None
@@ -31,12 +31,12 @@ def build(p, curves, sea_img, sea_foam_img, tile, floor_img, floor_box, mat, sun
     px, _, pz = g.sep(prof); flat = None
     for j in range(4):
         n = g.node('GeometryNodeSampleIndex', data_type='FLOAT_VECTOR'); g.set(n, 'Geometry', cp); g.set(n, 'Value', pos); g.set(n, 'Index', g.min(g.max(k0 + float(j - 1), 0.), float(N - 1))); v = g.vscale(g.o(n), bs[j] * (1 / 6)); flat = v if flat is None else g.vec('ADD', flat, v)
-    x0 = g.sep(flat)[0] * p['x_scale']  # where this drop of water lies on the flat sea
+    x0 = g.sep(flat)[0] * width  # where this drop of water lies on the flat sea
     # 2. the crest is not a ruler: it bends, and its height varies
     bend = (g.noise(g.xyz(y * .028, 7.7, T * .02), 1., 1.) - .5) * p['bend'] + (y - p['bow_y']) * (y - p['bow_y']) * p['bow'] ; hh = H * g.sm(y, p['far_y0'] - 20, p['far_y1'] + 30, 1., p['far_height']) * (1. + (g.noise(g.xyz(y * .06, 1.3, T * .06), 1., 2.) - .5) * p['height_noise']); live = g.sat(W * 3.)
     # 3. the lip tears into fingers
     lipk = g.bell(u, 14.0, 2.1) * g.sm(st, 3.3, 4.6); fing = (g.noise(g.xyz(y * 1.0, T * .35, 2.), .55, 5., .62) - .47); lx = lipk * fing * p['fingers'] * hh; lz = lipk * (g.noise(g.xyz(y * 1.0, T * .35, 9.), .8, 4., .6) - .5) * p['fingers'] * .55 * hh
-    wx = X + bend * live + px * p['x_scale'] + lx; wz = pz * hh + lz; base = g.xyz(wx, y, wz); mx = X + bend * live + x0
+    wx = X + bend * live + px * width + lx; wz = pz * hh + lz; base = g.xyz(wx, y, wz); mx = X + bend * live + x0 + g.inp('Flow')
     geo = g.store(g.geo, 'drop', g.xyz(mx, y, 0.), 'FLOAT_VECTOR'); geo = g.store(geo, 'u', u); geo = g.store(geo, 'stage', st); geo = g.setpos(geo, base)  # stored first: the formulas above read the flat sheet
     # 4. small waves: the displacement map, pushed along the surface
     drop = g.named('drop', 'FLOAT_VECTOR'); dx, dy, _ = g.sep(drop);

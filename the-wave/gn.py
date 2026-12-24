@@ -90,6 +90,7 @@ class Geo(Tree):
         t.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); t.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry'); s.ids = {}
         for c in controls:
             k = t.interface.new_socket(c[0], in_out='INPUT', socket_type='NodeSocket' + c[1]); s.ids[c[0]] = k.identifier
+            if len(c) > 5: k.subtype = c[5]
             if len(c) > 2 and c[2] is not None: k.default_value = c[2]
             if len(c) > 3: k.min_value, k.max_value = c[3], c[4]
         s.i = t.nodes.new('NodeGroupInput'); s.outn = t.nodes.new('NodeGroupOutput'); s.geo = s.o(s.i, 0)
