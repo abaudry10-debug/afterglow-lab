@@ -22,9 +22,11 @@ def herm(T, f):
     K = KEYS; T = max(K[0][0], min(K[-1][0], T)); i = max(q for q in range(len(K) - 1) if T >= K[q][0]); a, b = K[i], K[i + 1]; h = b[0] - a[0]; u = (T - a[0]) / h
     m = lambda q: (f(K[min(len(K) - 1, q + 1)]) - f(K[max(0, q - 1)])) / (K[min(len(K) - 1, q + 1)][0] - K[max(0, q - 1)][0])
     return (2*u**3 - 3*u*u + 1) * f(a) + (u**3 - 2*u*u + u) * h * m(i) + (3*u*u - 2*u**3) * f(b) + (u**3 - u*u) * h * m(i + 1)
+DODGE = (27.75, 28.36, 29.15, (-.75, .10))   # entre ces instants, l'œil s'écarte vers l'axe du canal : sans cela il traverse une tour
 def cam(T):
     if T < 10: T += 27
-    return [herm(T, lambda k, j=j: k[1][j]) for j in range(3)], [herm(T, lambda k, j=j: k[2][j]) for j in range(3)], herm(T, lambda k: k[3]), math.radians(herm(T, lambda k: k[4]))
+    a, m, b, d = DODGE; u = sm((T - a) / (m - a) if T < m else (b - T) / (b - m))
+    return [herm(T, lambda k, j=j: k[1][j]) + (d[j] * u if j < 2 else 0) for j in range(3)], [herm(T, lambda k, j=j: k[2][j]) for j in range(3)], herm(T, lambda k: k[3]), math.radians(herm(T, lambda k: k[4]))
 # deux navettes accompagnent le vol : (T, position)
 SHIPS = [[(25.0, (-1.8, -17, 2.4)), (26.0, (-.52, -9.9, 1.80)), (27.0, (-.30, -6.5, 1.02)), (27.8, (-.34, -3.9, 1.75)), (28.5, (-1.75, -2.2, 3.7)), (29.3, (-2.6, 1.2, 6.9)), (30.4, (-1.2, 6.5, 10.4))],
          [(26.0, (.62, -14.5, 2.5)), (26.9, (.38, -7.3, 1.2)), (27.6, (.30, -4.0, 1.5)), (28.2, (1.75, -2.0, 4.4)), (28.8, (2.7, .4, 7.4)), (29.6, (1.0, 5.6, 10.0)), (30.6, (-3, 14, 12))],
