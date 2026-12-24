@@ -182,3 +182,9 @@ def camera(S, tgt, el, az, dist, lens=42, fstop=0., focus=None, up=0.):
     e, a = math.radians(el), math.radians(az); t = Vector(tgt); p = t + dist * Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))); S.cam.location = p; S.cam.rotation_quaternion = (t - p).to_track_quat('-Z', 'Y'); c = S.cam.data; c.lens = lens; c.shift_y = -up; c.dof.use_dof = fstop > 0; c.dof.aperture_fstop = max(fstop, .1); c.dof.focus_distance = focus or dist
 def settings(w=360, spp=16, h=None, bounces=14):
     s = bpy.context.scene; r = s.render; c = s.cycles; r.engine = 'CYCLES'; r.resolution_x = w; r.resolution_y = h or w * 16 // 9; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = bounces; c.diffuse_bounces = 2; c.glossy_bounces = 5; c.transmission_bounces = min(bounces, 10); c.transparent_max_bounces = 24; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 5.; c.sample_clamp_direct = 30.; c.use_light_tree = True; r.use_persistent_data = False; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; r.image_settings.file_format = 'PNG'; r.image_settings.compression = 15; return s
+def gpu(s):
+    """carte graphique quand il y en a une : Metal sur Mac, OptiX sur Windows"""
+    import sys; P = bpy.context.preferences.addons['cycles'].preferences if 'cycles' in bpy.context.preferences.addons else None
+    for k in {'darwin': ['METAL'], 'win32': ['OPTIX', 'CUDA']}.get(sys.platform, []) if P else []:
+        P.compute_device_type = k; P.refresh_devices(); [setattr(d, 'use', d.type == k) for d in P.devices]
+        if any(d.use for d in P.devices): s.cycles.device = 'GPU'; s.cycles.denoising_use_gpu = k != 'METAL'; print('GPU', k, flush=True); return

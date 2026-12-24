@@ -6,10 +6,7 @@ out, w, spp = ARG[0], int(ARG[1]), int(ARG[2]); os.makedirs(out, exist_ok=True);
 F = [int(x) for x in E_('ONLY').split(',')] if E_('ONLY') else [f for f in range(flow.N) if f % step == 0]; F = [f for f in F if not os.path.exists(f'{out}/{f:04d}.png')][a::b]; t0 = time.time()
 S = scene.build(E_('STYLE', 'ruby'), *((96, 56) if w < 600 else (160, 84))); s = scene.settings(w, spp); s.render.fps = flow.FPS
 if E_('THREADS'): s.render.threads_mode = 'FIXED'; s.render.threads = int(E_('THREADS'))
-P = bpy.context.preferences.addons['cycles'].preferences if 'cycles' in bpy.context.preferences.addons else None
-for k in {'darwin': ['METAL'], 'win32': ['OPTIX', 'CUDA']}.get(sys.platform, []) if P else []:
-    P.compute_device_type = k; P.refresh_devices(); [setattr(d, 'use', d.type == k) for d in P.devices]
-    if any(d.use for d in P.devices): s.cycles.device = 'GPU'; s.cycles.denoising_use_gpu = k != 'METAL'; print('GPU', k, flush=True); break
+scene.gpu(s)
 for f in F:
     if time.time() - t0 > float(E_('LIMIT', 1e9)): break
     q = time.time(); t = f / flow.FPS; s.frame_set(f); S.set(**flow.params(t)); scene.camera(S, **flow.camera(t)); s.cycles.seed = f; s.render.filepath = f'{out}/{f:04d}.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(s.render.filepath, f'{out}/{f:04d}.png'); print('IMG', f, round(time.time() - q, 1), flush=True)
