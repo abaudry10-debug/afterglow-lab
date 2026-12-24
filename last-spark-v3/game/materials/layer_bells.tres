@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ScatterLayer" format=3]
+
+[ext_resource type="ArrayMesh" path="res://meshes/bells_a.res" id="1_uots4"]
+[ext_resource type="ArrayMesh" path="res://meshes/bells_b.res" id="2_67tun"]
+[ext_resource type="Script" path="res://scripts/scatter_layer.gd" id="3_0ktie"]
+
+[resource]
+resource_name = "bells"
+script = ExtResource("3_0ktie")
+meshes = Array[Mesh]([ExtResource("1_uots4"), ExtResource("2_67tun")])
+density = 11.0
+size = Vector2(0.55, 1.15)
+path_gap = 1.7
+clump_size = 10.0
+border = Vector2(0, 42)
+reflected = true
+salt = 3

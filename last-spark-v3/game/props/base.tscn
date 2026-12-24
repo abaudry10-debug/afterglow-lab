@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://meshes/base.res" id="1_an05g"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_4blyf"]
+height = 1.4
+radius = 8.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_f5bh4"]
+height = 1.15
+radius = 6.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_xt4pf"]
+height = 1.7
+radius = 4.9
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_r1ufm"]
+height = 2.25
+radius = 3.2
+
+[node name="Base" type="StaticBody3D" unique_id=552977630]
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2145676603]
+mesh = ExtResource("1_an05g")
+
+[node name="Shape1" type="CollisionShape3D" parent="." unique_id=1848913205]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("CylinderShape3D_4blyf")
+
+[node name="Shape2" type="CollisionShape3D" parent="." unique_id=1964770556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
+shape = SubResource("CylinderShape3D_f5bh4")
+
+[node name="Shape3" type="CollisionShape3D" parent="." unique_id=1625650946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CylinderShape3D_xt4pf")
+
+[node name="Shape4" type="CollisionShape3D" parent="." unique_id=1517893292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, 0)
+shape = SubResource("CylinderShape3D_r1ufm")
