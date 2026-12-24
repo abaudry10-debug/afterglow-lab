@@ -11,7 +11,7 @@ def ramp(t, a, b): return soft((t - a) / (b - a))
 def win(t, a, b, i=.25, o=.25): return min(ramp(t, a, a + i), 1 - ramp(t, b - o, b))
 # ---------- images calculées
 def load(d, f):
-    p = f'{d}/{f:04d}.png'; im = cv2.imread(p); return None if im is None else im[..., ::-1]
+    p = f'{d}/{f:04d}.png'; im = cv2.imread(p) if os.path.exists(p) else None; return None if im is None else im[..., ::-1]
 def flowmid(a, b):
     """image intermédiaire par flux optique (prévisualisation calculée une image sur deux)"""
     g = [cv2.cvtColor(x, cv2.COLOR_RGB2GRAY) for x in (a, b)]; D = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); F = D.calc(g[0], g[1], None); G = D.calc(g[1], g[0], None); h, w = g[0].shape; y, x = np.mgrid[:h, :w].astype(np.float32)

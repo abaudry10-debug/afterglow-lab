@@ -37,3 +37,8 @@ Ajoutés au montage, donc pas de Blender : la flèche dessinée (la vraie est ma
 
 La fenêtre filmée doit être la même version que le moteur (5.2.3 ici : Blender d'Ubuntu dans un chroot, car download.blender.org est bloqué dans le cloud).
 Si la caméra change entre 10,7 et 13,2 s, refilmer `inside veins` : la vue 3D de Blender y est superposée au pixel près à l'image calculée.
+
+## Temps mesurés
+Mac d'Intech (M1 Pro, Blender 5.3.1, Metal), 1080 × 1920, 32 échantillons : pétale seul 7,7 s, rose blanche 16 s, passage au cristal 35 s, plan large 38 s, rose ouverte 92 s (171 s à 64 échantillons, sans différence visible). `flow.need` évite de calculer ce que la fenêtre de Blender cache (37 images entières, moitié basse de 215 autres). Vidéo finale estimée : 5 h à 24 échantillons, 6 h 30 à 32.
+Cloud (4 cœurs), prévisualisation 288 × 512 à 6 échantillons, 4 calculs à 1 fil : 4 s par image en blanc, 25 à 40 s en cristal, soit 40 min pour 414 images.
+Le flux optique (une image sur deux) déchire les images où des pétales apparaissent ou disparaissent : calculer toutes les images de 81 à 115 et de 223 à 263.
