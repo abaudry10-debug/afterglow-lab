@@ -5,6 +5,6 @@ go() { n=$1; shift; "$B" --factory-startup -b -P "$H/flight.py" -- $n "$O/$n" "$
 go hook 0 5 30 100 28
 go finale 0 7 30 100 28
 go wave 0 2.5 30 100 28
-go scale 0 3 30 50 12     # aperçu de l'accroche B
+go scale 0 3 30 100 28    # accroche B
 go fly 27 30 30 50 12     # aperçu de l'accroche A
 echo FINI >> "$O/journal.txt"
