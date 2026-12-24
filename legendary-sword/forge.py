@@ -46,6 +46,10 @@ def rock(name, c1, c2, scale=.5, brick=None, polish=0., gold_=None, rough=(.45, 
         sp = n('SeparateXYZ', pos); a = brick.get('axes', (0, 1)); br = n('TexBrick', n('CombineXYZ', sp.outputs[a[0]], sp.outputs[a[1]], 0.)); br.inputs['Scale'].default_value = 1.; br.inputs['Brick Width'].default_value, br.inputs['Row Height'].default_value = brick['s']; br.inputs['Mortar Size'].default_value = brick.get('m', .012); br.inputs['Mortar Smooth'].default_value = .3; br.inputs['Color1'].default_value = (1, 1, 1, 1); br.inputs['Color2'].default_value = (.55, .55, .55, 1); br.inputs['Mortar'].default_value = (.10, .10, .10, 1)
         q = n.t.nodes.new('ShaderNodeMix'); q.data_type = 'RGBA'; q.blend_type = 'MULTIPLY'; n.set(q, 0, 1.); n.set(q, 6, c); n.set(q, 7, br.outputs[0]); c = q.outputs[2]; h = n.m('ADD', h, n.m('MULTIPLY', n.m('SUBTRACT', 1., br.outputs[1]), 1.1))
     r = n('MapRange', no, .3, .7, rough[0], rough[1]).outputs[0]; b = n('Bump'); b.inputs['Strength'].default_value = bump; b.inputs['Distance'].default_value = .03; n.set(b, 'Height', h); s = bsdf(n, c, r, Coat_Weight=polish, Coat_Roughness=.12); n.set(s, 'Normal', b); out(n, s); return m
+def carved():
+    """pierre sculptée : grain, fissures, creux salis, coulures"""
+    m, n = newmat('statue'); pos = n('NewGeometry').outputs['Position']; no = n('TexNoise', pos, None, 2.4, 10., .68).outputs[0]; fin = n('TexNoise', pos, None, 16., 6., .7).outputs[0]; w = n('TexNoise', pos, None, 1.3, 5., .6).outputs[1]; v = n('TexVoronoi', n.mix(.22, pos, w), None, .85, feature='DISTANCE_TO_EDGE').outputs[0]; cr = n.m('MULTIPLY', n.rampf(v, .016, .0), n.rampf(no, .44, .56)); ao = n('AmbientOcclusion', None, .55); ao.samples = 6; dt = n.m('SUBTRACT', 1., n.rampf(ao.outputs['AO'], .30, .92)); st = n('TexNoise', n('VectorMath', pos, (3.2, 3.2, .22), operation='MULTIPLY'), None, 1.5, 5., .6).outputs[0]
+    c = n.mix(n.rampf(no, .3, .7), (.155, .145, .140), (.36, .325, .285)); c = n.mix(n.m('MULTIPLY', n.rampf(st, .50, .72), .55), c, (.075, .070, .068)); c = n.mix(n.m('MULTIPLY', dt, .85), c, (.028, .022, .020)); c = n.mix(cr, c, (.012, .010, .010)); b = n('Bump'); b.inputs['Strength'].default_value = .85; b.inputs['Distance'].default_value = .05; n.set(b, 'Height', n.m('SUBTRACT', n.m('ADD', n.m('MULTIPLY', no, .7), n.m('MULTIPLY', fin, .45)), n.m('MULTIPLY', cr, 1.2))); s = bsdf(n, c, n.m('ADD', .48, n.m('MULTIPLY', fin, .35))); n.set(s, 'Normal', b); out(n, s); return m
 def lava(name, e=9., flow=(0, -.35, 0), sc_=1.4, streak=None):
     """lave : croûte sombre et veines blanches de chaleur, qui coule"""
     m, n = newmat(name); t = SW.val(n, 'temps', 0.); pos = n('NewGeometry').outputs['Position']; mv = n('VectorMath', flow, None, operation='SCALE'); n.set(mv, 3, t); p = n('VectorMath', pos, mv.outputs[0], operation='SUBTRACT').outputs[0]
@@ -53,14 +57,17 @@ def lava(name, e=9., flow=(0, -.35, 0), sc_=1.4, streak=None):
     w = n('TexNoise', p, None, sc_, 7., .62); w.inputs['Distortion'].default_value = 1.4; v = n('TexVoronoi', n.mix(.25, p, w.outputs[1]), None, sc_ * 1.6, feature='DISTANCE_TO_EDGE').outputs[0]; k = n.m('ADD', n.m('MULTIPLY', n.rampf(v, .22, .0), .55), n.m('MULTIPLY', n.rampf(w.outputs[0], .40, .70), .8)); c = n.mix(n.rampf(k, .0, .45), (.10, .006, .0), (1., .13, .01)); c = n.mix(n.rampf(k, .45, 1.1), c, (1., .42, .07)); out(n, n('Emission', c, n.m('MULTIPLY', n.m('ADD', .12, k), e))); return m
 def glowm(name, col, e, fog=True): m, n = newmat(name); v = SW.val(n, 'force', e); out(n, n('Emission', tuple(col), v), fog); return m
 # ── les gardiens : deux chiens de pierre assis, les pattes sur le pommeau d'une épée ──
-def guardian_mesh(step=.022):
+def guardian_mesh(step=.0145):
     def f(X, Y, Z):
         a = np.abs(X); d = dcap(a, Y, Z, (0, .16, .30), (0, .02, .98), .34, .27)  # dos, poitrail
         d = smin(d, dcap(a, Y, Z, (0, -.10, .92), (0, -.02, 1.22), .225, .20), .10); hd = dcap(a, Y, Z, (0, -.02, 1.44), (0, -.12, 1.42), .235, .20); hd = smin(hd, dcap(a, Y, Z, (0, -.24, 1.385), (0, -.42, 1.345), .125, .085), .07); hd = smin(hd, dcap(a, Y, Z, (.13, -.12, 1.36), (.15, -.06, 1.34), .10, .11), .06)
         ear = np.maximum(dcap(a, Y, Z, (.135, .0, 1.60), (.185, .0, 1.88), .098, .018), np.abs(Y - .0 + (Z - 1.6) * .10) - .045); hd = smin(hd, ear, .035); hd = np.maximum(hd, -dcap(a, Y, Z, (.145, -.055, 1.66), (.175, -.055, 1.80), .042, .012)); hd = smin(hd, -(-dcap(a, Y, Z, (.065, -.255, 1.515), (.135, -.20, 1.545), .030, .024)), .03); hd = np.maximum(hd, -dcap(a, Y, Z, (.082, -.268, 1.465), (.112, -.25, 1.475), .026, .018)); hd = smin(hd, dcap(a, Y, Z, (0, -.50, 1.375), (0, -.485, 1.375), .036, .036), .015); hd = np.maximum(hd, -(np.maximum(np.maximum(np.abs(Z - 1.313 - a * .22) - .008, -Y - .52), Y + .30))); d = smin(d, hd, .06)
         d = smin(d, dcap(a, Y, Z, (.30, .10, .30), (.36, -.30, .34), .25, .165), .07); d = smin(d, dcap(a, Y, Z, (.37, -.32, .30), (.34, -.30, .07), .135, .085), .05); d = smin(d, dcap(a, Y, Z, (.34, -.30, .065), (.33, -.52, .06), .085, .082), .04)
         d = smin(d, dcap(a, Y, Z, (.24, -.06, .98), (.30, -.27, .76), .150, .098), .06); d = smin(d, dcap(a, Y, Z, (.30, -.27, .76), (.085, -.50, .845), .095, .070), .04); d = smin(d, dcap(a, Y, Z, (.075, -.52, .85), (.06, -.565, .845), .078, .070), .03)
-        ph = np.arctan2(X, -(Y - .02)); fur = .010 * np.sin(ph * 11 + np.sin(Z * 26) * 1.2) * np.clip((Z - .55) / .15, 0, 1) * np.clip((1.15 - Z) / .1, 0, 1); d = d + fur
+        ph = np.arctan2(X, -(Y - .02)) + .05 * np.sin(Z * 21)
+        def tufts(k, h): v = -Z * h; r = np.floor(v); vv = v - r; uu = np.abs((ph * k + .5 * (r % 2)) % 1 - .5) * 2; return np.clip(1 - np.maximum(uu * .9 + vv ** 2 * .55, 0), 0, 1) * (.35 + .65 * vv)  # mèches en écailles, pointe en bas
+        zone = np.clip((Z - .42) / .12, 0, 1) * np.clip((1.31 - Z) / .08, 0, 1) * np.clip((.16 - Y) / .1, 0, 1); d = d - .026 * tufts(3.5, 8.5) * zone
+        cheek = np.clip((Z - 1.29) / .03, 0, 1) * np.clip((1.62 - Z) / .08, 0, 1) * np.clip((Y + .19) / .06, 0, 1); d = d - .011 * tufts(6.5, 15.) * cheek
         col = np.maximum(np.abs(np.sqrt(X ** 2 + (Y + .02) ** 2) - .235) - .028, np.abs(Z - 1.125) - .042); d = np.minimum(d, col); d = np.minimum(d, dcap(X, Y, Z, (0, -.285, 1.07), (0, -.30, 1.07), .055, .055))
         return d
     return sdf(f, (-.62, -.72, -.02), (.62, .55, 1.95), step)
@@ -68,6 +75,12 @@ GM = {}
 def guardian(x, y, h, mats, eye):
     k = h / 1.95; V, F = GM.setdefault('g', None) or guardian_mesh(); GM['g'] = (V, F); M = tr(x, y, 1.6) @ sc(k); setm(obj('gardien', mkmesh('gardien', V, F, mats['statue'])), M); vs = []
     B, Fb = SW.blade_mesh(60, 16)[:2]; B = B[:, [0, 1, 2]] * [1.35, 1.6, .60]; B[:, 2] = .78 - B[:, 2]; vs.append((B + [0, -.60, 0], Fb[:, ::-1])); vs += [rbox((0, -.60, .775), (.21, .030, .024), .012, 3), (ball((0, -.60, .925), .042, 16))]; vs.append(tube((0, -.60, .78), (0, -.60, .92), .019, .019, 12)); setm(obj('epee de pierre', join_('e', vs, mats['gold'])), M)
+    sp, tr_ = [], []
+    for sg in (-1, 1):  # spallières : trois lames bordées d'or, médaillon au collier
+        for j, r in enumerate((.170, .158, .146)):
+            V, F = lathe([(r * math.sin(q), r * math.cos(q)) for q in np.linspace(.02, 1.18 - .05 * j, 14)] + [((r - .016) * math.sin(q), (r - .016) * math.cos(q)) for q in np.linspace(1.18 - .05 * j, .02, 14)], 40); Q = tr(sg * (.252 + .034 * j), -.095 - .016 * j, .995 - .060 * j) @ rot('y', sg * (.62 + .13 * j)); sp.append((V @ Q[:3, :3].T + Q[:3, 3], F)); e = 1.18 - .05 * j; V, F = SW.torus(r * math.sin(e), .010, 48, 8, 'z', (0, 0, r * math.cos(e))); tr_.append((V @ Q[:3, :3].T + Q[:3, 3], F))
+    tr_ += [SW.torus(.262, .012, 64, 8, 'z', (0, -.02, z), (1, 1)) for z in (1.083, 1.167)] + [(V * [1, 1, 1] + [0, -.352, 1.045], F) for V, F in paw(.062, .22)] + [SW.torus(.072, .010, 48, 8, 'y', (0, -.345, 1.045))]
+    setm(obj('spallieres', join_('sp', sp, mats['armor'])), M); setm(obj('filets gardien', join_('fg', tr_, mats['gold'])), M)
     for sg in (-1, 1): setm(obj('oeil', mkmesh('o', *ball((sg * .097, -.262, 1.470), (.024, .012, .015), 12), eye)), M)
     a = [bev((x, y - .05 * h, .45), (.40 * h, .42 * h, .45), .06), bev((x, y - .05 * h, 1.25), (.35 * h, .37 * h, .35), .05)]; add('socle', a, mats['wall']); add('socle or', [bev((x, y - .05 * h, .93), (.405 * h, .425 * h, .05), .02), bev((x, y - .05 * h, 1.57), (.355 * h, .375 * h, .035), .015)], mats['gold'])
 
@@ -81,11 +94,11 @@ def column(x, y, H, r, S, Gd):
     S += [bev((x, y, .35), (r * 1.55, r * 1.55, .35), .06), bev((x, y, .85), (r * 1.35, r * 1.35, .16), .05), oct_([(r * 1.30, 1.0), (r * 1.30, 1.15), (r * 1.02, 1.45), (r, 1.5), (r * .94, H * .5), (r * .90, H - 1.8), (r * 1.0, H - 1.55), (r * 1.5, H - .7), (r * 1.62, H - .6), (r * 1.62, H)])]
     for k in range(8): a = k * TAU / 8; S.append(tube((x + r * .98 * math.cos(a), y + r * .98 * math.sin(a), 1.5), (x + r * .89 * math.cos(a), y + r * .89 * math.sin(a), H - 1.8), .085, .075, 8))
     Gd += [oct_([(r * 1.10, z), (r * 1.13, z + .05), (r * 1.13, z + .20), (r * 1.10, z + .25), (r * .8, z + .25)]) for z in (1.62, 4.6, H * .55, H - 2.15)]
-W0, WZ, WR = 44., 16.8, 5.2  # la rosace : profondeur, hauteur, rayon
+W0, WZ, WR = 44., 16.6, 4.55  # la rosace : profondeur, hauteur, rayon
 def hall(level=12):
     hot = level >= 11
     """la grande salle ; renvoie les matières animées"""
-    M = dict(wall=rock('mur', (.115, .105, .100), (.215, .195, .175), .5, dict(s=(1.9, .85), m=.016, axes=(0, 2))), wally=rock('mur cote', (.115, .105, .100), (.215, .195, .175), .5, dict(s=(1.9, .85), m=.016, axes=(1, 2))), col=rock('colonne', (.13, .12, .115), (.26, .235, .21), .9, None, .1), floor=rock('dalles', (.060, .056, .058), (.125, .115, .112), .8, dict(s=(1.25, 1.25), m=.010), .55, rough=(.16, .42), bump=.35), statue=rock('statue', (.17, .155, .14), (.34, .305, .27), 1.1, None, .12, bump=.5), gold=goldfog())
+    M = dict(wall=rock('mur', (.115, .105, .100), (.215, .195, .175), .5, dict(s=(1.9, .85), m=.016, axes=(0, 2))), wally=rock('mur cote', (.115, .105, .100), (.215, .195, .175), .5, dict(s=(1.9, .85), m=.016, axes=(1, 2))), col=rock('colonne', (.13, .12, .115), (.26, .235, .21), .9, None, .1), floor=rock('dalles', (.060, .056, .058), (.125, .115, .112), .8, dict(s=(1.25, 1.25), m=.010), .55, rough=(.16, .42), bump=.35), statue=carved(), armor=iron('armure', (.11, .095, .085), (.62, .52, .40)), gold=goldfog())
     fl = []; X = np.array([-60, -3.0, -2.0, 2.0, 3.0, 60.])
     for a, b in ((-60, -3.05), (-1.95, 1.95), (3.05, 60)): fl.append((np.array([[a, -8, 0], [b, -8, 0], [b, W0, 0], [a, W0, 0]], float), np.array([[0, 1, 2, 3]])))
     add('sol', fl, M['floor'], False); void = X
@@ -115,12 +128,15 @@ def goldfog():
     m, n = newmat('or salle'); pos = n('NewGeometry').outputs['Position']; no = n('TexNoise', pos, None, 3., 7., .65).outputs[0]; b = n('Bump'); b.inputs['Strength'].default_value = .4; b.inputs['Distance'].default_value = .02; n.set(b, 'Height', no); s = bsdf(n, n.mix(no, (.62, .34, .10), (.98, .62, .22)), n.m('ADD', .16, n.m('MULTIPLY', no, .3)), Metallic=1.); n.set(s, 'Normal', b); out(n, s); return m
 def rays(col, e):
     """rais de lumière de la rosace vers le sol : nappes additives très douces"""
-    m, n = newmat('rais'); uv = n('Attribute', attribute_name='guv').outputs['Vector']; s = n('SeparateXYZ', uv); x, y = s.outputs[0], s.outputs[1]; fx = n.m('MULTIPLY', n.rampf(x, 0., .5), n.rampf(x, 1., .5)); f = n.m('MULTIPLY', n.m('MULTIPLY', fx, n.rampf(y, 1., .15)), n.rampf(y, 0., .04)); no = n('TexNoise', n('NewGeometry').outputs['Position'], None, .35, 4., .6).outputs[0]; v = SW.val(n, 'force', e)
+    m, n = newmat('rais'); uv = n('Attribute', attribute_name='guv').outputs['Vector']; s = n('SeparateXYZ', uv); x, y = s.outputs[0], s.outputs[1]; fx = n.m('MULTIPLY', n.rampf(x, 0., .5), n.rampf(x, 1., .5)); f = n.m('MULTIPLY', n.m('MULTIPLY', fx, n.rampf(y, .97, .10)), n.rampf(y, 0., .04)); no = n('TexNoise', n('NewGeometry').outputs['Position'], None, .35, 4., .6).outputs[0]; v = SW.val(n, 'force', e)
     a = n('AddShader', n('BsdfTransparent'), n('Emission', tuple(col), n.m('MULTIPLY', n.m('MULTIPLY', f, v), n.m('ADD', .5, no)))); lp = n('LightPath').outputs['Is Camera Ray']; n('OutputMaterial', n('MixShader', lp, n('BsdfTransparent'), a)); V, F, U = [], [], []
     for k in range(12):
-        b = k * TAU / 12 + .1; R = WR * (.80 if k % 2 else .44); p0 = np.array([R * math.cos(b), W0 - .5, WZ + R * math.sin(b)]); d = np.array([.0, -1, -.345]); L = 44; w0, w1 = .75, 1.5; sd = np.array([1, 0, 0]); q = np.array([p0 - sd * w0, p0 + sd * w0, p0 + d * L + sd * w1, p0 + d * L - sd * w1]); F.append(np.arange(4) + 4 * k); V.append(q); U += [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)]
+        b = k * TAU / 12 + .1; R = WR * (.80 if k % 2 else .44); p0 = np.array([R * math.cos(b), W0 - .5, WZ + R * math.sin(b)]); d = np.array([.0, -1, -.345]); L = 33; w0, w1 = .60, 1.05; sd = np.array([1, 0, 0]); q = np.array([p0 - sd * w0, p0 + sd * w0, p0 + d * L + sd * w1, p0 + d * L - sd * w1]); F.append(np.arange(4) + 4 * k); V.append(q); U += [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)]
     me = mkmesh('rais', np.concatenate(V), np.array(F), m); SW.attr3(me, 'guv', np.array(U)); o = obj('rais', me); o.visible_shadow = o.visible_glossy = o.visible_diffuse = False; return m
 def pedestal(m, g): add('billot', [bev((0, 0, .24), (.40, .27, .23), .02, 0, 4)], m); add('billot or', [bev((0, 0, .452), (.403, .273, .008), .004, 0, 3), bev((0, 0, .06), (.403, .273, .012), .004, 0, 3)], g)
+def knot():
+    """entrelacs d'or et cabochons sur la face du socle"""
+    x = np.linspace(-.36, .36, 700); c = lambda ph, a: np.stack([x, np.full_like(x, -.2715) + .003 * np.cos(x * TAU / .12 + ph), .362 + a * np.sin(x * TAU / .24 + ph)], 1); return [SW.sweep(c(ph, .045), .0048, 8) for ph in (0, TAU / 3, 2 * TAU / 3)] + [ball((a, -.272, .362), (.011, .008, .011), 12) for a in np.arange(-.36, .37, .12)]
 def dais(M, glow=0.):
     """l'estrade ronde sous l'enclume, son cercle de runes, le billot de pierre"""
     add('estrade', [lathe([(2.02, 0), (2.02, .10), (1.97, .13), (1.80, .13), (1.80, .22), (1.75, .25), (.001, .25)], 96)], M['floor']); add('estrade or', [lathe([(1.70, .249), (1.70, .256), (1.655, .256), (1.655, .249)], 96), lathe([(1.20, .249), (1.20, .256), (1.165, .256), (1.165, .249)], 96), lathe([(2.0, .130), (2.0, .137), (1.95, .137), (1.95, .13)], 96)], M['gold'])
@@ -132,7 +148,7 @@ def dais(M, glow=0.):
                 def Q(x, y): r = 1.43 + (y - .65) * .20; b = a + (x - .5) * .20 / 1.43; return np.array([r * math.sin(b), -r * math.cos(b), .2525])
                 A, B = Q(x0, 1.3 - y0), Q(x1, 1.3 - y1); d = B - A; d /= np.linalg.norm(d); w = np.array([-d[1], d[0], 0]) * .009; p.append((np.array([A - w - d * .009, B - w + d * .009, B + w + d * .009, A + w - d * .009]), np.array([[0, 1, 2, 3]])))
     if glow: add('cercle', p, g)
-    add('billot', [bev((0, 0, .36), (.40, .27, .11), .02, 0, 4)], M['col']); add('billot or', [bev((0, 0, .452), (.403, .273, .008), .004, 0, 3), bev((0, 0, .275), (.403, .273, .010), .004, 0, 3)] + [ball((x, -.272, .36), (.026, .012, .026), 14) for x in np.arange(-3, 4) * .115], M['gold']); return g
+    add('billot', [bev((0, 0, .36), (.40, .27, .11), .02, 0, 4)], M['col']); add('billot or', [bev((0, 0, .452), (.403, .273, .008), .004, 0, 3), bev((0, 0, .275), (.403, .273, .010), .004, 0, 3)] + knot(), M['gold']); return g
 PAW = [((0, -.30), (.40, .32)), ((-.47, .10), (.155, .21)), ((-.17, .38), (.165, .23)), ((.17, .38), (.165, .23)), ((.47, .10), (.155, .21))]  # la patte : coussinet et doigts
 def paw(s, th=.12):
     """relief de patte dans le plan x-z, épaisseur vers -y"""
@@ -154,7 +170,7 @@ def banner(x, y, z1, w, h, side, m, g):
 def flamem(name='flamme', e=6., cols=((1., .07, .004), (1., .24, .02), (1., .58, .16))):
     """flammes : volume simulé par des cartes, bruit qui monte ; guv = (travers, hauteur, graine)"""
     m, n = newmat(name); t = SW.val(n, 'temps', 0.); s = n('SeparateXYZ', n('Attribute', attribute_name='guv').outputs['Vector']); x, y, k = s.outputs; no = n('TexNoise', n('CombineXYZ', n.m('MULTIPLY', x, 1.6), n.m('SUBTRACT', n.m('MULTIPLY', y, 1.5), n.m('MULTIPLY', t, 1.9)), n.m('ADD', k, n.m('MULTIPLY', t, .5))), None, 1.6, 5., .55); no.inputs['Distortion'].default_value = .5
-    w = n.m('MULTIPLY', n.m('POWER', n.m('SUBTRACT', 1., y, None, True), .75), .95); b = n.m('SUBTRACT', n.m('ADD', w, n.m('MULTIPLY', n.m('SUBTRACT', no.outputs[0], .5), 1.7)), n.m('ABSOLUTE', x)); f = n.m('MULTIPLY', n.rampf(b, .02, .55), n.rampf(y, .0, .08)); f = n.m('MULTIPLY', f, n.rampf(n.m('ABSOLUTE', x), 1., .7)); f = n.m('MULTIPLY', f, n.rampf(y, 1., .75)); c = n.mix(n.rampf(f, .05, .5), cols[0], cols[1]); c = n.mix(n.rampf(f, .5, 1.), c, cols[2]); n('OutputMaterial', n('AddShader', n('BsdfTransparent'), n('Emission', c, n.m('MULTIPLY', f, e)))); return m
+    w = n.m('MULTIPLY', n.m('POWER', n.m('SUBTRACT', 1., y, None, True), .75), .95); b = n.m('SUBTRACT', n.m('ADD', w, n.m('MULTIPLY', n.m('SUBTRACT', no.outputs[0], .5), 1.7)), n.m('ABSOLUTE', x)); f = n.m('MULTIPLY', n.rampf(b, .02, .62), n.rampf(y, .0, .22)); f = n.m('MULTIPLY', f, n.rampf(n.m('ABSOLUTE', x), 1., .7)); f = n.m('MULTIPLY', f, n.rampf(y, 1., .75)); c = n.mix(n.rampf(f, .05, .5), cols[0], cols[1]); c = n.mix(n.rampf(f, .5, 1.), c, cols[2]); n('OutputMaterial', n('AddShader', n('BsdfTransparent'), n('Emission', c, n.m('MULTIPLY', f, e)))); return m
 def fire(name, p, w, h, m, k=3, seed=0):
     V, F, U = [], [], []
     for i in range(k): a = i * math.pi / k + .3 * seed; d = np.array([math.cos(a), math.sin(a), 0]) * w / 2; q = np.array(p, float); V.append(np.array([q - d, q + d, q + d + [0, 0, h], q - d + [0, 0, h]])); U += [(-1, 0, seed + i * 3.7), (1, 0, seed + i * 3.7), (1, 1, seed + i * 3.7), (-1, 1, seed + i * 3.7)]; F.append(np.arange(4) + 4 * i)
@@ -170,7 +186,7 @@ def coal():
     m, n = newmat('charbon'); no = n('TexNoise', n('NewGeometry').outputs['Position'], None, 14., 4., .6).outputs[0]; k = n.rampf(no, .42, .62); s = bsdf(n, (.02, .015, .013), .8); n.set(s, 'Emission Color', n.mix(k, (1., .05, .0), (1., .42, .08))); n.set(s, 'Emission Strength', n.m('MULTIPLY', k, 5.)); out(n, s, False); return m
 def embers(name, N_, lo, hi, col, e, seed, r=(.0025, .007)):
     """étincelles en suspension"""
-    q = np.random.default_rng(seed); pos = q.random((N_, 3)) * (np.array(hi) - lo) + lo; me = mkmesh(name, *ball((0, 0, 0), 1., 6), glowm(name + ' m', col, e, False)); o = scatter(name, [me], pos, np.zeros(N_, int), np.zeros(N_), q.uniform(r[0], r[1], N_), False); return o, pos
+    q = np.random.default_rng(seed); pos = q.random((N_, 3)) * (np.array(hi) - lo) + lo; me = mkmesh(name, *ball((0, 0, 0), 1., 10), glowm(name + ' m', col, e, False)); o = scatter(name, [me], pos, np.zeros(N_, int), np.zeros(N_), q.uniform(r[0], r[1], N_), False); return o, pos
 def aura(m, w=.62, h=1.75, y=.03, z0=-.10):
     """le feu bleu qui enveloppe la lame : nappes devant et derrière, le bruit part du fil et monte"""
     V, F, U = [], [], []

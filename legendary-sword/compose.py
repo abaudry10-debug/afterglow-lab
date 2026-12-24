@@ -4,7 +4,7 @@ import sys, os, glob, math
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import plan as P, flat
-W, H = 1080, 1920; src, dst = sys.argv[1], sys.argv[2]; os.makedirs(dst, exist_ok=True); part, parts = map(int, (sys.argv[3] if len(sys.argv) > 3 else '0/1').split('/'))
+W, H, CX = 1080, 1920, 660; src, dst = sys.argv[1], sys.argv[2]; os.makedirs(dst, exist_ok=True); part, parts = map(int, (sys.argv[3] if len(sys.argv) > 3 else '0/1').split('/'))
 FILES = {L: sorted((int(f[-8:-4]), f) for f in glob.glob(f'{src}/{L:02d}_????.png')) for L in range(5, 13)}
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 RAR = {1: '#c8ccd6', 2: '#c8ccd6', 3: '#6fe06f', 4: '#6fe06f', 5: '#4fa8ff', 6: '#4fa8ff', 7: '#c77dff', 8: '#c77dff', 9: '#ffb02e', 10: '#ffb02e', 11: '#ff7a2e', 12: '#ffd23f'}  # les couleurs de rareté des jeux de rôle
@@ -55,7 +55,7 @@ def ui(im, t):
     elif L == 12: ca = P.ramp(t, P.BURST, P.BURST + .05) * (1 - P.ramp(t, 19.3, 19.6)); s = t - P.BURST
     else: ca = 1.
     y = 1590
-    if ca > 0: n = str(L); dx = 62 if L < 10 else 100; text(im, 'LEVEL', 540 - dx, y - 34, 40, '#ffffff', ca, 1, 'r'); text(im, '/ 12', 540 + dx, y - 34, 40, '#ffffff', ca, 1, 'l'); text(im, n, 540, y, 150, '#ffffff' if L < 12 else '#ffd23f', ca, pop(s)); text(im, P.NAMES[L - 1], 540, y + 112, 68, RAR[L], ca * P.sm(s / .08), pop(s - .04) or 1)
+    if ca > 0: n = str(L); dx = 62 if L < 10 else 100; text(im, 'LEVEL', CX - dx, y - 34, 40, '#ffffff', ca, 1, 'r'); text(im, '/ 12', CX + dx, y - 34, 40, '#ffffff', ca, 1, 'l'); text(im, n, CX, y, 150, '#ffffff' if L < 12 else '#ffd23f', ca, pop(s)); text(im, P.NAMES[L - 1], CX, y + 112, 66, RAR[L], ca * P.sm(s / .08), pop(s - .04) or 1)
     for k, h in enumerate(P.HITS[:-1]):  # les points de puissance qui jaillissent
         s = t - h
         if 0 < s < .95: x, y_ = centre(h); text(im, DMG[k], x + 120 + 30 * s, y_ - 190 - 210 * (1 - math.exp(-s * 4)), 74 + 5 * k, RAR[k + 2], 1 - P.ramp(s, .6, .95), pop(s))
@@ -71,7 +71,7 @@ def frame(t):
     g = np.zeros((H // 2, W // 2, 3), np.float32); sparks(im, g, t)
     for k, h in enumerate(P.HITS[3:-1]):  # l'éclat au point d'impact
         q = t - h
-        if 0 <= q < .30: x, y = centre(h); cv2.circle(g, (int(x / 2), int(y / 2)), int(26 + 5 * k), (255 * (1 - q / .3),) * 3, -1, cv2.LINE_AA)
+        if 0 <= q < .20: x, y = centre(h); e = math.exp(-q * 16); cv2.circle(g, (int(x / 2), int(y / 2)), int((9 + 1.6 * k) * (.6 + e)), (255 * e, 235 * e, 190 * e), -1, cv2.LINE_AA); [cv2.line(g, (int(x / 2 - math.cos(v) * R_), int(y / 2 - math.sin(v) * R_)), (int(x / 2 + math.cos(v) * R_), int(y / 2 + math.sin(v) * R_)), (255 * e, 215 * e, 150 * e), 2, cv2.LINE_AA) for v, R_ in ((.12, (90 + 12 * k) * e), (1.62, (55 + 8 * k) * e))]
     if g.any(): b = g + cv2.GaussianBlur(g, (0, 0), 5) * 1.2 + cv2.resize(cv2.GaussianBlur(cv2.resize(g, (W // 8, H // 8), interpolation=cv2.INTER_AREA), (0, 0), 7), (W // 2, H // 2)) * 2.; im = np.clip(im + cv2.resize(b, (W, H)), 0, 255).astype(np.uint8)
     fl = t - P.END
     if -.034 <= fl < .4: a = .6 if fl < 0 else math.exp(-fl * 10); im = np.clip(im * (1 - a) + np.array([255, 248, 232]) * a, 0, 255).astype(np.uint8)

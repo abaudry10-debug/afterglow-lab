@@ -39,3 +39,9 @@ Pas « sans logiciel 3D » : les niveaux 5 à 12 sont calculés par Blender (Cyc
     for L in 5 6 7 8 9 10 11 12; do STEP=2 $V/bin/python render.py $L IMAGES 324 6; done    # brouillon ; version finale : 1080, 20 échantillons ou plus, sans STEP
     for i in 0 1 2 3; do $V/bin/python compose.py IMAGES SORTIE $i/4 & done; wait
     $V/bin/python clip/sound.py son.wav
+
+## Prévu pour la version finale (après l'avis de l'auteur)
+- Niveaux 5 à 12 en 1080×1920, 30 images par seconde (~620 images, 20 échantillons) : sur le Mac, environ 17 à 28 s par image d'après l'épisode 01, soit 3 à 5 h.
+- Passage de la caméra au ras de la lame au moment du soleil, puis recul (essai : `CAM=-.30,-1.05,1.78,0,0,1.70,33`).
+- Arrêt de deux images à chaque impact ; gardiens et socle plus détaillés (déjà dans le code, pas dans le brouillon animé).
+- Son : version finale à écrire et à faire écouter à l'auteur (Claude ne vérifie que par mesures).

@@ -9,9 +9,12 @@ def flash_lamp():
     l = lamp(P.C + [0, -.12, .10], 0, (1., .78, .48), .05); G.tick.append(lambda t: setattr(l.data, 'energy', 95 * math.exp(-P.since(t) * 11))); return l
 def dog(L):
     px = PX.Pixel(.46)
+    def spot(k):  # sa place à chaque niveau : toujours en bas à gauche de l'image, il y va d'un bond au moment du coup
+        a, b = P.span(k); m = min(a + .55 * (b - a), 20.); q = P.camera(max(m, 4.2))[0]; w = .92 * math.atan2(q[0], -q[1]); return np.array([-.54 * math.cos(w) + .76 * math.sin(w), -.54 * math.sin(w) - .76 * math.cos(w), w])
+    A, B = spot(max(5, L - 1)), spot(L)
     def tick(t):
         s = P.since(t); j = .10 * max(0, math.sin(min(1, s / .30) * math.pi)) * (s < .30); up = P.ramp(t, P.HITS[10] + .1, P.LET0 + .3); z = .25 if L >= 9 else 0.
-        px.pose(-.56, -.76, z, .95, 1., .10 + .42 * up + .10 * math.exp(-s * 6), .10 * math.sin(t * 1.1), .5 * math.sin(t * 13), .5 * math.exp(-s * 7), 1. if s < .10 else 0., j)
+        c = A + (B - A) * P.sm(s / .30) if P.level(t)[0] == L else B; px.pose(c[0], c[1], z, .95 + c[2], 1., .10 + .42 * up + .10 * math.exp(-s * 6), .10 * math.sin(t * 1.1), .5 * math.sin(t * 13), .5 * math.exp(-s * 7), 1. if s < .10 else 0., j)
     G.tick.append(tick); return px
 def softboxes(e, cold=(.35, .66, 1.), top=1.):
     A = [lamp((-1.9, -1.6, 2.5), 80 * e, (1., .74, .46), kind='AREA', size=(.5, 2.6), look=(1.9, 1.6, -.6)), lamp((2.1, -1.2, 2.2), 48 * e, cold, kind='AREA', size=(.4, 2.6), look=(-2.1, 1.2, -.2)), lamp((0, -3.0, 3.6), 45 * e, (1., .86, .70), kind='AREA', size=(2.2, .5), look=(0, 3.0, -1.6)), lamp((-.6, -2.2, .55), 9 * e, (1., .70, .42), kind='AREA', size=(1.2, .4), look=(.6, 2.0, .15)), lamp((-.05, .15, 3.05), 44 * e * top, (1., .88, .74), kind='AREA', size=(1.5, .34), look=(0, 0, -1)), lamp((.55, -.35, 3.05), 22 * e * top, cold, kind='AREA', size=(1.7, .20), look=(0, 0, -1))]
@@ -60,7 +63,7 @@ def great(L):
     for s in (-1, 1):
         if hot: B += [lamp((s * 2.5, y, .45), 260, (1., .26, .045), .5) for y in (5, 11, 17, 24, 32)] + [lamp((s * 6.6, 37, 6), 5200, (1., .30, .06), 1.5)]
         B += [lamp((s * 1.2, 22.5, 1.2), 900, (1., .48, .18), .8), lamp((s * 1.0, 21.5, 9.), 900, (.26, .48, 1.), 1.)]
-    G.coal = FO.coal(); fm = FO.flamem(e=2.1); ir = FO.iron('fer vasque'); cloth = mat('drap', (.012, .040, .17), .85, bump=(40., .4, 3.), Sheen_Weight=.5)
+    G.coal = FO.coal(); fm = FO.flamem(e=1.55); ir = FO.iron('fer vasque'); cloth = mat('drap', (.012, .040, .17), .85, bump=(40., .4, 3.), Sheen_Weight=.5)
     for s in (-1, 1):
         FO.brazier((s * 1.42, 1.55, .13), 1.05, SW.gold(), ir, fm, 3 + s); B.append(lamp((s * 1.42, 1.45, 1.75), 36, (1., .40, .11), .16))
         for y in (6.8, 12.3, 17.8): FO.brazier((s * 3.75, y, 0), 1.5, M['gold'], ir, fm, y + s); B.append(lamp((s * 3.75, y - .1, 2.4), 210, (1., .40, .11), .3))
@@ -70,7 +73,7 @@ def great(L):
     if L >= 10: C_ = [lamp((0, -.30, 2.0), 5, (.05, .42, 1.), .15), lamp((0, .35, 2.1), 12, (.05, .42, 1.), .15)]
     au = None
     if hot: am = FO.auram(1.5); au = FO.aura(am); au.parent = S.root
-    eb = [FO.embers('braise', 380, (-2.6, -1.4, .3), (2.6, 7., 5.), (1., .30, .04), 12., 3)[0]]
+    eb = [FO.embers('braise', 420, (-2.8, -.7, .3), (2.8, 8., 5.), (1., .26, .03), 9., 3, (.0025, .0058))[0]]
     if L >= 10: eb.append(FO.embers('eclat', 140, (-.55, -.35, 1.0), (.55, .45, 3.2), (.08, .55, 1.), 12., 4, (.0015, .0045))[0])
     def tick(t):
         Ms = P.sword(t); S.set(Ms); setm(H, P.hammer(t)); k = 1 + .09 * math.sin(t * 17) + .06 * math.sin(t * 29 + 1); dk = 1.

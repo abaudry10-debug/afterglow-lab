@@ -35,23 +35,23 @@ def standing(t):
     q = t - BURST; return tr(0, 0, 1.60 + .035 * math.sin(q * 1.6)) @ rot('z', -.30 + .13 * q + (2 * math.pi * (1 - (1 - clamp(q / 1.25)) ** 3) if q > 0 else 0)) @ sc(SK)
 def quat(M):
     from scipy.spatial.transform import Rotation as R; return R.from_matrix(M[:3, :3] / np.linalg.norm(M[:3, 0]))
+def between(A, B, u):
+    """d'une pose à l'autre : position en ligne droite, rotation au plus court"""
+    if u <= 0: return A
+    if u >= 1: return B
+    from scipy.spatial.transform import Slerp, Rotation as R
+    k = np.linalg.norm(A[:3, 0]) * (1 - u) + np.linalg.norm(B[:3, 0]) * u; M = np.eye(4); M[:3, :3] = Slerp([0, 1], R.concatenate([quat(A), quat(B)]))(u).as_matrix() * k; M[:3, 3] = A[:3, 3] * (1 - u) + B[:3, 3] * u; return M
 def sword(t):
     if t < HITS[10]: return lying(t)
-    u = ramp(t, HITS[10] + .10, LET0 + .25)
-    if u >= 1: return standing(t)
-    from scipy.spatial.transform import Slerp, Rotation as R
-    A, B = lying(HITS[10]), standing(t); q = Slerp([0, 1], R.concatenate([quat(A), quat(B)]))(u).as_matrix(); M = np.eye(4); M[:3, :3] = q * SK; M[:3, 3] = A[:3, 3] * (1 - u) + B[:3, 3] * u; return M
-def runes(t):
-    """jusqu'où les runes sont allumées, en mètres depuis la garde (les lettres s'allument de la pointe vers la garde dans le noir)"""
-    return 9.
+    return between(lying(HITS[10]), standing(t), ramp(t, HITS[10] + .10, LET0 + .25))
 
 # ── le marteau ── contact en C ; le bout du manche sert de pivot
 C = np.array([.14, -.05, AZ + .135]); HX = .80
 def hammer(t):
     if HITS[10] + .25 <= t < END:  # il s'écarte, attend dans l'ombre, puis revient briser l'épée de côté
-        a = ramp(t, HITS[10] + .25, HITS[10] + .9); w = END - t; hover = tr(1.02, .55, 1.30 + .03 * math.sin(t * 1.7)) @ rot('z', .45) @ rot('y', -.50 + .05 * math.sin(t * 1.3))
-        back = ramp(t, END - .75, END - .22); k = clamp((.16 - w) / .16) ** 1.7
-        A = tr(*C) @ tr(HX, 0, 0) @ rot('y', .55) @ tr(-HX, 0, 0); M = A * (1 - a) + hover * a; M[:3, :3] = np.linalg.qr(M[:3, :3])[0] * np.sign(np.diag(np.linalg.qr(M[:3, :3])[1])); M[0, 3] += .35 * back - 1.15 * k; M[2, 3] += .85 * back - .10 * k; return M
+        hover = tr(1.02, .55, 1.30 + .03 * math.sin(t * 1.7)) @ rot('z', .45) @ rot('y', -.50 + .05 * math.sin(t * 1.3)); start = tr(*C) @ tr(HX, 0, 0) @ rot('y', .55) @ tr(-HX, 0, 0); hit = tr(.10, -.03, 2.12) @ rot('y', math.pi / 2)
+        w = END - t; phi = 1.25 * (1 - (1 - min(1, w / .20)) ** 2.2); side = tr(.25, 0, 1.32) @ rot('y', phi) @ tr(-.25, 0, -1.32) @ hit
+        return between(hover, side, ramp(t, END - 1.0, END - .26)) if t > END - 1.0 else between(start, hover, ramp(t, HITS[10] + .25, HITS[10] + .9))
     nx = [h for h in HITS if h > t] or [HITS[0] + DUR]; d = nx[0] - t; s = since(t); hv = .42 + .04 * math.sin(t * 2.2)
     th = hv * (1 - math.exp(-s * 8)); lift = .10 * (1 - math.exp(-s * 6)); w = ramp(-d, -.46, -.17); th = lerp(th, 1.05, w); lift = lerp(lift, .22, w)
     if d < .17: k = 1 - (1 - d / .17) ** 2.2; th, lift = 1.05 * k, .22 * k
@@ -66,7 +66,7 @@ def shake(t):
     s = since(t); L = level(t)[0]; a = (.004 + .0016 * L) * math.exp(-s * 8); return a * math.sin(t * 91), a * math.sin(t * 77 + 1)
 def camera(t):
     """position, cible, roulis"""
-    yaw = track(t, [(4.0, 0), (5.5, -.26), (8.5, -.52), (10., -.36), (12., -.10), (14., -.34), (16., -.10), (17., 0), (17.5, -.04), (21.5, .04)]); D = track(t, [(4., 4.55), (5.5, 4.4), (8.5, 3.95), (10., 3.95), (10.8, 4.7), (12., 4.5), (14., 4.3), (16., 4.4), (17.4, 4.9), (17.8, 5.05), (21.5, 4.7)])
+    yaw = track(t, [(4.0, 0), (5.5, -.26), (8.5, -.50), (9.4, -.36), (10., -.20), (11., -.115), (12., -.10), (14., -.34), (16., -.10), (17., 0), (17.5, -.04), (21.5, .04)]); D = track(t, [(4., 4.55), (5.5, 4.4), (8.5, 3.95), (10., 3.95), (10.8, 4.7), (12., 4.5), (14., 4.3), (16., 4.4), (17.4, 4.9), (17.8, 5.05), (21.5, 4.7)])
     z = track(t, [(4., 1.42), (6., 1.95), (8.5, 2.0), (10., 1.75), (11., 1.42), (14., 1.62), (16., 1.45), (17.4, 1.15), (21.5, 1.22)]); tz = track(t, [(4., 1.22), (8.5, 1.10), (10., 1.20), (11., 1.55), (14., 1.40), (16., 1.45), (17.4, 1.62), (21.5, 1.68)])
     a, b = shake(t); return np.array([math.sin(yaw) * D + a, -math.cos(yaw) * D, z + b]), np.array([a * .5, 0, tz + b * .5]), 0.
 def project(t, p, W=1080, H=1920):
