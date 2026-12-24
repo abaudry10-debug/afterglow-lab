@@ -1,0 +1,7 @@
+__pycache__/
+film/*/
+images/
+*.blend
+*.blend1
+*.wav
+*.mp4
