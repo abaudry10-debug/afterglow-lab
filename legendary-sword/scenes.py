@@ -10,7 +10,7 @@ def flash_lamp():
 def dog(L):
     px = PX.Pixel(.46)
     def spot(k):  # sa place à chaque niveau : toujours en bas à gauche de l'image, il y va d'un bond au moment du coup
-        a, b = P.span(k); m = min(a + .55 * (b - a), 20.); q = P.camera(max(m, 4.2))[0]; w = .92 * math.atan2(q[0], -q[1]); return np.array([-.54 * math.cos(w) + .76 * math.sin(w), -.54 * math.sin(w) - .76 * math.cos(w), w])
+        a, b = P.span(k); m = min(a + .55 * (b - a), 20.); q = P.camera(max(m, 4.2))[0]; w = .92 * math.atan2(q[0], -q[1]); e = .47 if k <= 11 else .54; return np.array([-e * math.cos(w) + .76 * math.sin(w), -e * math.sin(w) - .76 * math.cos(w), w])
     A, B = spot(max(5, L - 1)), spot(L)
     def tick(t):
         s = P.since(t); j = .10 * max(0, math.sin(min(1, s / .30) * math.pi)) * (s < .30); up = P.ramp(t, P.HITS[10] + .1, P.LET0 + .3); z = .25 if L >= 9 else 0.
@@ -58,7 +58,7 @@ def great(L):
     def skyf(n, v, z):
         if not day: c = n.mix(n.rampf(z, .0, .5), (.16, .30, .62), (.03, .06, .16)); c = addc(n, c, scol(n, (.9, 1.2, 1.8), n.m('POWER', dotp(n, v, SUN), 120.))); return n.mix(clouds(n, v, z, 1.3, .45, .7, .0, .12), c, (.22, .34, .60))
         c = n.mix(n.rampf(z, .0, .5), (1.05, .42, .10), (.34, .24, .30)); c = addc(n, c, scol(n, (2.6, 1.15, .28), n.m('POWER', dotp(n, v, SUN), 60.))); return n.mix(clouds(n, v, z, 1.3, .45, .7, .0, .12), c, (1.35, .60, .18))
-    sky(skyf, st=.05 if day else .035); sn = sun(SUN, 6.5 if day else .9, (1., .66, .34) if day else (.42, .62, 1.), .010)
+    sky(skyf, st=.05 if day else .035); sn = sun(SUN, 6.5 if day else .9, (1., .66, .34) if day else (.42, .62, 1.), .010); sn.visible_glossy = not day
     B = []
     for s in (-1, 1):
         if hot: B += [lamp((s * 2.5, y, .45), 260, (1., .26, .045), .5) for y in (5, 11, 17, 24, 32)] + [lamp((s * 6.6, 37, 6), 5200, (1., .30, .06), 1.5)]
