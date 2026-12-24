@@ -68,7 +68,7 @@ def sword(t):
 C = np.array([.14, -.05, AZ + .135]); HX = .80
 def hammer(t):
     if HITS[10] + .25 <= t < END:  # il s'écarte, attend dans l'ombre, puis revient briser l'épée de côté
-        hover = tr(1.02, .55, 1.30 + .03 * math.sin(t * 1.7)) @ rot('z', .45) @ rot('y', -.50 + .05 * math.sin(t * 1.3)); start = tr(*C) @ tr(HX, 0, 0) @ rot('y', .55) @ tr(-HX, 0, 0); hit = tr(.10, -.03, 2.12) @ rot('y', math.pi / 2)
+        hover = tr(1.02, .55, 1.30 + .03 * math.sin(t * 1.7)) @ rot('z', .45) @ rot('y', -.50 + .05 * math.sin(t * 1.3)); start = tr(*C) @ tr(HX, 0, 0) @ rot('y', .55) @ tr(-HX, 0, 0); hit = tr(.06, -.03, 2.12) @ rot('y', math.pi / 2)
         w = END - t; phi = 1.25 * (1 - (1 - min(1, w / .20)) ** 2.2); side = tr(.25, 0, 1.32) @ rot('y', phi) @ tr(-.25, 0, -1.32) @ hit
         return between(hover, side, ramp(t, END - 1.0, END - .26)) if t > END - 1.0 else between(start, hover, ramp(t, HITS[10] + .25, HITS[10] + .9))
     nx = [h for h in HITS if h > t] or [HITS[0] + DUR]; d = nx[0] - t; s = since(t); hv = .42 + .04 * math.sin(t * 2.2)

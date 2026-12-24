@@ -16,8 +16,8 @@ def img3(L, t):
     if _c.get(L, (None,))[0] != k[0]:
         a = cv2.cvtColor(cv2.imread(k[1]), cv2.COLOR_BGR2RGB); a = cv2.resize(a, (W, H), interpolation=cv2.INTER_CUBIC) if a.shape[0] != H else a; q = cv2.resize(a, (W // 8, H // 8), interpolation=cv2.INTER_AREA).astype(np.float32); hi = np.clip(q - 190, 0, None) * 1.5; b = (cv2.GaussianBlur(hi, (0, 0), 4) * .50 + cv2.GaussianBlur(hi, (0, 0), 16) * .50) * (.42 if L == 12 else .8); a = np.clip(a + cv2.resize(b, (W, H)), 0, 255).astype(np.uint8); _c[L] = (k[0], a)
     return _c[L][1]
-def world(L, t): return flat.draw(L, t) if L <= 4 else img3(L, t)
-def centre(t): x, y, _ = P.project(max(4., min(t, 21.49)), P.C if t < P.END else np.array([0, 0, 2.05])); return float(x[0]), float(y[0])
+def world(L, t): return flat.draw(L, P.warp(t)) if L <= 4 else img3(L, t)  # les images de Blender sont déjà calculées à l'instant figé
+def centre(t): t = P.warp(t); x, y, _ = P.project(max(4., min(t, 21.49)), P.C if t < P.END else np.array([0, 0, 2.05])); return float(x[0]), float(y[0])
 # ── les étincelles de chaque coup ──
 def sparks(im, glow, t):
     for k, h in enumerate(P.HITS):
@@ -49,7 +49,7 @@ def text(im, s, x, y, size, col='#ffffff', a=1., k=1., anchor='mm'):
 pop = lambda u: 0 if u < 0 else 1 + .28 * math.exp(-u * 11) * math.cos(u * 26)
 def ui(im, t):
     ha = 1 - P.ramp(t, 4.25, 4.6) if t < P.END else P.ramp(t, 23.78, 23.88)
-    for s, y, c in (('Every hammer hit', 262, '#ffffff'), ('makes this sword', 366, '#ffffff'), ('more legendary.', 474, '#ffd23f')): text(im, s, 540, y, 100, c, ha)
+    for s, y, c in (('Every hit, Opus 5.6', 262, '#ffffff'), ('makes this sword', 366, '#ffffff'), ('more legendary.', 474, '#ffd23f')): text(im, s, 540, y, 100, c, ha)
     L, s = P.level(t)
     if t >= P.END: s = t - P.END - .15; ca = (s > 0) * 1.
     elif L == 12: ca = P.ramp(t, P.BURST, P.BURST + .05) * (1 - P.ramp(t, 19.3, 19.6)); s = t - P.BURST

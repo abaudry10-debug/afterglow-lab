@@ -28,6 +28,7 @@ if __name__ == '__main__':
     t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); expo = scenes.build(L); s = settings(w, spp, expo); cam = K.obj('cam', bpy.data.cameras.new('cam')); s.camera = cam; cam.data.clip_end = 9000; cam.data.clip_start = .02; print('niveau', L, 'décor', round(time.time() - t0, 1), 's,', len(todo), 'images', flush=True); lim = float(os.environ.get('LIMIT', 1e9))
     s.render.use_motion_blur = True; s.render.motion_blur_shutter = 2.; s.render.motion_blur_position = 'CENTER'; cam.data.dof.use_dof = L >= 6; cam.data.dof.aperture_fstop = 4.; mv = [cam] + [bpy.data.objects[k] for k in ('epee', 'marteau')]
     def place(t):
+        t = min(t, P.END - 1e-3) if L == 12 else t  # après le dernier coup, plus rien ne bouge ici : le bâton est ailleurs
         p, g, rl = P.camera(t); K.campose(cam, p, g, P.FOV, rl)
         if 'CAM' in os.environ: v = [float(x) for x in os.environ['CAM'].split(',')]; K.campose(cam, np.array(v[:3]), v[3:6], math.radians(v[6]))  # image d'essai de près : x,y,z,cible x,y,z,angle
         for f in G.move: f(t)

@@ -1,4 +1,4 @@
-"""La bande-son du brouillon, écrite en code (aucun son extérieur) : coups de marteau accordés, musique qui gagne une couche par niveau, noir, sept notes pour sept lettres, éclat, puis le bâton de bois.
+"""La bande-son, écrite en code (aucun son extérieur) : coups de marteau accordés, musique qui gagne une couche par niveau, noir, sept notes pour sept lettres, éclat, puis le bâton de bois.
   python clip/sound.py sortie.wav"""
 import sys, os, wave, math
 import numpy as np
@@ -48,8 +48,22 @@ for b in range(8):
     if L >= 5: put(pad([m + 12 for m in c[1:]], 2.25, 700 + 160 * (L - 5)), t, .10 + .012 * (L - 5), 0, .5)
     if L >= 8: put(choir([m + 12 for m in c], 2.3), t, .22 + .04 * (L - 8), 0, .8)
     if L >= 10: put(pad([c[0] - 12, c[0], c[2]], 2.2, 900, .05), t, .20, 0, .5)
+for a, g in ((0, .16), (.25, .16), (23.5, .10), (23.75, .13)): put(wood(430), a, g, 0, .05)  # deux petits coups secs avant le premier : l'image de départ n'est pas muette, et la boucle s'enchaîne
+# ── les gestes de chaque niveau : plumes, gemme, salle, runes, feu ; et le foyer qui crépite ──
+def flap(d=.16): t = T_(d); return filt(rng.standard_normal(len(t)), [900, 5200], 'band', 1) * np.sin(np.pi * t / d) ** 2
+def crackle(d, n):
+    x = np.zeros(int(d * SR))
+    for a in rng.uniform(0, d - .03, n): i = int(a * SR); q = int(rng.uniform(.002, .012) * SR); x[i:i + q] += rng.standard_normal(q) * np.exp(-np.arange(q) / q * 5) * rng.uniform(.2, 1) ** 2
+    return filt(x, [1200, 7500], 'band', 1)
+def roar(d, lo=90, hi=700): t = T_(d); x = filt(rng.standard_normal(len(t)), [lo, hi], 'band', 1); return x * (1 + .35 * filt(rng.standard_normal(len(t)), 6) * 30) * np.clip(t / .3, 0, 1) * np.clip((d - t) / .3, 0, 1)
+for a, b, g in ((5.5, 10., .5), (10., 16., .8), (17.5, 21.5, .6)): put(crackle(b - a, int(26 * (b - a))), a, .20 * g, -.2, .1); put(roar(b - a), a, .10 * g, -.2, .2)
+for k in range(5): put(flap(), 7.06 + .085 * k, .20 - .015 * k, -.35 + .1 * k, .4); put(bell(86 + [0, 3, 7, 10, 12][k], .8), 7.10 + .085 * k, .035, -.3 + .15 * k, .6)
+put(whoosh(.42), 8.56, .12, -.2, .5); put(clang(93, .7, 1.4), 9.0, .055, -.2, .7); put(bell(98, 2.2), 9.0, .075, -.2, .9)
+put(whoosh(1.6, False), 10.02, .30, .2, .8); put(np.sin(2 * np.pi * mt(38) * T_(2.6)) * np.exp(-T_(2.6) * 1.4), 10., .30, 0, .5)
+for k in range(9): put(bell([74, 77, 81, 86, 89, 93, 98, 101, 105][k], 1.6), 12.05 + .1 * k, .045, -.4 + .1 * k, .9)
+put(whoosh(1.1, False), 14., .42, 0, .5); put(roar(2., 120, 1600), 14., .16, .1, .4)
 # ── le noir : un souffle grave, sept notes pour sept lettres ──
-put(np.sin(2 * np.pi * mt(26) * T_(1.5)) * np.clip(T_(1.5) / .2, 0, 1), 16.05, .16, 0, .3); put(whoosh(1.0), 16.5, .20, 0, .5)
+put(np.sin(2 * np.pi * mt(26) * T_(1.5)) * np.clip(T_(1.5) / .2, 0, 1), 16.05, .16, 0, .3); put(whoosh(1.0), 16.5, .26, 0, .5); put(saw(38, 1.45, .012) * (T_(1.45) / 1.45) ** 2 * .5, 16.05, .16, 0, .5)
 for k, m in enumerate((62, 65, 69, 72, 74, 77, 81)): put(bell(m + 12, 1.8), P.LET0 + k * P.LSTEP, .085 + .008 * k, -.3 + .1 * k, .8)
 # ── le soleil : tout l'orchestre, en ré majeur ──
 B = P.BURST; put(thump(1.2, 120, 36), B, 1.); put(taiko(), B, .9, 0, .6); put(clang(74, 3., 1.2), B, .10, 0, .9); put(filt(rng.standard_normal(int(2.4 * SR)), 4500, 'high') * np.exp(-T_(2.4) * 2.2), B, .16, 0, .5)
@@ -66,7 +80,20 @@ for a in (.30, .42): t = T_(.09); put(np.sin(2 * np.pi * (700 * t + 2600 * t * t
 # ── mélange ──
 def ir(d=2.4): t = T_(d); x = rng.standard_normal((len(t), 2)) * np.exp(-t * 3.0)[:, None]; return np.stack([filt(x[:, c], [180, 6500], 'band', 1) for c in (0, 1)], 1)
 R = ir(); rv = np.stack([fftconvolve(wet[:, c], R[:, c]) for c in (0, 1)], 1); tail = rv[N:]; rv = rv[:N]; rv[:len(tail)] += tail; mix = dry + rv * .030
-gate = np.ones(N); a, b = int(E * SR), int((E + .5) * SR); mix[:] = mix; x = mix / np.abs(mix).max() * 1.7; x = np.tanh(x) * .86
+tt = np.arange(N) / SR
+# le départ est pauvre (étouffé, presque en mono), puis le son s'ouvre ; un vrai silence avant le soleil et après l'éclat
+g = np.interp(tt, [0, 3.9, 4, 5.4, 5.5, 8.4, 8.5, 10, 16, 17.36, 17.40, 17.495, 17.5, 21.5, 21.9, 22.2, 24], [2.6, 2.4, 1.7, 1.6, 1.15, 1.25, 1.05, .95, 1.0, 1.0, .25, .25, 1.0, .95, 1., 1.9, 2.4]); mix *= g[:, None]
+def level(x, target=-14., peak=-1.6):
+    """sonie visée (mesure K simplifiée, blocs de 0,4 s) puis limiteur doux, crêtes mesurées entre les échantillons"""
+    from scipy.signal import resample_poly
+    k = sosfilt(butter(2, 60, 'high', fs=SR, output='sos'), x, axis=0); k = k + .58 * sosfilt(butter(1, 1700, 'high', fs=SR, output='sos'), k, axis=0); m = int(.4 * SR); b = np.array([(k[i:i + m] ** 2).mean(0).sum() for i in range(0, N - m, m // 4)]); l = -.691 + 10 * np.log10(b + 1e-12); b = b[l > -70]; l = l[l > -70]; b = b[l > -.691 + 10 * np.log10(b.mean()) - 10]; x = x * 10 ** ((target - (-.691 + 10 * np.log10(b.mean()))) / 20); c = 10 ** (peak / 20)
+    up = np.abs(resample_poly(x, 4, 1, axis=0)).max(1).reshape(-1, 4).max(1); need = np.minimum(1, c / np.maximum(up, 1e-9)); w = int(.004 * SR)
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
+    q = uniform_filter1d(minimum_filter1d(need, 2 * w + 1, mode='wrap'), 2 * w + 1, mode='wrap'); r = np.empty(N); v = 1.; a = math.exp(-1 / (.09 * SR))
+    for i in range(N): v = min(q[i], 1 - (1 - v) * a); r[i] = v
+    return x * r[:, None], r.min()
+x = mix / np.abs(mix).max(); x = np.tanh(x * 1.5) / 1.5
+for _ in range(3): x, low = level(x)
 with wave.open(sys.argv[1], 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes())
 e = lambda a, b: 20 * np.log10(np.sqrt((x[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-9)
-print(' '.join(f'{a:g}s:{e(a, a + 1):.0f}' for a in range(0, 24)))
+print('limiteur', round(20 * math.log10(low), 1), 'dB |', ' '.join(f'{a / 2:g}s:{e(a / 2, a / 2 + .5):.0f}' for a in range(0, 48)))
