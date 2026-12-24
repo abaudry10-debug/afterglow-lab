@@ -32,6 +32,17 @@ L'arbre Geometry Nodes « City » est sur l'objet `City` : densité, courbe `Sky
     python3 edit.py $R extra-68-A-prompt-city.mp4 --son son/mix.wav
 Images fixes de contrôle : `python3 edit.py $R dossier --stills 0.1,2,5,12,25`. Un seul plan à refaire : effacer ses images dans `$R/<plan>` et relancer la même commande.
 
+## Accroches comparées
+Trois versions de 3 s, même question, même son (`hooks.py`, dossier `accroches/` de la livraison).
+| | Ce qu'on voit | Avis |
+|---|---|---|
+| A, immersion | vol le long de la flèche | la plus rapide, mais la ville est déjà là : rien ne se passe |
+| B, échelle | du sommet au grand large | la première image la plus forte ; l'île devient petite et la fin du clip est déjà montrée |
+| **C, surprise (retenue)** | l'île nue, la ville sort du sol, s'allume, puis le vol de A | la seule où quelque chose se transforme, et l'image répond à la question |
+
+## Rushes livrés
+`rushes/hook.mp4` et `rushes/finale.mp4` contiennent exactement les images du clip. Pour remonter : extraire chaque MP4 dans `<rushes>/<plan>/%04d.png` (`ffmpeg -i X.mp4 -start_number 0 -vf "scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=rgb24"`), y ajouter `temps.json` (`python3 -c "import json, timeline; json.dump(timeline.clip_times('hook'), open('temps.json', 'w'))"`, idem pour `finale`), et extraire `interface-blender.tar`.
+
 ## Régler
 - Changer la ville : `make_world.py` (nombre d'îles, hauteur de la flèche), `SKYLINE`, `CANAL` et les fonctions `low_kit`/`tall_kit` dans `world.py`.
 - Changer un mouvement : `KEYS` (le chemin), `HOOK` et `END` (la vitesse), `reveal` (le grand recul) dans `flight.py`.

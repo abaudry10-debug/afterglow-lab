@@ -15,7 +15,7 @@ if __name__ == '__main__':
     root, son, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True); names = dict(A='accroche-A-immersion', B='accroche-B-echelle', C='accroche-C-surprise-retenue'); done = []
     for k, n in names.items():
         if not os.path.isdir(f'{root}/{SRC[k][0]}'): print('absent :', k); continue
-        f = f'{out}/{n}.mp4'; ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', str(FPS), '-i', '-', '-t', '3', '-i', son, '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-af', 'afade=t=out:st=2.8:d=.2', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', f], stdin=subprocess.PIPE)
+        f = f'{out}/{n}.mp4'; ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', str(FPS), '-i', '-', '-t', '3', '-i', son, '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-af', 'afade=t=out:st=2.8:d=0.2', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', f], stdin=subprocess.PIPE)
         with Pool(4) as p: [ff.stdin.write(b) for b in p.imap(shot, [(root, k, i / FPS) for i in range(90)], chunksize=2)]
         ff.stdin.close(); ff.wait(); done.append(f); print(f)
     if len(done) == 3:   # les trois côte à côte, à la taille d'un petit téléphone
