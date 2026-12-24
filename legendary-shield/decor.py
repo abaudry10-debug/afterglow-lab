@@ -35,7 +35,7 @@ def build(L):
     def move(t): s.set(P.shield(t)); setm(H, P.hammer(t)); parts.move(t)
     G.move.append(move); eb = [FO.embers('braise', 420, (-2.8, -.7, .3), (2.8, 8., 5.), (1., .26, .03), 9., 3, (.0025, .0058))[0]]
     if L >= 4: eb.append(FO.embers('eclat', 120, (-.95, -.50, .8), (.95, .45, 3.3), (.03, .42, 1.), 9., 4, (.0015, .0040))[0])
-    glow = lamp((0, -.75, P.CZ), 0., (.05, .42, 1.), .25) if L >= 4 else None; dog()
+    glow = lamp((0, -.75, P.CZ), 0., (.05, .42, 1.), .25) if L >= 4 else None; dog(); G.lueur, G.braises, G.studio = glow, eb, A  # pour projet.py
     def tick(t):
         k = 1 + .09 * math.sin(t * 17) + .06 * math.sin(t * 29 + 1); dk = P.ramp(t, P.BURST - .01, P.BURST + .22) if L == 5 else 1.; hit = P.since(t); fl.data.energy = 60 * math.exp(-hit * 11) * (hit < 3)
         for f, e in bl: f.data.energy = e * k * dk
