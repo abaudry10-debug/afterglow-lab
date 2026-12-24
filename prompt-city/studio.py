@@ -4,6 +4,7 @@ import bpy, sys, os, socket, traceback, json, io, contextlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import city
 G = {'bpy': bpy, 'city': city}
+CUT = os.environ.get('CUT', '')   # 'build' ou 'life' : plans du montage n° 1 (cut1_shots.py) ; vide : prototype
 
 def win(): return bpy.context.window_manager.windows[0]
 def region(a, k='WINDOW'): return next(r for r in a.regions if r.type == k)
@@ -15,10 +16,12 @@ def setup():
         if not o: break
         with bpy.context.temp_override(window=w, screen=scr, area=o, region=o.regions[0]): bpy.ops.screen.area_close()
         keep = max(scr.areas, key=lambda a: a.width * a.height)
-    with bpy.context.temp_override(window=w, screen=scr, area=keep, region=region(keep)): bpy.ops.screen.area_split(direction='HORIZONTAL', factor=.43)
+    with bpy.context.temp_override(window=w, screen=scr, area=keep, region=region(keep)): bpy.ops.screen.area_split(direction='HORIZONTAL', factor=.2 if CUT == 'build' else .43)
     A = sorted(scr.areas, key=lambda a: a.y); G['low'], G['top'] = A[0], A[-1]
     G['top'].type = 'VIEW_3D'; G['low'].type = 'NODE_EDITOR'; G['low'].ui_type = 'GeometryNodeTree'
+    if CUT == 'build': G['low'].ui_type = 'OUTLINER'
     import stages; G['S'] = stages; stages.G = G; stages.init()
+    if CUT: import cut1_shots; G['C'] = cut1_shots; cut1_shots.start(CUT)
     print([(a.type, a.x, a.y, a.width, a.height) for a in scr.areas], flush=True)
 
 def redraw():
