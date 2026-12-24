@@ -1,4 +1,4 @@
-# Montage de la version intégrée : la ville reste à l'écran, la technique vient se poser dessus.   python3 edit3.py RUSHES SORTIE.mp4 --style a|b|c [--son mix.wav] [--stills t,t] [t0 t1]
+# Montage de la version intégrée : la ville reste à l'écran, la technique vient se poser dessus.   python3 edit3.py RUSHES SORTIE.mp4 --style a|b|c [--son mix.wav] [--stills t,t] [--images DOSSIER] [t0 t1]
 #   a : studio intégré (vraies fenêtres en incrustation) ; b : cause et effet (vrais nœuds détourés, reliés aux immeubles) ; c : la version retenue
 # RUSHES : hook/ wave/ reveal/ finale/ (v2), system/ (v3 ; à défaut system_lo/), build/ (éditeur de texte de Blender, v2), noeuds/ (film3.py), session/ (vraie session de Claude Code, replay3.cjs)
 import sys, os, json, math, subprocess, glob, bisect
@@ -169,15 +169,23 @@ def shot(root, t, style):
     return np.clip(im * 255 + .5, 0, 255).astype(np.uint8)
 def job(a): root, t, style, d = a; globals().update(SYSDIR=d); return cv2.imencode('.jpg', shot(root, t, style), [cv2.IMWRITE_JPEG_QUALITY, 98, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111])[1].tobytes()
 if __name__ == '__main__':
-    A = sys.argv[1:]; opt = lambda k, d=None: A.pop(A.index(k) + 1) if k in A else d; son, stills, style = opt('--son'), opt('--stills'), opt('--style', 'c'); A = [a for a in A if not a.startswith('--')]; root, out = A[:2]; t0, t1 = [float(x) for x in A[2:4]] if len(A) > 3 else (0, DUR)
+    A = sys.argv[1:]; opt = lambda k, d=None: A.pop(A.index(k) + 1) if k in A else d; son, stills, style, imgs = opt('--son'), opt('--stills'), opt('--style', 'c'), opt('--images'); A = [a for a in A if not a.startswith('--')]; root, out = A[:2]; t0, t1 = [float(x) for x in A[2:4]] if len(A) > 3 else (0, DUR)
     sysd = 'system' if len(glob.glob(f'{root}/system/*.png')) > 170 else 'system_lo'
     if stills:
         os.makedirs(out, exist_ok=True)
         with Pool(4) as p:
             for t, b in zip(stills.split(','), p.map(job, [(root, float(t), style, sysd) for t in stills.split(',')])): open(f'{out}/{float(t):05.2f}.jpg', 'wb').write(b)
         sys.exit()
-    cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', str(FPS), '-i', '-'] + (['-ss', str(t0), '-t', str(t1 - t0), '-i', son] if son else []) + ['-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '40M', '-bufsize', '60M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'] + (['-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-shortest'] if son else []) + ['-movflags', '+faststart', out]
+    N = range(round(t0 * FPS), round(t1 * FPS)); src = ['-f', 'image2pipe', '-c:v', 'mjpeg', '-r', str(FPS), '-i', '-']
+    if imgs:   # images rangées sur le disque, reprise possible ; SORTIE = - pour s'arrêter là
+        os.makedirs(imgs, exist_ok=True); F_ = [k for k in N if not os.path.exists(f'{imgs}/{k:04d}.jpg')]
+        with Pool(4) as p:
+            for k, b in zip(F_, p.imap(job, [(root, k / FPS, style, sysd) for k in F_], chunksize=2)): open(f'{imgs}/{k:04d}.jpg', 'wb').write(b)
+        if out == '-': sys.exit()
+        src = ['-r', str(FPS), '-start_number', str(N[0]), '-i', f'{imgs}/%04d.jpg', '-frames:v', str(len(N))]
+    cmd = ['ffmpeg', '-v', 'error', '-y'] + src[:8] + (['-ss', str(t0), '-t', str(t1 - t0), '-i', son] if son else []) + src[8:] + ['-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '40M', '-bufsize', '60M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'] + (['-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-shortest'] if son else []) + ['-movflags', '+faststart', out]
+    if imgs: sys.exit(subprocess.call(cmd))
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(4) as p:
-        for b in p.imap(job, [(root, k / FPS, style, sysd) for k in range(round(t0 * FPS), round(t1 * FPS))], chunksize=2): ff.stdin.write(b)
+        for b in p.imap(job, [(root, k / FPS, style, sysd) for k in N], chunksize=2): ff.stdin.write(b)
     ff.stdin.close(); sys.exit(ff.wait())
