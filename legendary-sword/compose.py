@@ -9,7 +9,7 @@ FILES = {L: sorted((int(f[-8:-4]), f) for f in glob.glob(f'{src}/{L:02d}_????.pn
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 RAR = {1: '#c8ccd6', 2: '#c8ccd6', 3: '#6fe06f', 4: '#6fe06f', 5: '#4fa8ff', 6: '#4fa8ff', 7: '#c77dff', 8: '#c77dff', 9: '#ffb02e', 10: '#ffb02e', 11: '#ff7a2e', 12: '#ffd23f'}  # les couleurs de rareté des jeux de rôle
 DMG = ['+1', '+4', '+12', '+30', '+75', '+180', '+400', '+950', '+2,200', '+5,000', '+9,999']
-_c = {}
+_c = {}; ROSE = (44., 16.6)  # profondeur et hauteur de la rosace (forge.py : W0, WZ)
 def img3(L, t):
     fs = FILES[L]; k = min(fs, key=lambda a: (abs(a[0] - t * P.FPS), a[0])) if fs else None
     if k is None: return np.full((H, W, 3), 30, np.uint8)
@@ -76,7 +76,8 @@ def frame(t):
     fl = t - P.END
     if -.034 <= fl < .4: a = .6 if fl < 0 else math.exp(-fl * 10); im = np.clip(im * (1 - a) + np.array([255, 248, 232]) * a, 0, 255).astype(np.uint8)
     fb = t - P.BURST
-    if 0 <= fb < .5: im = np.clip(im + np.array([255, 214, 150]) * .55 * math.exp(-fb * 9), 0, 255).astype(np.uint8)
+    if 0 <= fb < .6:  # le soleil jaillit de la rosace : un halo chaud autour d'elle, pas un voile uniforme
+        e = math.exp(-fb * 7); x, y, _ = P.project(t, np.array([0, ROSE[0], ROSE[1]])); d = np.sqrt((XX[::8, ::8] - x[0]) ** 2 + (YY[::8, ::8] - y[0]) ** 2); h = cv2.resize(np.exp(-(d / 420) ** 2) * 1.1 + np.exp(-d / 620) * .55, (W, H), interpolation=cv2.INTER_LINEAR)[..., None] * e; im = np.clip(im * (1 + .5 * e) + h * np.array([255, 205, 130]), 0, 255).astype(np.uint8)
     ui(im, t); return im
 if __name__ == '__main__':
     ts = [float(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 else [i / P.FPS for i in range(int(P.DUR * P.FPS))][part::parts]

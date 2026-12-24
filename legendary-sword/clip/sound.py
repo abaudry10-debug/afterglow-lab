@@ -83,7 +83,7 @@ R = ir(); rv = np.stack([fftconvolve(wet[:, c], R[:, c]) for c in (0, 1)], 1); t
 tt = np.arange(N) / SR
 # le départ est pauvre (étouffé, presque en mono), puis le son s'ouvre ; un vrai silence avant le soleil et après l'éclat
 g = np.interp(tt, [0, 3.9, 4, 5.4, 5.5, 8.4, 8.5, 10, 16, 17.36, 17.40, 17.495, 17.5, 21.5, 21.9, 22.2, 24], [2.6, 2.4, 1.7, 1.6, 1.15, 1.25, 1.05, .95, 1.0, 1.0, .25, .25, 1.0, .95, 1., 1.9, 2.4]); mix *= g[:, None]
-def level(x, target=-14., peak=-1.6):
+def level(x, target=-14., peak=-2.8):
     """sonie visée (mesure K simplifiée, blocs de 0,4 s) puis limiteur doux, crêtes mesurées entre les échantillons"""
     from scipy.signal import resample_poly
     k = sosfilt(butter(2, 60, 'high', fs=SR, output='sos'), x, axis=0); k = k + .58 * sosfilt(butter(1, 1700, 'high', fs=SR, output='sos'), k, axis=0); m = int(.4 * SR); b = np.array([(k[i:i + m] ** 2).mean(0).sum() for i in range(0, N - m, m // 4)]); l = -.691 + 10 * np.log10(b + 1e-12); b = b[l > -70]; l = l[l > -70]; b = b[l > -.691 + 10 * np.log10(b.mean()) - 10]; x = x * 10 ** ((target - (-.691 + 10 * np.log10(b.mean()))) / 20); c = 10 ** (peak / 20)

@@ -1,6 +1,6 @@
 # extra-70-A-legendary-sword : « Every hit, Opus 5.6 makes this sword more legendary. »
 
-24 s, 1080×1920, 30 i/s, un seul plan, boucle. **État : version finale en calcul** (brouillon validé par l'auteur le 24/12 à 17h30, avec Opus 5.6 dans l'accroche).
+24 s, 1080×1920, 30 i/s, un seul plan, boucle. **État : version finale livrée le 24/12, à valider par l'auteur, non publiée** (brouillon validé à 17h30, avec Opus 5.6 dans l'accroche).
 Concept validé par l'auteur le 24/12 : une action = une amélioration, un seul sujet, un départ très pauvre, des dernières étapes magnifiques (décor et épée très détaillés dans Blender, animations de plus en plus belles).
 
 ## Le principe
@@ -39,9 +39,9 @@ Pas « sans logiciel 3D » : les niveaux 5 à 12 sont calculés par Blender (Cyc
     for L in 5 6 7 8 9 10 11 12; do STEP=2 $V/bin/python render.py $L IMAGES 324 6; done    # brouillon dans le cloud
     ./rendu_mac.sh /Applications/Blender.app/Contents/MacOS/Blender IMAGES "5 6 7 8 9 10 11 12" 24    # version finale sur le Mac : carte graphique, rien à installer
     for i in 0 1 2 3; do $V/bin/python compose.py IMAGES SORTIE $i/4 & done; wait
-    $V/bin/python clip/sound.py son.wav
+    $V/bin/python clip/sound.py son.wav && clip/montage.sh SORTIE son.wav export/extra-70-A-legendary-sword.mp4
 
-Le calcul (`plan.py`, `render.py`, `scenes.py`…) ne demande que numpy, présent dans le Python de Blender. Mesuré sur le Mac M1 Pro, 1080×1920, 24 échantillons : 8 s par image au niveau 5, 15 s au niveau 6, environ 30 s au niveau 12.
+Le calcul (`plan.py`, `render.py`, `scenes.py`…) ne demande que numpy, présent dans le Python de Blender. Mesuré sur le Mac M1 Pro, 1080×1920, 24 échantillons : 8 s par image au niveau 5, 15 s aux niveaux 6 à 8, environ 30 s au niveau 12. Sur le PC Windows (RTX 5070, `rendu_pc.cmd`, OptiX) : 4,9 s aux niveaux 9 à 12, images identiques à celles du Mac (50 dB). Version finale : niveaux 5 à 8 sur le Mac, 9 à 12 sur le PC (un niveau entier par machine).
 
 ## Entre le brouillon et la version finale
 - Le monde se fige deux images à chaque impact (`plan.warp`), flou de mouvement sur l'épée, le marteau et la caméra (`render.shutter`), profondeur de champ.
