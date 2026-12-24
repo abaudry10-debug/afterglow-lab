@@ -43,5 +43,5 @@ Mesuré sur le Mac M1 Pro en 1080×1920 : 23 s par image à 16 échantillons (ve
 - Pièces attachées au bouclier : les déplacer par `matrix_basis`, jamais par `matrix_world`, sinon la transformation compte deux fois (d'où le `shutter()` propre à ce dossier).
 - L'émission bleue vire au blanc avec AgX : couleur très saturée (0, .30, 1), force faible.
 - Une lettre trop grande touche le filet voisin : ses barres disparaissent. Taille .039 pour une bande de 65 mm.
-- `PART=1/2` : découper la liste avant de retirer les images déjà faites, sinon le second passage en oublie la moitié (corrigé ici ; le script de l'épée a encore ce défaut).
+- `PART=1/2` : découper la liste avant de retirer les images déjà faites, sinon le second passage en oublie la moitié.
 - Le Python de Blender n'a que numpy : tout ce qui demande scipy ou skimage est calculé une fois et gardé dans `cache/`.
