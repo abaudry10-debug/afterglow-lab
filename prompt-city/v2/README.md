@@ -14,7 +14,7 @@ L'arbre Geometry Nodes « City » est sur l'objet `City` : densité, courbe `Sky
 | `sky.py`, `to_exr.py` | le ciel : nuages calculés en volume (numba), rangés dans `sky.exr` et `cloud0..3.exr` (déjà fournis) |
 | `flight.py` | les caméras et leurs réglages de rendu (Cycles, 28 échantillons, débruiteur, flou de mouvement) |
 | `render_final.sh` | tous les plans plein écran à la suite, reprend où il s'est arrêté |
-| `render_fix.sh` | la reprise de la nuit du 24/12 : le vol final, l'accroche et la vague de lumière refaits avec la falaise habitée et des nuages plus doux (inutile pour repartir de zéro) |
+| `hooks.py` | les trois accroches comparées, même étalonnage, même question, même son |
 | `studio2.py`, `shots2.py`, `film2.py`, `run2.sh` | les plans filmés dans la vraie fenêtre de Blender |
 | `timeline.py` | le minutage, partagé par l'image et le son |
 | `edit.py`, `music.py` | le montage et la bande-son |
@@ -23,7 +23,7 @@ L'arbre Geometry Nodes « City » est sur l'objet `City` : densité, courbe `Sky
 
 ## Tout refaire
     R=/chemin/rushes
-    # 1. plans plein écran : Blender 5.3 avec carte graphique (18 à 23 s par image sur un MacBook Pro M1 Pro, environ 3 h 30 en tout)
+    # 1. plans plein écran : Blender 5.3 avec carte graphique (18 à 23 s par image sur un MacBook Pro M1 Pro, environ 4 h en tout)
     ./render_final.sh /Applications/Blender.app/Contents/MacOS/Blender $R
     # 2. plans d'interface : Blender 4.0.2 sous Linux (apt install blender xdotool), `blender -b -P ../prefs.py` une seule fois
     for c in build:3.6 nodes:6.2 life:2; do k=${c%:*}; CUT=$k ./run2.sh 0; DISPLAY=:80 PORT=7788 FB=/tmp/fb0 python3 film2.py $R/$k 0 ${c#*:} 1; done

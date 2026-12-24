@@ -11,9 +11,12 @@ sm = lambda x: (lambda q: q * q * (3 - 2 * q))(max(0., min(1., x))); ramp = lamb
 PROMPT = 'Build a futuristic city floating above an ocean, with gigantic buildings, glowing roads, islands and a cinematic atmosphere.'   # les mots d'alex, traduits
 SCRIPT = open(os.path.join(HERE, 'make_world.py')).read().rstrip().split('\n')
 LISTS = {}
-def frame(root, name, T):   # l'image la plus proche de T ; fps=30
-    if name not in LISTS: d = {int(os.path.splitext(os.path.basename(p))[0]): p for p in glob.glob(f'{root}/{name}/*.[pj][np]g')}; LISTS[name] = (sorted(d), d)
-    K, d = LISTS[name]; k = round(T * FPS); i = min(range(max(0, bisect.bisect(K, k) - 1), min(len(K), bisect.bisect(K, k) + 1)), key=lambda q: abs(K[q] - k)); return cv2.imread(d[K[i]])
+def frame(root, name, T):   # l'image la plus proche de T ; à 30 i/s, ou aux instants de temps.json
+    if name not in LISTS:
+        d = {int(os.path.splitext(os.path.basename(p))[0]): p for p in glob.glob(f'{root}/{name}/*.[pj][np]g')}; q = f'{root}/{name}/temps.json'
+        if os.path.exists(q): ts = json.load(open(q)); d = {ts[k] * FPS: p for k, p in d.items()}
+        LISTS[name] = (sorted(d), d)
+    K, d = LISTS[name]; k = T * FPS; i = min(range(max(0, bisect.bisect(K, k) - 1), min(len(K), bisect.bisect(K, k) + 1)), key=lambda q: abs(K[q] - k)); return cv2.imread(d[K[i]])
 # ── étalonnage des rendus : halo des lumières, ombres bleutées, vignettage léger ──
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); VIG = (1 - .20 * np.clip((((xx - W / 2) / (W * .72)) ** 2 + ((yy - H * .46) / (H * .66)) ** 2) - .35, 0, 1))[..., None]
 def grade(im, amt=1.):

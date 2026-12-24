@@ -1,5 +1,6 @@
 # Le vol : un seul mouvement (KEYS), parcouru deux fois : `finale` (de l'île entière au canal) puis `hook` (du canal au sommet de la flèche).
 # La dernière image de `finale` et la première de `hook` ont la même caméra et la même île nue : la fin de la vidéo entre dans son début.
+# Images exactes du clip : flight.py hook@clip|finale@clip SORTIE [% taille] [échantillons] [pas] [décalage]
 # Rendu : flight.py hook|reveal|finale|wave|scale|fly|assemble SORTIE T0 T1 IPS [% taille] [échantillons] [pas] [décalage]      (blender -b -P flight.py -- …  ou  python3 flight.py …) ; reprend où il s'est arrêté
 import math, sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -97,9 +98,14 @@ def setup(pc, spp):
             if g: [setattr(d, 'use', d.type == k) for d in p.devices]; c.device = 'GPU'; print('GPU', [d.name for d in g]); break
     except Exception as e: print('CPU', e)
 if __name__ == '__main__':
-    A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]; NAME = A.pop(0); out, T0, T1, fps = os.path.abspath(A[0]), *map(float, A[1:4]); pc, spp, step, off = [int(A[i]) if len(A) > i else d for i, d in ((4, 25), (5, 12), (6, 1), (7, 0))]
-    os.makedirs(out, exist_ok=True); world.build(); setup(pc, spp)
-    for k in range(off, round((T1 - T0) * fps), step):
+    A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]; NAME = A.pop(0); out = os.path.abspath(A.pop(0)); os.makedirs(out, exist_ok=True)
+    if NAME.endswith('@clip'):   # hook@clip ou finale@clip : exactement les images du clip, dans son rythme (timeline.py) ; temps.json garde l'instant de chaque image
+        NAME = NAME[:-5]; import json, timeline; TS = timeline.clip_times(NAME); json.dump(TS, open(os.path.join(out, 'temps.json'), 'w')); I = list(range(len(TS))); rate = lambda k: 1 / max(1 / 60, (TS[min(k + 1, len(TS) - 1)] - TS[max(0, k - 1)]) / max(1, min(k + 1, len(TS) - 1) - max(0, k - 1)))
+        pc, spp, step, off = [int(A[i]) if len(A) > i else d for i, d in enumerate((100, 28, 1, 0))]; I = I[off::step]
+    else:
+        T0, T1, fps = map(float, A[:3]); pc, spp, step, off = [int(A[i]) if len(A) > i else d for i, d in ((3, 25), (4, 12), (5, 1), (6, 0))]; I = range(off, round((T1 - T0) * fps), step); TS = {k: T0 + k / fps for k in I}; rate = lambda k: 30
+    world.build(); setup(pc, spp)
+    for k in I:
         p = os.path.join(out, f'{k:04d}.png')
         if os.path.exists(p): continue
-        T = T0 + k / fps; t = time.time(); shot(NAME, T); blur(NAME, T); bpy.context.scene.render.filepath = p; bpy.ops.render.render(write_still=True); print(f'>> {k} {time.time() - t:.1f} s', flush=True)
+        T = TS[k]; t = time.time(); shot(NAME, T); blur(NAME, T, rate(k)); bpy.context.scene.render.filepath = p; bpy.ops.render.render(write_still=True); print(f'>> {k} {time.time() - t:.1f} s', flush=True)
