@@ -62,7 +62,7 @@ def pingpong(b, d, fb=.45, n=6):
     return o
 # ── harmonie : (début, fin, basse, accord) ──
 CH = [(0, 2, 38, (62, 65, 69, 76)), (2, 3.5, 34, (62, 65, 70, 74)), (3.5, 5.5, 43, (58, 62, 67, 69)), (5.5, 7, 41, (57, 60, 65, 69)), (7, 8.5, 38, (57, 62, 65, 69)), (8.5, 10, 36, (55, 60, 64, 67)), (10, 12, 34, (58, 62, 65, 69)), (12, 14, 41, (57, 60, 65, 72)), (14, 16, 36, (60, 64, 67, 74)),
-      (16, 17.5, 43, (58, 62, 67, 70)), (17.5, 20, 45, (57, 62, 64, 69)), (20, 22, 38, (62, 65, 69, 74)), (22, 24, 34, (62, 65, 70, 77)), (24, 25.25, 41, (60, 65, 69, 72)), (25.25, 27, 36, (60, 64, 67, 76))]
+      (16, 17.5, 43, (58, 62, 67, 70)), (17.5, 20, 45, (57, 62, 64, 69)), (20, 22, 38, (62, 65, 69, 74)), (22, 24, 34, (62, 65, 70, 77)), (24, 25.0, 41, (60, 65, 69, 72)), (25.0, 27, 36, (60, 64, 67, 76))]
 def chord(t): return next(c for c in CH if c[0] <= t < c[1])
 pads, arp, bass, drums, lead, big, fx = [bus() for _ in range(7)]
 for a, b, r, c in CH:   # nappe : ouverte dans l'accroche et au final, voilée pendant Claude Code
@@ -90,10 +90,10 @@ for k in range(6): put(drums, 20.5 + k, clap(), .55)
 for k in range(int(6 * 8)):
     t = 10 + k / 8; put(drums, t, hat(.03 if k % 4 != 2 else .07), (.18 + .14 * k / 48) * (1 if k % 2 == 0 else .6), .3 if k % 2 else -.2)
 for k in range(int(6.4 * 8)): put(drums, 20 + k / 8, hat(.03 if k % 4 != 2 else .10), .34 * (1 if k % 2 == 0 else .55), .3 if k % 2 else -.2)
-for t, f, g in [(0, 52, .9), (1.5, 58, .7), (3.0, 66, .5), (3.25, 74, .5), (13, 55, .7), (14.75, 60, .6), (16, 50, .7)] + [(20 + k, 50, .9) for k in range(0, 7, 2)] + [(21.75, 66, .55), (23.5, 66, .5), (23.75, 74, .55), (25.25, 50, 1.0), (25.0, 72, .5), (25.125, 80, .5)]: put(big, t, taiko(f), g * .44)
+for t, f, g in [(0, 52, .9), (1.5, 58, .7), (3.0, 66, .5), (3.25, 74, .5), (13, 55, .7), (14.75, 60, .6), (16, 50, .7)] + [(20 + k, 50, .9) for k in range(0, 7, 2)] + [(21.75, 66, .55), (23.5, 66, .5), (23.75, 74, .55), (25.0, 50, 1.0), (24.75, 72, .5), (24.875, 80, .5)]: put(big, t, taiko(f), g * .44)
 for k in range(20): t = 17.5 + 2.5 * (1 - (1 - k / 20) ** 1.0); put(big, t, taiko(64 + k, .5), .08 + .34 * (k / 20) ** 1.3, .25 * (-1) ** k)   # roulement pendant que les fenêtres s'allument
 # cuivres graves : naissance de la ville, révélation finale, sortie sur le canal
-for t0, n, d, g in [(0, 26, 2.2, .9), (2.0, 34, 1.5, .5), (20, 26, 2.4, 1.0), (22, 34, 2.0, .6), (24, 29, 1.3, .55), (25.25, 36, 1.5, .85)]:
+for t0, n, d, g in [(0, 26, 2.2, .9), (2.0, 34, 1.5, .5), (20, 26, 2.4, 1.0), (22, 34, 2.0, .6), (24, 29, 1.05, .55), (25.0, 36, 1.7, .85)]:
     x = saws((n, n + 12, n + 19), d, [400, 3600, 2300, 700], det=.09, voices=3, maxp=50); t = T_(d)[:x.shape[1]]; put(big, t0, np.tanh(2.0 * x) * np.minimum(1, t / .06) * np.exp(-t / (d * .6)) * np.clip((d - t) / .2, 0, 1), .30 * g)
 # thème : quatre notes dans l'accroche, la phrase entière au final
 def voice(m, d, g, t0):
@@ -104,7 +104,7 @@ def voice(m, d, g, t0):
         o.append(x)
     put(lead, t0, np.array(o) * np.minimum(1, t / .07) * np.clip((d + .35 - t) / .35, 0, 1), .125 * g)
 for t0, m, d in [(1.5, 69, .5), (2.0, 74, .5), (2.5, 77, .5), (3.0, 81, .6)]: voice(m, d, .7, t0)
-for t0, m, d in [(20, 74, 1.0), (21, 77, .5), (21.5, 81, .5), (22, 82, 1.0), (23, 81, .5), (23.5, 77, .5), (24, 81, .75), (24.75, 84, .5), (25.25, 88, 1.2)]: voice(m, d, 1., t0); voice(m - 12, d, .7, t0)
+for t0, m, d in [(20, 74, 1.0), (21, 77, .5), (21.5, 81, .5), (22, 82, 1.0), (23, 81, .5), (23.5, 77, .5), (24, 81, .5), (24.5, 84, .5), (25.0, 88, 1.4)]: voice(m, d, 1., t0); voice(m - 12, d, .7, t0)
 # ── effets, chacun lié à une image ──
 def ev(n, T, d=None): x = when(n, T); return d if x is None else x
 # accroche : la terre gronde, la ville monte, les fenêtres s'allument, la caméra file
@@ -136,8 +136,9 @@ t0 = ev('life', .75); x = sweep(1.2, 200, 1600, .8); put(fx, t0, x * np.sin(np.p
 for k in range(70): u = (k / 70) ** .8; put(fx, 17.75 + 1.75 * u, bell(LIT[(k * 5) % 12] - 12 * (k % 3 == 0) + (12 if u > .7 and k % 2 else 0), .35, .5), .045 + .045 * u, rng.uniform(-.9, .9))
 x = sweep(2.5, 120, 6500, .5, 1.3); t = np.linspace(0, 1, len(x)); put(fx, 17.5, x * t ** 1.7 * np.clip((1 - t) * 40, 0, 1), .50)
 # final : la révélation, la cascade frôlée, le canal, la ville qui se replie
-put(fx, 20.0, impact(3.4, 36), .80); q = T_(7.0); w = np.stack([filt(noise(7.0), 'band', [350, 6500]) for _ in range(2)]); near = np.exp(-((q - 4.2) / .95) ** 2); put(fx, 20.0, w * (.02 + .34 * near) * np.clip((6.6 - q) / .5, 0, 1) * np.minimum(1, q / .1), .42)
-x = sweep(1.5, 300, 3000, .55); put(fx, 24.1, x * np.linspace(0, 1, len(x)) ** 1.7 * np.clip((1 - np.linspace(0, 1, len(x))) * 14, 0, 1), .30); put(fx, 25.25, impact(1.8, 40), .55); [put(fx, 25.25 + .05 * k, bell(m, 1.4, .5), .07, (-.5, .5)[k % 2]) for k, m in enumerate((84, 88, 91, 96))]
+put(fx, 20.0, impact(3.4, 36), .80); q = T_(7.0); w = np.stack([filt(noise(7.0), 'band', [350, 6500]) for _ in range(2)]); near = np.exp(-((q - 4.45) / .75) ** 2); put(fx, 20.0, w * (.02 + .34 * near) * np.clip((6.6 - q) / .5, 0, 1) * np.minimum(1, q / .1), .42)
+x = sweep(1.6, 2600, 260, .55, .8); put(fx, 20.35, x * np.sin(np.pi * np.linspace(0, 1, len(x)) ** .8), .30, .1)   # le grand recul
+x = sweep(1.5, 300, 3000, .55); put(fx, 23.55, x * np.linspace(0, 1, len(x)) ** 1.7 * np.clip((1 - np.linspace(0, 1, len(x))) * 14, 0, 1), .30); put(fx, 25.0, impact(1.8, 40), .55); [put(fx, 25.0 + .05 * k, bell(m, 1.4, .5), .07, (-.5, .5)[k % 2]) for k, m in enumerate((84, 88, 91, 96))]
 x = sweep(.62, 5200, 160, .6, 1.0); t = np.linspace(0, 1, len(x)); put(fx, 26.38, x * t ** 1.4 * np.clip((1 - t) * 30, 0, 1), .42); put(fx, 26.5, filt(noise(.5), 'band', [50, 300]) * np.linspace(0, 1, int(.5 * SR)) ** 1.5, .55)   # aspiration vers le début
 # ── mélange ──
 tt = np.arange(TOT) / SR; duck = np.ones(TOT)

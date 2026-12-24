@@ -3,7 +3,7 @@
 Clip extra-68-A-prompt-city, 27 s, 1080×1920, 30 i/s. Le prototype (`../city.py`, `../stages.py`…) et le montage n° 1 (`../cut1*.py`) sont intacts : tout ce qui est ici s'appuie dessus sans les modifier.
 
 ## Ouvrir et explorer
-Ouvrir `behind-the-prompt-01.blend` (livré avec le clip, Blender 5.3 ou plus). Textures incluses. La ligne de temps porte quatre repères, un par caméra : `hook` (1–150), `finale` (151–360), `wave` (361–435), `scale` (436–525). Ctrl+F12 recalcule la séquence avec les réglages du rendu final.
+Ouvrir `behind-the-prompt-01.blend` (livré avec le clip, Blender 5.3 ou plus). Textures incluses. La ligne de temps porte cinq repères, un par caméra : `hook` (1–150), `wave` (151–225), `reveal` (226–285), `finale` (286–495), `scale` (496–585). Ctrl+F12 recalcule la séquence avec les réglages du rendu final.
 L'arbre Geometry Nodes « City » est sur l'objet `City` : densité, courbe `Skyline`, nombre d'îles, progression `Grow` se changent à la main.
 
 ## Fichiers
@@ -33,7 +33,7 @@ Images fixes de contrôle : `python3 edit.py $R dossier --stills 0.1,2,5,12,25`.
 
 ## Régler
 - Changer la ville : `make_world.py` (nombre d'îles, hauteur de la flèche), `SKYLINE`, `CANAL` et les fonctions `low_kit`/`tall_kit` dans `world.py`.
-- Changer un mouvement : `KEYS` (le chemin), `HOOK` et `END` (la vitesse) dans `flight.py`.
+- Changer un mouvement : `KEYS` (le chemin), `HOOK` et `END` (la vitesse), `reveal` (le grand recul) dans `flight.py`.
 - Changer un raccord : `SEG` et `MAP` dans `timeline.py` ; la musique suit.
 
 ## Pièges

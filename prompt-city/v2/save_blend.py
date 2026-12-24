@@ -1,6 +1,6 @@
-# Le projet Blender final, prêt à ouvrir : le monde + les quatre caméras animées (repères de la ligne de temps) + tout ce qui bouge, posé en clés d'animation.
+# Le projet Blender final, prêt à ouvrir : le monde + les cinq caméras animées (repères de la ligne de temps) + tout ce qui bouge, posé en clés d'animation.
 #   blender --factory-startup -b -P save_blend.py -- behind-the-prompt-01.blend      (ou python3 save_blend.py SORTIE avec le module bpy)
-# Images 1-150 accroche, 151-360 vol final, 361-435 vague de lumière, 436-525 accroche B. Ctrl+F12 recalcule la séquence avec les réglages du rendu final.
+# Images 1-150 accroche, 151-225 vague de lumière, 226-285 révélation, 286-495 vol final, 496-585 accroche B. Ctrl+F12 recalcule la séquence avec les réglages du rendu final.
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, world, flight
@@ -8,7 +8,7 @@ out = os.path.abspath((sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv e
 world.build(); flight.setup(100, 28); base = D.objects['Camera']; F = 1
 VAL = [(m.node_tree, n) for m in D.materials if m.use_nodes and m.node_tree for n in m.node_tree.nodes if n.type == 'VALUE' and (n.label == 'Power' or n.name in ('Traffic', 'Sea time'))]
 flight.ships(0); MOVE = list(D.collections['Traffic'].objects) + [o for o in D.objects if o.name.startswith('Shuttle')]; grow = D.node_groups['City'].nodes['Grow'].inputs['Progress']
-for name, dur in (('hook', 5), ('finale', 7), ('wave', 2.5), ('scale', 3)):
+for name, dur in (('hook', 5), ('wave', 2.5), ('reveal', 2), ('finale', 7), ('scale', 3)):
     c = D.objects.new(f'Camera {name}', base.data.copy()); sc.collection.objects.link(c); D.cameras[c.data.name].name = f'Camera {name}'; mk = sc.timeline_markers.new(name, frame=F); mk.camera = c; last = None
     for k in range(round(dur * 30)):
         f = F + k; world.set_power(1.15); flight.grow(1); flight.shot(name, k / 30); r = base.rotation_euler.copy(); last and r.make_compatible(last); last = r; c.location, c.rotation_euler, c.data.lens = base.location, r, base.data.lens

@@ -1,6 +1,6 @@
 # Le vol : un seul mouvement (KEYS), parcouru deux fois : `finale` (de l'île entière au canal) puis `hook` (du canal au sommet de la flèche).
 # La dernière image de `finale` et la première de `hook` ont la même caméra et la même île nue : la fin de la vidéo entre dans son début.
-# Rendu : flight.py hook|finale|wave|scale|fly|assemble SORTIE T0 T1 IPS [% taille] [échantillons] [pas] [décalage]      (blender -b -P flight.py -- …  ou  python3 flight.py …) ; reprend où il s'est arrêté
+# Rendu : flight.py hook|reveal|finale|wave|scale|fly|assemble SORTIE T0 T1 IPS [% taille] [échantillons] [pas] [décalage]      (blender -b -P flight.py -- …  ou  python3 flight.py …) ; reprend où il s'est arrêté
 import math, sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, world
@@ -47,6 +47,18 @@ def ease(T, K):  # temps du clip -> temps du vol, vitesse continue
     k = [((t,), (v,)) for t, v in K]; return path([(t, (v, v, v)) for t, v in K], T).x
 HOOK = [(0, 26.0), (.8, 26.10), (1.7, 26.42), (2.3, 27.0), (3.0, 28.15), (3.6, 29.1), (4.2, 29.75), (5.0, 30.2)]
 WIDE = [(0, (1.7, -6.2, 10.6), (-.2, 0, 9.0)), (.9, (4.6, -13.5, 9.6), (0, 0, 7.2)), (1.9, (10.5, -29, 9.6), (0, 1, 4.2)), (3.0, (15.5, -41, 12.0), (0, 3, 3.4)), (3.6, (17.0, -45, 13.0), (0, 3, 3.2))]
+JOIN = 1.0   # la révélation rejoint `finale` à cet instant : même position, même vitesse
+def reveal(T):   # du sommet de la flèche au grand large, puis la caméra bascule et plonge vers l'île (T de 0 à 2)
+    def at(d): return cam(ease(JOIN + d, END))
+    e = at(0); v = [(at(.05)[i][j] - at(-.05)[i][j]) / .1 for i in (0, 1) for j in range(3)]
+    K = [(0, (1.55, -5.4, 10.9), (-.25, .4, 9.3), 21), (.75, (4.6, -14.5, 10.3), (0, .2, 7.6), 21), (1.4, (10.0, -28.0, 9.0), (0, .4, 4.2), 23)]
+    P = [(t, a) for t, a, b, c in K] + [(2.0, e[0])]; Q = [(t, b) for t, a, b, c in K] + [(2.0, e[1])]; L = [(t, (c,) * 3) for t, a, b, c in K] + [(2.0, (e[2],) * 3)]
+    def hermv(K, vend):   # comme path(), mais la vitesse d'arrivée est imposée
+        i = max(q for q in range(len(K) - 1) if T >= K[q][0] or q == 0); a, b = K[i], K[i + 1]; h = b[0] - a[0]; u = max(0, min(1, (T - a[0]) / h)); o = []
+        for j in range(3):
+            m = lambda q: vend[j] if q == len(K) - 1 else 0 if q == 0 else (K[q + 1][1][j] - K[q - 1][1][j]) / (K[q + 1][0] - K[q - 1][0]); o.append((2*u**3 - 3*u*u + 1) * a[1][j] + (u**3 - 2*u*u + u) * h * m(i) + (3*u*u - 2*u**3) * b[1][j] + (u**3 - u*u) * h * m(i + 1))
+        return o
+    return hermv(P, v[:3]), hermv(Q, v[3:]), hermv(L, (0, 0, 0))[0], e[3] * sm((T - 1.2) / .8)
 END = [(0, 20.7), (1.5, 21.75), (3.0, 23.1), (4.2, 24.35), (5.2, 25.3), (6.0, 25.75), (7.0, 26.0)]
 def shot(name, T):
     if name == 'hook':   # accroche retenue (C enchaînée à A) : l'île est nue, la ville sort du sol, s'allume, puis la caméra remonte le canal et la flèche
@@ -56,6 +68,7 @@ def shot(name, T):
     if name == 'fly': world.look(*cam(T)); world.set_time(T); ships(T)
     if name == 'assemble':  # accroche C : la ville sort du sol puis s'allume (T de 0 à 3)
         world.look((.0, -11.6 + 1.1 * T, 1.9 - .1 * T), (0, 0, 3.3), 20); grow(sm(T / 1.9) * 1.0); world.set_power(1.15 * sm((T - 1.1) / 1.5)); world.set_time(T + 5); ships(-99)
+    if name == 'reveal': world.look(*reveal(T)); world.set_time(T - 2.0 + JOIN - 7); ships(ease(JOIN + T - 2, END) if T > 1 else -99)
     if name == 'scale':  # accroche B : du sommet de la flèche au grand large (T de 0 à 3)
         world.look(path([(k[0], k[1]) for k in WIDE], T), path([(k[0], k[2]) for k in WIDE], T), 22); world.set_time(T); ships(-99)
     if name == 'wave':  # l'allumage, vu du ciel (T de 0 à 2,6)
@@ -64,6 +77,7 @@ def camera_at(name, T):
     if name == 'hook': return cam(ease(T, HOOK))
     if name == 'finale': return cam(ease(T, END))
     if name == 'fly': return cam(T)
+    if name == 'reveal': return reveal(T)
     if name == 'scale': return path([(k[0], k[1]) for k in WIDE], T), path([(k[0], k[2]) for k in WIDE], T), 22
 def blur(name, T, fps=30, shutter=.30):  # flou de mouvement de la caméra : trois clés autour de l'image
     c = bpy.data.objects['Camera']; sc = bpy.context.scene; sc.frame_set(1); c.animation_data_clear()

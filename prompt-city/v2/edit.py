@@ -98,7 +98,7 @@ def count(root, T):
 def shot(root, t):
     n = seg(t); T = src(n, t); raw = frame(root, 'hook' if n == 'claude' else n, T)
     if raw.shape[:2] != (H, W): raw = cv2.resize(raw, (W, H), interpolation=cv2.INTER_CUBIC)
-    if n in ('hook', 'claude', 'wave', 'finale'): im = grade(raw)
+    if n in ('hook', 'claude', 'wave', 'reveal', 'finale'): im = grade(raw)
     else:
         if n == 'nodes': raw = zoom(raw, 1 + .05 * ramp(t, 10.0, 10.75) * (1 - ramp(t, 11.0, 11.6)) + .035 * ramp(t, 14.4, 16), 540, 1350 if t < 13 else 700)
         im = raw.astype(np.float32) / 255
