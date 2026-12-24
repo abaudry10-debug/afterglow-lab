@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stone.gdshader" id="1_s5lbj"]
+[ext_resource type="Texture2D" path="res://textures/caustics.png" id="2_upout"]
+[ext_resource type="Texture2D" path="res://textures/chisel_n.png" id="3_6vady"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="4_lv14k"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_s5lbj")
+shader_parameter/chisel = ExtResource("3_6vady")
+shader_parameter/noise_tex = ExtResource("4_lv14k")
+shader_parameter/caustics = ExtResource("2_upout")
+shader_parameter/stone_a = Color(0.2, 0.22, 0.32, 1)
+shader_parameter/stone_b = Color(0.38, 0.39, 0.48, 1)
+shader_parameter/moss = null
+shader_parameter/moss_amount = 0.15
+shader_parameter/scale = 0.3
+shader_parameter/relief = null
+shader_parameter/channel = 3
+shader_parameter/early = null
+shader_parameter/inlay_color = null
+shader_parameter/inlay_glow = 4.2
+shader_parameter/rim_color = null
+shader_parameter/rim_power = 0.3

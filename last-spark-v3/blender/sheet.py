@@ -1,0 +1,14 @@
+# planche de contrôle : blender -b -P sheet.py -- famille SORTIE.png [noms…]
+import bpy, sys, os, math
+from mathutils import Vector
+A = sys.argv[sys.argv.index('--') + 1:]; f, out, only = A[0], A[1], A[2:]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{os.path.dirname(os.path.abspath(__file__))}/../game/models/{f}.glb'); sc = bpy.context.scene
+obs = [o for o in sc.objects if o.type == 'MESH' and (not only or o.name in only)]; [o.__setattr__('hide_render', True) for o in sc.objects if o.type == 'MESH' and o not in obs]; m = bpy.data.materials.new('p'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; a = N.new('ShaderNodeVertexColor'); a.layer_name = obs[0].data.color_attributes[0].name; s = N.new('ShaderNodeSeparateColor'); L.new(a.outputs[0], s.inputs[0]); p = N['Principled BSDF']; mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = .55; L.new(s.outputs[0], mu.inputs[0]); L.new(mu.outputs[0], p.inputs['Base Color']); p.inputs['Emission Color'].default_value = (.05, .75, .8, 1); L.new(s.outputs[1], p.inputs['Emission Strength'])
+if f != 'robot':
+    n = math.ceil(math.sqrt(len(obs) * 1.3)); 
+    for i, o in enumerate(obs):
+        d = max(o.dimensions); k = 1 / d; o.scale = (k,) * 3; bb = [Vector(c) for c in o.bound_box]; c = sum(bb, Vector()) / 8; o.location = Vector(((i % n) * 1.12, 0, -(i // n) * 1.15)) - c * k; o.rotation_euler = (0, 0, 0)
+for o in obs: o.data.materials.clear(); o.data.materials.append(m); [q.__setattr__('material_index', 0) for q in o.data.polygons]
+bpy.context.view_layer.update(); P = [o.matrix_world @ Vector(c) for o in obs for c in o.bound_box]; lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)]); c = (lo + hi) / 2; w, h = hi.x - lo.x, hi.z - lo.z
+cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); cam.data.type = 'ORTHO'; cam.data.ortho_scale = max(w, h) * 1.12; d = Vector((.45, -1, .35)).normalized() if f == 'robot' and len(A) < 3 else Vector((.12, -1, .28)).normalized(); cam.location = c + d * 30; cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); sc.camera = cam
+l = bpy.data.objects.new('l', bpy.data.lights.new('l', 'SUN')); l.data.energy = 3; l.rotation_euler = (.7, .3, .6); sc.collection.objects.link(l); sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True; sc.world.node_tree.nodes['Background'].inputs[0].default_value = (.10, .13, .22, 1)
+sc.render.engine = 'CYCLES'; sc.cycles.samples = 12; sc.cycles.use_denoising = False; k = 1000 / max(w, h); sc.render.resolution_x, sc.render.resolution_y = int(w * k * 1.05), int(h * k * 1.1); sc.render.filepath = os.path.abspath(out); sc.view_settings.view_transform = 'Standard'; bpy.ops.render.render(write_still=True)
