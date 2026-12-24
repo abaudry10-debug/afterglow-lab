@@ -1,0 +1,83 @@
+"""Assemble le clip : niveaux 1 à 4 dessinés ici, 5 à 12 rendus par Blender ; onde de choc, étincelles, éclats, halo, textes.
+  python compose.py IMAGES SORTIE [part/parts] [t1,t2,…]"""
+import sys, os, glob, math
+import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import plan as P, flat
+W, H = 1080, 1920; src, dst = sys.argv[1], sys.argv[2]; os.makedirs(dst, exist_ok=True); part, parts = map(int, (sys.argv[3] if len(sys.argv) > 3 else '0/1').split('/'))
+FILES = {L: sorted((int(f[-8:-4]), f) for f in glob.glob(f'{src}/{L:02d}_????.png')) for L in range(5, 13)}
+YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
+RAR = {1: '#c8ccd6', 2: '#c8ccd6', 3: '#6fe06f', 4: '#6fe06f', 5: '#4fa8ff', 6: '#4fa8ff', 7: '#c77dff', 8: '#c77dff', 9: '#ffb02e', 10: '#ffb02e', 11: '#ff7a2e', 12: '#ffd23f'}  # les couleurs de rareté des jeux de rôle
+DMG = ['+1', '+4', '+12', '+30', '+75', '+180', '+400', '+950', '+2,200', '+5,000', '+9,999']
+_c = {}
+def img3(L, t):
+    fs = FILES[L]; k = min(fs, key=lambda a: (abs(a[0] - t * P.FPS), a[0])) if fs else None
+    if k is None: return np.full((H, W, 3), 30, np.uint8)
+    if _c.get(L, (None,))[0] != k[0]:
+        a = cv2.cvtColor(cv2.imread(k[1]), cv2.COLOR_BGR2RGB); a = cv2.resize(a, (W, H), interpolation=cv2.INTER_CUBIC) if a.shape[0] != H else a; q = cv2.resize(a, (W // 8, H // 8), interpolation=cv2.INTER_AREA).astype(np.float32); hi = np.clip(q - 190, 0, None) * 1.5; b = (cv2.GaussianBlur(hi, (0, 0), 4) * .50 + cv2.GaussianBlur(hi, (0, 0), 16) * .50) * (.42 if L == 12 else .8); a = np.clip(a + cv2.resize(b, (W, H)), 0, 255).astype(np.uint8); _c[L] = (k[0], a)
+    return _c[L][1]
+def world(L, t): return flat.draw(L, t) if L <= 4 else img3(L, t)
+def centre(t): x, y, _ = P.project(max(4., min(t, 21.49)), P.C if t < P.END else np.array([0, 0, 2.05])); return float(x[0]), float(y[0])
+# ── les étincelles de chaque coup ──
+def sparks(im, glow, t):
+    for k, h in enumerate(P.HITS):
+        s = t - h
+        if not 0 <= s < 1.3: continue
+        r = np.random.default_rng(100 + k); L = k + 2; n = 16 + 14 * k if k < 11 else 260; cx, cy = centre(h if k < 11 else P.END); a = r.uniform(-math.pi * .97, -math.pi * .03, n) if k < 11 else r.uniform(0, 2 * math.pi, n); v = r.uniform(300, 900 + 90 * k, n); life = r.uniform(.25, .55 + .055 * k, n); drag = 2.2
+        def pos(u): e = (1 - np.exp(-drag * u)) / drag; return cx + np.cos(a) * v * e, cy + np.sin(a) * v * e + 900 * u * u * .9
+        x, y = pos(s); x2, y2 = pos(max(0, s - .035)); al = np.clip(1 - s / life, 0, 1)
+        if k <= 2 or k == 11:  # niveaux plats : des carrés
+            for i in np.nonzero(al > 0)[0]:
+                q = int((24 if k < 11 else 30) * (.5 + al[i] * .6) * (1 if k < 2 else .8)); X, Y = int(x[i] // 9 * 9), int(y[i] // 9 * 9); c = [(150,) * 3, (255, 214, 90), (255, 240, 200)][min(k, 2)] if k < 11 else [(110,) * 3, (150,) * 3, (190,) * 3, (235,) * 3][i % 4]; cv2.rectangle(im, (X, Y), (X + q, Y + q), c, -1)
+        else:
+            blue = L >= 10
+            for i in np.nonzero(al > 0)[0]:
+                c = np.array((90, 190, 255) if blue and i % 3 == 0 else (255, 190 - 90 * (1 - al[i]), 80 - 60 * (1 - al[i]))) * al[i]; cv2.line(glow, (int(x[i] / 2 * 8), int(y[i] / 2 * 8)), (int(x2[i] / 2 * 8), int(y2[i] / 2 * 8)), tuple(float(q) for q in c * 1.3), 2 if i % 4 else 3, cv2.LINE_AA, 3)
+# ── les textes ──
+_f = {}
+def font(s): return _f.setdefault(s, ImageFont.truetype('/usr/share/fonts/opentype/inter/InterDisplay-Black.otf', s))
+def text(im, s, x, y, size, col='#ffffff', a=1., k=1., anchor='mm'):
+    if a <= .01 or k <= .02: return
+    key = (s, size, col)
+    if key not in _c:
+        f = font(size); w = f.getlength(s); m = 60; T = Image.new('RGBA', (int(w) + 2 * m, int(size * 1.3) + 2 * m)); sh = Image.new('RGBA', T.size, (8, 6, 20, 0)); st = max(4, round(size * .075)); ImageDraw.Draw(sh).text((T.width / 2, T.height / 2 + 5), s, (8, 6, 20, 215), f, 'mm', stroke_width=st); sh = sh.filter(ImageFilter.GaussianBlur(11)); ImageDraw.Draw(T).text((T.width / 2, T.height / 2), s, flat.rgb(col), f, 'mm', stroke_width=st, stroke_fill=(16, 14, 30)); sh.alpha_composite(T); _c[key] = np.asarray(sh).astype(np.float32)
+    q = _c[key]
+    if abs(k - 1) > .004: q = cv2.resize(q, None, fx=k, fy=k, interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_LINEAR)
+    h, w = q.shape[:2]; x0 = int(x - (w / 2 if anchor == 'mm' else 60 if anchor == 'l' else w - 60)); y0 = int(y - h / 2); a0, b0 = max(0, -x0), max(0, -y0); a1, b1 = min(w, W - x0), min(h, H - y0)
+    if a1 <= a0 or b1 <= b0: return
+    p = q[b0:b1, a0:a1]; al = p[..., 3:] / 255 * a; R = im[y0 + b0:y0 + b1, x0 + a0:x0 + a1]; R[:] = (R * (1 - al) + p[..., :3] * al).astype(np.uint8)
+pop = lambda u: 0 if u < 0 else 1 + .28 * math.exp(-u * 11) * math.cos(u * 26)
+def ui(im, t):
+    ha = 1 - P.ramp(t, 4.25, 4.6) if t < P.END else P.ramp(t, 23.78, 23.88)
+    for s, y, c in (('Every hammer hit', 262, '#ffffff'), ('makes this sword', 366, '#ffffff'), ('more legendary.', 474, '#ffd23f')): text(im, s, 540, y, 100, c, ha)
+    L, s = P.level(t)
+    if t >= P.END: s = t - P.END - .15; ca = (s > 0) * 1.
+    elif L == 12: ca = P.ramp(t, P.BURST, P.BURST + .05) * (1 - P.ramp(t, 19.3, 19.6)); s = t - P.BURST
+    else: ca = 1.
+    y = 1590
+    if ca > 0: n = str(L); dx = 62 if L < 10 else 100; text(im, 'LEVEL', 540 - dx, y - 34, 40, '#ffffff', ca, 1, 'r'); text(im, '/ 12', 540 + dx, y - 34, 40, '#ffffff', ca, 1, 'l'); text(im, n, 540, y, 150, '#ffffff' if L < 12 else '#ffd23f', ca, pop(s)); text(im, P.NAMES[L - 1], 540, y + 112, 68, RAR[L], ca * P.sm(s / .08), pop(s - .04) or 1)
+    for k, h in enumerate(P.HITS[:-1]):  # les points de puissance qui jaillissent
+        s = t - h
+        if 0 < s < .95: x, y_ = centre(h); text(im, DMG[k], x + 120 + 30 * s, y_ - 190 - 210 * (1 - math.exp(-s * 4)), 74 + 5 * k, RAR[k + 2], 1 - P.ramp(s, .6, .95), pop(s))
+    if t >= P.LINE: a = P.ramp(t, P.LINE, P.LINE + .12) * (1 - P.ramp(t, 23.66, 23.76)); text(im, 'He just wanted', 540, 300, 112, '#ffffff', a, pop(t - P.LINE)); text(im, 'the stick.', 540, 420, 112, '#ffd23f', a * (t > P.LINE + .25), pop(t - P.LINE - .25))
+def frame(t):
+    L, s = P.level(t)
+    if t >= P.END: prev = 12
+    else: prev = L - 1
+    B = world(L, t)
+    if s < P.WAVE and prev >= 1 and t >= P.HITS[0]:
+        A = world(prev, t if t < P.END else P.END - 1e-3); cx, cy = centre(t); u = s / P.WAVE; R = 2150 * (u ** 1.25) + 30; d = np.sqrt((XX - cx) ** 2 + (YY - cy) ** 2); e = d - R; w = 46 + 60 * u; bend = np.exp(-(e / w) ** 2) * 34 * (1 - u * .5); nx, ny = (XX - cx) / (d + 1), (YY - cy) / (d + 1); mx, my = XX - nx * bend, YY - ny * bend; A = cv2.remap(A, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); m = np.clip(.5 - e / 6, 0, 1)[..., None]; col = np.array(flat.rgb(RAR[L]) if L > 2 else (255, 255, 255), np.float32) * .6 + 100; im = A * (1 - m) + B * m + (np.exp(-(e / (w * .30)) ** 2) * .85 * (1 - u * .4))[..., None] * col; im = np.clip(im, 0, 255).astype(np.uint8)
+    else: im = B.copy()
+    g = np.zeros((H // 2, W // 2, 3), np.float32); sparks(im, g, t)
+    for k, h in enumerate(P.HITS[3:-1]):  # l'éclat au point d'impact
+        q = t - h
+        if 0 <= q < .30: x, y = centre(h); cv2.circle(g, (int(x / 2), int(y / 2)), int(26 + 5 * k), (255 * (1 - q / .3),) * 3, -1, cv2.LINE_AA)
+    if g.any(): b = g + cv2.GaussianBlur(g, (0, 0), 5) * 1.2 + cv2.resize(cv2.GaussianBlur(cv2.resize(g, (W // 8, H // 8), interpolation=cv2.INTER_AREA), (0, 0), 7), (W // 2, H // 2)) * 2.; im = np.clip(im + cv2.resize(b, (W, H)), 0, 255).astype(np.uint8)
+    fl = t - P.END
+    if -.034 <= fl < .4: a = .6 if fl < 0 else math.exp(-fl * 10); im = np.clip(im * (1 - a) + np.array([255, 248, 232]) * a, 0, 255).astype(np.uint8)
+    fb = t - P.BURST
+    if 0 <= fb < .5: im = np.clip(im + np.array([255, 214, 150]) * .55 * math.exp(-fb * 9), 0, 255).astype(np.uint8)
+    ui(im, t); return im
+if __name__ == '__main__':
+    ts = [float(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 else [i / P.FPS for i in range(int(P.DUR * P.FPS))][part::parts]
+    for t in ts: cv2.imwrite(f'{dst}/{round(t * P.FPS):04d}.jpg', cv2.cvtColor(frame(t), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 94])
