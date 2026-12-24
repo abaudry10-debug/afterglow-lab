@@ -3,12 +3,12 @@ extends Node3D
 ## Third-person camera: follows softly, never goes through the ground or the ruins.
 
 @export var target: Node3D
-@export var distance := 4.6
-@export var eye_height := 1.25
+@export var distance := 4.9
+@export var eye_height := 1.85
 @export var sensitivity := 0.0026
 
 var yaw := 0.0
-var pitch := -0.10
+var pitch := -0.04
 var trauma := 0.0
 var _time := 0.0
 @onready var arm: SpringArm3D = $Arm

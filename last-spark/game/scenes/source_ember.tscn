@@ -137,7 +137,7 @@ turbulence_influence_max = 0.12
 [sub_resource type="QuadMesh" id="QuadMesh_q8wbv"]
 material = ExtResource("6_lgpnb")
 
-[node name="SourceEmber" type="Node3D" unique_id=1255590238 node_paths=PackedStringArray("spinning")]
+[node name="SourceEmber" type="Node3D" unique_id=845292224 node_paths=PackedStringArray("spinning")]
 script = ExtResource("1_pxcwf")
 channel = 2
 spinning = [NodePath("Floating/Disc")]
@@ -145,32 +145,32 @@ spin_axis = Array[Vector3]([Vector3(0, 0, 1)])
 asleep_pose = Array[Vector3]([Vector3(-0.35, 0, 0.2)])
 lift = 0.3
 
-[node name="Base" type="StaticBody3D" parent="." unique_id=1968096829]
+[node name="Base" type="StaticBody3D" parent="." unique_id=703228164]
 
-[node name="Mesh" type="MeshInstance3D" parent="Base" unique_id=179125085]
+[node name="Mesh" type="MeshInstance3D" parent="Base" unique_id=1901040810]
 mesh = ExtResource("2_t03ak")
 
-[node name="Shape" type="CollisionShape3D" parent="Base" unique_id=524624589]
+[node name="Shape" type="CollisionShape3D" parent="Base" unique_id=1926351548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("CylinderShape3D_i3qir")
 
-[node name="Floating" type="Node3D" parent="." unique_id=1182513840]
+[node name="Floating" type="Node3D" parent="." unique_id=608434282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
 
-[node name="Disc" type="MeshInstance3D" parent="Floating" unique_id=1853860848]
+[node name="Disc" type="MeshInstance3D" parent="Floating" unique_id=1717097280]
 mesh = ExtResource("3_qltnk")
 
-[node name="Core" type="MeshInstance3D" parent="Floating/Disc" unique_id=626603918]
+[node name="Core" type="MeshInstance3D" parent="Floating/Disc" unique_id=1542183744]
 material_override = ExtResource("4_001so")
 mesh = ExtResource("5_v76wd")
 
-[node name="Light" type="OmniLight3D" parent="." unique_id=1295953435]
+[node name="Light" type="OmniLight3D" parent="." unique_id=1500284365]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 light_color = Color(1, 0.56, 0.16, 1)
 light_energy = 0.0
 omni_range = 11.0
 
-[node name="Burst" type="GPUParticles3D" parent="." unique_id=716149163]
+[node name="Burst" type="GPUParticles3D" parent="." unique_id=668611226]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
 cast_shadow = 0
 emitting = false
@@ -182,7 +182,7 @@ visibility_aabb = AABB(-30, -20, -30, 60, 60, 60)
 process_material = SubResource("ParticleProcessMaterial_kl6yp")
 draw_pass_1 = SubResource("QuadMesh_d0wae")
 
-[node name="Rise" type="GPUParticles3D" parent="." unique_id=1506482422]
+[node name="Rise" type="GPUParticles3D" parent="." unique_id=687528542]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 cast_shadow = 0
 emitting = false
@@ -192,23 +192,23 @@ visibility_aabb = AABB(-30, -20, -30, 60, 60, 60)
 process_material = SubResource("ParticleProcessMaterial_tlk5e")
 draw_pass_1 = SubResource("QuadMesh_djunq")
 
-[node name="Shock" type="MeshInstance3D" parent="." unique_id=1124249434]
+[node name="Shock" type="MeshInstance3D" parent="." unique_id=881514673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 material_override = ExtResource("7_4wduc")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_vqii2")
 
-[node name="Bolt" type="MeshInstance3D" parent="." unique_id=391965158]
+[node name="Bolt" type="MeshInstance3D" parent="." unique_id=40396769]
 material_override = ExtResource("8_w2vws")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_xb0qf")
 
-[node name="Light" type="OmniLight3D" parent="Bolt" unique_id=1064489126]
+[node name="Light" type="OmniLight3D" parent="Bolt" unique_id=1150595045]
 light_color = Color(1, 0.6, 0.25, 1)
 light_energy = 3.0
 omni_range = 4.0
 
-[node name="Trail" type="GPUParticles3D" parent="Bolt" unique_id=145675787]
+[node name="Trail" type="GPUParticles3D" parent="Bolt" unique_id=661219309]
 cast_shadow = 0
 emitting = false
 amount = 90

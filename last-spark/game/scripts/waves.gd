@@ -1,3 +1,4 @@
+@tool
 class_name Waves
 ## The state of the world: four circles that grow. Shaders read them as global uniforms,
 ## scripts (lights, music, the Heart) read the same numbers here.
