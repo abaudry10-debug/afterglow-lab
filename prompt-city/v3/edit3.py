@@ -60,6 +60,12 @@ def mouse(root, k):
 YC = 1113.   # milieu de l'éditeur de nœuds dans la fenêtre filmée
 CUT = [dict(c=(-520, 0, 510), s=1.0, at=(-760, 140, 32, 205), box=(-764, 30, -276, 146), fade=26), dict(c=(-660, 0, 430), s=.92, at=(-760, 140, 46, 205), box=(-764, -124, -556, 146), fade=10), dict(c=(-760, -600, 430), s=.78, at=(-880, -480, 46, 205), box=(-884, -800, -636, -474), fade=6),
        dict(c=(-960, 40, 430), s=.92, at=(-1060, 140, 46, 205), box=(-1064, -56, -856, 146), fade=10), dict(c=(-450, 20, 330), s=.86, at=(-520, 60, 46, 205), box=(-524, -40, -376, 66), fade=8)]
+RECT = {1: (288, 760, 793, 1414), 2: (237, 811, 842, 1613), 3: (288, 860, 792, 1341), 4: (309, 981, 770, 1233)}   # le contour blanc du nœud dans la capture
+def cutout(i, q):   # ne garde que le nœud et ses prises : les câbles qui passent derrière sont retirés
+    x0, y0, x1, y1 = RECT[i]; m = np.zeros(q.shape[:2], np.float32); m[y0:y1 + 1, x0:x1 + 1] = 1
+    for c, a, b in ((x0 + 7, x0 - 13, x0), (x1 - 7, x1 + 1, x1 + 14)):
+        v = q[y0 + 60:y1 - 8, c, :3]; d = np.abs(v - np.median(v, axis=0)).max(axis=1) > .08; r = cv2.dilate(d.astype(np.uint8)[:, None], np.ones((5, 1)))[:, 0]; m[y0 + 60:y1 - 8, a:b] = r[:, None]
+    return cv2.GaussianBlur(m, (0, 0), .6)
 def n2s(i, x, y):   # unités de l'éditeur -> pixels de l'image du clip
     c = CUT[i]; k = 1080 / c['c'][2] * c['s']; ax, ay, X, Y = c['at']; return X + (x - ax) * k, Y - (y - ay) * k
 def node(im, root, i, t, t0, t1, tr=(0, 0)):   # un vrai nœud, détouré, posé dans le ciel
@@ -67,7 +73,7 @@ def node(im, root, i, t, t0, t1, tr=(0, 0)):   # un vrai nœud, détouré, posé
     if o <= 0: return
     c = CUT[i]; f = round(t * FPS); D = sorted(int(os.path.basename(p)[:4]) for p in glob.glob(f'{root}/noeuds/b{i}/*.png')); f = min(D[-1], max(D[0], f)); q = cv2.imread(f'{root}/noeuds/b{i}/{f:04d}.png', -1).astype(np.float32) / 255; k0 = 1080 / c['c'][2]; px = lambda x, y: (540 + (x - c['c'][0]) * k0, YC - (y - c['c'][1]) * k0)
     (x0, y1), (x1, y0) = px(*c['box'][:2]), px(*c['box'][2:]); m = np.zeros(q.shape[:2], np.float32); fd = c['fade'] * k0; yy = np.arange(q.shape[0], dtype=np.float32)[:, None]; xx = np.arange(q.shape[1], dtype=np.float32)[None]
-    sx = np.clip((xx - x0 + 12) / 12, 0, 1) * np.clip((x1 + 12 - xx) / 12, 0, 1); sy = np.clip((yy - y0 + 12) / 12, 0, 1) * np.clip((y1 + fd - yy) / fd, 0, 1); q[..., 3] *= sx * sy
+    sx = np.clip((xx - x0 + 12) / 12, 0, 1) * np.clip((x1 + 12 - xx) / 12, 0, 1); sy = np.clip((yy - y0 + 12) / 12, 0, 1) * np.clip((y1 + fd - yy) / fd, 0, 1); q[..., 3] *= sx * sy if i == 0 else cutout(i, q)
     A = q[..., 3]; q[..., :3] *= A[..., None]; ax, ay = px(*c['at'][:2]); s = c['s'] * (.96 + .04 * o); M = np.float32([[s, 0, c['at'][2] - ax * s + tr[0]], [0, s, c['at'][3] - ay * s + tr[1] - 16 * (1 - o)]]); q = cv2.warpAffine(q, M, (W, HH), flags=cv2.INTER_AREA if s < 1 else cv2.INTER_LINEAR); a = q[..., 3:] * o
     Y = slice(120, 1000); sh = cv2.resize(cv2.GaussianBlur(cv2.resize(a[Y, :, 0], (W // 4, 220), interpolation=cv2.INTER_AREA), (0, 0), 7), (W, 880))[..., None]; r = im[Y]; r *= 1 - .50 * sh; r *= 1 - a[Y]; r += q[Y, :, :3] * o
     p = mouse(root, f'b{i}/{f}')
