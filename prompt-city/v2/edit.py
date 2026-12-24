@@ -104,7 +104,9 @@ def shot(root, t):
         im = raw.astype(np.float32) / 255
         if n == 'life': im[88:1088] = im[88:1088] * .35 + grade(raw, .8)[88:1088] / np.maximum(VIG[88:1088], .5) * .65
         if n == 'life': im = np.clip(zoom(im, 1 + .75 * max(0, min(1, (t - 16.85) / .65)) ** 2.2, 540, 647), 0, 1)   # on entre dans la vue 3D : la fenêtre s'efface, le monde passe en plein écran
-    if n == 'hook': words(im, t, 'Can one sentence', 1424, .35, 2.2); words(im, t, 'build a city?', 1516, .62, 2.2)
+    if n == 'hook':
+        o = ramp(t, .3, .8) * (1 - ramp(t, 2.1, 2.45)); y = np.arange(1200, 1740, dtype=np.float32); im[1200:1740] *= (1 - .42 * o * np.exp(-((y - 1470) / 118) ** 2))[:, None, None]   # le décor s'assombrit un peu sous la question
+        words(im, t, 'Can one sentence', 1416, .35, 2.2, s=90, tr=-1.6); words(im, t, 'build a city?', 1524, .62, 2.2, s=90, tr=-1.6)
     if n == 'claude': panel_prompt(im, t, root); o = ramp(t, 3.8, 4.2) * (1 - ramp(t, 6.75, 7.0)); o > 0 and stamp(im, T_('BEHIND THE PROMPT  01', F + 'InterDisplay-Medium.otf', 32, 9), 540, 236, o, shadow=.7)
     if n == 'nodes' and t > 10.8:
         c = count(root, T); o = ramp(t, 10.95, 11.2) * (1 - ramp(t, 15.85, 16)); f = F + 'InterDisplay-SemiBold.otf'; bump = 1 + .07 * max(0, 1 - (t - 15.5) / .3) * (t >= 15.5); A = T_(f'{c:,}', f, 132, -3); B = T_('BUILDINGS', F + 'InterDisplay-Medium.otf', 32, 8)
