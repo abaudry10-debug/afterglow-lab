@@ -2,7 +2,7 @@
 #   vue3D : ./run6.sh 1 vue ; DISPLAY=:81 PORT=7789 FB=/tmp/fb1 python3 film6.py SORTIE vue|vague T0 T1 [pas]      -> SORTIE/vue/%04d.png (numéro = image du clip v3), SORTIE/vague/%04d.png (numéro = image de « wave »)
 #   nœuds : ./run6.sh 0     ; DISPLAY=:80 PORT=7788 FB=/tmp/fb0 python3 film6.py SORTIE densite|courbe|iles|soleil [T0 T1] -> SORTIE/<geste>/%04d.png et souris-<geste>.json (la flèche visible est dessinée au montage, à la vraie place de la souris)
 import sys, os, json, math, time
-H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(H, '..', 'v3'), os.path.join(H, '..')]
+H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, '..', 'v4'), os.path.join(H, '..', 'v3'), os.path.join(H, '..')]
 from film import bl, xdo, grab
 import flow
 from flow import lerp, ramp, sm
@@ -23,7 +23,22 @@ def inter(K, t):
     return K[-1][1:]
 if __name__ == '__main__':
     out, mode = sys.argv[1:3]; a = [float(x) for x in sys.argv[3:]]; d = f'{out}/{mode}'; os.makedirs(d, exist_ok=True)
-    if mode in ('vue', 'vague'):
+    if mode == 'plein':   # film6.py SORTIE plein T0 T1 [T0 T1…] : la vue 3D plein écran, à chaque image du clip (flow6.py) ; SORTIE/plein/%04d.png, numéro = image du clip
+        import flow6 as F6; xdo('mousemove', 1079, 1919); temps = json.load(open(f'{out}/../finale/temps.json'))
+        def ordre(t):
+            n = F6.seg(t)
+            if n in ('hook', 'fin'): return f'V.wave({F6.onde(t) / 30})'
+            if n == 'modeles': return f'V.modeles({F6.modele(t)})'
+            if n == 'vol': k = F6.vol(t); i = min(len(temps) - 2, int(k)); return f'V.vol({temps[i] + (temps[i + 1] - temps[i]) * (k - i)})'
+            return f'V.at({F6.systeme(t)})'
+        for q in range(0, len(a), 2):
+            for f in range(round(a[q] * 30), round(a[q + 1] * 30)):
+                p = f'{d}/{f:04d}.png'
+                if not os.path.exists(p): bl(ordre(f / 30) + '; redraw()'); grab().save(p, compress_level=1)
+    elif mode == 'liste':   # ./run6.sh 2 "" liste : la vraie liste des 14 modèles ; image n = les n premiers modèles sortis sont sélectionnés
+        import flow4 as F4; xdo('mousemove', 1079, 1900); N = [f'House {k + 1:02d}' if k < 6 else f'Tower {k + 1:02d}' for k in range(14)]
+        for n in range(15): bl(f'choisir({[N[k] for k in F4.ORDER[:n]]}); redraw(); redraw()'); grab().save(f'{d}/{n:02d}.png')
+    elif mode in ('vue', 'vague'):
         xdo('mousemove', 1079, 1919); st = int(a[2]) if len(a) > 2 else 1
         for f in range(round(a[0] * 30), round(a[1] * 30) + 1, st):
             p = f'{d}/{f:04d}.png'

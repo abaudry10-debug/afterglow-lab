@@ -6,22 +6,26 @@ import sys, os, json, math, subprocess
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H] + [os.path.join(H, '..', q) for q in ('v4', 'v3', 'v2')]
 from multiprocessing import Pool
 import numpy as np, cv2
-import edit3 as E3, flow
+import edit3 as E3, flow, flow4 as F4, flow6 as F6
 from edit import grade, stamp, T_, F
 from edit3 import glow, poly, dot, bez, part, pointer, beams, CNT, curve_pts
-from edit4 import lift, shade
+from edit4 import lift, shade, tint, seeds, born, COL
 from flow import project, params, ramp, lerp, sm
 from film6 import GO, inter, YT, value
 W, HH, FPS = 1080, 1920, 30; BLACK, BOLD = F + 'InterDisplay-ExtraBold.otf', F + 'InterDisplay-Bold.otf'; WHITE, GOLD = (1, 1, 1), (.25, .80, 1.); out3 = lambda x: 1 - (1 - max(0., min(1., x))) ** 3
 _d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
 def img(p): i = cv2.imread(p); return i
 def ville(R, t): return lift(grade(img(f'{R}/system/{max(0, min(344, round((t - 6) * 30))):04d}.png')), 1.18, 1.10)
-def vague(R, u):   # l'image u (décimale) du plan « wave », ralenti par le mouvement
-    a = int(u); f = u - a; A = img(f'{R}/wave/{a:04d}.png')
-    if f > .02 and a < 74:
-        B = img(f'{R}/wave/{a + 1:04d}.png'); g = [cv2.resize(cv2.cvtColor(x, cv2.COLOR_BGR2GRAY), (540, 960), interpolation=cv2.INTER_AREA) for x in (A, B)]; X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(HH, dtype=np.float32)); up = lambda q: cv2.resize(q, (W, HH)) * 2
-        u1, u2 = up(_d.calc(g[0], g[1], None)), up(_d.calc(g[1], g[0], None)); A = cv2.addWeighted(cv2.remap(A, X - f * u1[..., 0], Y - f * u1[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), 1 - f, cv2.remap(B, X - (1 - f) * u2[..., 0], Y - (1 - f) * u2[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), f, 0)
-    return lift(grade(A), 1.22, 1.12)
+_X, _Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(HH, dtype=np.float32))
+def entre(R, d, u, n, masque=None):   # l'image u (décimale) d'un plan de n images déjà calculées : ralenti par le mouvement ; masque : le même ralenti pour les numéros de modèle
+    u = max(0., min(n - 1., u)); a = min(n - 2, int(u)); f = u - a; A = img(f'{R}/{d}/{a:04d}.png'); I = [cv2.imread(f'{R}/{masque}/{q:04d}.png', -1) for q in (a, a + 1)] if masque else None
+    if f < .02: return (A, I and I[0])
+    B = img(f'{R}/{d}/{a + 1:04d}.png')
+    if f > .98: return (B, I and I[1])
+    g = [cv2.resize(cv2.cvtColor(x, cv2.COLOR_BGR2GRAY), (540, 960), interpolation=cv2.INTER_AREA) for x in (A, B)]; up = lambda q: cv2.resize(q, (W, HH)) * 2; u1, u2 = up(_d.calc(g[0], g[1], None)), up(_d.calc(g[1], g[0], None)); M = [(_X - f * u1[..., 0], _Y - f * u1[..., 1]), (_X - (1 - f) * u2[..., 0], _Y - (1 - f) * u2[..., 1])]
+    r = lambda x, m, q=cv2.INTER_LINEAR: cv2.remap(x, *m, q, borderMode=cv2.BORDER_REPLICATE); return cv2.addWeighted(r(A, M[0]), 1 - f, r(B, M[1]), f, 0), I and r(I[f > .5], M[f > .5], cv2.INTER_NEAREST)
+def vague(R, u): return lift(grade(entre(R, 'wave', u, 75)[0]), 1.22, 1.12)
+def numeros(i): return ((i.astype(np.uint16) + 8) // 16).astype(np.uint8)   # masque « ids » (v4) : le numéro du modèle de chaque immeuble
 def vue(R, d, k):   # la vue 3D de Blender ; elle tombe 4 pixels trop bas : la zone de travail est remontée, pas les barres du logiciel
     n = f'{R}/v6/{d}/%04d.png'; q = next((img(n % j) for j in (k, k - 1, k + 1, k - 2, k + 2, k - 3, k + 3) if os.path.exists(n % j)), None)
     if q is None: return np.full((HH, W, 3), .1, np.float32)
@@ -56,24 +60,49 @@ def ile(c):   # l'île n° 2, à gauche, telle que le nœud la place
     import world_facts as WF; x, y, z, s = WF.island(2, max(3.6, params(c)['rise'])); return project((x, y, z + 4 * s), c)[:2]
 def compteur(im, tx, c, a, b, y):   # « ONE SLIDER. », puis le nombre exact d'immeubles à cet instant
     o = ramp(c, b, b + .12); stamp(im, T_(tx, BLACK, 104, -3.), 540, y + 78, ramp(c, a, a + .15) * (1 - ramp(c, b - .12, b)), WHITE, shadow=.85); n = CNT.get(round((c - 6) * 30), 2506); stamp(im, T_(f'{n:,} BUILDINGS', BLACK, 96, -3.), 540, y + 78, o, WHITE, shadow=.85)
-# ── les moments de l'extrait ──
-HOOK, DENS, CURVE, ISLE, SUN, END = 0., 2.3, 5.1, 7.8, 9.9, 12.0
+def bande(im, v, x, w, slope):   # une bande de vraie vue Blender entre deux traits de lumière
+    q = im.copy(); bascule(q, v, x + w / 2, slope); Y = np.arange(HH, dtype=np.float32)[:, None]; m = np.clip(x - w / 2 + (HH / 2 - Y) * slope - np.arange(W, dtype=np.float32)[None] + .5, 0, 1)[..., None]; im[:] = q * (1 - m) + im * m
+    if -40 < x - w / 2 < W + 40: g = np.zeros((HH, W), np.uint8); poly(g, [(x - w / 2 + HH / 2 * slope, 0), (x - w / 2 - HH / 2 * slope, HH)], 7); glow(im, g, 1., WHITE, k=1.1)
+LY, LH = 205, 535   # la partie de la fenêtre « liste » montrée : les 14 noms
+def liste(im, R, t, T, y, o):   # A : la vraie liste des modèles ; quand un modèle sort de l'île, sa ligne est sélectionnée et un trait la relie à lui
+    n = sum(T >= F4.POP(k) for k in range(14)); hh = round(LH * PS); carte(im, img(f'{R}/v6/liste/{n:02d}.png')[LY:LY + LH], PX, y, PW, hh, o)
+    for k in range(14):
+        a = T - F4.POP(k)
+        if not 0 <= a < .36 or o <= 0: continue
+        bas = k < 6; A = (PX + (385 if bas else 925) * PS, y + (295 + 57 * (k if bas else k - 6) - LY) * PS); sx, sy, _ = F4.SPOT[k]; B = F4.project((sx, sy, .9 if bas else 2.6), 'designs', T)[:2]; f = o * (1 - ramp(a, .18, .36)); m = np.zeros((HH, W), np.uint8); poly(m, part(bez(A, (A[0], y + hh + 60), (B[0], (y + hh + B[1]) / 2), B), 0, out3(a / .12)), 6); dot(m, *A, 9); a > .1 and dot(m, *B, 12); glow(im, m, f, GOLD)
+# ── les huit moments (flow6.SEG) ──
 def shot(R, t):
-    if t < DENS:   # C : la même ville, la même caméra, dans Blender et en image finale
-        u = 30 + 44 * t / DENS; im = vague(R, u); s = (t / DENS); x = lerp(560, 690, sm(t / 1.0)) if t < 1.0 else lerp(690, -260, sm((t - 1.0) / 1.1)); bascule(im, vue(R, 'vague', round(u)), x, .10); shade(im, 170, 450, .20); titre(im, '2,506 BUILDINGS.', '14 DESIGNS.', 212, s=(108, 156)); return im
-    if t < CURVE:   # A : un curseur remplit la ville
-        c = 8.45 + (t - DENS) * .92; im = ville(R, c); beams(im, c); w = bascule(im, vue(R, 'vue', round(c * 30)), lerp(1300, -300, sm((t - DENS - .10) / .75)), .10) if t < DENS + .95 else 0
-        b = project((-1.2, -8.2, .8), c)[:2]; y = panneau(im, R, 'densite', c, 8.95, 96, None, (-752, -568, -84), b); compteur(im, 'ONE SLIDER.', c, 8.9, 9.25, y); return im
-    if t < ISLE:   # B : la courbe du logiciel et la ligne des toits, la même courbe
-        c = 10.75 + (t - CURVE) * .86; y0 = 742; v = ville(R, c); g = curve_pts(c); m = np.zeros((HH, W), np.uint8); o = ramp(c, 10.95, 11.2); poly(m, g, 7); glow(v, m, o, GOLD); im = np.zeros((HH, W, 3), np.float32); im[960:] = v[y0:y0 + 960]; q, px, ms, k = capture(R, 'courbe', c, 960); im[:960] = q.astype(np.float32) / 255
-        r = [0, .1, .25, .5, .75, 1.]; import world_facts as WF; a = params(c)['skyline']; Q = np.array([px(-870.4 + 218.6 * z, -720 + 161 * lerp(.13, WF.curve(z), a)) for z in np.linspace(0, 1, 121)]); m[:] = 0; poly(m, Q, 7); glow(im, m, o, GOLD); m[:] = 0; poly(m, [(0, 960), (W, 960)], 5); glow(im, m, 1., WHITE, k=.6)
-        A = Q[30]; B = g[75] + np.array([0, 960 - y0]); lien(im, bez(A, (A[0] + 0, A[1] + 200), (B[0], B[1] - 260), B), c, 11.05, o); pointer(im, ms[0], ms[1] - YT + 42, 1.); titre(im, 'ONE CURVE.', None, 1052, ramp(c, 10.8, 11.0), s=(104, 0)); return im
-    if t < SUN:   # C + panneau : la valeur, la vue 3D et l'image finale changent ensemble
-        c = 13.0 + (t - ISLE) * .95; im = ville(R, c); bascule(im, vue(R, 'vue', round(c * 30)), 540 + 40 * math.sin((t - ISLE) * 1.2), .0); y = panneau(im, R, 'iles', c, 12.95, 96, None, (-1052, -868, -11), ile(c), op=ramp(t, ISLE, ISLE + .2)); compteur(im, 'ONE NUMBER.', c, 12.9, 13.45, y); return im
-    c = 15.0 + (t - SUN) * 1.12; im = ville(R, min(c, 17.46)); panneau(im, R, 'soleil', c, 15.0, 96, None, (-512, -388, -6), (E3.sun_pos(min(c, 17.4))[0], 770), h=520, op=ramp(t, SUN, SUN + .2) * (1 - ramp(t, END - .35, END - .1))); return im
+    s = F6.seg(t); k = round(t * FPS)
+    if s == 'hook':   # C : la même ville, la même caméra, dans Blender et en image finale
+        im = vague(R, F6.onde(t)); x = lerp(560, 690, sm(t)) if t < 1.0 else lerp(690, -260, sm((t - 1.0) / 1.1)); x > -250 and bascule(im, vue(R, 'plein', k), x, .10); shade(im, 170, 450, .20); titre(im, '2,506 BUILDINGS.', '14 DESIGNS.', 212, s=(108, 156)); return im
+    if s == 'modeles':   # A puis C : les 14 modèles et leur liste dans Blender ; le trait passe, ils sont finis, une couleur par modèle
+        T = F6.modele(t); x = lerp(1300, -300, sm((t - 3.75) / .8))
+        if x > -250: v = vue(R, 'plein', k); liste(v, R, t, T, 236, ramp(t, 2.5, 2.62))   # le panneau appartient au logiciel : le trait l'emporte avec lui
+        if x < 1250: q, i = entre(R, 'v4/designs', (T - 6) * 30, 69, 'v4/ids/designs'); im = tint(lift(grade(q), 1.06 + .22 * ramp(T, 7.4, 8.27), 1.10), numeros(i), [0] + [.88] * 14, .8, .30); seeds(im, T); x > -250 and bascule(im, v, x, .10)
+        else: im = v
+        shade(im, 100, 260, .35); n = sum(T >= F4.POP(q) for q in range(14)); stamp(im, T_(f'{max(1, n)} DESIGN' + 'S' * (n > 1) + '.', BLACK, 132, -3.5), 540, 156, (n > 0) * (1 - ramp(t, 5.15, 5.35)), GOLD, shadow=.85); return im
+    if s == 'curseur':   # A : un curseur multiplie les modèles ; chaque copie garde la couleur du sien, puis la ville prend ses vraies couleurs
+        c = F6.systeme(t); w = lerp(.88, .70, ramp(t, 6.2, 7.2)) * (1 - ramp(t, 7.45, 7.95)); im = lift(grade(img(f'{R}/system/{round((c - 6) * 30):04d}.png')), lerp(1.28, 1.18, ramp(t, 5.5, 7.5)), 1.10); im = tint(im, numeros(cv2.imread(f'{R}/v4/ids/system/{round((c - 6) * 30):04d}.png', -1)), [0] + [w] * 14, .8, .30 * min(1, w / .5)); seeds(im, c); born(im, c, c)
+        b = project((-1.2, -8.2, .8), c)[:2]; y = panneau(im, R, 'densite', c, 8.45, 96, None, (-752, -568, -84), b); compteur(im, 'ONE SLIDER.', c, 8.5, 9.35, y); return im
+    if s == 'courbe':   # B : la courbe du logiciel et la ligne des toits, la même courbe
+        c = F6.systeme(t); y0 = 742; v = ville(R, c); g = curve_pts(c); m = np.zeros((HH, W), np.uint8); o = ramp(c, 10.9, 11.15); poly(m, g, 7); glow(v, m, o, GOLD); im = np.zeros((HH, W, 3), np.float32); im[960:] = v[y0:y0 + 960]; q, px, ms, _ = capture(R, 'courbe', c, 960); im[:960] = q.astype(np.float32) / 255
+        import world_facts as WF; a = params(c)['skyline']; Q = np.array([px(-870.4 + 218.6 * z, -720 + 161 * lerp(.13, WF.curve(z), a)) for z in np.linspace(0, 1, 121)]); m[:] = 0; poly(m, Q, 7); glow(im, m, o, GOLD); m[:] = 0; poly(m, [(0, 960), (W, 960)], 5); glow(im, m, 1., WHITE, k=.6)
+        A = Q[30]; B = g[75] + np.array([0, 960 - y0]); lien(im, bez(A, (A[0] + 0, A[1] + 200), (B[0], B[1] - 260), B), c, 11.0, o); pointer(im, ms[0], ms[1] - YT + 42, 1.); titre(im, 'ONE CURVE.', None, 1052, ramp(c, 10.75, 10.95), s=(104, 0)); return im
+    if s == 'iles':   # C + panneau : la valeur, la vue 3D et l'image finale changent ensemble ; à la fin, l'image finale prend tout
+        c = F6.systeme(t); im = ville(R, c); x = lerp(540 + 40 * math.sin((t - 10.5) * 1.2), -200, sm((t - 11.85) / .55)); x > -100 and bascule(im, vue(R, 'vue', round(c * 30)), x, .0); y = panneau(im, R, 'iles', c, 12.95, 96, None, (-1052, -868, -11), ile(c), op=ramp(t, 10.5, 10.7)); compteur(im, 'ONE NUMBER.', c, 12.95, 13.45, y); return im
+    if s == 'soleil':   # A : le soleil descend, puis les fenêtres s'allument, sans coupure
+        c = F6.systeme(t); u = F6.allume(t); g = ramp(u, 0, 15); im = lift(grade(entre(R, 'wave', u, 75)[0] if u > 0 else entre(R, 'system', (c - 6) * 30, 345)[0]), 1.18 + .04 * g, 1.10 + .02 * g); o = ramp(t, 12.5, 12.7) * (1 - ramp(t, 14.0, 14.25)); y = panneau(im, R, 'soleil', c, 15.1, 96, None, (-512, -388, -6), (E3.sun_pos(min(c, 17.4))[0], 770), h=520, op=o); stamp(im, T_('ONE SUNSET.', BLACK, 104, -3.), 540, y + 78, o * ramp(t, 12.6, 12.75), WHITE, shadow=.85); return im
+    if s == 'vol':   # la ville finie ; deux fois, une bande de son vrai maillage traverse l'image
+        im = lift(grade(entre(R, 'finale', F6.vol(t), 150)[0]), 1.18, 1.10)
+        for a, b, d in F6.BANDES:
+            if a <= t < b: u = (t - a) / (b - a); u = u if d > 0 else 1 - u; bande(im, vue(R, 'plein', k), lerp(-420, 1500, u), 470, .10)
+        return im
+    u = F6.onde(t); v = vue(R, 'plein', k); x = lerp(1300, 560, sm((t - 22.9) / 1.1))   # fin, C : toute la ville dans Blender ; le trait revient à sa place de départ, la dernière image rejoint la première
+    im = vague(R, u) if x < 1250 else v; im is not v and bascule(im, v, x, .10); shade(im, 170, 450, .20); titre(im, 'ONE', 'BLENDER FILE.', 212, ramp(t, 21.7, 21.9) * (1 - ramp(t, 23.15, 23.35)), s=(92, 142)); titre(im, '2,506 BUILDINGS.', '14 DESIGNS.', 212, ramp(t, 23.45, 23.8), s=(108, 156)); return im
 def job(a): return cv2.imencode('.jpg', np.clip(shot(*a) * 255 + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 96, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111])[1].tobytes()
+cv2.setNumThreads(1)
 if __name__ == '__main__':
-    A = sys.argv[1:]; opt = lambda k: A.pop(A.index(k) + 1) if k in A else None; st = opt('--stills'); A = [a for a in A if not a.startswith('--')]; R, out = A[:2]; t0, t1 = [float(x) for x in A[2:4]] if len(A) > 3 else (0, END)
+    A = sys.argv[1:]; opt = lambda k: A.pop(A.index(k) + 1) if k in A else None; st = opt('--stills'); A = [a for a in A if not a.startswith('--')]; R, out = A[:2]; t0, t1 = [float(x) for x in A[2:4]] if len(A) > 3 else (0, F6.DUR)
     T = [float(x) for x in st.split(',')] if st else [k / FPS for k in range(round(t0 * FPS), round(t1 * FPS))]; d = out if st else (A[4] if len(A) > 4 else out + '.images'); os.makedirs(d, exist_ok=True)
     with Pool(4) as p:
         for t, b in zip(T, p.imap(job, [(R, t) for t in T], chunksize=1)): open(f'{d}/{t:05.2f}.jpg' if st else f'{d}/{round(t * FPS):04d}.jpg', 'wb').write(b)
