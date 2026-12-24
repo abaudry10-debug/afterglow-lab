@@ -52,7 +52,7 @@ for t0, m, d in [(17, 86, 1.0), (18, 89, .5), (18.5, 86, .5), (19, 89, .75), (19
 W_ = lambda a, b, k: a + (b - a) * k; lin = lambda x: np.linspace(0, 1, len(x)); tick = lambda g=.2: filt(noise(.05), 'band', [1200, 5200]) * np.exp(-T_(.05) * 120) * g
 def whoosh(t, d, f0, f1, g, pan=0., peak=.5): x = sweep(d, f0, f1, .5); u = lin(x); put(fx, t, x * np.where(u < peak, (u / peak) ** 1.6, np.clip((1 - u) / (1 - peak), 0, 1) ** 1.2), g, pan)
 put(fx, 0, impact(2.0, 40), .85); whoosh(0, 1.9, 500, 2600, .22, -.3, .7)
-put(fx, 1.0, bell(86, .8, .6), .16); put(fx, 1.02, bell(93, .8, .5), .10)   # le premier modèle s'allume
+put(fx, .5, bell(86, .8, .6), .18); put(fx, .52, bell(93, .8, .5), .12); put(fx, 1.5, bell(89, .6, .5), .10)   # le premier modèle s'allume
 for t0, base in ((2.0, 74), (2.5, 77)):   # ses copies répondent
     put(fx, t0, impact(.9, 52), .45)
     for k in range(12): put(fx, t0 + .03 + .026 * k, bell(base + [0, 3, 7, 12][k % 4], .25, .6), .085, rng.uniform(-.8, .8))

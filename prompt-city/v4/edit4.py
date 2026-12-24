@@ -34,9 +34,9 @@ def tint(im, idx, w, line=1., glo=.35):   # w[1..14] : force de la couleur de ch
     s = cv2.resize(C * m * np.clip(l, .25, 1), (W // 4, HH // 4), interpolation=cv2.INTER_AREA); g = cv2.resize(cv2.GaussianBlur(s, (0, 0), 4) * .6 + cv2.GaussianBlur(s, (0, 0), 14) * .7, (W, HH), interpolation=cv2.INTER_LINEAR) * glo; return 1 - (1 - np.clip(d, 0, 1)) * (1 - np.clip(g, 0, 1))
 def shade(im, y0, y1, op):   # voile doux derrière un texte posé sur le ciel
     y = np.arange(HH, dtype=np.float32); im *= (1 - op * np.clip((y - y0 + 120) / 120, 0, 1) * np.clip((y1 + 160 - y) / 160, 0, 1))[:, None, None]
-def big(im, tx, y, s, t, t0, t1, col=WHITE, p=BLACK, tr=-2., x=None, punch=True, sh=.75):   # un titre qui claque : il arrive un peu trop grand et se pose en 0,18 s
+def big(im, tx, y, s, t, t0, t1, col=WHITE, p=BLACK, tr=-2., x=None, punch=.22, sh=.75):   # un titre qui claque : il arrive un peu trop grand et se pose en 0,18 s
     if not t0 <= t < t1: return
-    u = out3((t - t0) / .18) if punch else 1.; o = min(1, .7 + u) * (1 - ramp(t, t1 - .12, t1)); A = T_(tx, p, s, tr); stamp(im, A, W / 2 if x is None else x + (A[0].shape[1] - 120) / 2, y, o, col, shadow=sh, scale=1 + .22 * (1 - u))
+    u = out3((t - t0) / .18); o = min(1, .7 + u) * (1 - ramp(t, t1 - .12, t1)); A = T_(tx, p, s, tr); stamp(im, A, W / 2 if x is None else x + (A[0].shape[1] - 120) / 2, y, o, col, shadow=sh, scale=1 + punch * (1 - u))
 # ── 0-4 s : l'accroche ──
 def links(im, k, t, t0, t1, n=26):   # du premier exemplaire vers ses copies : des arcs de lumière qui s'étendent
     P = [(F4.project((x, y, z + h * 1.02), 'open', t), h) for x, y, z, nm, h, w, b in BLD if nm == NAMES[k - 1]]; P = [p for p, h in P if p[2] > 0 and -60 < p[0] < W + 60 and 520 < p[1] < 1700]
@@ -49,7 +49,7 @@ def links(im, k, t, t0, t1, n=26):   # du premier exemplaire vers ses copies : d
 CASC = lambda k: 3.0 + .045 * k   # cascade : les 14 modèles prennent leur couleur
 def opening(im, root, t):
     im = lift(im, 1.12, 1.16); idx = ids(root, 'open', round(t * FPS)); w = np.zeros(15, np.float32); rest = 0.
-    for k, a, b in ((A_, 1.0, 2.55), (B_, 2.5, 3.05)): w[k] = max(w[k], ramp(t, a, a + .1) * (1 - ramp(t, b - .1, b)) * (.95 if t > 1.9 else .80)); rest = max(rest, w[k])
+    for k, a, b in ((A_, .5, 2.55), (B_, 2.5, 3.05)): w[k] = max(w[k], ramp(t, a, a + .1) * (1 - ramp(t, b - .1, b)) * (.95 if t > 1.9 else .80)); rest = max(rest, w[k])
     if t >= 2.0 and t < 3.1 and idx is not None: r = (rest * .40 * ramp(t, 2.0, 2.15) * (1 - ramp(t, 2.95, 3.1))); keep = cv2.GaussianBlur((w[idx] > .1).astype(np.float32), (0, 0), 1.)[..., None]; g = im.mean(axis=2, keepdims=True); im = im * (1 - r * (1 - keep)) + (g * np.array([.62, .40, .40], np.float32)) * r * (1 - keep)   # le reste de la ville s'efface un peu
     order = [k for k in range(1, 15)]
     for j, k in enumerate(order): w[k] = max(w[k], .92 * ramp(t, CASC(j), CASC(j) + .08))
@@ -57,10 +57,10 @@ def opening(im, root, t):
     if t >= 2.0: links(im, A_, t, 2.0, 2.55)
     if t >= 2.5: links(im, B_, t, 2.5, 3.05)
     if t < 2.0:
-        A = T_('2,506 BUILDINGS.', BLACK, 116, -3.); stamp(im, A, 540, 292, 1 - ramp(t, 1.92, 2.0), WHITE, shadow=.8); b = 1 + .10 * max(0, 1 - abs(t - 1.0) / .16) * (t > .9); A = T_('14 DESIGNS.', BLACK, 172, -4.); stamp(im, A, 540, 436, 1 - ramp(t, 1.92, 2.0), GOLD, shadow=.8, scale=b)
+        A = T_('2,506 BUILDINGS.', BLACK, 112, -3.); stamp(im, A, 540, 292, 1 - ramp(t, 1.92, 2.0), WHITE, shadow=.8); b = 1 + .07 * max(0, 1 - (t - .5) / .22) * (t >= .5); A = T_('14 DESIGNS.', BLACK, 164, -4.); stamp(im, A, 540, 436, 1 - ramp(t, 1.92, 2.0), GOLD, shadow=.8, scale=b)
     for k, a, b in ((A_, 2.0, 2.5), (B_, 2.5, 3.0)):
         if a <= t < b: c = tuple(float(q) for q in COL[k] * .85 + .15); big(im, 'SAME DESIGN', 284, 88, t, a if k == A_ else a - 1, b + .2, WHITE); n = round(TOTAL[k - 1] * min(1, (t - a) / .28)); big(im, f'× {max(1, n)}', 424, 184, t, a, b + .2, c)
-    if t >= 3.0: n = sum(t >= CASC(j) for j in range(14)); big(im, '2,506 BUILDINGS.', 292, 116, t, 3.0, 4.0, WHITE, tr=-3.); big(im, f'{n} DESIGN' + 'S.' * (n > 1), 436, 172, t, 3.0, 4.0, GOLD, tr=-4., punch=False)
+    if t >= 3.0: n = sum(t >= CASC(j) for j in range(14)); big(im, '2,506 BUILDINGS.', 292, 112, t, 3.0, 4.0, WHITE, tr=-3., punch=.06); big(im, f'{n} DESIGN' + 'S.' * (n > 1), 436, 164, t, 3.0, 4.0, GOLD, tr=-4., punch=0.)
     return im
 # ── 4-6 s : le prompt ; la ville rentre dans le sol ──
 PROMPT = ['Build a futuristic city', 'floating above an ocean']   # le début exact du vrai prompt de la session Claude Code
@@ -150,9 +150,19 @@ def flight(root, t):
     if t >= JN + XF: return grade(b(t))
     k = (t - JN + XF) / (2 * XF); z = 1 + .22 * k; A = cv2.warpAffine(a(t), np.float32([[z, 0, 540 * (1 - z)], [0, z, 1000 * (1 - z)]]), (W, HH)); B = b(t); return grade(cv2.addWeighted(A, 1 - sm(k), B, sm(k), 0))
 def dive_T(t): u = max(0., min(1., (t - 21.0) / 1.0)); return 3.62 * (1 - (1.5 * u - .5 * u * u * u)) if u < 1 else 0.   # à rebours de l'accroche : du large jusqu'à sa première image
-def dive(root, t):
-    n = 5; S = [max(0., dive_T(t + (j - n // 2) / n / FPS * .8)) for j in range(n)]; acc = np.zeros((HH, W, 3), np.float32)
-    for T in S: acc += raw(root, 'open', T).astype(np.float32) / n
+def between(root, T):   # une image entre deux images calculées, par le mouvement mesuré entre elles
+    k = int(T * FPS + 1e-6); f = T * FPS - k; a = raw(root, 'open', k / FPS)
+    if f < .02: return a.astype(np.float32)
+    b = raw(root, 'open', (k + 1) / FPS)
+    if k not in FLOW:
+        q = [cv2.resize(cv2.cvtColor(i, cv2.COLOR_BGR2GRAY), (W // 2, HH // 2), interpolation=cv2.INTER_AREA) for i in (a, b)]; d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+        FLOW[k] = [cv2.resize(d.calc(*p, None), (W, HH), interpolation=cv2.INTER_LINEAR) * 2 for p in (q, q[::-1])]
+    X0, Y0 = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(HH, dtype=np.float32)); u, v = FLOW[k]
+    A = cv2.remap(a, X0 - f * u[..., 0], Y0 - f * u[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); B = cv2.remap(b, X0 - (1 - f) * v[..., 0], Y0 - (1 - f) * v[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); return A.astype(np.float32) * (1 - f) + B.astype(np.float32) * f
+FLOW = {}
+def dive(root, t):   # le flou de mouvement d'un plongeon quatre fois plus rapide : la moyenne de l'image pendant la pose
+    a, b = [dive_T(t + d / FPS) for d in (-.32, .32)]; n = max(1, min(21, round(abs(a - b) * FPS * 5))); FLOW.clear(); acc = np.zeros((HH, W, 3), np.float32)
+    for j in range(n): acc += between(root, a + (b - a) * (j + .5) / n) / n
     im = lift(grade(acc), 1.12, 1.16); T = dive_T(t); return tint(im, ids(root, 'open', round(T * FPS)), [0] + [.80 * (1 - ramp(t, 21.05, 21.6))] * 14, .6, .35)
 def shot(root, t):
     n = F4.seg(t)

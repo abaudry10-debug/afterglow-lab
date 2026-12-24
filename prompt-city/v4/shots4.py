@@ -30,11 +30,14 @@ def camera(name, t, blur=True):
     c = D.objects['Camera']; sc = bpy.context.scene; sc.frame_set(1); c.animation_data_clear(); sc.render.use_motion_blur = blur; 
     if name == 'wave': return
     f = flow.cam if name == 'system' else lambda q: F4.cam(name, q)
+    c.rotation_mode = 'XYZ'
     if not blur: return world.look(*f(t))
-    sc.render.motion_blur_shutter = .30
-    for k in (0, 2, 1):
-        r = c.rotation_euler.copy(); world.look(*f(t + (k - 1) / 30)); c.rotation_euler.make_compatible(r); c.keyframe_insert('location', frame=k); c.keyframe_insert('rotation_euler', frame=k)
-    sc.frame_set(1)
+    sc.render.motion_blur_shutter = .30; q = None
+    for k in (0, 2, 1):   # en quaternions : avec des angles d'Euler, les images 46 et 47 de « open » faisaient un tour complet pendant la pose
+        world.look(*f(t + (k - 1) / 30)); r = c.rotation_euler.to_quaternion()
+        if q: r.make_compatible(q)
+        q = r.copy(); c.rotation_quaternion = r; c.keyframe_insert('location', frame=k); c.keyframe_insert('rotation_quaternion', frame=k)
+    c.rotation_mode = 'QUATERNION'; sc.frame_set(1)
 def ids():   # chaque surface devient un gris uni : 16 x numéro du modèle ; un seul rayon par pixel, aucun lissage
     for k, m in enumerate(models()): m.pass_index = k + 1
     for o in D.objects:
