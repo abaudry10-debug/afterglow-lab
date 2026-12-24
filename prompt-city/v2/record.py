@@ -6,7 +6,6 @@ import sys, os, pty, time, select, json, base64, struct, fcntl, termios, random,
 out, cols, rows, prompt = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; cmd = sys.argv[sys.argv.index('--') + 1:]
 pid, fd = pty.fork()
 if pid == 0:
-    for k in ('CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT'): os.environ.pop(k, None)
     os.environ.update(TERM='xterm-256color', COLORTERM='truecolor', LANG='en_US.UTF-8', DISABLE_AUTOUPDATER='1'); os.execvp(cmd[0], cmd)
 fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0)); os.kill(pid, signal.SIGWINCH)
 t0 = time.time(); f = open(out, 'w'); buf = b''; last = t0; random.seed(4)
