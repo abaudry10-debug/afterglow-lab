@@ -88,16 +88,17 @@ def cursor(im, m, k=1.):
     if m[2]: L = np.zeros((130, 130, 4), np.uint8); L[..., :3] = GOLD; cv2.circle(L, (65, 65), 30, (*GOLD, 255), 3, cv2.LINE_AA); g = cv2.GaussianBlur(L[..., 3], (0, 0), 6); L[..., 3] = cv2.add(L[..., 3], g); L[..., :3] = GOLD; over(im, L, m[0] - 65, m[1] - 65, .9 * k)
     q = ARROW if s == 1 else cv2.resize(ARROW, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); over(im, q, m[0] - 12 * s, m[1] - 10 * s, k)
 # ---------- les textes
-CAP = [('', 'DRAW ONE PETAL', 3.80, 5.28), ('cup', 'CUP IT', 5.32, 6.26), ('curl', 'CURL IT', 6.30, 7.32), ('petals', 'MULTIPLY IT', 7.45, 8.84), ('angle', 'TURN EACH ONE 137.5°', 8.88, 10.62), ('grow', 'GROW GOLD VEINS', 11.10, 13.30),
+CAP = [('', 'DRAW ONE PETAL', 3.80, 5.28), ('cup', 'CUP THE PETAL', 5.32, 6.26), ('curl', 'CURL THE TIP', 6.30, 7.32), ('petals', 'MULTIPLY IT BY 34', 7.45, 8.84), ('angle', 'TURN EACH ONE 137.5°', 8.88, 10.62), ('grow', 'GROW GOLD VEINS', 11.10, 13.30),
        ('', 'PLUG IN THE COLOR', 13.55, 14.62), ('trans', 'TURN IT INTO CRYSTAL', 14.66, 16.85), ('core', 'LIGHT ITS HEART', 17.0, 18.72), ('dust', 'ADD STARDUST', 18.86, 20.36), ('bloom', 'NOW LET IT BLOOM', 20.52, 22.75)]
 SOFT = [(3.8, 7.32, 'BLENDER  ·  GEOMETRY NODES'), (7.45, 10.62, 'BLENDER  ·  GEOMETRY NODES'), (11.10, 13.30, 'BLENDER  ·  GEOMETRY NODES'), (13.55, 18.72, 'BLENDER  ·  SHADER EDITOR'), (18.86, 22.75, 'BLENDER  ·  GEOMETRY NODES')]
 TGT = dict(cup=(.16, .55, .16), curl=(0., .86, .30), petals=(0, 0, .42), angle=(0, 0, .42), grow=(.25, -.45, .30), trans=(-.2, -.42, .34), core=(0, 0, .36), dust=(.75, 0, .75), bloom=(0, 0, .42), link=(.2, -.35, .36), hook=(0, 0, .40), p2=(.40, .72, .04), p1=(.30, .40, .02), p3=(.24, .92, .04))
 def capy(t): return lerp(lerp(lerp(lerp(948, 1052, ramp(t, 7.3, 7.6)), 948, ramp(t, 10.7, 11.0)), 948, 0), 1052, ramp(t, 16.8, 17.1))
-HOOK = [[('EVERY SLIDER MAKES', WHITE)], [('THIS ROSE ', WHITE), ('MORE', GOLD)], [('BEAUTIFUL', GOLD)]]
-END = [[('34 PETALS. 9 SLIDERS.', WHITE)], [('1 BLENDER FILE.', GOLD)]]
-def shade(im, y0, y1, k, soft_=120):
-    """assombrit une bande derrière le texte"""
-    y = np.arange(H); a = np.clip(np.minimum(y - y0, y1 - y) / soft_ + 1, 0, 1) * k; r = np.nonzero(a > 0)[0]; r0, r1 = r[0], r[-1] + 1; im[r0:r1] = (im[r0:r1] * (1 - a[r0:r1, None, None])).astype(np.uint8)
+HOOK = [[('EVERY SLIDER MAKES', WHITE)], [('THIS ROSE ', WHITE), ('MORE BEAUTIFUL', GOLD)]]
+END = [[('34 PETALS. 9 SLIDERS.', WHITE)], [('ONE BLENDER FILE.', GOLD)]]
+def veil(im, y, k):
+    """voile sombre et doux derrière la légende : le texte blanc reste lisible sur les pétales blancs"""
+    if 'veil' not in _T: q = np.zeros((300, W, 4), np.uint8); cv2.ellipse(q, (W // 2, 150), (440, 52), 0, 0, 360, (8, 6, 22, 255), -1); _T['veil'] = np.dstack([np.full((300, W, 3), (8, 6, 22), np.uint8), cv2.GaussianBlur(q[..., 3], (0, 0), 38)])
+    over(im, _T['veil'], 0, y - 150, .62 * k)
 def frame(d, f, hook=None):
     t = f / FPS; im = base(d, f).copy(); m = None; mk = 1.
     pk = ramp(t, 3.55, 3.95) * (1 - ramp(t, 7.22, 7.52)) if t < 9 else ramp(t, 10.68, 10.98) * (1 - ramp(t, 16.72, 17.02)); full = ramp(t, 10.74, 11.06) if t < 12 else 0.
@@ -120,13 +121,13 @@ def frame(d, f, hook=None):
     if m: cursor(im, m, mk)
     # --- textes
     if t < 2.95 or t > 24.99:
-        hk = 1 - ramp(t, 2.55, 2.9); title(im, hook or HOOK, 92, 268, hk)
+        hk = 1 - ramp(t, 2.55, 2.9); [title(im, [r], z, y, hk) for r, z, y in zip(hook or HOOK, (88, 67), (212, 304))]
     if 2.55 < t < 3.75:   # retour à zéro : le compteur redescend
         n = round(9 * (1 - ramp(t, 2.7, 3.35))); title(im, [[(f'{n}', GOLD), ('/9', WHITE)]], 210, 1350, win(t, 2.55, 3.75, .15, .2)); title(im, [[('BACK TO A SINGLE PETAL', WHITE)]], 50, 1500, win(t, 2.55, 3.75, .15, .2), track=2)
     for k, s, a, b in CAP:
         q = win(t, a, b, .16, .10)
         if q > 0:
-            y = capy(t); n = STEP[k][0] if k else None; done = k and t >= STEP[k][2]; runs = [[(f'{n}/9  ', GOLD), (s, WHITE)]] if n else [[(s, WHITE)]]; shade(im, y - 62, min(y + 40, SEAM - 1) if y < 1000 else y + 40, .42 * q, 60) if y < 1000 and y + 100 < SEAM + 200 else None; title(im, runs, 64 if len(s) < 19 else 58, y + 8, q, dy=14 * (1 - ramp(t, a, a + .18)))
+            y = capy(t); n = STEP[k][0] if k else None; runs = [[(f'{n}/9  ', GOLD), (s, WHITE)]] if n else [[(s, WHITE)]]; veil(im, y - 8, q); title(im, runs, 64 if len(s) < 19 else 58, y + 8, q, dy=14 * (1 - ramp(t, a, a + .18)))
     for a, b, s in SOFT:
         q = win(t, a, b, .2, .15)
         if q > 0: title(im, [[(s, (205, 208, 224))]], 27, capy(t) - 52, q, 'SemiBold', track=3)

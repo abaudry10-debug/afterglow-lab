@@ -136,7 +136,7 @@ def background(st):
 class Scene: pass
 def build(style='ruby', nx=144, ny=72):
     bpy.ops.wm.read_factory_settings(use_empty=True) if bpy.app.background else None
-    S = Scene(); st = S.st = STYLES[style]; S.crystal = crystal(st); S.vein = metal('Vein gold', st['metal'], .18, st['vein'], 2.2); S.gold = metal('Gold', st['metal'], .20); S.dark = metal('Dark steel', (.030, .030, .036), .24); S.leafm = metal('Leaf steel', (.045, .060, .062), .34)
+    S = Scene(); st = S.st = STYLES[style]; S.crystal = crystal(st); S.vein = metal('Vein gold', st['metal'], .30, st['vein'], 2.2); S.vein.node_tree.nodes['Vein gold'].inputs['Metallic'].default_value = .62; S.gold = metal('Gold', st['metal'], .20); S.dark = metal('Dark steel', (.030, .030, .036), .24); S.leafm = metal('Leaf steel', (.045, .060, .062), .34)
     for q_, k_ in ((S.crystal, (.80, .78, .80)), (S.vein, (1., .62, .22)), (S.gold, (1., .62, .22)), (S.dark, (.10, .10, .12)), (S.leafm, (.12, .16, .17))): q_.diffuse_color = (*k_, 1)   # couleurs de la vue 3D
     S.rose, S.nodes = rose.build(nx, ny, (S.crystal, S.vein)); S.G = build_stem(S.dark, S.gold, S.leafm); S.core_m = glow('Core', st['core'], 30.)
     # le cœur : une graine de lumière dans une cage dorée, au centre de la spirale
@@ -159,7 +159,7 @@ def drive(idb, path, idx, expr, **var):
 def wire(S):
     """relie tout ce qui doit suivre un curseur : Strength → lumière du cœur et nervures ; Bloom → engrenages et sépales"""
     ct = S.core_m; cv = ('MATERIAL', ct, 'node_tree.nodes["Core"].inputs[1].default_value'); sp = S.nodes['spiral']; bi = [k.name for k in sp.inputs].index('Bloom'); bv = ('NODETREE', sp.id_data, f'nodes["SPIRAL"].inputs[{bi}].default_value')
-    drive(S.corel.data, 'energy', None, 's * 0.36', s=cv); vt = S.vein.node_tree; drive(vt.nodes['Glow'].inputs[1], 'default_value', None, 's * 0.04', s=cv); drive(vt.nodes['Reach'].inputs[1], 'default_value', None, '0.05 + 0.055 * s', s=cv)
+    drive(S.corel.data, 'energy', None, 's * 0.46', s=cv); vt = S.vein.node_tree; drive(vt.nodes['Glow'].inputs[1], 'default_value', None, 's * 0.04', s=cv); drive(vt.nodes['Reach'].inputs[1], 'default_value', None, '0.05 + 0.055 * s', s=cv)
     drive(S.G['crown'], 'rotation_euler', 2, 'b * 1.6', b=bv)
     for k in range(5):
         a = k * 2 * math.pi / 5; drive(S.G[f'p{k}'], 'rotation_euler', 2, f'{k} - b * 4.364', b=bv); q = S.G[f's{k}']; q.location = (.135 * math.cos(a), .135 * math.sin(a), -.155); q.rotation_euler = (0, 0, a + math.pi / 2); drive(q, 'rotation_euler', 0, '0.35 + 1.75 * b', b=bv)
