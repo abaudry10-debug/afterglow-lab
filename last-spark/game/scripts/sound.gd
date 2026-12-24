@@ -1,5 +1,5 @@
 extends Node
-## Small sound bank: res://audio/<name>.wav, played at a position; the ambience gains a layer per source.
+## Small sound bank: res://audio/<name>.wav (made by video/game_audio.py), played at a position; the ambience gains a layer per source.
 
 const VOLUME := {"step": -20.0, "splash": -16.0, "jump": -14.0, "charge": -8.0, "ring": -4.0}
 var _bank := {}
@@ -11,10 +11,11 @@ func _ready() -> void:
 		if ResourceLoader.exists("res://audio/%s.wav" % f):
 			_bank[f] = load("res://audio/%s.wav" % f)
 	for i in 5:
-		var path := "res://audio/layer_%d.wav" % i
+		var path := "res://audio/layer_%d.ogg" % i
 		if ResourceLoader.exists(path):
 			var p := AudioStreamPlayer.new()
 			p.stream = load(path)
+			p.stream.loop = true
 			p.volume_db = -60.0
 			add_child(p)
 			p.play()
