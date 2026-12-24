@@ -41,5 +41,6 @@ Which design would you live in? 👇
 
 ## Réglages conseillés
 - Cocher la mention « contenu modifié ou généré par IA » si la plateforme la propose (images de synthèse, scripts écrits avec Claude).
+- Le fichier livré porte une mention de provenance lisible par machine (C2PA : « Claude provided this file… »), ajoutée automatiquement au moment du dépôt. Une plateforme peut s'en servir pour afficher d'elle-même une étiquette IA.
 - Image de couverture (TikTok, Instagram) : 3,8 s, la ville aux 14 couleurs avec le texte ; sinon la première image.
 - Musique et effets originaux, synthétisés pour ce clip : aucun droit à déclarer.
