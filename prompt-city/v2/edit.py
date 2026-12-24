@@ -6,7 +6,8 @@ import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 from timeline import FPS, DUR, SEG, MAP, seg, src, when
 cv2.setNumThreads(1); W, H = 1080, 1920; HERE = os.path.dirname(os.path.abspath(__file__))
-F = '/usr/share/fonts/opentype/inter/'; MONO = '/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Medium.ttf'
+FONTS = os.environ.get('CLIPS_FONTS')   # dossier de polices hors du cloud, voir tools/mac.md
+F = FONTS + '/' if FONTS else '/usr/share/fonts/opentype/inter/'; MONO = (FONTS or '/usr/share/fonts/truetype/jetbrains-mono') + '/JetBrainsMono-Medium.ttf'
 sm = lambda x: (lambda q: q * q * (3 - 2 * q))(max(0., min(1., x))); ramp = lambda t, a, b: sm((t - a) / (b - a)); out3 = lambda x: 1 - (1 - max(0., min(1., x))) ** 3; lerp = lambda a, b, k: a + (b - a) * k
 PROMPT = 'Build a futuristic city floating above an ocean, with gigantic buildings, glowing roads, islands and a cinematic atmosphere.'   # les mots d'alex, traduits
 SCRIPT = open(os.path.join(HERE, 'make_world.py')).read().rstrip().split('\n')

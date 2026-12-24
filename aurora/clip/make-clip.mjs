@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { renderAmbience, SR, N, DUR } from './sound.mjs';
 const require = createRequire(import.meta.url);
 const path = require('path');
-const { chromium } = require(require.resolve('playwright', { paths: ['/opt/node-tools'] }));
+const { chromium } = require(require.resolve('playwright', { paths: [process.env.CLIPS_TOOLS ? path.dirname(process.env.CLIPS_TOOLS) : '/opt/node-tools'] }));
 
 const ROOT = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
 const FILM = `${ROOT}/film/aurora`, FR = `${FILM}/frames`, TXT = `${FILM}/text`, EXP = `${ROOT}/aurora/export`;
