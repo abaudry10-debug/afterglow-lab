@@ -42,7 +42,7 @@ def film(root, t):
     if t < 5.75: n = COUNT.get(k, 2506); shade(im, 170, 450, .16); title(im, t, n, 1 - ramp(t, 5.55, 5.7))
     elif t < 9.75: title(im, t, 0)
     elif t < 15.3: o = 1 - ramp(t, 14.9, 15.3); title(im, t, COUNT.get(k, 2506), o * ramp(t, 9.75, 9.9), o)
-    if 1.5 <= t < 5.0: stamp(im, T_('SAME COLOR = SAME DESIGN', BOLD, 48, .5), 540, 462, ramp(t, 1.5, 1.8) * (1 - ramp(t, 4.8, 5.0)), WHITE, shadow=.7)
+    if 1.5 <= t < 5.0: stamp(im, T_('SAME COLOR = SAME DESIGN', BLACK, 62, -.5), 540, 466, ramp(t, 1.5, 1.8) * (1 - ramp(t, 4.8, 5.0)), WHITE, shadow=.7)
     if 16.5 <= t < 18.3: stamp(im, T_('STILL THE SAME 14.', BLACK, 84, -2.), 540, 300, ramp(t, 16.5, 16.8) * (1 - ramp(t, 17.9, 18.3)), WHITE, shadow=.7)
     return im
 def hook(root, name, t):   # essais d'accroche : mêmes textes, mêmes durées, seule l'image change
