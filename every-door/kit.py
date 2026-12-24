@@ -54,6 +54,7 @@ def fogsetup(col, dens, start=3., glow=None, gdir=(1, 0, 0), gpow=6., height=Non
     f = n.m('MULTIPLY', n.m('MULTIPLY', f, mx), n('LightPath').outputs['Is Camera Ray']); g.links.new(n('MixShader', f, i.outputs[0], n('Emission', c, 1.)).outputs[0], o.inputs[0]); G.fog = g
 def out(n, s, fog=True, disp=None):
     if fog and getattr(G, 'fog', None): s = grp(n, G.fog, s)
+    if getattr(G, 'clip', None) is not None: s = n('MixShader', n('NewGeometry').outputs['Backfacing'], s, n('Emission', (1., .62, .22), 2.2))  # la coupe rayonne : on ne voit jamais l'intérieur creux
     if getattr(G, 'clip', None) is not None: s = n('MixShader', n.m('LESS_THAN', n('SeparateXYZ', n('NewGeometry').outputs['Position']).outputs[0], float(G.clip)), s, n('BsdfTransparent'))
     n('OutputMaterial', s)
 def newmat(name): m = bpy.data.materials.new(name); return m, newtree(m)

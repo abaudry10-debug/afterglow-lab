@@ -40,7 +40,10 @@ def layer(k, t):
     if k == 6: x = snow(x, t)
     return x.astype(F32), a
 def inroom(t):
-    x, a = layer(11, t); import sets_room as S; q = S.screen_quad(t).astype(F32); wide = 4 / 3 / (9 / 16); tt = t - P.DUR; im, _ = retro.raw(0, tt, wide, dog=t > S.LEAP1 - .02); h, w = im.shape[:2]; k = 12; big = cv2.resize(im.astype(F32), (w * k, h * k), interpolation=cv2.INTER_NEAREST); f = 1 - ramp(t, 23.55, 23.9)
+    x, a = layer(11, t); import sets_room as S; q = S.screen_quad(t).astype(F32); wide = 4 / 3 / (9 / 16); tt = t - P.DUR; im, tr_ = retro.raw(0, tt, wide, dog=t > S.LEAP1 - .02); h, w = im.shape[:2]
+    if np.any(tr_):  # la première porte s'ouvre déjà : on voit la prairie, comme à l'image 0
+        im = np.where(np.asarray(tr_)[..., None] > 0, cv2.resize(retro.raw(1, tt, wide)[0].astype(F32), (w, h), interpolation=cv2.INTER_NEAREST), im)
+    k = 12; big = cv2.resize(im.astype(F32), (w * k, h * k), interpolation=cv2.INTER_NEAREST); f = 1 - ramp(t, 23.55, 23.9)
     yy = np.arange(h * k); sc = 1 - f * .30 * (np.cos(yy / k * 2 * math.pi * 2) * .5 + .5); big *= sc[:, None, None].astype(F32); big = big * (1 + .25 * f) + f * np.array([.012, .035, .02], F32); xx = np.linspace(-1, 1, w * k); vg = 1 - f * .45 * (np.abs(xx)[None] ** 6 + np.abs(np.linspace(-1, 1, h * k))[:, None] ** 6); big *= vg[..., None].astype(F32)
     M = cv2.getPerspectiveTransform(np.array([[0, 0], [w * k, 0], [w * k, h * k], [0, h * k]], F32), q); scr = cv2.warpPerspective(big, M, (W, H), flags=cv2.INTER_AREA if f > .5 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); g = f * (.10 + .05 * math.sin(t * 40)); s2 = cv2.GaussianBlur(cv2.resize(scr * (1 - a[..., None]), (270, 480)), (0, 0), 9); o = x * a[..., None] + scr * (1 - a[..., None]) + cv2.resize(s2, (W, H)) * .8 * f
     u = t - S.LEAP1 + .03  # il traverse la vitre : l'écran éclabousse en pixels
@@ -51,7 +54,7 @@ def inroom(t):
             x0, x1, y0, y1 = [int(max(0, min(m, z))) for z, m in ((px - s_, W), (px + s_, W), (py - s_, H), (py + s_, H))]; o[y0:y1, x0:x1] = col
     return o
 def radial(im, amt):  # filé de vitesse au passage d'une porte
-    acc = im.copy(); n = 7
+    acc = im.copy(); n = 25
     for i in range(1, n): s = 1 + amt * i / n; M = np.array([[s, 0, W / 2 * (1 - s)], [0, s, 900 * (1 - s)]], F32); acc += cv2.warpAffine(im, M, (W, H), borderMode=cv2.BORDER_REPLICATE)
     y, x = np.mgrid[0:H, 0:W]; m = np.clip((np.hypot((x - W / 2) / 540, (y - 900) / 960) - .35) * 1.6, 0, 1)[..., None].astype(F32); return im * (1 - m) + acc / n * m
 # ── textes ──

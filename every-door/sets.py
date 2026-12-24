@@ -283,7 +283,7 @@ def w9():
     add('cierges', P1, cw); add('mèches', P2, fl); add('chandeliers', P3, go_)
     # pétales qui tombent
     pt = [mkmesh('petale', np.array([[-.03, 0, 0], [0, -.022, .008], [.035, 0, 0], [0, .022, .008]]), [[0, 1, 2, 3]], mat('pet', c, .5, trans=.4)) for c in ((1., .75, .8), (1., .35, .3), (1., .88, .6))]; ps = [(obj('p', pt[i % 3]), X + r.uniform(1, 18), r.uniform(-2.4, 2.4), r.uniform(0, 5), r.uniform(0, 6, 3), r.uniform(.6, 1.3)) for i in range(150)]
-    G.tick.append(lambda t: [setm(o, tr(x + .25 * math.sin(t * 1.3 + q[0]), y + .3 * math.sin(t * 1.7 + q[1]), (z - .8 * v * (t - 14)) % 5 + .02) @ rot('x', t * 2 * v + q[0]) @ rot('z', t * 1.5 + q[1]) @ sc(1.3)) for o, x, y, z, q, v in ps]); rg_ = [bev((X + 20, 0, .006), (22, .82, .006), .005)]; add('tapis', rg_, mat('tapis', lin('#6a1220'), .9, bump=(160., .5, 2.))); add('galon', [cube((X + 20, sd * .74, .0135), (22, .025, .001)) for sd in (-1, 1)], go_, False)
+    G.tick.append(lambda t: [setm(o, tr(x + .25 * math.sin(t * 1.3 + q[0]), y + .3 * math.sin(t * 1.7 + q[1]), (z - .8 * v * (t - 14)) % 5 + .02) @ rot('x', t * 2 * v + q[0]) @ rot('z', t * 1.5 + q[1]) @ sc(1.3 * min(1., max(1e-3, (abs(x - P.camx(t)) - 1.) / .8)))) for o, x, y, z, q, v in ps]); rg_ = [bev((X + 20, 0, .006), (22, .82, .006), .005)]; add('tapis', rg_, mat('tapis', lin('#6a1220'), .9, bump=(160., .5, 2.))); add('galon', [cube((X + 20, sd * .74, .0135), (22, .025, .001)) for sd in (-1, 1)], go_, False)
     add_dog(100000, clip=X); key((1., .84, .66), 60); add_door(10, st0, mat('bois9', lin('#6a3a1c'), .35, bump=(12., .6, 6.)), go_, (1., .72, .62), 4.); return -.05
 # ───────────────────────── 10 : au-dessus des nuages, la porte géante ─────────────────────────
 def w10():
