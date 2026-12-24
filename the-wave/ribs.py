@@ -3,7 +3,7 @@ import numpy as np, bpy
 import wave as WV
 from gn import Shader
 class Ribs:
-    def __init__(s, tree, ys, us=np.linspace(3.2, 23.6, 420), radius=.05, color=(1., .86, .62), light=5.):
+    def __init__(s, tree, ys, us=np.linspace(4.6, 20.7, 420), radius=.02, color=(1., .56, .16), light=1.2):
         s.tree, s.nu, s.nv = tree, len(us), len(ys); s.src = WV.sheet(us, np.asarray(ys, float), 'Rib lines'); s.src.hide_render = True; s.mod = tree.modifier(s.src); sh = Shader('Curves'); lp = sh.o(sh.node('ShaderNodeLightPath'), 'Is Camera Ray'); sh.out(sh.o(sh.node('ShaderNodeEmission', tuple(color), light)), fog=False); s.cu = bpy.data.curves.new('Ribs', 'CURVE'); s.cu.dimensions = '3D'; s.cu.bevel_depth = radius; s.cu.bevel_resolution = 1; s.cu.materials.append(sh.mat); s.ob = bpy.data.objects.new('Ribs', s.cu); bpy.context.scene.collection.objects.link(s.ob)
     def points(s, **vals):
         s.tree.apply(s.mod, **vals); s.src.update_tag(); d = bpy.context.evaluated_depsgraph_get(); me = s.src.evaluated_get(d).data; V = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', V); return V.reshape(s.nu, s.nv, 3)

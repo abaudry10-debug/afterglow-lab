@@ -57,7 +57,7 @@
   "grass_on": 1.0,
   "grass1": [0.1, 0.16, 0.035],
   "grass2": [0.24, 0.24, 0.07],
-  "tufts": 26000,
+  "tufts": 16000,
   "sand": [0.55, 0.47, 0.33],
   "weed": [0.07, 0.09, 0.05],
   "caustics": 1.0,
@@ -120,20 +120,20 @@
   "fstop": 0
  },
  "spray": {
-  "lip_count": 130000,
+  "lip_count": 260000,
   "lip_life": 1.5,
-  "mist_count": 260000,
+  "mist_count": 420000,
   "mist_life": 2.0,
-  "burst_count": 560000,
+  "burst_count": 620000,
   "burst": 22,
   "burst_rate": 0.35,
   "gravity": 6.5,
-  "land_y": [22, 40],
-  "heap_y": [24, 40],
   "heap": 4.5,
-  "heap_count": 9000,
-  "drop_size": 0.5,
-  "rocks": [[19, 42, 0.5, 22, 6, 0.35], [22, 5, 0.6, 4.5, 2.4, 0.05]]
+  "heap_count": 16000,
+  "drop_size": 0.45,
+  "rocks": [[19, 42, 0.5, 22, 6, 0.35], [22, 5, 0.6, 4.5, 2.4, 0.05]],
+  "span": [-30, 95],
+  "land": [20, 80]
  },
  "clouds": {
   "seed": 2,
