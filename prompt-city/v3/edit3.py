@@ -12,10 +12,18 @@ W, HH, FPS, DUR = 1080, 1920, 30, 27.0; MED, SEMI = F + 'InterDisplay-Medium.otf
 CNT = {int(k): v for k, v in json.load(open(f'{H}/compte.json')).items()}; BLD = json.load(open(f'{H}/reperes.json'))['immeubles']
 import world_facts as WF
 def seg(t): return 'hook' if t < IDEA else 'claude' if t < SYS else 'system' if t < WAVE else E.seg(t)
+ISLES = None
+def isles(root):   # les huit autres îles sont dans l'accroche, pas encore dans le nouveau plan : elles se fondent dans la brume en 0,4 s au lieu de disparaître d'un coup
+    global ISLES
+    if ISLES is None:
+        a, b = [frame(root, d, 0).astype(np.float32) for d in ('hook', SYSDIR)]; d = a - b; m = cv2.dilate((cv2.GaussianBlur(np.abs(d).max(axis=2), (0, 0), 3) > 9).astype(np.float32), np.ones((9, 9))); m[1240:] = 0; ISLES = d * cv2.GaussianBlur(m, (0, 0), 4)[..., None]
+    return ISLES
 def base(root, t):   # l'image de la ville, plein cadre, toujours
     n = seg(t)
     if n == 'claude': k = round((t - IDEA) * FPS); i = 104 - k if k <= 44 else 60 - 2 * (k - 44); raw = frame(root, 'hook', E.src('hook', max(0, i) / FPS))   # l'accroche à l'envers : la ville rentre dans le sol
-    elif n == 'system': raw = frame(root, SYSDIR, t - SYS)
+    elif n == 'system':
+        raw = frame(root, SYSDIR, t - SYS)
+        if t < SYS + .4 and SYSDIR == 'system': raw = np.clip(raw + isles(root) * (1 - sm((t - SYS) / .4)), 0, 255).astype(np.uint8)
     else: raw = frame(root, n, E.src(n, t))
     if raw.shape[:2] != (HH, W): raw = cv2.resize(raw, (W, HH), interpolation=cv2.INTER_CUBIC)
     return grade(raw)
