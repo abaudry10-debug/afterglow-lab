@@ -9,9 +9,9 @@ C'est le bouclier des gardiens de pierre qu'on voit derrière l'épée : pointe 
 | Version | Coup à | Ce qui change dans le modèle | Pièces ajoutées ensuite |
 |---|---|---|---|
 | 1 THE BASE | 0 s | six planches brutes, deux traverses, une tête taillée à la serpe | |
-| 2 THE CRAFT | 1 s | chêne raboté, jante de fer en huit tronçons, tête forgée, pattes de fer | rivets (2 s), frise gravée (3 s) |
+| 2 THE CRAFT | 1 s | chêne raboté, jante de fer en huit tronçons, tête forgée aux yeux de laiton, six pattes de fer | rivets (2 s), frise gravée (3 s) |
 | 3 THE DETAIL | 4,5 s | acier de Damas, rinceaux en relief, corde et tresse d'or, tête d'argent | l'or coule dans les reliefs (5,5 s), crinière d'or (7 s) |
-| 4 THE POWER | 8,5 s | champ bleu, douze saphirs taillés sertis de griffes, éclats de cristal | quatorze lettres (10 s), veines et yeux qui s'allument (12 s) |
+| 4 THE POWER | 8,5 s | champ bleu, douze saphirs taillés sertis de griffes, neuf grappes de cristal qui percent la jante | quatorze lettres (10 s), veines et yeux qui s'allument (12 s) |
 | 5 LEGENDARY | 13 s | noir d'une seconde, puis émail bleu, 40 plumes d'ailes, couronne de laurier, halo | l'épée de la vidéo précédente tombe et se loge dans le bouclier (15 s) |
 | 1 / 5 | 18,5 s | une ligne de lumière compare les planches et la forme légendaire, puis rend les planches : la boucle | |
 

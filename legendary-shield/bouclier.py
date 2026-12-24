@@ -167,9 +167,10 @@ class Shield:
         s.riv = []; n = 30; clou = SW.gold('laiton', (.80, .52, .22), .30); u = np.arange(n) / n + .5 / n; cc = contour(30)
         for i in range(n): p = cc[int(u[i] * len(cc))]; s.put(f'rivet{i}', [rivet(p, .0125, .012)], clou, piv=tuple(p)); s.riv.append(f'rivet{i}')
         V, F = S.head_mesh(0); s.put('tete', (on(V, headM()), F), FO.iron('fer tete', (.085, .083, .088), (.60, .60, .62))); st = []
-        for a, b in (((.215, .035), (.545, .075)), ((.120, .255), (.300, .455)), ((.105, -.215), (.250, -.52))):  # les pattes de fer qui tiennent la tête
+        for a, b in (((.150, .028), (.546, .078)), ((.120, .255), (.392, .557)), ((.050, -.090), (.262, -.578))):  # les pattes de fer qui tiennent la tête
             p = S.resample(np.array([a, b]), 60, False); w = 1 + .5 * np.linspace(1, 0, 60) ** 2; r = ribbon(p, rnd(.034, .0, .010, 5, 4.), False, w); st += [r, mir(*r)]
-        s.put('pattes', st, fe); s.put('clous pattes', [rivet((sg * x, z), .009, .009) for sg in (-1, 1) for x, z in ((.300, .045), (.430, .060), (.205, .348), (.268, .418), (.160, -.332), (.215, -.444))], clou)
+        s.put('pattes', st, fe); s.put('clous pattes', [rivet((sg * x, z), .009, .009) for sg in (-1, 1) for x, z in ((.300, .047), (.405, .060), (.505, .073), (.205, .349), (.275, .427), (.345, .505), (.146, -.311), (.190, -.412), (.233, -.511))], clou)
+        s.put('yeux', [(on(on(lathe([(.001, .013), (.009, .0115), (.0155, .007), (.018, 0)], 18)[0][:, [0, 2, 1]] * [1, -1, 1], tr(sg * .084, -.098, .053) @ rot('z', sg * .42)), headM()), lathe([(.001, .013), (.009, .0115), (.0155, .007), (.018, 0)], 18)[1]) for sg in (-1, 1)], clou)  # deux clous de laiton pour les yeux
     # — 3 et 4 : même charpente, matières et détails en plus —
     def frame3(s, L, field):
         g = SW.gold(); s.au = castgold(); st = silver('acier jante', (.40, .42, .46), .20); c = contour(22); tt = np.arange(2400) / 2400
@@ -223,7 +224,20 @@ class Shield:
         for sg, k, rt, _ in mane(L0, W, .009, 0, h, .012, R=R, half=True):
             a = MANE[k][0]; a = (a + MANE[k + 1][0]) / 2 if k < len(MANE) - 1 else -math.pi / 2; L = L0 * (1.08 if k < len(MANE) - 1 else 1.12); c = np.array(rt); d = np.array([sg * math.cos(a) if sg else 0., math.sin(a)]); q = np.array([-d[1], d[0]]); T = .020
             ring = [(0, 0), (.30, 1), (.62, .78), (1, 0)]; P2 = [c, c + d * L * .32 + q * W, c + d * L * .32 - q * W, c + d * L, c + d * L * .32, c + d * L * .80]; Hh = np.array([h, h - .002, h - .002, h - .002, h + T, h + T * .45]); V = place(np.array(P2), Hh); F = [(0, 4, 1), (0, 2, 4), (1, 4, 5), (4, 2, 5), (1, 5, 3), (5, 2, 3)]; nm = f'eclat_{k}_{sg}'; s.put(nm, (V, np.array(F)), m, False, piv=tuple(rt)); s.shards.append((nm, k))
-    def v4(s): g = s.v3(True); s.gems(g, [((sg * a, b), .0125, (1, 1), .012) for sg in (1, -1) for a, b in ((.505, .060), (.410, -.290), (.215, -.565))]); s.letters(); s.spikes(.265, .020, .004)
+    def cristaux(s, spots):
+        """des cristaux percent la jante : [(point visé, longueur, rang d'apparition)], trois éclats à chaque endroit, le plus long au milieu"""
+        m = bpy.data.materials['cristal']; c = contour(22); nn = S.nrm2(c)
+        for j, ((x, z), L0, k) in enumerate(spots):
+            for sg in ((1, -1) if x else (1,)):
+                i = int(np.argmin(np.sum((c - [sg * x, z]) ** 2, 1))); n = nn[(i + np.arange(-60, 61)) % len(c)].mean(0); n /= np.linalg.norm(n); t = np.array([n[1], -n[0]]); q = []
+                for a, l, w, h in ((-.50, .68, .013, -.012), (.50, .68, .013, -.012), (0, 1., .018, -.004)):
+                    d = n * math.cos(a) + t * math.sin(a); e = np.array([d[1], -d[0]]); L = L0 * l; o = c[i] - n * .020 + t * math.sin(a) * .030; P3, Hh = [], []
+                    for u, r in ((0, .75), (.62, 1.)):
+                        for b in range(6): f = TAU * (b + .5) / 6; P3.append(o + d * L * u + e * w * r * math.cos(f)); Hh.append(h + w * r * math.sin(f))
+                    P3.append(o + d * L); Hh.append(h); F = [(b, (b + 1) % 6, 6 + (b + 1) % 6) for b in range(6)] + [(b, 6 + (b + 1) % 6, 6 + b) for b in range(6)] + [(6 + b, 6 + (b + 1) % 6, 12) for b in range(6)]; q.append((c[i] + (np.array(P3) - c[i]), np.array(Hh), np.array(F)))
+                nm = f'cristal{j}_{sg}'; s.put(nm, [(np.array([S.place(p0, h0) for p0, h0 in zip(p, h)]), F) for p, h, F in q], m, False, piv=tuple(c[i])); s.shards.append((nm, k))
+    POUSSE = [((0, -.797), .165, 0), ((.38, -.43), .120, 2), ((.49, -.21), .130, 4), ((.552, .06), .120, 6), ((.452, .72), .200, 9)]
+    def v4(s): g = s.v3(True); s.gems(g, [((sg * a, b), .0125, (1, 1), .012) for sg in (1, -1) for a, b in ((.505, .060), (.410, -.290), (.215, -.565))]); s.letters(); s.spikes(.265, .020, .004); s.cristaux(s.POUSSE)
     # — 5 —
     def v5(s):
         q = relief3(); d = S.sd(); x, z = S.grid(); X, Z = np.meshgrid(x, z); r = np.hypot(X, Z - HZ); th = np.arctan2(Z - HZ, X); body = q['body'].astype(float); core = np.clip(q['core'].astype(float) * 1.6 - .2, 0, 1); bd = band(d, .090, .155); fld = sst(-d, .168, .174); gu = np.cos(th * 108 + 1.5 * np.sin(r * 46)); H = .0045 * bd - .0050 * fld + (.0075 * body - .0050 * core) * fld + .0010 * gu * fld * (1 - np.clip(body * 2, 0, 1)); run = q['run'].astype(float); H = H - .0030 * run
@@ -241,7 +255,7 @@ class Shield:
                 v = k / (n - 1); a = math.radians(a0 + (a1 - a0) * v); V, F = lock((rt[0] + .035 * v, rt[1] - .055 * v), a - .10, L0 + (L1 - L0) * v ** .62, W * (1 - .15 * v), .0085, .34, h - .0016 * k + .010, .014, 90, 17, int(60 * (L0 + (L1 - L0) * v) / .5) + 8)
                 for sg in (1, -1): nm = f'aile{row}_{k}_{sg}'; s.put(nm, [(V, F) if sg > 0 else mir(V, F)], g, piv=(sg * (rt[0] + .035 * v), rt[1] - .055 * v)); s.wing.append((nm, sg, row, v))
         ex = [((.0, .395), .020, (1.1, 1), .010)] + [((sg * a, b), .0095, (1, 1), .004) for sg in (1, -1) for a, b in ((.402, -.330), (.300, -.480))]; s.gems(g, ex, .30, (1,)); s.letters()
-        s.spikes(.300, .021, .003, (.150, .142)); am = auram(); c = contour(0)[::6]; c = S.blur(c, 6); nn = S.nrm2(c); r_ = np.linspace(-.04, .20, 9); V = place(c[:, None] + nn[:, None] * r_[None, :, None], -.045).reshape(-1, 2 + 1); k = len(c); i, j = np.meshgrid(np.arange(k), np.arange(8), indexing='ij'); F = np.stack([i * 9 + j, i * 9 + j + 1, (i + 1) % k * 9 + j + 1, (i + 1) % k * 9 + j], -1).reshape(-1, 4); o = s.put('halo', (V, F), am, uv=np.stack([np.tile(np.clip(r_, 0, 1) / .20, k), 0 * V[:, 0], 0 * V[:, 0]], 1)); o.visible_shadow = o.visible_glossy = o.visible_diffuse = False
+        s.spikes(.300, .021, .003, (.150, .142)); s.cristaux(s.POUSSE); am = auram(); c = contour(0)[::6]; c = S.blur(c, 6); nn = S.nrm2(c); r_ = np.linspace(-.04, .20, 9); V = place(c[:, None] + nn[:, None] * r_[None, :, None], -.045).reshape(-1, 2 + 1); k = len(c); i, j = np.meshgrid(np.arange(k), np.arange(8), indexing='ij'); F = np.stack([i * 9 + j, i * 9 + j + 1, (i + 1) % k * 9 + j + 1, (i + 1) % k * 9 + j], -1).reshape(-1, 4); o = s.put('halo', (V, F), am, uv=np.stack([np.tile(np.clip(r_, 0, 1) / .20, k), 0 * V[:, 0], 0 * V[:, 0]], 1)); o.visible_shadow = o.visible_glossy = o.visible_diffuse = False
         W = SW.Sword(12); s.sword = W; W.root.parent = s.root; s.crest3(g, False)
     def swordM(s, up=0.):
         """la place de l'épée, dans le repère du bouclier : la garde sous le menton, la lame vers la pointe"""
