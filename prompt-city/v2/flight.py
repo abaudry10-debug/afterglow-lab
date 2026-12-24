@@ -72,7 +72,7 @@ def shot(name, T):
     if name == 'scale':  # accroche B : du sommet de la flèche au grand large (T de 0 à 3)
         world.look(path([(k[0], k[1]) for k in WIDE], T), path([(k[0], k[2]) for k in WIDE], T), 22); world.set_time(T); ships(-99)
     if name == 'wave':  # l'allumage, vu du ciel (T de 0 à 2,6)
-        grow(1); a = math.radians(-74 - 5 * T); d = 28 - 2.2 * T; world.look((d * math.cos(a), d * math.sin(a), 11.0 - .5 * T), (0, 0, 2.9), 25); world.set_power(-.02 + 1.12 * max(0, min(1, (T - .25) / 1.7)) ** 1.15); world.set_time(T + 12); ships(-99)
+        grow(1); a = math.radians(-72 - 8 * T); d = 27 - 3.0 * T; world.look((d * math.cos(a), d * math.sin(a), 10.6 - 1.1 * T), (0, 0, 3.0), 25); world.set_power(.05 + .27 * min(1, T / .45) + .22 * max(0, min(1, (T - .45) / 1.15)) + .58 * sm((T - 1.55) / .6)); world.set_time(T + 12); ships(-99)
 def camera_at(name, T):
     if name == 'hook': return cam(ease(T, HOOK))
     if name == 'finale': return cam(ease(T, END))
