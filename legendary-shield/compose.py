@@ -62,7 +62,7 @@ def ui(im, t):
         s = t - h
         if 0 < s < .85: text(im, DMG[h], min(IMP[0] + 20 * s, 890), IMP[1] - 62 - 50 * (1 - math.exp(-s * 4)), 66 + 3 * P.HITS.index(h), RAR[P.level(h)[0]], 1 - (P.ramp(s, .5, .85) if h < 13 else P.ramp(s, .35, .55)), pop(s))
     a = P.ramp(t, 16.5, 16.6) * (1 - P.ramp(t, 18.15, 18.35))  # ce que disent les quatorze lettres
-    if a > 0: text(im, 'BEWARE', 540, 262, 124, '#ffffff', a, pop(t - 16.5)); text(im, 'OF THE DOG.', 540, 396, 124, '#ffd23f', a * (t > 16.75), pop(t - 16.75))
+    if a > 0: text(im, 'BEWARE', 540, 212, 124, '#ffffff', a, pop(t - 16.5)); text(im, 'OF THE DOG.', 540, 342, 124, '#ffd23f', a * (t > 16.75), pop(t - 16.75))
 def ligne(t):
     """la comparaison : abscisse de la ligne ; à gauche les planches, à droite la forme légendaire"""
     if t < P.CUT1: return -30 + (CX + 30) * P.sm((t - P.CUT0) / (P.CUT1 - P.CUT0))

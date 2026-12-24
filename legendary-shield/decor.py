@@ -39,7 +39,7 @@ def build(L):
     def tick(t):
         k = 1 + .09 * math.sin(t * 17) + .06 * math.sin(t * 29 + 1); dk = P.ramp(t, P.BURST - .01, P.BURST + .22) if L == 5 else 1.; hit = P.since(t); fl.data.energy = 60 * math.exp(-hit * 11) * (hit < 3)
         for f, e in bl: f.data.energy = e * k * dk
-        for a, e in zip(A, base): a.data.energy = e * max(dk, .03)
+        for a, e in zip(A, base): a.data.energy = e * max(dk, .06)
         sn.data.energy = 6.5 * dk; G.wbg.inputs[1].default_value = .05 * max(dk, .05); setval(mt['rais'], 'force', .20 * dk); [setval(mt[nm], 'temps', t) for nm in ('flamme', 'lave', 'chute')]
         for i, e in enumerate(eb): setm(e, tr(.06 * math.sin(t * .7 + i), 0, (t % 11) * (.16 + .1 * i) - .5))
         if L == 5: SC.dimmers(dk, mt)
