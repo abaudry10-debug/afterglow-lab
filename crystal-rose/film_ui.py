@@ -95,8 +95,8 @@ def plan(n):
     if n == 'dust': shoot(n, 18.8, 20.6, lambda t: (-295, 0, 340), [Slider('dust', *ST['dust'][1:], "S.val('dust', 'Amount')", -376., 10.9)], (60, 1040, 1020, 1760), lambda: (view(False), go('dust'), setv(18.9)))
     if n == 'core': shoot(n, 16.9, 19., lambda t: (420, -60, 330), [Slider('core', *ST['core'][1:], 'S.strength()', 345., CY)], (60, 1040, 1020, 1760), lambda: (view(False), go('core'), setv(17.)))
     if n == 'inside':
-        shoot(n, 10.7, 11.15, lambda t: None, [], None, lambda: (view(True), go('rose'), setv(10.9), bl('S.calibrate()'), bl('S.inside(); redraw()'), time.sleep(.3), bl('S.all(); redraw(); redraw()')), cam)
-    if n == 'veins': shoot(n, 11.05, 13.4, lambda t: (-885, 0, 340), [Slider('grow', *ST['grow'][1:], "S.val('veins', 'Grow')", -1000., -1.5, SW)], None, lambda: (view(True), go('rose'), setv(11.1), print(bl('S.calibrate()'))), cam)
+        shoot(n, 10.7, 11.15, lambda t: None, [], None, lambda: (view(True), go('rose'), setv(10.9), bl('S.hidemech(); S.calibrate()'), bl('S.inside(); redraw()'), time.sleep(.3), bl('S.all(); redraw(); redraw()')), cam)
+    if n == 'veins': shoot(n, 11.05, 13.4, lambda t: (-885, 0, 340), [Slider('grow', *ST['grow'][1:], "S.val('veins', 'Grow')", -1000., -1.5, SW)], None, lambda: (view(True), go('rose'), setv(11.1), print(bl('S.hidemech(); S.calibrate()'))), cam)
     if n == 'crystal': shoot(n, 13.3, 17., lambda t: K2(t, (14.42, (-55, -18, 600)), (14.76, (85, -60, 330))), [Link(*flow.LINK), Slider('trans', *ST['trans'][1:], 'S.trans()', -50., -41., 270)], None, lambda: (view(False), go('crystal'), frame(90, -40, 360), xdo('mousemove', *[round(q) for q in px(-42.9, -18.2)]), time.sleep(.1), xdo('click', 1), time.sleep(.3), setv(13.4)))
 def cam(t): bl(f"__import__('scene').camera(S.S, **__import__('flow').camera({t}))")
 class Link:

@@ -24,7 +24,7 @@ def ramp(m, stops):
     return r
 def crystal(st):
     """la matière des pétales. Le réglage montré à l'écran est « Transmission Weight » du vrai nœud Principled BSDF ; les rayons d'ombre traversent dans la même proportion (pilote)"""
-    m = M_('Crystal'); b = m('BsdfPrincipled'); b.name = 'Crystal'; b.location = (-60, 120); b.width = 290; x = m('Attribute', attribute_name='x'); x.location = (-560, 160); r = ramp(m, st['tint']); r.location = (-340, 160); r.name = r.label = 'Petal colour'; m.link(x.outputs['Fac'], r.inputs[0]); m.link(r.outputs[0], b.inputs['Base Color'])
+    m = M_('Crystal'); b = m('BsdfPrincipled'); b.name = 'Crystal'; b.location = (-60, 120); b.width = 290; x = m('Attribute', attribute_name='x'); x.location = (-560, 160); r = ramp(m, st['tint']); r.location = (-340, 160); r.name = r.label = 'Petal color'; m.link(x.outputs['Fac'], r.inputs[0]); m.link(r.outputs[0], b.inputs['Base Color'])
     b.inputs['Transmission Weight'].default_value = 1.; b.inputs['IOR'].default_value = 1.34; b.inputs['Roughness'].default_value = .035; b.inputs['Thin Film Thickness'].default_value = st['film']; b.inputs['Thin Film IOR'].default_value = 1.6
     # relief très fin, taillé comme un verre
     n = m('TexNoise'); n.location = (-700, -260); n.inputs['Scale'].default_value = 9.; n.inputs['Detail'].default_value = 3.; tc = m('TexCoord'); tc.location = (-900, -260); m.link(tc.outputs['Object'], n.inputs['Vector']); bp = m('Bump'); bp.location = (-460, -260); bp.inputs['Strength'].default_value = .10; bp.inputs['Distance'].default_value = .03; m.link(n.outputs[0], bp.inputs['Height']); m.link(bp.outputs[0], b.inputs['Normal'])
@@ -159,7 +159,7 @@ def drive(idb, path, idx, expr, **var):
 def wire(S):
     """relie tout ce qui doit suivre un curseur : Strength → lumière du cœur et nervures ; Bloom → engrenages et sépales"""
     ct = S.core_m; cv = ('MATERIAL', ct, 'node_tree.nodes["Core"].inputs[1].default_value'); sp = S.nodes['spiral']; bi = [k.name for k in sp.inputs].index('Bloom'); bv = ('NODETREE', sp.id_data, f'nodes["SPIRAL"].inputs[{bi}].default_value')
-    drive(S.corel.data, 'energy', None, 's * 0.46', s=cv); vt = S.vein.node_tree; drive(vt.nodes['Glow'].inputs[1], 'default_value', None, 's * 0.04', s=cv); drive(vt.nodes['Reach'].inputs[1], 'default_value', None, '0.05 + 0.055 * s', s=cv)
+    drive(S.corel.data, 'energy', None, 's * (2.3 - 1.8 * b)', s=cv, b=bv); vt = S.vein.node_tree; drive(vt.nodes['Glow'].inputs[1], 'default_value', None, 's * 0.04', s=cv); drive(vt.nodes['Reach'].inputs[1], 'default_value', None, '0.05 + 0.055 * s', s=cv)
     drive(S.G['crown'], 'rotation_euler', 2, 'b * 1.6', b=bv)
     for k in range(5):
         a = k * 2 * math.pi / 5; drive(S.G[f'p{k}'], 'rotation_euler', 2, f'{k} - b * 4.364', b=bv); q = S.G[f's{k}']; q.location = (.135 * math.cos(a), .135 * math.sin(a), -.155); q.rotation_euler = (0, 0, a + math.pi / 2); drive(q, 'rotation_euler', 0, '0.35 + 1.75 * b', b=bv)
@@ -169,7 +169,7 @@ def apply(S, **kw):
     sp['Petals'].default_value = int(v['petals']); sp['Angle'].default_value = v['angle']; sp['Bloom'].default_value = v['bloom']; pe['Curl'].default_value = v['curl']; pe['Cup'].default_value = v['cup']; pe['Thickness'].default_value = v['thick']; ve['Grow'].default_value = v['grow']; ve['Thickness'].default_value = v['vthick']
     if getattr(S, 'ol', None) != v['outline']: S.ol = v['outline']; rose.curve_points(n['outline'], rose.outline_at(v['outline']) if isinstance(v['outline'], (int, float)) else v['outline']); n['outline'].id_data.update_tag()
     t = S.crystal.node_tree; b = t.nodes['Crystal'].inputs; b['Transmission Weight'].default_value = v['trans']; lk = b['Base Color'].links
-    if v['link'] and not lk: t.links.new(t.nodes['Petal colour'].outputs[0], b['Base Color'])
+    if v['link'] and not lk: t.links.new(t.nodes['Petal color'].outputs[0], b['Base Color'])
     if not v['link'] and lk: t.links.remove(lk[0])
     S.core_m.node_tree.nodes['Core'].inputs[1].default_value = v['core']; n['dust'].inputs['Amount'].default_value = int(v['dust'])
     for o, e in S.studio.items(): o.data.energy = e * v['studio'] * (1 - v['rake'] * {'Key': .82, 'Top': .75, 'Strip': .5}.get(o.name, -.25))   # rake : lumière rasante, pour lire les courbes du pétale seul
