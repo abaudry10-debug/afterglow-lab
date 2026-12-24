@@ -65,6 +65,8 @@ def mouse(root, k):
     global MOUSE
     if MOUSE is None: MOUSE = json.load(open(f'{root}/noeuds/souris.json'))
     return MOUSE.get(k)
+def seen(t):   # la souris s'efface entre deux gestes, quand elle rejoint le réglage suivant
+    return min([1.] + [max(1 - ramp(t, a, a + .12), ramp(t, b - .12, b)) for a, b in ((8.3, 8.95), (10.7, 10.95), (12.76, 13.15), (14.9, 15.1))])
 YC = 1113.   # milieu de l'éditeur de nœuds dans la fenêtre filmée
 CUT = [dict(c=(-520, 0, 510), s=1.0, at=(-760, 140, 32, 205), box=(-764, 30, -276, 146), fade=26), dict(c=(-660, 0, 430), s=.92, at=(-760, 140, 46, 205), box=(-764, -124, -556, 146), fade=10), dict(c=(-760, -600, 430), s=.78, at=(-880, -480, 46, 205), box=(-884, -800, -636, -474), fade=6),
        dict(c=(-960, 40, 430), s=.92, at=(-1060, 140, 46, 205), box=(-1064, -56, -856, 146), fade=10), dict(c=(-450, 20, 330), s=.86, at=(-520, 60, 46, 205), box=(-524, -40, -376, 66), fade=8)]
@@ -164,12 +166,12 @@ def tech_b(im, root, t):
     # 5. la lumière
     if 14.95 <= t < 16.95: p = n2s(4, -380, 27); s = sun_pos(t); P = bez(p, (p[0] + 60, p[1]), (s[0] + 8, s[1] - 150), (s[0], s[1] - 36)); cable(im, P, t, 15.25, 16.8); C.append(node(im, root, 4, t, 15.0, 16.85))
     for c in C:
-        if c: (x, y), o = c; pointer(im, x, y, o * (1 if t < 8 or t > 8.8 else 1 - ramp(t, 8.3, 8.45)))
+        if c: (x, y), o = c; pointer(im, x, y, o * seen(t))
     o = ramp(t, 8.95, 9.15) * (1 - ramp(t, 15.3, 15.6)); counter(im, t, 632, 330, o, ('FROM 14 MODELS', ramp(t, 10.3, 10.5) * (1 - ramp(t, 13.0, 13.2))) if t < 13.2 else ('ON 9 ISLANDS', ramp(t, 14.5, 14.7)))
 def tech_a(im, root, t):
     script(im, root, t, 'a'); f = round(t * FPS); o = ramp(t, 7.25, 7.5) * (1 - ramp(t, 16.35, 16.65))
     if t >= 7.25 and o > 0 and os.path.exists(f'{root}/noeuds/a/{f:04d}.png'):
-        g = window(im, root, f'{root}/noeuds/a/{f:04d}.png', 180, 640, 284, o, -24 * (1 - o)); p = mouse(root, f'a{f}'); p and pointer(im, *g(*p), o)
+        g = window(im, root, f'{root}/noeuds/a/{f:04d}.png', 180, 640, 284, o, -24 * (1 - o)); p = mouse(root, f'a{f}'); p and pointer(im, *g(*p), o * seen(t))
     o = ramp(t, 8.2, 8.4) * (1 - ramp(t, 15.3, 15.6)); y, x = np.ogrid[1180:1620, :800]; o > 0 and np.multiply(im[1180:1620, :800], (1 - .5 * o * np.exp(-((x - 250) / 230.) ** 2 - ((y - 1390) / 110.) ** 2))[..., None].astype(np.float32), out=im[1180:1620, :800])   # une ombre douce derrière le compteur, posé sur les immeubles
     counter(im, t, 64, 1330, o, ('FROM 14 MODELS', ramp(t, 10.3, 10.5) * (1 - ramp(t, 13.0, 13.2))) if t < 13.2 else ('ON 9 ISLANDS', ramp(t, 14.5, 14.7)))
 def shot(root, t, style):
