@@ -73,10 +73,10 @@ class Anim:
         if s.L == 5: q = P.clamp((t - P.SWORD0) / (P.SWORD - P.SWORD0)); s.sword.root.matrix_basis = Matrix((s.swordM(1.9 * (1 - q ** 2.4)) if t > P.SWORD0 - .02 else tr(0, 0, -50)).tolist())
     def tick(a, t):
         s, mt = a.s, a.mt; L = s.L
-        if L == 2: c = P.ramp(t, 3.0, 3.45); s.key.value = c; setval(mt['chene'], 'braise', 9. * c * math.exp(-max(0, t - 3.25) * 3.2) if t >= 3 else 0.)
+        if L == 2: c = P.ramp(t, 3.0, 3.45); s.key.value = c; setval(mt['chene'], 'grave', c); setval(mt['chene'], 'braise', 9. * c * math.exp(-max(0, t - 3.25) * 3.2) if t >= 3 else 0.)
         if L == 3: setval(mt['or coule'], 'coule', 1.35 * P.clamp((t - 5.5) / 1.1) - .02 if t < 6.7 else 9.)
         if L >= 4:
-            on = 1. if L == 5 else P.ramp(t, 12., 12.12); setval(mt['yeux bouclier'], 'force', (2.6 + 10 * math.exp(-max(0, t - 12.) * 5) * (L == 4)) * on); pu = .85 + .30 * math.sin(t * P.TAU_ * 1.0)
+            on = 1. if L == 5 else P.ramp(t, 12., 12.12); setval(mt['yeux bouclier'], 'force', (2.6 + (10 * math.exp(-max(0, t - 12.) * 5) if L == 4 else 7. * (1 - P.ramp(t, P.BURST, P.BURST + .3)))) * on); pu = .85 + .30 * math.sin(t * P.TAU_ * 1.0)
             setval(s.mat, 'front', 9. if L == 5 else (P.clamp((t - 12.) / .75) * 1.25 if t >= 12 else -1.)); setval(s.mat, 'pouls', pu * (1. if t >= P.BURST or L == 4 else .8)); setval(mt['runes'], 'lettre', 99. if L == 5 else (t - P.LET0) / P.LSTEP + .6 if t >= P.LET0 else -9.); setval(mt['runes'], 'force', 1. if t >= P.BURST or L == 4 else .8)
         if L == 5: setval(mt['aura'], 'temps', t); setval(mt['aura'], 'force', P.ramp(t, P.BURST, P.BURST + .4) * (.55 + 1.6 * math.exp(-max(0, t - P.SWORD) * 3) * (t >= P.SWORD))); setval(mt['acier'], 'rune', -.05 + 1.5 * P.ramp(t, P.SWORD, P.SWORD + .8))
     def light(a, t):
