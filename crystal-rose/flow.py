@@ -23,6 +23,9 @@ def params(t):
       dust=round(K(t, (2.45, A_['dust']), (2.75, 0), (19.05, 0), (20.15, A_['dust']))), sink=K(t, (2.75, 0.), (3.2, 1.), f=lambda u: min(max(u, 0), 1) ** 2) if t < 10.9 else 0., mech=int(t < 3.2 or t >= 10.9), grid=K(t, (3.45, 0.), (3.8, 1.), (7.45, 1.), (7.75, 0.)), rake=K(t, (3.3, 0.), (3.8, 1.), (7.4, 1.), (8.3, 0.)), studio=K(t, (3.4, 1.), (3.8, .9), (7.3, .9), (8.2, .66), (13.6, .66), (15.2, 1.), (16.7, 1.), (17.25, .13), (18.5, .13), (19.7, 1.)))
     if round(t * FPS) in LIVE: v.update(LIVE[round(t * FPS)])
     return v
+def need(t):
+    """part de l'image vraiment visible au montage : 0 = la fenêtre de Blender couvre tout, 0.55 = seulement le haut, 1 = tout (marge de 4 images)"""
+    m = 4 / FPS; return 0. if 11.06 + m < t < 12.55 - m else .55 if 3.95 + m < t < 7.22 - m or 12.55 - m <= t < 16.72 - m else 1.
 LIVE = {}
 for _f in sorted(glob.glob(os.path.join(HERE, 'film', 'valeurs_*.json'))):
     for _k, _v in json.load(open(_f)).items(): LIVE.setdefault(int(_k), {}).update(_v)
