@@ -221,11 +221,21 @@ def rock_mesh(bm, levels=5):
         rings.append(ring)
     for a, b in zip(rings, rings[1:]):
         for i in range(n): f = bm.faces.new((a[i], b[i], b[(i + 1) % n], a[(i + 1) % n])); f.smooth = False
-    # quais et belvédères accrochés à la falaise
-    rnd = random.Random(9)
-    for k in range(9):
-        a = math.radians(-160 + 40 * k + rnd.uniform(-9, 9)); z = -rnd.uniform(.7, 2.0); rad = R + .05 - .5 * abs(z); w = rnd.uniform(.5, .9); ox, oy = rad * math.cos(a), rad * math.sin(a)
-        prism(bm, 20, w, w, z, z + .07, ox=ox, oy=oy, mi=1); prism(bm, 20, w * 1.02, w * 1.02, z + .02, z + .045, ox=ox, oy=oy, mi=2); prism(bm, 20, w * .2, w * .9, z - .5, z, ox=ox, oy=oy, mi=1); prism(bm, 12, w * .42, w * .36, z + .07, z + .4, ox=ox - .3 * math.cos(a), oy=oy - .3 * math.sin(a), mi=3)
+    # quartiers en terrasses creusés dans la falaise : deux étages de fenêtres par niveau, une dalle au-dessus, l'ensemble suit le relief de la roche
+    rnd = random.Random(4); CH = .092; rad_at = lambda a, z: max((math.hypot(v.co.x, v.co.y) for q in rings[1:40] for v in (q[int(round(a / TAU * n)) % n],) if abs(v.co.z - z) < .16), default=R - .3)
+    free = lambda a: all(abs((math.degrees(a) - f + 180) % 360 - 180) > math.degrees(w / 2 / R) + 2.5 for f, w, _ in FALLS)
+    for k in range(44):
+        a0 = TAU * (k + rnd.uniform(-.3, .3)) / 44; half = math.radians(rnd.choice((1.6, 2.4, 3.4, 5.2, 6.4))); top = rnd.choice((2, 4, 5, 7, 9)); shift = 0
+        for l in range(rnd.choice((1, 2, 3, 4, 6))):
+            z1 = -CH * (top + 3 * l); z0 = z1 - 2 * CH; h = half * rnd.uniform(.40, 1.0); shift += rnd.uniform(-.55, .55) * half; m2 = max(2, int(h * 2 / math.radians(1.6))); A = [a0 + shift - h + 2 * h * i / m2 for i in range(m2 + 1)]
+            if not all(free(a) for a in A): continue
+            rr = [rad_at(a, (z0 + z1) / 2) for a in A]; rr = [sorted(rr[max(0, i - 2):i + 3])[len(rr[max(0, i - 2):i + 3]) // 2] + .07 for i in range(len(rr))]
+            def band(za, zb, out, mi):   # un arc plein : mur, dessus, dessous, extrémités
+                P = [[bm.verts.new((r * math.cos(a), r * math.sin(a), z)) for r, z in ((q - .8, za), (q + out, za), (q + out, zb), (q - .8, zb))] for a, q in zip(A, rr)]
+                for p, q in zip(P, P[1:]):
+                    for i in range(4): f = bm.faces.new((p[i], q[i], q[(i + 1) % 4], p[(i + 1) % 4])); f.material_index = mi if i == 1 else 1
+                for p in (P[0][::-1], P[-1]): bm.faces.new(p).material_index = mi
+            band(z0, z1, 0, 3); band(z1, z1 + .028, .075, 1); band(z0 - .028, z0, .045, 1)
 def falls_mesh():
     vs, fs, at = [], [], []
     for ang, w, part in FALLS:
