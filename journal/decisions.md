@@ -6,6 +6,7 @@ Ce qu'on a décidé, pourquoi, et ce qui pourrait le faire changer. Le plus réc
 
 ### Strategic Growth Update (20/12, adopté par l'auteur ; prime sur la stratégie du 16/12 là où elles diffèrent)
 
+- **24/12** — Fait : **extra-66-A-every-door** (« Every door makes the game more real. »), concept validé par l'auteur le 23/12 au soir : reprendre ce qui a marché dans « Every jump », sans boss ni saut, avec des visuels plus créatifs. Hypothèse testée (S7) : le format « une action = une amélioration » marche-t-il sans le nom d'Opus 5.6 et quand on voit l'étape suivante avant d'y entrer ? Réussite : perte 4→7 s ≤ 15 points, mi-vidéo ≥ 80 %, fin ≥ 38 %. Aucune règle nouvelle.
 - **23/12 (soir)** — Fait : **extra-64-A-exact-ai** (« This AI does EXACTLY what you say. »), demandé par l'auteur (« plus tourné jeu vidéo, développement avec l'IA, ou éducatif »), concept de Claude validé avec sa consigne : de belles parties techniques visuelles, pas de code à l'écran. 1er rendu Blender. Hypothèse testée : une suite de consignes dont on devine la bêtise retient comme une escalade (perte 4→7 s ≤ 15 points, mi-vidéo ≥ 80 %) et fait commenter (chacun propose sa consigne). Aucune règle nouvelle.
 - **Objectif** : croissance de l'audience et conversion en abonnés, pas le volume, la complexité technique ni le poli visuel.
 - **Sujets** : expériences de jeu reconnaissables, mécaniques surprenantes, astuces cachées, bugs, failles, comportements d'IA inattendus.
