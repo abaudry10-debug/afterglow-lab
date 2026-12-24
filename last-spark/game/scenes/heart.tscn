@@ -36,7 +36,7 @@ cap_bottom = false
 
 [sub_resource type="Gradient" id="Gradient_weyqr"]
 offsets = PackedFloat32Array(0, 1, 0.3, 0.4)
-colors = PackedColorArray(1, 1, 1, 0, 1, 0.62, 0.25, 0, 1, 0.867, 0.7375, 1, 1, 0.62, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 0.62, 0.25, 0, 1, 0.73399997, 0.47500002, 1, 1, 0.62, 0.25, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_epyjv"]
 gradient = SubResource("Gradient_weyqr")
@@ -56,8 +56,8 @@ spread = 180.0
 gravity = Vector3(0, 0, 0)
 radial_accel_min = -19.6
 radial_accel_max = -19.6
-scale_min = 0.08
-scale_max = 0.26
+scale_min = 0.06
+scale_max = 0.16
 scale_curve = SubResource("CurveTexture_vl5we")
 color_ramp = SubResource("GradientTexture1D_epyjv")
 turbulence_noise_strength = 0.0
@@ -70,7 +70,7 @@ material = ExtResource("11_5kvvs")
 
 [sub_resource type="Gradient" id="Gradient_sti0q"]
 offsets = PackedFloat32Array(0, 1, 0.01, 0.4)
-colors = PackedColorArray(1, 1, 1, 0, 1, 0.62, 0.25, 0, 1, 0.867, 0.7375, 1, 1, 0.62, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 0.62, 0.25, 0, 1, 0.73399997, 0.47500002, 1, 1, 0.62, 0.25, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_eqgix"]
 gradient = SubResource("Gradient_sti0q")
@@ -92,8 +92,8 @@ initial_velocity_max = 34.0
 gravity = Vector3(0, -1.2, 0)
 damping_min = 9.0
 damping_max = 12.6
-scale_min = 0.1
-scale_max = 0.42
+scale_min = 0.05
+scale_max = 0.2
 scale_curve = SubResource("CurveTexture_h3uuw")
 color_ramp = SubResource("GradientTexture1D_eqgix")
 turbulence_enabled = true
@@ -107,7 +107,7 @@ material = ExtResource("11_5kvvs")
 
 [sub_resource type="Gradient" id="Gradient_oogn5"]
 offsets = PackedFloat32Array(0, 1, 0.2, 0.4)
-colors = PackedColorArray(1, 1, 1, 0, 1, 0.62, 0.25, 0, 1, 0.867, 0.7375, 1, 1, 0.62, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 0.62, 0.25, 0, 1, 0.73399997, 0.47500002, 1, 1, 0.62, 0.25, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_1tkg8"]
 gradient = SubResource("Gradient_oogn5")
@@ -139,133 +139,133 @@ turbulence_influence_max = 0.12
 [sub_resource type="QuadMesh" id="QuadMesh_a1rpq"]
 material = ExtResource("11_5kvvs")
 
-[node name="Heart" type="Node3D" unique_id=929238112]
+[node name="Heart" type="Node3D" unique_id=1511961660]
 script = ExtResource("1_0uc88")
 
-[node name="Base" type="StaticBody3D" parent="." unique_id=391805762 instance=ExtResource("2_rpd80")]
+[node name="Base" type="StaticBody3D" parent="." unique_id=563105786 instance=ExtResource("2_rpd80")]
 
-[node name="Horn0" type="StaticBody3D" parent="." unique_id=1634179023 instance=ExtResource("3_1cu63")]
+[node name="Horn0" type="StaticBody3D" parent="." unique_id=811372050 instance=ExtResource("3_1cu63")]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
 
-[node name="Horn1" type="StaticBody3D" parent="." unique_id=1227925356 instance=ExtResource("3_1cu63")]
+[node name="Horn1" type="StaticBody3D" parent="." unique_id=312995253 instance=ExtResource("3_1cu63")]
 transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 0, 0, 0)
 
-[node name="Horn2" type="StaticBody3D" parent="." unique_id=1290636384 instance=ExtResource("3_1cu63")]
+[node name="Horn2" type="StaticBody3D" parent="." unique_id=1638236624 instance=ExtResource("3_1cu63")]
 transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 0, 0, 0)
 
-[node name="Horn3" type="StaticBody3D" parent="." unique_id=800091577 instance=ExtResource("3_1cu63")]
+[node name="Horn3" type="StaticBody3D" parent="." unique_id=2044543808 instance=ExtResource("3_1cu63")]
 transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 0, 0, 0)
 
-[node name="Core" type="Node3D" parent="." unique_id=354867801]
+[node name="Core" type="Node3D" parent="." unique_id=1779361948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 0)
 
-[node name="RingA" type="MeshInstance3D" parent="Core" unique_id=1924068035]
+[node name="RingA" type="MeshInstance3D" parent="Core" unique_id=1623672217]
 mesh = ExtResource("4_8665p")
 
-[node name="RingB" type="MeshInstance3D" parent="Core" unique_id=1750965290]
+[node name="RingB" type="MeshInstance3D" parent="Core" unique_id=908905341]
 mesh = ExtResource("5_p3ln0")
 
-[node name="RingC" type="MeshInstance3D" parent="Core" unique_id=2003319650]
+[node name="RingC" type="MeshInstance3D" parent="Core" unique_id=225531428]
 mesh = ExtResource("6_hqjkj")
 
-[node name="Flower" type="Node3D" parent="Core" unique_id=776943218]
+[node name="Flower" type="Node3D" parent="Core" unique_id=428616338]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
 
-[node name="Petal0" type="Node3D" parent="Core/Flower" unique_id=1161566759]
+[node name="Petal0" type="Node3D" parent="Core/Flower" unique_id=1527244526]
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal0" unique_id=1453236370]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal0" unique_id=5164259]
 mesh = ExtResource("7_4lynf")
 
-[node name="Petal1" type="Node3D" parent="Core/Flower" unique_id=698757106]
+[node name="Petal1" type="Node3D" parent="Core/Flower" unique_id=785422999]
 transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal1" unique_id=1860762621]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal1" unique_id=266917346]
 mesh = ExtResource("7_4lynf")
 
-[node name="Petal2" type="Node3D" parent="Core/Flower" unique_id=481032841]
+[node name="Petal2" type="Node3D" parent="Core/Flower" unique_id=2017898864]
 transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal2" unique_id=495403882]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal2" unique_id=1643069722]
 mesh = ExtResource("7_4lynf")
 
-[node name="Petal3" type="Node3D" parent="Core/Flower" unique_id=1506936867]
+[node name="Petal3" type="Node3D" parent="Core/Flower" unique_id=1748755836]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal3" unique_id=1371969806]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal3" unique_id=784970978]
 mesh = ExtResource("7_4lynf")
 
-[node name="Petal4" type="Node3D" parent="Core/Flower" unique_id=815871575]
+[node name="Petal4" type="Node3D" parent="Core/Flower" unique_id=135516800]
 transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal4" unique_id=988957198]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal4" unique_id=285388615]
 mesh = ExtResource("7_4lynf")
 
-[node name="Petal5" type="Node3D" parent="Core/Flower" unique_id=489038239]
+[node name="Petal5" type="Node3D" parent="Core/Flower" unique_id=2114540816]
 transform = Transform3D(-0.8660254, 0, 0.50000006, 0, 1, 0, -0.50000006, 0, -0.8660254, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal5" unique_id=1559951024]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal5" unique_id=1868148468]
 mesh = ExtResource("7_4lynf")
 
-[node name="Petal6" type="Node3D" parent="Core/Flower" unique_id=1396803052]
+[node name="Petal6" type="Node3D" parent="Core/Flower" unique_id=786558087]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal6" unique_id=2143703581]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal6" unique_id=1329134980]
 mesh = ExtResource("7_4lynf")
 
-[node name="Petal7" type="Node3D" parent="Core/Flower" unique_id=923537832]
+[node name="Petal7" type="Node3D" parent="Core/Flower" unique_id=667021651]
 transform = Transform3D(-0.8660254, 0, -0.49999997, 0, 1, 0, 0.49999997, 0, -0.8660254, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal7" unique_id=1527437592]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal7" unique_id=661938567]
 mesh = ExtResource("7_4lynf")
 
-[node name="Petal8" type="Node3D" parent="Core/Flower" unique_id=2023888478]
+[node name="Petal8" type="Node3D" parent="Core/Flower" unique_id=322432865]
 transform = Transform3D(-0.4999999, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, -0.4999999, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal8" unique_id=344075104]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal8" unique_id=1065079439]
 mesh = ExtResource("7_4lynf")
 
-[node name="Petal9" type="Node3D" parent="Core/Flower" unique_id=1065153011]
+[node name="Petal9" type="Node3D" parent="Core/Flower" unique_id=1541119867]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal9" unique_id=1661117516]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal9" unique_id=1677586367]
 mesh = ExtResource("7_4lynf")
 
-[node name="Petal10" type="Node3D" parent="Core/Flower" unique_id=164386015]
+[node name="Petal10" type="Node3D" parent="Core/Flower" unique_id=1772395197]
 transform = Transform3D(0.4999999, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.4999999, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal10" unique_id=1102834535]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal10" unique_id=387002420]
 mesh = ExtResource("7_4lynf")
 
-[node name="Petal11" type="Node3D" parent="Core/Flower" unique_id=775145157]
+[node name="Petal11" type="Node3D" parent="Core/Flower" unique_id=232927109]
 transform = Transform3D(0.8660253, 0, -0.5000002, 0, 1, 0, 0.5000002, 0, 0.8660253, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal11" unique_id=1497976438]
+[node name="Mesh" type="MeshInstance3D" parent="Core/Flower/Petal11" unique_id=1761880314]
 mesh = ExtResource("7_4lynf")
 
-[node name="Star" type="MeshInstance3D" parent="Core" unique_id=1015817308]
+[node name="Star" type="MeshInstance3D" parent="Core" unique_id=868795390]
 material_override = ExtResource("8_pfrua")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_jgopq")
 
-[node name="Light" type="OmniLight3D" parent="Core" unique_id=2113958660]
+[node name="Light" type="OmniLight3D" parent="Core" unique_id=2140740262]
 light_color = Color(1, 0.68, 0.36, 1)
 light_energy = 0.0
 omni_range = 60.0
 omni_attenuation = 1.1
 
-[node name="Beam" type="MeshInstance3D" parent="." unique_id=510573767]
+[node name="Beam" type="MeshInstance3D" parent="." unique_id=1126581751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 74, 0)
 material_override = ExtResource("9_i17jo")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_d6urh")
 
-[node name="Shock" type="MeshInstance3D" parent="." unique_id=63869384]
+[node name="Shock" type="MeshInstance3D" parent="." unique_id=2124160326]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 material_override = ExtResource("10_bbji6")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_mi6oj")
 
-[node name="Gather" type="GPUParticles3D" parent="." unique_id=196034659]
+[node name="Gather" type="GPUParticles3D" parent="." unique_id=415154310]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 0)
 cast_shadow = 0
 emitting = false
@@ -275,11 +275,11 @@ visibility_aabb = AABB(-30, -20, -30, 60, 60, 60)
 process_material = SubResource("ParticleProcessMaterial_rpxf6")
 draw_pass_1 = SubResource("QuadMesh_2acgd")
 
-[node name="Burst" type="GPUParticles3D" parent="." unique_id=381251651]
+[node name="Burst" type="GPUParticles3D" parent="." unique_id=659885632]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 0)
 cast_shadow = 0
 emitting = false
-amount = 900
+amount = 1500
 lifetime = 3.6
 one_shot = true
 explosiveness = 0.97
@@ -287,7 +287,7 @@ visibility_aabb = AABB(-30, -20, -30, 60, 60, 60)
 process_material = SubResource("ParticleProcessMaterial_owjnq")
 draw_pass_1 = SubResource("QuadMesh_mln8q")
 
-[node name="Embers" type="GPUParticles3D" parent="." unique_id=870826568]
+[node name="Embers" type="GPUParticles3D" parent="." unique_id=1664628948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 12)
 cast_shadow = 0
 emitting = false

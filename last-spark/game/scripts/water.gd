@@ -18,7 +18,7 @@ func _ready() -> void:
 	_view.msaa_3d = Viewport.MSAA_DISABLED
 	add_child(_view)
 	_cam = Camera3D.new()
-	_cam.cull_mask = 1
+	_cam.cull_mask = 1 | 4   # the world and the robot
 	_view.add_child(_cam)
 	material_override.set_shader_parameter("reflection", _view.get_texture())
 

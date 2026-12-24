@@ -10,7 +10,7 @@ varying vec3 local;
 void vertex() { local = VERTEX; }
 void fragment() {
 	float n = texture(noise_tex, local.xy * 1.6 + local.z * 1.1).r, f = texture(noise_tex, local.zy * 5.0 + local.x * 3.0).a;
-	float wear = smoothstep(0.74, 0.86, n * 0.62 + f * 0.45);
+	float wear = smoothstep(0.80, 0.92, n * 0.62 + f * 0.45);
 	ALBEDO = mix(paint, worn, wear * 0.7) * (0.5 + 0.5 * COLOR.r) * (0.9 + 0.2 * f);
 	ROUGHNESS = mix(rough, 0.65, wear);
 	METALLIC = metal;

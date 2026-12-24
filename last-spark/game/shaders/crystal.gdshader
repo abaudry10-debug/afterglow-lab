@@ -44,5 +44,5 @@ void fragment() {
 	float breathe = 0.88 + 0.12 * sin(TIME * 1.7 + wpos.x + wpos.z);
 	EMISSION = inner * (inside * inside * 0.34 + COLOR.g * 0.09 + 0.02) * (0.05 + life * glow * breathe)
 		+ edge * f * (0.12 + 0.55 * life)
-		+ (core + 0.4) * flash * 2.5;
+		+ (core + 0.15) * flash * 0.55;
 }

@@ -153,6 +153,7 @@ func _process(delta: float) -> void:
 		e.scale.y = lerpf(e.scale.y, lid, 0.6)
 	# the lantern flares when the spark leaves
 	var flare := 1.0 + 1.6 * _reach + 0.07 * sin(_time * 9.0) + 0.05 * sin(_time * 23.0)
-	lantern_light.light_energy = 0.32 * flare
+	lantern_light.light_energy = 1.3 * flare
+	$Rig/Lantern/BodyGlow.light_energy = 0.16 * flare
 	spark.set_instance_shader_parameter("charge", 0.85 * flare)
 	hands_light.light_energy = 1.0 * _reach

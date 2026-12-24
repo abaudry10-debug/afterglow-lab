@@ -132,7 +132,7 @@ func _glow_mat() -> void:
 	g.add_point(0.18, Color(1, 1, 1, 0.75)); g.add_point(0.45, Color(1, 1, 1, 0.14))
 	var t := GradientTexture2D.new()
 	t.gradient = g; t.fill = GradientTexture2D.FILL_RADIAL; t.fill_from = Vector2(0.5, 0.5); t.fill_to = Vector2(1.0, 0.5); t.width = 64; t.height = 64
-	std_mat("mote", Color(3, 3, 3), 1.0, 0.0, {"shading_mode": 0, "blend_mode": 1, "transparency": 1, "billboard_mode": 3, "billboard_keep_scale": true, "vertex_color_use_as_albedo": true, "albedo_texture": t, "disable_fog": true})
+	std_mat("mote", Color(1.7, 1.7, 1.7), 1.0, 0.0, {"shading_mode": 0, "blend_mode": 1, "transparency": 1, "billboard_mode": 3, "billboard_keep_scale": true, "vertex_color_use_as_albedo": true, "albedo_texture": t, "disable_fog": true})
 
 
 func _meshes() -> void:
@@ -273,7 +273,7 @@ func particles(color: Color, amount: int, life: float, opt := {}) -> GPUParticle
 	m.turbulence_influence_max = 0.12
 	var g := Gradient.new()
 	g.set_color(0, Color(1, 1, 1, 0)); g.set_color(1, Color(color.r, color.g, color.b, 0))
-	g.add_point(opt.get("fade_in", 0.08), Color(1, 1, 1, 1).lerp(color, 0.35)); g.add_point(0.4, color)
+	g.add_point(opt.get("fade_in", 0.08), Color(1, 1, 1, 1).lerp(color, 0.7)); g.add_point(0.4, color)
 	var gt := GradientTexture1D.new()
 	gt.gradient = g
 	m.color_ramp = gt
@@ -332,7 +332,7 @@ func _source(channel: int) -> void:
 			var b := put(fl, mesh_node("well_ring_b"), "RingB") as Node3D
 			root.spinning = [a, b]
 			root.spin_axis = [Vector3(1, 0, 0.35), Vector3(0.3, 0, 1)]
-			root.asleep_pose = [Vector3(1.35, 0.0, 0.18), Vector3(1.15, 0.5, -0.2)]
+			root.asleep_pose = [Vector3(0.30, 0.0, 0.18), Vector3(1.15, 0.5, -0.2)]
 			root.lift = 0.45
 		2:
 			fl.position.y = 2.05
@@ -351,7 +351,7 @@ func _source(channel: int) -> void:
 	l.omni_range = 11.0
 	l.shadow_enabled = false
 	put(root, l, "Light")
-	var burst := particles(color, 260, 1.7, {"one_shot": true, "explosive": 0.96, "radius": 0.35, "v": Vector2(3, 11), "damping": 5.0, "gravity": Vector3(0, -0.6, 0), "size": Vector2(0.05, 0.22), "turbulence": 1.2, "fade_in": 0.01})
+	var burst := particles(color, 420, 1.9, {"one_shot": true, "explosive": 0.96, "radius": 0.35, "v": Vector2(2, 13), "damping": 6.0, "gravity": Vector3(0, -0.6, 0), "size": Vector2(0.02, 0.10), "turbulence": 1.2, "fade_in": 0.01})
 	burst.position.y = 1.9
 	put(root, burst, "Burst")
 	var rise := particles(color, 70, 3.8, {"shape": ParticleProcessMaterial.EMISSION_SHAPE_RING, "radius": 1.5, "inner": 0.5, "v": Vector2(0.4, 1.1), "spread": 12.0, "size": Vector2(0.03, 0.10), "turbulence": 0.8})
@@ -414,10 +414,10 @@ func _heart() -> void:
 	shock.position.y = 1.5
 	put(root, shock, "Shock")
 	var gold := Color(1.0, 0.62, 0.25)
-	var gather := particles(gold, 420, 1.6, {"radius": 11.0, "radial": -14.0, "size": Vector2(0.08, 0.26), "fade_in": 0.3})
+	var gather := particles(gold, 420, 1.6, {"radius": 11.0, "radial": -14.0, "size": Vector2(0.06, 0.16), "fade_in": 0.3})
 	gather.position.y = 14.0
 	put(root, gather, "Gather")
-	var burst := particles(gold, 900, 3.6, {"one_shot": true, "explosive": 0.97, "radius": 1.5, "v": Vector2(8, 34), "damping": 9.0, "gravity": Vector3(0, -1.2, 0), "size": Vector2(0.10, 0.42), "turbulence": 1.6, "fade_in": 0.01})
+	var burst := particles(gold, 1500, 3.6, {"one_shot": true, "explosive": 0.97, "radius": 1.5, "v": Vector2(8, 34), "damping": 9.0, "gravity": Vector3(0, -1.2, 0), "size": Vector2(0.05, 0.20), "turbulence": 1.6, "fade_in": 0.01})
 	burst.position.y = 14.0
 	put(root, burst, "Burst")
 	var embers := particles(gold, 500, 9.0, {"shape": ParticleProcessMaterial.EMISSION_SHAPE_BOX, "box": Vector3(26, 7, 26), "v": Vector2(0.2, 0.9), "spread": 40.0, "size": Vector2(0.05, 0.16), "turbulence": 1.0, "fade_in": 0.2})
@@ -440,7 +440,7 @@ func _robot() -> void:
 	var rig := Node3D.new()
 	put(root, rig, "Rig")
 	var part := func(parent: Node, mesh: String, id: String, p: Vector3) -> Node3D:
-		var n := mesh_node(mesh, 1)
+		var n := mesh_node(mesh, 4)
 		n.position = p
 		return put(parent, n, id)
 	part.call(rig, "body", "Body", Vector3(0, 0.47, 0))
@@ -456,9 +456,13 @@ func _robot() -> void:
 	part.call(rig, "leg_r", "LegR", Vector3(0.115, 0.27, 0))
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.58, 0.24); l.light_energy = 1.5; l.omni_range = 5.0; l.position = Vector3(0, 0.0, -0.42)
+	l.light_cull_mask = 0xFFFFF & ~4
 	put(lan, l, "Light")
+	var bg := OmniLight3D.new()   # softer light for the robot's own back
+	bg.light_color = Color(1.0, 0.62, 0.28); bg.omni_range = 1.4; bg.position = Vector3(0, 0.05, -0.3); bg.light_cull_mask = 4
+	put(lan, bg, "BodyGlow")
 	var hl := OmniLight3D.new()
-	hl.light_color = Color(1.0, 0.62, 0.28); hl.light_energy = 0.0; hl.omni_range = 3.0; hl.position = Vector3(0, 0.62, 0.42)
+	hl.light_color = Color(1.0, 0.62, 0.28); hl.light_energy = 0.0; hl.omni_range = 3.5; hl.position = Vector3(0, 0.62, 0.42)
 	put(rig, hl, "HandsLight")
 	var knot := Node3D.new()
 	knot.position = Vector3(-0.15, 0.665, -0.13)
@@ -469,11 +473,13 @@ func _robot() -> void:
 	collar.mesh = t
 	collar.material_override = mats["scarf"]
 	collar.position = Vector3(0, 0.675, 0)
+	collar.layers = 4
 	collar.scale = Vector3(1, 0.85, 0.95)
 	put(rig, collar, "Collar")
 	var sc := Scarf.new()
 	sc.material_override = mats["scarf"]
 	sc.anchor = knot
+	sc.layers = 4
 	put(root, sc, "Scarf")
 	save_scene(root, "res://scenes/robot.tscn")
 
@@ -583,7 +589,7 @@ func _level() -> void:
 
 	# composed by hand: name, x, z, yaw, scale, height offset
 	var trees := put(root, Node3D.new(), "Trees")
-	for t in [["tree_b", -10.0, 1.0, 20, 1.0], ["tree_a", 9.2, 4.5, 200, 1.0], ["tree_c", -5.6, 9.0, 60, 0.95], ["tree_c", 5.4, 10.6, 250, 0.8], ["tree_a", -13.5, 19.0, 90, 1.1], ["tree_b", 14.5, 18.0, 160, 0.95], ["tree_c", 6.2, 23.0, 10, 1.0], ["tree_a", 26.5, 5.0, 30, 1.2], ["tree_b", -28.0, 4.0, 300, 1.1], ["tree_c", 22.0, -13.5, 110, 1.05], ["tree_a", -25.5, -17.0, 210, 1.05], ["tree_c", -14.5, -16.5, 340, 0.9], ["tree_b", 21.0, -30.0, 80, 1.2], ["tree_b", -20.0, -36.0, 45, 1.15], ["tree_c", 11.0, -43.0, 0, 1.3], ["tree_c", -8.0, 26.0, 120, 0.8]]:
+	for t in [["tree_b", -9.0, 0.6, 20, 1.0], ["tree_a", 8.2, 4.0, 200, 1.0], ["tree_c", -5.6, 9.0, 60, 0.95], ["tree_c", 5.4, 10.6, 250, 0.8], ["tree_a", -13.5, 19.0, 90, 1.1], ["tree_b", 14.5, 18.0, 160, 0.95], ["tree_c", 6.2, 23.0, 10, 1.0], ["tree_a", 26.5, 5.0, 30, 1.2], ["tree_b", -28.0, 4.0, 300, 1.1], ["tree_c", 22.0, -13.5, 110, 1.05], ["tree_a", -25.5, -17.0, 210, 1.05], ["tree_c", -14.5, -16.5, 340, 0.9], ["tree_b", 21.0, -30.0, 80, 1.2], ["tree_b", -20.0, -36.0, 45, 1.15], ["tree_c", 11.0, -43.0, 0, 1.3], ["tree_c", -8.0, 26.0, 120, 0.8]]:
 		_place(trees, t)
 	var ruins := put(root, Node3D.new(), "Ruins")
 	for r in [["arch", 0.6, 23.4, 4, 1.0], ["arch_broken", -11.7, 4.4, 36, 0.95], ["arch", 11.2, 4.4, -46, 0.95], ["moongate", 21.6, -9.4, -48, 1.0], ["obelisk", -14.6, -5.2, 25, 0.9], ["obelisk", -22.6, -13.6, 60, 1.05], ["obelisk", 10.8, -22.5, 0, 1.25], ["obelisk", -10.8, -22.5, 0, 1.25],
@@ -641,7 +647,7 @@ func _level() -> void:
 		var s: SparkSource = load("res://scenes/%s.tscn" % ["source_bloom", "source_tide", "source_ember"][c]).instantiate()
 		var p: Vector2 = [Vector2(0, 13), Vector2(17, -5), Vector2(-19, -9)][c]
 		s.position = Vector3(p.x, Land.height(p.x, p.y) + 0.05, p.y)
-		s.rotation.y = [0.3, 0.9, 2.2][c]
+		s.rotation.y = [0.3, -0.62, 0.46][c]
 		put(sources, s, ["SourceBloom", "SourceTide", "SourceEmber"][c])
 		s.line = line_nodes[c]
 	var heart: Node3D = load("res://scenes/heart.tscn").instantiate()

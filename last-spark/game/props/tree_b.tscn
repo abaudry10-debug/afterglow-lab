@@ -7,16 +7,16 @@
 height = 9.1
 radius = 1.105
 
-[node name="TreeB" type="StaticBody3D" unique_id=1217543133]
+[node name="TreeB" type="StaticBody3D" unique_id=478269612]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=286453717]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1607269197]
 mesh = ExtResource("1_fn57u")
 
-[node name="Shape" type="CollisionShape3D" parent="." unique_id=847156258]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1435487174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.55, 0)
 shape = SubResource("CylinderShape3D_cspju")
 
-[node name="Glow" type="OmniLight3D" parent="." unique_id=907945889]
+[node name="Glow" type="OmniLight3D" parent="." unique_id=1815644378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.06, 0)
 light_color = Color(0.2, 0.85, 1, 1)
 omni_range = 13.65

@@ -175,8 +175,9 @@ def ruins():
         for k in range(n):
             if r1 > 3 and rng.random() < .22: continue
             a0, a1 = TAU * k / n + .02 / r1, TAU * (k + 1) / n - .02 / r1; h = .16 + rng.uniform(-.035, .035); c = .035; L = [(r0, 0), (r0, h - c), (r0 + c, h), (r1 - c, h), (r1, h - c), (r1, 0)]; g = lathe(L, 4, None, 0., rng.random(), arc=(a0, a1), smooth=False)
-            for col in (0, 4): I = [i * 5 + col for i in range(6)]; g.face(I if col else I[::-1], 0, False)
+            end_caps(g, 6, 5, a0, a1)
             G.add(g)
+    G.add(lathe([(0, .075), (3.0, .07), (3.04, -.1)], 40, None, 0., .1))
     for r in (.925, 1.975): G.add(lathe([(r - .06, .09), (r + .06, .09)], 48, [1, 1], 0., .5))
     mk('plaza', G, ao=16, ao_dist=.4)
     for i in range(3): rng = random.Random(340 + i); mk(f'stone_{"abc"[i]}', block(rng, (1.1, .8, 1.5)[i], (.8, .7, .9)[i], (.55, .7, .4)[i], .06, .07), ao=12)
@@ -215,7 +216,7 @@ def heart():
     for r0, r1, z, h, n in ((0, 3.2, 1.75, .5, 8), (3.2, 4.9, 1.2, .5, 16), (4.9, 6.7, .65, .5, 24), (6.7, 8.6, .1, .5, 24)):
         for k in range(n):
             a0, a1 = TAU * k / n + .025 / max(1, r1), TAU * (k + 1) / n - .025 / max(1, r1); c = .07; hh = h + rng.uniform(-.03, .03); L = [(max(r0 - .5, .01), z), (max(r0 - .5, .01), z + hh), (r1 - c, z + hh), (r1, z + hh - c), (r1, z - .9)]; g = lathe(L, 3, None, 0., rng.random(), arc=(a0, a1), smooth=False)
-            for col in (0, 3): I = [i * 4 + col for i in range(5)]; g.face(I if col else I[::-1], 0, False)
+            end_caps(g, 5, 4, a0, a1)
             G.add(g)
         G.add(lathe([(r1 - .42, z + h + .012), (r1 - .30, z + h + .012)], 72, [1, 1], 0., .5))
     for k in range(8): q = TAU * k / 8; G.add(tube([(math.cos(q) * r, math.sin(q) * r, z) for r, z in ((1.0, 2.26), (3.15, 2.26), (3.22, 1.71), (4.85, 1.71), (4.92, 1.16), (6.65, 1.16), (6.72, .61), (8.55, .61))], .06, 4, 1., 0., .5, False))

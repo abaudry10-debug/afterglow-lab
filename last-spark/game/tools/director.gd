@@ -1,7 +1,7 @@
 extends Node
 ## Filming assistant. Asleep in the normal game; wakes up with a command-line option.
 ##   godot res://scenes/main.tscn -- --stills=file.json          still pictures of chosen states
-##   godot --write-movie out/0.png --fixed-fps 30 res://scenes/main.tscn -- --take=hook    films a take of tools/takes.gd
+##   godot --fixed-fps 30 --resolution 1080x1920 res://scenes/main.tscn -- --take=hook --out=/folder    films a take of tools/takes.gd
 ##   godot --headless --fixed-fps 60 res://scenes/main.tscn -- --take=playthrough          tests the whole level
 
 var filming := false
@@ -143,8 +143,12 @@ func _mouse(rel: Vector2) -> void:
 
 
 func _process(_delta: float) -> void:
-	if get_viewport().disable_3d and _time >= _take.skip - 0.12:
-		get_viewport().disable_3d = false
+	var clip: float = _time - _take.skip
+	var step := int(_args.get("step", "1"))          # previews: draw one picture out of N
+	var wanted := clip >= -0.12 if step == 1 else clip >= -0.001 and roundi(clip * 30.0) % step == 0
+	get_viewport().disable_3d = not wanted
+	if _args.has("out") and wanted:
+		_shoot()
 	if _cam:
 		var v := _sample(_take.cam, _time - _take.skip)
 		var shake: Vector3 = _rig.camera.rotation
@@ -155,6 +159,15 @@ func _process(_delta: float) -> void:
 	if _take.has("drive"):   # values of the scene animated for the camera: [node, property, [t, v]…]
 		for d in _take.drive:
 			_main.get_node(d[0]).set(d[1], _sample(d[2], _time - _take.skip)[0])
+
+
+## Saves the picture that has just been drawn; the game clock moves by exactly 1/30 s per picture.
+func _shoot() -> void:
+	var t: float = _time - _take.skip
+	await RenderingServer.frame_post_draw
+	if t >= -0.001 and t < _take.length:
+		get_viewport().get_texture().get_image().save_jpg("%s/%04d.jpg" % [_args.out, frame], 0.97)
+		frame += 1
 
 
 ## Smooth curve through the keys (Catmull-Rom with real times), flat at both ends.
@@ -190,6 +203,8 @@ func _stills() -> void:
 			var r: Robot = main.get_node("Robot")
 			r.global_position = Vector3(s.robot[0], Land.height(s.robot[0], s.robot[1]) + 0.1, s.robot[1])
 			r.facing = s.robot[2]
+		for p in s.get("set", []):   # [node, property, value]
+			main.get_node(p[0]).set_indexed(p[1], p[2])
 		cam.fov = s.get("fov", 58.0)
 		cam.look_at_from_position(Vector3(s.cam[0], s.cam[1], s.cam[2]), Vector3(s.look[0], s.look[1], s.look[2]))
 		var t0 := Time.get_ticks_msec()

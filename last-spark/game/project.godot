@@ -30,6 +30,7 @@ interact={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":69),O
 [layer_names]
 3d_render/layer_1="world"
 3d_render/layer_2="not reflected"
+3d_render/layer_3="robot"
 
 [physics]
 common/physics_ticks_per_second=60

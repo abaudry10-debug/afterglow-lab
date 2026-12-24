@@ -58,7 +58,7 @@ func _ignite() -> void:
 	Sound.play(["bloom", "tide", "ember"][channel], global_position)
 	get_tree().call_group("camera_rig", "shake", 0.55)
 	create_tween().tween_property(self, "wake", 1.0, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	light.light_energy = 14.0
+	light.light_energy = 8.0
 	create_tween().tween_property(light, "light_energy", 3.6, 1.1).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if line:
 		await get_tree().create_timer(0.35).timeout

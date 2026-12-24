@@ -89,8 +89,8 @@ func _update(delta: float) -> void:
 	star.set_instance_shader_parameter("charge", 0.03 + 1.1 * ignition)
 	light.light_energy = 13.0 * ignition
 	light.visible = ignition > 0.01
-	beam.visible = ignition > 0.02
-	beam.material_override.set_shader_parameter("power", 0.5 * ignition)
+	beam.visible = ignition > 0.4
+	beam.material_override.set_shader_parameter("power", 0.55 * smoothstep(0.4, 1.0, ignition) * minf(ignition, 1.3))
 	beam.scale = Vector3(0.5 + 0.5 * ignition, 1.0, 0.5 + 0.5 * ignition)
 	if shock.visible:
 		var r := Waves.radius[Waves.DAWN]

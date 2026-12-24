@@ -3,8 +3,8 @@ extends MeshInstance3D
 ## A strip of cloth: nine points linked together, pulled by gravity, wind and the robot's own speed.
 
 @export var anchor: Node3D
-@export var length := 0.80
-@export var width := 0.15
+@export var length := 0.52
+@export var width := 0.13
 const N := 9
 var _p := PackedVector3Array()
 var _q := PackedVector3Array()
@@ -31,11 +31,11 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	if _p[0].distance_to(anchor.global_position) > 2.0:
 		_reset()
-	var gust := Vector3(sin(_time * 1.7) * 0.8, 0.5 + 0.5 * sin(_time * 3.1), cos(_time * 1.3) * 0.5) * 1.4 - anchor.global_basis.z * 2.2
+	var gust := Vector3(sin(_time * 1.7) * 0.8, 0.5 + 0.5 * sin(_time * 3.1), cos(_time * 1.3) * 0.5) * 1.4 - anchor.global_basis.z * 3.4
 	for i in range(1, N):
 		var v := (_p[i] - _q[i]) * 0.94
 		_q[i] = _p[i]
-		_p[i] += v + (Vector3.DOWN * 5.5 + gust * (0.6 + 0.5 * sin(_time * 6.0 - i * 0.9))) * delta * delta
+		_p[i] += v + (Vector3.DOWN * 4.0 + gust * (0.6 + 0.5 * sin(_time * 6.0 - i * 0.9))) * delta * delta
 	var seg := length / (N - 1)
 	for k in 6:
 		_p[0] = anchor.global_position

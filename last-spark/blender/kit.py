@@ -45,11 +45,16 @@ def lathe(prof, sides=24, g=None, b=0., a=0., m=0, lobes=0, lobe_amp=0., closed=
             else: dr, dz = 0, 0
             row.append(G.vert(((r * e + dr) * math.cos(q), (r * e + dr) * math.sin(q), z + dz), (k / sides, i / max(1, len(prof) - 1)), g[i] if g else 0., b[i] if isinstance(b, (list, tuple)) else b, a))
         rows.append(row)
-    L = len(prof)
+    L = len(prof); area = sum((prof[i][0] + prof[i + 1][0]) / 2 * (prof[i + 1][1] - prof[i][1]) for i in range(L - 1)); flip = area < -1e-9 or (abs(area) < 1e-9 and prof[-1][0] > prof[0][0])   # faces toujours tournées vers l'extérieur (ou le haut)
     for i in range(L if closed else L - 1):
         A, B = rows[i], rows[(i + 1) % L]
-        for k in range(sides if full else ns - 1): q = (k + 1) % ns; G.face((A[k], A[q], B[q], B[k]), m, smooth)
+        for k in range(sides if full else ns - 1): q = (k + 1) % ns; G.face((B[k], B[q], A[q], A[k]) if flip else (A[k], A[q], B[q], B[k]), m, smooth)
     return G
+
+def end_caps(G, rows, cols, a0, a1, m=0):
+    """Ferme les deux bouts d'une forme de révolution partielle."""
+    for col, q, s in ((0, a0, 1), (cols - 1, a1, -1)):
+        I = [i * cols + col for i in range(rows)]; P = [Vector(G.v[i]) for i in I]; n = sum(((P[k] - P[0]).cross(P[k + 1] - P[0]) for k in range(1, rows - 1)), Vector()); want = Vector((math.sin(q), -math.cos(q), 0)) * s; J = [G.vert(G.v[i], (0, 0), 0, 0, G.a[i]) for i in I]; G.face(J if n.dot(want) > 0 else J[::-1], m, False)
 
 def sweep_arc(prof, R0, a0, a1, segs, a=0., mats=None, gm=None, caps=True):
     """Profil fermé [(radial, travers)] balayé sur un arc de cercle vertical (plan xz). gm = masque par arête du profil."""

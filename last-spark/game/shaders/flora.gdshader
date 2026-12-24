@@ -68,14 +68,14 @@ void fragment() {
 	float beat = 0.88 + 0.12 * sin(TIME * 1.4 + hue * 6.28 + wpos.y);
 	EMISSION = tint * COLOR.g * rays * (0.035 + life * glow * beat)
 		+ tint * rim * COLOR.r * (0.05 + 0.22 * life)
-		+ (tint + 0.35) * flash * (0.5 + 2.5 * COLOR.g);
+		+ (tint + 0.15) * flash * (0.35 + 1.4 * COLOR.g);
 	if (pattern > 0.0) {
 		vec2 q = vec2(UV.x * 5.0, UV.y * 0.9) + hue * 7.0;
 		vec4 t = texture(noise_tex, wpos.xz * 0.13 + wpos.y * 0.05);
 		float streak = texture(noise_tex, vec2(floor(UV.x * 90.0) * 0.137, 0.2)).r;
 		float spots = smoothstep(0.55, 0.95, texture(noise_tex, wpos.xz * 0.075 + hue).b);
 		ALBEDO *= 0.55 + 0.9 * t.r * mix(1.0, streak * 1.4, 0.5);
-		EMISSION += tint * pattern * (t.g * t.g * 1.1 + spots * 1.3) * (0.05 + life + flash * 2.0) * smoothstep(0.0, 0.5, UV.y + 0.25);
+		EMISSION += tint * pattern * (t.g * t.g * 1.1 + spots * 1.3) * (0.05 + life + flash) * smoothstep(0.0, 0.5, UV.y + 0.25);
 	}
 	AO = COLOR.r;
 }

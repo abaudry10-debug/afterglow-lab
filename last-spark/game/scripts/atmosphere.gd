@@ -12,7 +12,7 @@ var awake := 0.0
 
 func _process(_delta: float) -> void:
 	awake = smoothstep(0.0, 1.0, (Waves.share(0) + Waves.share(1) + Waves.share(2)) / 3.0)
-	dawn = smoothstep(0.0, 1.0, clampf(Waves.radius[3] / 85.0, 0.0, 1.0))
+	dawn = smoothstep(0.0, 1.0, clampf(Waves.radius[3] / 62.0, 0.0, 1.0))
 	if environment == null or moon == null:
 		return
 	var e := environment.environment
