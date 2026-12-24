@@ -46,11 +46,11 @@ def sweep(d, f0, f1, q=.35, curve=1.6):  # bruit filtré glissant (souffles, mon
         k = (i / n) ** curve; f = f0 * (f1 / f0) ** k; X = np.fft.rfft(x[i:i + 2 * H] * W); F = np.fft.rfftfreq(2 * H, 1 / SR); X *= np.exp(-(np.log2(np.maximum(F, 1) / f) / q) ** 2 / 2); o[i:i + 2 * H] += np.fft.irfft(X)
     return o / (np.abs(o).max() + 1e-9)
 def bell(m, d=1.2, br=1.): t = T_(d); f = hz(m); return (np.sin(TAU * f * t + 1.4 * br * np.exp(-t * 9) * np.sin(TAU * 3.01 * f * t)) * np.exp(-t * 3.4 / d * 1.6) + .25 * np.sin(TAU * 2.003 * f * t) * np.exp(-t * 7)) * np.minimum(1, t / .002)
-def kick(p=1.): t = T_(.42); f = 46 + 110 * np.exp(-t * 34); return np.tanh(1.7 * np.sin(TAU * np.cumsum(f) / SR) * np.exp(-t * 8)) * np.clip((.42 - t) / .05, 0, 1) * p + .18 * filt(noise(.42), 'high', 2500) * np.exp(-t * 220)
+def kick(p=1.): t = T_(.42); f = 46 + 110 * np.exp(-t * 34); return np.tanh(1.7 * np.sin(TAU * np.cumsum(f) / SR) * np.exp(-t * 8)) * np.clip((.42 - t) / .05, 0, 1) * p + .30 * filt(noise(.42), 'high', 1800) * np.exp(-t * 220)
 def taiko(f=58, d=1.1): t = T_(d); q = f * (1 + .9 * np.exp(-t * 26)); return np.tanh(1.5 * np.sin(TAU * np.cumsum(q) / SR) * np.exp(-t * 4.2)) + .35 * filt(noise(d), 'low', 700) * np.exp(-t * 18) + .10 * filt(noise(d), 'band', [900, 3500]) * np.exp(-t * 40)
 def clap(): t = T_(.35); e = sum(np.exp(-np.maximum(0, t - k) * 90) * (t >= k) for k in (0, .011, .023)) + .8 * np.exp(-t * 17); return filt(noise(.35), 'band', [900, 7000]) * e * .5
 def hat(d=.05): t = T_(d * 5); return filt(noise(d * 5), 'high', 7500) * np.exp(-t / d) * .5
-def impact(d=3.2, f=40): t = T_(d); return np.tanh(2.2 * np.sin(TAU * np.cumsum(f * (1 + 1.6 * np.exp(-t * 12))) / SR) * np.exp(-t * 1.6)) + .5 * filt(noise(d), 'low', 420) * np.exp(-t * 5) + .22 * filt(noise(d), 'band', [500, 6000]) * np.exp(-t * 9)
+def impact(d=3.2, f=40): t = T_(d); return .55 * np.tanh(2.2 * np.sin(TAU * np.cumsum(f * (1 + 1.6 * np.exp(-t * 12))) / SR) * np.exp(-t * 1.6)) + .5 * filt(noise(d), 'low', 420) * np.exp(-t * 5) + .34 * filt(noise(d), 'band', [500, 7000]) * np.exp(-t * 9)
 def ir(d, lo, hi, pre=.012):  # réverbération : bruit décroissant, plus sourd avec le temps
     n = int(d * SR); t = np.arange(n) / SR; o = []
     for _ in range(2): x = rng.standard_normal(n) * np.exp(-t * 6.9 / d); y = filt(x, 'low', hi); k = np.exp(-t * 3 / d); o.append(filt(x * k * .5 + y * (1 - k * .5), 'high', lo))
@@ -66,44 +66,43 @@ CH = [(0, 2, 38, (62, 65, 69, 76)), (2, 4, 34, (62, 65, 70, 74)), (4, 6, 43, (58
 def chord(t): return next(c for c in CH if c[0] <= t < c[1])
 pads, arp, bass, drums, lead, big, fx = [bus() for _ in range(7)]
 for a, b, r, c in CH:   # nappe : ouverte dans l'accroche et au final, voilée pendant Claude Code
-    lv, cut = (.9, [500, 2600]) if a < 4 else (.55, [420, 700]) if a < 7 else (.6, [650, 1300]) if a < 10 else (.7, [900, 2000]) if a < 16 else (.8, [900, 4200]) if a < 20 else (1.0, [3400, 2600])
-    d = b - a + .5; x = saws(c, d, cut); t = T_(d)[:x.shape[1]]; put(pads, a, x * np.minimum(1, t / (.05 if a in (0, 20) else .25)) * np.clip((d - t) / .5, 0, 1), .16 * lv)
+    lv, cut = (.9, [700, 3400]) if a < 4 else (.95, [600, 1500]) if a < 7 else (.6, [650, 1300]) if a < 10 else (.7, [900, 2000]) if a < 16 else (.8, [900, 4200]) if a < 20 else (1.0, [3400, 2600])
+    d = b - a + .5; x = saws(c, d, cut); t = T_(d)[:x.shape[1]]; put(pads, a, x * np.minimum(1, t / (.05 if a in (0, 20) else .25)) * np.clip((d - t) / .5, 0, 1), (.30 * lv))
 # basse : pulsation en croches, puis en doubles
 for k in range(int(DUR * 4)):
     t = k / 4; a, b, r, c = chord(t); s = 7 <= t < 26.5
-    if not s and not (.0 <= t < 4): continue
     if t < 10 and k % 2: continue
-    g = .55 if t < 4 else .6 if t < 10 else .85 if t < 17.5 else .55 + .3 * (t - 17.5) / 2.5 if t < 20 else 1.0; g *= 1 if k % 2 == 0 else .72; d = .42 if t < 10 else .27; n = r if r >= 34 else r + 12; tt = T_(d); f = hz(n)
-    x = saws((n, n + 12 if t >= 10 else n), d, np.array([1500, 420, 200]) * (1.5 if t >= 20 else 1), det=.05, voices=2, maxp=24).mean(axis=0) * .55 + np.sin(TAU * f * tt) * .8; put(bass, t, x * np.minimum(1, tt / .004) * np.exp(-tt / (d * .55)) * np.clip((d - tt) / .03, 0, 1), .34 * g)
+    g = .55 if t < 4 else .34 if t < 7 else .6 if t < 10 else .85 if t < 17.5 else .55 + .3 * (t - 17.5) / 2.5 if t < 20 else 1.0; g *= 1 if k % 2 == 0 else .72; d = .42 if t < 10 else .27; n = r if r >= 34 else r + 12; tt = T_(d); f = hz(n)
+    x = saws((n, n + 12 if t >= 10 else n), d, np.array([2400, 800, 380]) * (1.5 if t >= 20 else 1), det=.05, voices=2, maxp=24).mean(axis=0) * .95 + np.sin(TAU * f * tt) * .42; put(bass, t, x * np.minimum(1, tt / .004) * np.exp(-tt / (d * .55)) * np.clip((d - tt) / .03, 0, 1), .34 * g)
 # arpège : entre avec les premiers gestes dans Blender, se densifie, reste au final
 PAT = [0, 2, 1, 3, 2, 4, 3, 5, 1, 3, 2, 5, 4, 3, 2, 1]
 for k in range(int(DUR * 8)):
     t = k / 8; a, b, r, c = chord(t)
-    if t < 7 or t > 26.4: continue
+    if t < 4.5 or t > 26.4: continue
     if t < 10 and k % 2: continue
-    q = PAT[k % 16]; m = (list(c) + [c[0] + 12, c[1] + 12])[q] + (12 if t >= 12 else 0); g = .30 if t < 10 else .34 + .2 * (t - 10) / 6 if t < 16 else .42 if t < 20 else .44; g *= [1, .6, .75, .6][k % 4]; put(arp, t, bell(m, .5, .7 + .06 * max(0, t - 7) if t < 20 else 1.3), .22 * g, math.sin(k * 1.7) * .55)
+    q = PAT[k % 16]; m = (list(c) + [c[0] + 12, c[1] + 12])[q] + (12 if t >= 12 else 0); g = .24 if t < 7 else .30 if t < 10 else .34 + .2 * (t - 10) / 6 if t < 16 else .42 if t < 20 else .44; g *= [1, .6, .75, .6][k % 4]; put(arp, t, bell(m, .5, .7 + .06 * max(0, t - 7) if t < 20 else 1.3), .44 * g, math.sin(k * 1.7) * .55)
 # batterie
 kicks = [0, 1.5, 2, 3.5] + [7, 8.5] + [10 + .5 * k for k in range(12)] + [16, 16.5, 17] + [20 + .5 * k for k in range(13)]
-for t in kicks: put(drums, t, kick(), .62 if t < 10 else .78 if t < 20 else .85)
+for t in kicks: put(drums, t, kick(), .42 if t < 10 else .50 if t < 20 else .58)
 for t in [11, 12, 13, 14, 15]: put(drums, t + .5 - .5, clap(), .0)
-for k in range(5): put(drums, 10.5 + k, clap(), .22 + .03 * k)
-for k in range(6): put(drums, 20.5 + k, clap(), .40)
+for k in range(5): put(drums, 10.5 + k, clap(), .30 + .04 * k)
+for k in range(6): put(drums, 20.5 + k, clap(), .55)
 for k in range(int(6 * 8)):
-    t = 10 + k / 8; put(drums, t, hat(.03 if k % 4 != 2 else .07), (.10 + .08 * k / 48) * (1 if k % 2 == 0 else .6), .3 if k % 2 else -.2)
-for k in range(int(6.4 * 8)): put(drums, 20 + k / 8, hat(.03 if k % 4 != 2 else .10), .20 * (1 if k % 2 == 0 else .55), .3 if k % 2 else -.2)
-for t, f, g in [(0, 52, .9), (2, 58, .7), (3.5, 66, .5), (3.75, 74, .5), (13, 55, .7), (14.75, 60, .6), (16, 50, .7)] + [(20 + k, 50, .9) for k in range(0, 7, 2)] + [(21.75, 66, .55), (23.5, 66, .5), (23.75, 74, .55), (25.25, 50, 1.0), (25.0, 72, .5), (25.125, 80, .5)]: put(big, t, taiko(f), g * .62)
-for k in range(20): t = 17.5 + 2.5 * (1 - (1 - k / 20) ** 1.0); put(big, t, taiko(64 + k, .5), .05 + .30 * (k / 20) ** 1.6, .25 * (-1) ** k)   # roulement pendant que les fenêtres s'allument
+    t = 10 + k / 8; put(drums, t, hat(.03 if k % 4 != 2 else .07), (.18 + .14 * k / 48) * (1 if k % 2 == 0 else .6), .3 if k % 2 else -.2)
+for k in range(int(6.4 * 8)): put(drums, 20 + k / 8, hat(.03 if k % 4 != 2 else .10), .34 * (1 if k % 2 == 0 else .55), .3 if k % 2 else -.2)
+for t, f, g in [(0, 52, .9), (2, 58, .7), (3.5, 66, .5), (3.75, 74, .5), (13, 55, .7), (14.75, 60, .6), (16, 50, .7)] + [(20 + k, 50, .9) for k in range(0, 7, 2)] + [(21.75, 66, .55), (23.5, 66, .5), (23.75, 74, .55), (25.25, 50, 1.0), (25.0, 72, .5), (25.125, 80, .5)]: put(big, t, taiko(f), g * .44)
+for k in range(20): t = 17.5 + 2.5 * (1 - (1 - k / 20) ** 1.0); put(big, t, taiko(64 + k, .5), .08 + .34 * (k / 20) ** 1.3, .25 * (-1) ** k)   # roulement pendant que les fenêtres s'allument
 # cuivres graves : naissance de la ville, révélation finale, sortie sur le canal
 for t0, n, d, g in [(0, 26, 2.4, .8), (2.0, 34, 1.9, .45), (20, 26, 2.4, 1.0), (22, 34, 2.0, .6), (24, 29, 1.3, .55), (25.25, 36, 1.5, .85)]:
-    x = saws((n, n + 12, n + 19), d, [300, 2400, 1500, 500], det=.09, voices=3, maxp=50); t = T_(d)[:x.shape[1]]; put(big, t0, np.tanh(2.0 * x) * np.minimum(1, t / .06) * np.exp(-t / (d * .6)) * np.clip((d - t) / .2, 0, 1), .30 * g)
+    x = saws((n, n + 12, n + 19), d, [400, 3600, 2300, 700], det=.09, voices=3, maxp=50); t = T_(d)[:x.shape[1]]; put(big, t0, np.tanh(2.0 * x) * np.minimum(1, t / .06) * np.exp(-t / (d * .6)) * np.clip((d - t) / .2, 0, 1), .30 * g)
 # thème : quatre notes dans l'accroche, la phrase entière au final
 def voice(m, d, g, t0):
     n = int((d + .35) * SR); t = np.arange(n) / SR; o = []
     for ch in range(2):
         f = hz(m) * (1 + .0035 * np.sin(TAU * 5.1 * t + ch) * np.clip((t - .25) / .4, 0, 1)); x = 0
-        for v in (-.09, .0, .10): p = TAU * np.cumsum(f * 2 ** (v * (1 + .3 * ch) / 12)) / SR + rng.uniform(0, 6); x = x + sum(np.sin(h * p) / h ** 1.25 * (1 / (1 + (h * hz(m) / 3600) ** 3)) for h in range(1, 13))
+        for v in (-.09, .0, .10): p = TAU * np.cumsum(f * 2 ** (v * (1 + .3 * ch) / 12)) / SR + rng.uniform(0, 6); x = x + sum(np.sin(h * p) / h ** 1.25 * (1 / (1 + (h * hz(m) / 5200) ** 3)) for h in range(1, 13))
         o.append(x)
-    put(lead, t0, np.array(o) * np.minimum(1, t / .07) * np.clip((d + .35 - t) / .35, 0, 1), .070 * g)
+    put(lead, t0, np.array(o) * np.minimum(1, t / .07) * np.clip((d + .35 - t) / .35, 0, 1), .125 * g)
 for t0, m, d in [(2.0, 69, .5), (2.5, 74, .5), (3.0, 77, .95)]: voice(m, d, .7, t0)
 for t0, m, d in [(20, 74, 1.0), (21, 77, .5), (21.5, 81, .5), (22, 82, 1.0), (23, 81, .5), (23.5, 77, .5), (24, 81, .75), (24.75, 84, .5), (25.25, 88, 1.2)]: voice(m, d, 1., t0); voice(m - 12, d, .7, t0)
 # ── effets, chacun lié à une image ──
@@ -115,7 +114,7 @@ LIT = [86, 81, 88, 93, 89, 84, 91, 96, 98, 93, 101, 96]
 for k in range(16): put(fx, 1.0 + 1.0 * k / 16, bell(LIT[k % 12], .5, .5), .045, rng.uniform(-.8, .8))
 x = sweep(1.5, 250, 2600, .55); put(fx, 2.55, x * np.sin(np.pi * np.linspace(0, 1, len(x)) ** 1.6) ** 1.3, .30, -.1)
 # Claude Code : la bande se rembobine, touches du clavier, réponse
-x = sweep(2.5, 3200, 240, .5, .8); t = np.linspace(0, 1, len(x)); put(fx, 4.0, x * (1 - t) ** .5 * np.minimum(1, t * 25) * (.65 + .35 * np.sin(TAU * 13 * t * t * 2)), .20)
+x = sweep(2.5, 3200, 240, .5, .8); t = np.linspace(0, 1, len(x)); put(fx, 4.0, x * (1 - t) ** .5 * np.minimum(1, t * 25) * (.65 + .35 * np.sin(TAU * 13 * t * t * 2)), .34)
 KEYSF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'typing.json'); keys = json.load(open(KEYSF)) if os.path.exists(KEYSF) else [4.35 + k * .045 for k in range(26)]
 for t in keys: d = T_(.035); put(fx, t, (filt(noise(.035), 'band', [1800, 6500]) * np.exp(-d * 190) + .5 * np.sin(TAU * 190 * d) * np.exp(-d * 120)), rng.uniform(.10, .16), rng.uniform(-.25, .25))
 put(fx, keys[-1] + .12, bell(74, .6, .4) + 0, .10); put(fx, keys[-1] + .20, bell(81, .7, .4), .10)
@@ -134,8 +133,8 @@ t0, t1 = ev('nodes', 3.4), ev('nodes', 4.4); d = T_(t1 - t0); put(fx, t0, np.sin
 for k in range(8): t = ev('nodes', 4.95 + .8 * (k + .5) / 8); put(fx, t, taiko(52 + 5 * k, .5), .22, (-.6, .6, -.4, .4, -.7, .7, -.2, .2)[k]); put(fx, t, bell([74, 77, 81, 86, 89, 93, 98, 101][k], .6, .5), .07, (.6, -.6, .4, -.4, .7, -.7, .2, -.2)[k])
 # lumière : le couchant se lève, puis la vague de fenêtres
 t0 = ev('life', .75); x = sweep(1.2, 200, 1600, .8); put(fx, t0, x * np.sin(np.pi * np.linspace(0, 1, len(x))), .15); put(fx, SEG['life'][0], c(.22), 1)
-for k in range(70): u = (k / 70) ** .8; put(fx, 17.75 + 1.75 * u, bell(LIT[(k * 5) % 12] - 12 * (k % 3 == 0) + (12 if u > .7 and k % 2 else 0), .35, .5), .020 + .022 * u, rng.uniform(-.9, .9))
-x = sweep(2.5, 120, 6500, .5, 1.3); t = np.linspace(0, 1, len(x)); put(fx, 17.5, x * t ** 2.2 * np.clip((1 - t) * 40, 0, 1), .34)
+for k in range(70): u = (k / 70) ** .8; put(fx, 17.75 + 1.75 * u, bell(LIT[(k * 5) % 12] - 12 * (k % 3 == 0) + (12 if u > .7 and k % 2 else 0), .35, .5), .045 + .045 * u, rng.uniform(-.9, .9))
+x = sweep(2.5, 120, 6500, .5, 1.3); t = np.linspace(0, 1, len(x)); put(fx, 17.5, x * t ** 1.7 * np.clip((1 - t) * 40, 0, 1), .50)
 # final : la révélation, la cascade frôlée, le canal, la ville qui se replie
 put(fx, 20.0, impact(3.4, 36), .80); q = T_(7.0); w = np.stack([filt(noise(7.0), 'band', [350, 6500]) for _ in range(2)]); near = np.exp(-((q - 4.2) / .95) ** 2); put(fx, 20.0, w * (.02 + .34 * near) * np.clip((6.6 - q) / .5, 0, 1) * np.minimum(1, q / .1), .42)
 x = sweep(1.5, 300, 3000, .55); put(fx, 24.1, x * np.linspace(0, 1, len(x)) ** 1.7 * np.clip((1 - np.linspace(0, 1, len(x))) * 14, 0, 1), .30); put(fx, 25.25, impact(1.8, 40), .55); [put(fx, 25.25 + .05 * k, bell(m, 1.4, .5), .07, (-.5, .5)[k % 2]) for k, m in enumerate((84, 88, 91, 96))]
@@ -148,7 +147,9 @@ arpd = arp + .55 * pingpong(arp, .375, .5); cutm = np.ones(TOT); i0, i1 = int(26
 mus = (pads * duck + .35 * verb(pads, hall)) + bass * duck + arpd * duck + .40 * verb(arpd, hall) + drums + .10 * verb(drums, room) + big + .28 * verb(big, hall) + lead + .55 * verb(lead, hall); mus = mus * cutm
 fxs = fx + .22 * verb(fx, hall)
 def wrap(b): o = b[:, :N].copy(); o[:, :PADN] += b[:, N:N + PADN]; return o
-mus, fxs = [filt(wrap(b), 'high', 26).astype(np.float64) for b in (mus, fxs)]
+def tone(b):   # moins d'infra-graves (inaudibles sur un téléphone), un peu d'air
+    b = filt(b, 'high', 32); return b - .42 * filt(b, 'low', 85, 1) + .45 * filt(b, 'high', 4200, 1)
+mus, fxs = [tone(wrap(b)).astype(np.float64) for b in (mus, fxs)]
 def tp(x): return max(np.abs(resample_poly(x[c], 4, 1)).max() for c in range(2))
 def loud(x):
     write('/tmp/_l.wav', x); r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', '/tmp/_l.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; return float(r.split('Integrated loudness:')[1].split('I:')[1].split('LUFS')[0])
