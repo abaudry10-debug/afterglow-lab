@@ -111,6 +111,9 @@ def scene(lv, n):
     if lv == 6: return v6(n)
     fin = lv == 16; i = n - round(P.B[lv - 1] * 30); s = (i + .5) / 30; cam = P.CAMF if fin else P.CAM; ce = CF if fin else C0; sr = P.simt(s) if fin and s > 0 else s; on = i >= 0; x, L, al, pos = plate(lv, fin and not on); x = x.copy(); w = np.zeros(3); wz = -.052 if lv < 16 else .012
     if on: E = energy(lv); w = E[min(i, len(E) - 1)] * KF[lv]; fl = math.exp(-s / .055) * .9; w = w + np.array([1., .7, .3]) * fl * KF[lv]; x += sum(q * F4(a) for q, a in zip(L, w))
+    if on and lv >= 11:                           # le ventre des nuages et la brume prennent la couleur du feu
+        q = np.hypot(xx[::4, ::4] - ce[0], (yy[::4, ::4] - ce[1]) * .8) / (900 if fin else 760); e = min(1.3, float(E[min(i, len(E) - 1)].sum()) + fl * .5); g = up(np.exp(-q * 2.2).astype(F4))[..., None] * F4(e * {11: .25, 12: .35, 13: .5, 14: .8, 15: 1., 16: 1.}[lv]); sk = (1 - al)[..., None]; lum = x.mean(-1, keepdims=True)
+        x += g * (sk * lum * np.array([1.9, .62, .12], F4) + np.array([.105, .036, .008], F4) * (sk * .8 + .2 + .8 * np.clip((pos[..., 1:2] - 25) / 120, 0, 1) * (1 - sk)))
     z = vol(lv, i) if lv >= 10 and on else None; wat = None
     if lv >= 14: wat = ((np.abs(pos[..., 2] - wz) < .006) & (al > .5)).astype(F4)
     ring = None
@@ -136,14 +139,14 @@ def scene(lv, n):
         d = np.hypot(xx - ce[0], (yy - (cam['cy'] + 10)) * 1.0); wd = 26 + ring[0] * .035; u = (d - ring[0]) / wd; k = (u * np.exp(-u * u)).astype(F4) * F4((34 if fin else 30) * ring[2] ** .5) / np.maximum(d, 1); sky_ = np.clip((cam['cy'] + 40 - yy) / 60, 0, 1); k *= sky_; x = cv2.remap(x, xx - F4(.5) + k * (xx - ce[0]), yy - F4(.5) + k * (yy - cam['cy']), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); x = x * (1 + (bump(u * 1.3) * sky_ * .30 * ring[2] ** .6)[..., None]) + (bump((u + .5) * 1.1) * sky_ * .045 * ring[2])[..., None]
     if not fin: x = actors(x, lv, n, w)
     else: x = hero(x, n, w)
-    if lv >= 15 and on: fx.embers(x, sr if fin else s, 150 if fin else 70, 5, cam, ((-3.2, -32.6, 0), (3.2, -20, 6.)) if fin else ((-2.4, -9.8, 0), (2.4, -4, 4.4)), P.sm((s - .35) / 1.1) * (.9 if fin else .7), (.006, .018) if fin else (.004, .012), .9, .5)
+    if lv >= 15 and on: fx.embers(x, sr if fin else s, 85 if fin else 60, 5, cam, ((-3.2, -31.2, 0), (3.2, -20, 6.)) if fin else ((-2.4, -9.8, 0), (2.4, -4, 4.4)), P.sm((s - .35) / 1.1) * (.9 if fin else .7), (.006, .018) if fin else (.004, .012), .9, .5)
     e = float(w.sum()) / KF[lv] if on else 0
     if on: g = math.exp(-s / .045) * (1.6 if lv > 8 else 1.0); d = np.hypot(xx - ce[0], (yy - (cam['cy'] - (60 if fin else -40)))); x += (g * np.exp(-d / (210 if fin else 170)))[..., None].astype(F4) * np.array([5., 3.6, 2.0], F4)
     if lv == 8: flare(x, min(e, 1.1), (C0[0], 1000 - 120 * min(1, max(0, s))))
     x = bloom(x, {7: .3, 8: 1.3}.get(lv, 1.))
     if lv >= 14 and on: q = cv2.resize(x[..., :3], (W // 8, H // 8), interpolation=cv2.INTER_AREA); q = np.maximum(q - 3.2, 0); q = cv2.GaussianBlur(cv2.blur(cv2.blur(q, (95, 1)), (61, 1)), (0, 0), sigmaX=1, sigmaY=5); x += up(q) * np.array([.10, .055, .05], F4) * (1.4 if fin else 1)
     ex = EXPO[lv] * (1 + (.55 * math.exp(-s / .05) if on else 0)); 
-    if fin: ex *= 1 - .22 * P.sm(s / 1.2) if on else .35 + .65 * P.sm((t - P.CUT) / .35)
+    if fin: ex *= 1 - .10 * P.sm(s / 1.2) if on else .35 + .65 * P.sm((t - P.CUT) / .35)
     y = game(x, F4(ex)) if lv < 9 else V.film(x, F4(ex), 1.45 if lv < 13 else 1.5, 1.42)
     if lv >= 11: r2 = ((xx - 540) / 960) ** 2 + ((yy - 1000) / 1500) ** 2; y *= (1 - .22 * np.clip(r2, 0, 1) ** 1.2)[..., None]
     return y

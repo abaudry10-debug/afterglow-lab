@@ -194,7 +194,7 @@ def debris(s, n, seed, c=P.CAM, org=(.25, 0, .6), v=(6, 15), scale=1., rate=1., 
 def embers(out, t, n, seed, c, box, gain=1., size=(.010, .03), up=1.2, wind=.5):
     """braises qui flottent, certaines tout près de l'objectif (floues)"""
     r = np.random.default_rng(seed); lo, hi = np.array(box[0], float), np.array(box[1], float); p = r.random((n, 3)); v = np.stack([wind * r.uniform(.4, 1.6, n), r.uniform(-.3, .1, n), up * r.uniform(.3, 1.4, n)], 1); q = lo + (p + v * t / (hi - lo)) % 1. * (hi - lo); ph = p[:, 0] * 40
-    q += np.stack([np.sin(ph + t * 1.9), 0 * ph, np.cos(ph * 1.7 + t * 2.3)], 1) * .18; x, y, z = proj(q, c); d = q[:, 1] - c['pos'][1]; w = r.uniform(*size, n) * z; coc = np.abs(1 / d - 1 / 16.) * 46; ww = np.sqrt(w ** 2 + coc ** 2); I = gain * r.uniform(.4, 1.5, n) * np.minimum(1, (w / ww) ** 2 * 6) * (.7 + .3 * np.sin(ph * 5 + t * 14)); X, Y, _ = proj(q - v * .012, c); C = np.stack([6. * I, 2.2 * I, .45 * I], 1); streaks(out, X, Y, x, y, np.maximum(ww, .8), C)
+    q += np.stack([np.sin(ph + t * 1.9), 0 * ph, np.cos(ph * 1.7 + t * 2.3)], 1) * .18; x, y, z = proj(q, c); d = q[:, 1] - c['pos'][1]; w = r.uniform(*size, n) * z; coc = np.abs(1 / d - 1 / 16.) * 34; ww = np.sqrt(w ** 2 + coc ** 2); I = gain * r.uniform(.4, 1.5, n) * np.minimum(1, (w / ww) ** 2 * 6) * (.7 + .3 * np.sin(ph * 5 + t * 14)); X, Y, _ = proj(q - v * .012, c); C = np.stack([6. * I, 2.2 * I, .45 * I], 1); streaks(out, X, Y, x, y, np.maximum(ww, .8), C)
 
 
 if __name__ == '__main__':
