@@ -71,11 +71,15 @@ B = 18.3; put(boom(2.), B, 1.1, 0, .2); put(taiko(), B, .9, 0, .5); n = T_(2.); 
 for a, ch in ((18.3, (38, 50, 57, 62, 66, 69, 74)), (19.4, (43, 50, 55, 59, 62, 67, 71)), (20.5, (38, 50, 57, 62, 66, 69, 78)), (21.6, (45, 52, 57, 61, 64, 69, 73))):
     for m in ch: put(filt(saw(m, 1.35, .006), 3000) * np.clip(T_(1.35) / .03, 0, 1) * np.exp(-T_(1.35) * .8), a, .055, (m % 5 - 2) * .2, .6)
     put(taiko(), a, .5, 0, .5); put(taiko(), a + .55, .3, 0, .5); put(taiko(), a + .825, .3, 0, .5)
-for a, g, p in ((19.05, .22, .5), (19.6, .34, .3), (20.15, .40, .4), (20.75, .26, -.4), (21.3, .24, .6), (22.0, .2, .2)): put(splash(), a, g, p, .5); put(boom(.8, 40), a, .4 * g / .3, p * .3, .2)
+# the two hits on the cliff, at the times of params/B.json (in the picture: 19.15 and 20.75), and smaller splashes around them
+for a, g in ((19.15, 1.), (20.75, .62)): put(boom(2.4, 30), a, 1.0 * g, .25, .3); put(splash(2.6, 180), a, .62 * g, .3, .6); put(filt(noise(2.8), [500, 5200], 'band', 1) * np.clip(T_(2.8) / .5, 0, 1) * np.exp(-T_(2.8) * 1.3), a + .1, .20 * g, .35, .6)
+for a, g, p in ((18.75, .22, -.3), (19.7, .22, .3), (20.2, .22, .4), (21.4, .24, .6), (22.0, .2, .2)): put(splash(), a, g, p, .5); put(boom(.8, 40), a, .4 * g / .3, p * .3, .2)
 for k in range(150): a = 19.2 + rng.random() * 3.6; f = rng.uniform(1500, 5200); d = T_(.05); put(np.sin(2 * np.pi * (f * d + f * 9 * d * d)) * np.exp(-d * 90), a, rng.uniform(.008, .026), rng.uniform(-.8, .8), .5)
 # the sea goes back down
 put(filt(noise(2.6), [180, 1500], 'band', 1) * np.sin(np.pi * T_(2.6) / 2.6) ** 1.2, 22.5, .26, 0, .4)
 for m in (50, 57, 62, 66, 69): put(filt(saw(m, 2.7, .005), 1200) * np.exp(-T_(2.7) * 1.1), 22.6, .05, (m % 5 - 2) * .2, .7)
+# the sun sets, the lines light up again one by one: the notes of the title come back
+for k, m in enumerate((62, 66, 69, 74, 78, 81)): put(pluck(m, 1.4), 23.75 + .13 * k, .075, -.5 + .2 * k, .7)
 # mix: a large reverberation that wraps around, a soft limit, about -14 LUFS
 ir = np.stack([filt(rng.standard_normal(int(2.2 * SR)), [180, 5200], 'band', 1) * np.exp(-T_(2.2) * 2.9) for _ in (0, 1)], 1); ir /= np.sqrt((ir ** 2).sum(0)); w2 = np.r_[wet[-SR * 3:], wet]; rv = np.stack([fftconvolve(w2[:, c], ir[:, c])[SR * 3:SR * 3 + N] for c in (0, 1)], 1)
 x = dry + .8 * rv; x = np.stack([filt(np.r_[x[-SR:, c], x[:, c]], 28, 'high')[SR:] for c in (0, 1)], 1)

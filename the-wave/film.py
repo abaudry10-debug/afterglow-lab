@@ -8,7 +8,7 @@ def tau(t): return t if t >= 4.4 else t + END  # time along the continuous shot
 WAVE = [(0, 0), (9.7, 0), (10.6, .07), (11.8, .21), (13.1, .42), (14.5, .66), (15.7, .87), (16.6, 1.), (22.5, 1.), (23.1, .82), (23.8, .42), (24.5, .08), (24.9, 0), (25.3, 0), (27.5, .10), (28.4, .14), (30, .14)]
 CHOP = [(0, 0), (8.95, 0), (9.7, .45), (11, .5), (15, 1.), (22.5, 1.), (24.6, .45), (30, .45)]
 FOAM = [(0, 0), (16.9, 0), (18.2, 1.), (22.8, 1.), (25.2, .12), (30, .12)]
-SUN = [(0, -4.), (5.75, -4.), (6.7, -.5), (7.6, 3.5), (8.3, 9.), (9., 22.), (30, 22.)]   # degrees
+SUN = [(0, -4.), (5.75, -4.), (6.7, -.5), (7.6, 3.5), (8.3, 9.), (9., 22.), (22.5, 22.), (23.5, 9.), (24.7, 1.5), (30, 1.5)]   # degrees; it sets while the wave falls: the film opens on lines that glow at dusk
 RELIEF = [(0, 0), (3.6, 0), (5.1, 1.), (30, 1.)]       # only seen in Blender's view
 def wave(t): return key(tau(t), WAVE) if not 3.1 < t < 5.6 else .137 * float(1 - sm(t, 3.1, 4.1))  # in Blender's view the sea goes back to flat
 def chop(t): return key(tau(t), CHOP) if not 3.1 < t < 5.6 else .45 * float(1 - sm(t, 3.1, 4.1))

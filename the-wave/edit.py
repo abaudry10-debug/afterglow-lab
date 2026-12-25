@@ -24,11 +24,14 @@ def split(x, V, t):
     left = not 5. < t < 7.; X = -240 + 1560 * (c if left else 1 - c); d = EDGE - X; m = np.clip(d + .5, 0, 1)[..., None]; x = V * (1 - m) + x * m if left else x * (1 - m) + V * m
     a = np.abs(d); x += (np.exp(-(a / 26) ** 2) * .38)[..., None] * np.array([.35, .85, 1.], np.float32); return x + (np.clip(3.2 - a, 0, 1)[..., None]) * (1 - np.clip(x, 0, 1))
 def fade(t, a, b, d=.22): return float((sm(t, a, a + d) if a > 0 else 1) * ((1 - sm(t, b - d, b)) if b < PL.END else 1))
+TREE = ('wave', 'chop', 'foam')  # three settings of the same node: it stays in place when the setting shown changes
+JOIN = {q[1] for p, q in zip(PL.NODES, PL.NODES[1:]) if p[0] in TREE and q[0] in TREE and p[2] == q[1]}
+SHADE = cv2.resize(cv2.GaussianBlur(np.pad(np.ones((52, 72), np.float32), ((38, 150), (0, 63))), (0, 0), 14), (1080, 1920), interpolation=cv2.INTER_LINEAR)[..., None]
 ANCHOR = {'relief': (22, 46, 13), 'chop': (9.5, 2, .2)}
 def node(x, name, t, a, b, val, f):
-    o = fade(t, a, b)
+    o = fade(t, 0 if a in JOIN else a, 99 if b in JOIN else b) if a <= t < b else 0.
     if o < .01: return
-    v = val(t); sky = name == 'sun'; k = .84 if sky else 1.08; u = (v + 4) / 26 if sky else v; h, w = np.array(O.nodes(name).shape[1:3]) * k; cx = 60 + w / 2 - 18; cy = 1612 - h / 2 + (1 - (sm(t, a, a + .25) if a > 0 else 1)) * 26; top, left = cy - h / 2, cx - w / 2; sock = (left + (786 - 272) * k, top + ((728 - 636) if sky else (955 - 836)) * k)
+    v = val(t); sky = name == 'sun'; k = .84 if sky else 1.08; u = (v + 4) / 26 if sky else v; h, w = np.array(O.nodes(name).shape[1:3]) * k; cx = 60 + w / 2 - 18; cy = 1612 - h / 2 + (1 - (sm(t, a, a + .25) if a > 0 and a not in JOIN else 1)) * 26; top, left = cy - h / 2, cx - w / 2; sock = (left + (786 - 272) * k, top + ((728 - 636) if sky else (955 - 836)) * k)
     grow = float(sm(t, a + .1, a + .55)) if a > 0 else float(sm(t, 1.45, 2.1))
     if name in ('wave', 'foam'): end, back = TIP[f], True; grow = grow if name == 'foam' else float(sm(t, 10.75, 11.5)) if 5 < t < 20 else float(sm(t, 1.5, 2.1) * (t < 5)) if t < 5 else float(t < 24.3); grow = 0. if name == 'wave' and PL.wave(t) < .045 else grow
     elif sky: end, back = (300 + 6 * np.sin(t), 520), True
@@ -50,7 +53,7 @@ def words(x, t):
     """the request, line by line; the line being built is gold, the finished ones stay white"""
     a, b = PL.WORDS_ON; o = float(sm(t, a, a + .2) * (1 - sm(t, b - .4, b)))
     if o < .01: return
-    W = PL.WORDS
+    W = PL.WORDS; x *= 1 - .42 * o * (1 - PL.view(t) * (t < 7)) * SHADE
     for i, (s, on) in enumerate(W):
         q = float(sm(t, a + .10 * i, a + .10 * i + .2)); nxt = W[i + 1][1] if i + 1 < len(W) else 99; act = float(sm(t, on, on + .15) * (1 - sm(t, nxt, nxt + .3))); done = float(sm(t, nxt, nxt + .3)); col = tuple(int(255 * v) for v in np.array([1, 1, 1]) * (1 - act) + np.array([1., .80, .34]) * act); I, m = O.label(s, 66, 'Black', tuple(int(round(c / 16) * 16) if c < 250 else 255 for c in col), .6); O.paste(x, I, 64 - m, 196 + 78 * i - m, o * q * (.42 + .58 * max(act, done)))
 def frame(im, V, f):

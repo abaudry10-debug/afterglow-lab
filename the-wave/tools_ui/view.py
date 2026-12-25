@@ -12,7 +12,7 @@ for k in A[2].split(','):
     else: F.append(int(k))
 F = [f for f in F if not os.path.exists(f'{OUT}/{f:04d}.npy')]
 import scene as SC, film as PL, ribs
-G = {'i': -3}; COL = {'Water': (.04, .46, .56), 'Rock': (.52, .33, .21), 'Curves': (1., .32, .03), 'Lime wash': (.8, .78, .72), 'Red paint': (.5, .04, .03), 'Iron': (.05, .05, .06), 'Slate': (.1, .11, .13), 'Lamp': (1., .7, .3), 'Window': (1., .7, .3), 'Grass': (.12, .26, .05), 'Sea floor': (.3, .26, .18)}
+G = {'i': -3}; COL = {'Water': (.07, .64, .76), 'Rock': (.52, .33, .21), 'Curves': (1., .32, .03), 'Lime wash': (.8, .78, .72), 'Red paint': (.5, .04, .03), 'Iron': (.05, .05, .06), 'Slate': (.1, .11, .13), 'Lamp': (1., .7, .3), 'Window': (1., .7, .3), 'Grass': (.12, .26, .05), 'Sea floor': (.3, .26, .18)}
 def win(): return bpy.context.window_manager.windows[0]
 def layout():
     w = win(); scr = w.screen; keep = max(scr.areas, key=lambda a: a.width * a.height)
