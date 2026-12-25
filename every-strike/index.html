@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every strike, Opus 5.6 makes the lightning more real. (Afterglow Studio)</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { position: absolute; left: 0; top: 0; display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="pixel-dog.js"></script>
+<script src="plan.js"></script>
+<script src="flat.js"></script>
+<script src="compose.js"></script>
+<script src="ui.js"></script>
+<script>
+// La page se dessine à l'instant t : await window.__render(t) (filmée image par image). À ouvrir par un petit serveur : node every-strike/clip/serve.cjs
+// Les versions 6 à 20 sont des images calculées d'avance par render/ (voir README.md). ?t=… montre un instant ; ?dir=… lit un autre dossier d'images ; ?noui cache les textes ; sans rien : lecture en boucle.
+const Q = new URLSearchParams(location.search), g = document.getElementById('c').getContext('2d');
+if (Q.has('dir')) COMPOSE.set(Q.get('dir'));
+async function render(t) { t = Math.round(t * PLAN.FPS) / PLAN.FPS; await COMPOSE.draw(g, t); if (!Q.has('noui')) UI.draw(g, t); }
+Promise.all(['900 100px', '800 40px'].map((f) => document.fonts.load(f + ' "Inter Display"'))).then(async () => {
+  window.__render = render; window.__ready = true;
+  if (!Q.has('frames')) {
+    if (Q.has('t')) await render(+Q.get('t'));
+    else { const t0 = performance.now(); const loop = async () => { await render(((performance.now() - t0) / 1000) % PLAN.DUR); requestAnimationFrame(loop); }; loop(); }
+  }
+});
+</script>
+</body>
+</html>
