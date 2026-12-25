@@ -51,7 +51,7 @@ def profile(x, t, f):
 def lit(t): a, b = PL.WORDS_ON; return float(sm(t, a, a + .2) * (1 - sm(t, b - .4, b)))
 def words(x, t):
     """the request, line by line; the line being built is gold, the finished ones stay white"""
-    o = lit(t)
+    a, o = PL.WORDS_ON[0], lit(t)
     if o < .01: return
     W = PL.WORDS
     for i, (s, on) in enumerate(W):
