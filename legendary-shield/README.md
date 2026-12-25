@@ -44,6 +44,7 @@ Pas « sans logiciel 3D » : tout est calculé par Blender (Cycles), piloté par
     $V/bin/python clip/sound.py son.wav && clip/montage.sh SORTIE son.wav export/extra-73-A-legendary-shield.mp4
     for L in 5 6 7 8 9; do $V/bin/python projet.py modele $L bouclier-$L.blend; done                  # les cinq modèles
     for L in 5 6 7 8; do $V/bin/python projet.py version $L PJ/$L.blend; done; $V/bin/python projet.py projet PJ projet.blend
+    for L in 5 6 7 8; do $V/bin/python projet.py scene $L niveau-$L.blend; done                       # un niveau complet, avec la salle dans son état du moment
 
 Mesuré sur le Mac M1 Pro en 1080×1920 : 23 s par image à 16 échantillons (niveau 6), 35 s à 24 échantillons (niveau 9).
 
