@@ -2,7 +2,7 @@
 
 Une vague de 13 m naît d'une mer calme et frappe une côte rocheuse. On voit d'abord ses courbes en lignes de lumière, puis l'eau monte les remplir pendant qu'un vrai réglage de Blender passe de 0 à 1.
 
-**État (25/12)** : direction B et prototype de 7 s validés par l'auteur (« Valider, avec plus de Blender à l'écran »). Version de 25 s en production : `film.py`. Rien n'est publié.
+**État (25/12)** : direction B et prototype de 7 s validés par l'auteur (« Valider, avec plus de Blender à l'écran »). **Version finale de 25 s livrée le 25/12 dans la nuit**, à valider par l'auteur (`version-finale/` dans les fichiers du projet). Rien n'est publié.
 Concept, dix accroches et storyboard : https://claude.ai/artifact/Efo8PdjgySEHTef2LyeAMp
 
 ## Ce qui est vrai à l'écran
@@ -42,7 +42,7 @@ python render.py B images 720 8 1                        # toutes les images 3D 
 ./rendu_mac.sh B ../images/prototype-B 1080 16 1         # sur le Mac
 python track.py B                                        # positions de la vague à l'écran, à refaire si film.py ou les réglages changent
 python edit.py images vues composees                     # habillage (ajouter 3 si une image sur trois) ; vues = captures de tools_ui/view.py
-python clip/music.py son.wav && clip/montage.sh composees son.wav the-wave.mp4
+python clip/music.py son.wav && clip/montage.sh composees son.wav the-wave.mp4 25 20
 python save_blend.py B 5.4 the-wave-B.blend              # projet Blender à ouvrir à la main
 python save_film.py the-wave-film.blend                  # projet du film, réglages, caméra et soleil animés
 ```
@@ -54,7 +54,17 @@ Refaire les captures (Blender avec fenêtre, sous Xvfb) : voir l'en-tête de `to
 | Machine | Réglage | Par image |
 |---|---|---|
 | Mac d'Intech (M1 Pro) | 1080 × 1920, 32 échantillons | 109 s (A), 113 s (B), 174 s (C) |
+| Mac d'Intech, film complet | 1080 × 1920, 16 échantillons | 730 images en 9 h 45, soit 48 s en moyenne |
 | Cloud (4 cœurs) | 720 × 1280, 8 échantillons | 46 s (mer calme) à 120 s (vague et embruns) |
 | Cloud | 270 × 480, 5 échantillons | 10 à 15 s |
 
 La mémoire est le point faible du Mac (8 à 9 Go par calcul) : une seule scène à la fois.
+
+## Refaire le montage sans rien recalculer
+
+Les 681 images 3D finales sont gardées dans les fichiers du projet, `clips/extra-71-A-the-wave/film/sources/images-calculees/` : douze morceaux H.265 (`t00.mp4` à `t11.mp4`, 4:4:4 10 bits, plage complète, bt709), à la suite dans l'ordre des images. Les images 95 à 163 n'existent pas : la vue Blender couvre tout l'écran à ce moment-là (`film.hidden`). Les captures de la vue Blender sont dans `film/sources/vues-blender.tar`, le son dans `film/sources/film.wav`.
+
+```sh
+ffmpeg -i t00.mp4 -vf "scale=in_color_matrix=bt709:in_range=pc:out_range=pc:flags=accurate_rnd+full_chroma_int,format=rgb24" d00/%03d.png   # puis renommer avec les numéros de [f for f in range(750) if not film.hidden(f/30)]
+for k in 0 1 2 3; do python edit.py images vues composees 1 $k/4 & done; wait                                                        # 2 min 30 sur 4 cœurs
+```

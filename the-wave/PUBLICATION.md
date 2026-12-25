@@ -1,6 +1,6 @@
 # Textes de publication : « Watch the sea fill these lines »
 
-**Rien n'est publié sans l'accord de l'auteur.** Version de 25 s en production (1080 × 1920, 30 images/s, boucle). Son mesuré à −14 LUFS, à écouter avant de publier.
+**Rien n'est publié sans l'accord de l'auteur.** Version finale : `extra-71-A-the-wave.mp4` (25 s, 1080 × 1920, 30 images/s, boucle). Couverture conseillée : `couverture.jpg` (20,7 s). Son mesuré à −14 LUFS, à écouter avant de publier.
 
 ## YouTube Shorts
 
