@@ -9,5 +9,5 @@ if E_('THREADS'): s.render.threads_mode = 'FIXED'; s.render.threads = int(E_('TH
 scene.gpu(s)
 for f in F:
     if time.time() - t0 > float(E_('LIMIT', 1e9)): break
-    q = time.time(); t = f / flow.FPS; s.frame_set(f); S.set(**flow.params(t)); scene.camera(S, **flow.camera(t)); s.cycles.seed = f; n = flow.need(t); s.render.use_border = n < 1; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = 0, 1, 1 - n, 1; s.render.filepath = f'{out}/{f:04d}.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(s.render.filepath, f'{out}/{f:04d}.png'); print('IMG', f, round(time.time() - q, 1), flush=True)
+    q = time.time(); t = f / flow.FPS; s.frame_set(f); S.set(**flow.params(t)); scene.camera(S, **flow.camera(t)); s.cycles.seed = f; n = flow.need(t) or 1.; s.render.use_border = n < 1; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = 0, 1, 1 - n, 1; s.render.filepath = f'{out}/{f:04d}.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(s.render.filepath, f'{out}/{f:04d}.png'); print('IMG', f, round(time.time() - q, 1), flush=True)
 print('FINI', len(F), round(time.time() - t0), flush=True)
