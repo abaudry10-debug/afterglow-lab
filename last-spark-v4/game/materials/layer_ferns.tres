@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ScatterLayer" format=3]
+
+[ext_resource type="ArrayMesh" path="res://meshes/fern_a.res" id="1_5tpje"]
+[ext_resource type="ArrayMesh" path="res://meshes/fern_b.res" id="2_4oc5x"]
+[ext_resource type="Script" path="res://scripts/scatter_layer.gd" id="3_igrio"]
+
+[resource]
+resource_name = "ferns"
+script = ExtResource("3_igrio")
+meshes = Array[Mesh]([ExtResource("1_5tpje"), ExtResource("2_4oc5x")])
+density = 34.0
+size = Vector2(0.5, 1.2)
+path_gap = 1.35
+clump_size = 8.0
+clump = 0.4
+border = Vector2(0, 44)
+salt = 2

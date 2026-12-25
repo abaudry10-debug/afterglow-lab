@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ScatterLayer" format=3]
+
+[ext_resource type="ArrayMesh" path="res://meshes/lily.res" id="1_i75ev"]
+[ext_resource type="Script" path="res://scripts/scatter_layer.gd" id="2_1veql"]
+
+[resource]
+resource_name = "lilies"
+script = ExtResource("2_1veql")
+meshes = Array[Mesh]([ExtResource("1_i75ev")])
+density = 34.0
+size = Vector2(0.6, 1.7)
+height = Vector2(-1, -0.12)
+flatness = 0.0
+path_gap = 2.0
+clump_size = 5.0
+clump = 0.55
+tilt = 0.0
+on_water = true
+salt = 7
