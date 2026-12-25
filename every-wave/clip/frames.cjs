@@ -17,7 +17,7 @@ const HT = (v) => { const S = P.Hv(v) / 0.6; return lower(P.TE, P.XT)[0] * S; };
 function state(v, t) {
   const s = new Float32Array(40), H = P.Hv(v), S = H / 0.6; s[0] = v; s[3] = H; s[31] = 1; s[14 + 1] = 1;
   let tau, Xp, tp, slow, scroll, kap, obl;
-  if (v < 20) { const u = v === 1 && t > 14 ? t - P.DUR : t - (v - 1); tau = P.TE - P.DTAU * (1 - u); Xp = P.XT - P.CP * (P.TE - tau); const w = Math.sqrt(S / G); tp = tau * w; slow = P.DTAU * w; kap = (v < 6 ? 0 : 0.30 + 0.12 * sm((v - 6) / 8)) / H; obl = 0.45; scroll = 1.2 * tp;
+  if (v < 20) { const u = v === 1 && t > 14 ? t - P.DUR : t - (v - 1); tau = P.TE - P.DTAU * (1 - u); Xp = P.XT - P.CP * (P.TE - tau); const w = Math.sqrt(S / G); tp = tau * w; slow = P.DTAU * w; kap = (v < 6 ? 0 : 0.30 + 0.12 * sm((v - 6) / 8)) / H; obl = v < 6 ? 0 : -0.25; scroll = 1.2 * tp;
     const [y, sl] = lower(Math.min(tau, P.TE), Xp); let Y = y * S, air = 0, hop = 0; const h0 = v === 1 ? 0 : HT(v - 1), vy = 2.3 + 0.12 * v, gg = 12 + 0.8 * v;
     if (v > 1) { const f = h0 + vy * Math.max(0, u) - gg * u * u / 2; if (f > Y && u < 0.6) { Y = f; air = 1; hop = u; } let q = u; if (!air) { let lo = 0, hi = 0.6; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2, tm = P.TE - P.DTAU * (1 - m); if (h0 + vy * m - gg * m * m / 2 > lower(Math.min(tm, P.TE), P.XT - P.CP * (P.TE - tm))[0] * S) lo = m; else hi = m; } q = u - lo; s[17] = 0.26 * Math.exp(-q * 9) * Math.cos(q * 20); } else s[17] = -0.10; }
     s[9] = Y; const ang = air ? lerp(-0.25, 0.30, sm(hop / 0.35)) : Math.atan(-sl) * 0.85 * 0 + 0; const N = V.norm([-(-sl), 1, 0].map((x, i) => (i === 0 ? sl : x))); // la vague monte vers la droite de l'écran
@@ -35,9 +35,9 @@ function state(v, t) {
 // ── la caméra, la même pour les deux versions affichées ──
 const FOV = 1.0;
 function camera(t) {
-  const T0 = t >= P.END ? t - P.DUR : t, k = clamp(T0, -0.7, 19), H = 2.2 + 0.2 * k, D = 2.38 * H, psi = -0.42 * sm((k - 5) / 11), py = 1300, px = 400, TY = Math.tan(FOV / 2);
+  const T0 = t >= P.END ? t - P.DUR : t, k = clamp(T0, -0.7, 19), H = 2.2 + 0.2 * k, D = 2.38 * H, psi = -0.13 * sm((k - 5) / 9), py = 1300, px = 400, TY = Math.tan(FOV / 2);
   let pos = [Math.sin(psi) * D, 0.30 * H, Math.cos(psi) * D], yaw = -psi - Math.atan((px - 540) / 960 * TY), pitch = Math.atan((py - 960) / 960 * TY) - Math.atan(pos[1] / D), fov = FOV;
-  const o = t >= P.END ? 0 : sm((t - 19.1) / 1.5); if (o > 0) { const st = state(20, t), dy = st[9], r = sm((t - 21.2) / 1.6), D2 = lerp(5.6, 6.4, r), q = [lerp(-0.6, -1.7, r), dy + lerp(1.35, 1.75, r), D2]; const look = 0.34 * sm((t - 20.4) / 0.7) * (1 - sm((t - 21.7) / 1.2)); pos = pos.map((x, i) => lerp(x, q[i], o)); yaw = lerp(yaw, lerp(0.02, 0.10, r) + look, o); pitch = lerp(pitch, lerp(-0.02, 0.10, r) + 0.10 * look, o); fov = lerp(FOV, 1.22, o * lerp(0.4, 1, r)); }
+  const o = t >= P.END ? 0 : sm((t - 19.1) / 1.5); if (o > 0) { const st = state(20, t), dy = st[9], r = sm((t - 21.2) / 1.6), D2 = lerp(5.6, 6.4, r), q = [lerp(-0.6, -1.7, r), dy + lerp(1.35, 1.75, r), D2]; const look = 0.34 * sm((t - 20.4) / 0.7) * (1 - sm((t - 21.7) / 1.2)); pos = pos.map((x, i) => lerp(x, q[i], o)); yaw = lerp(yaw, lerp(0.08, 0.20, r) + look * 0.8, o); pitch = lerp(pitch, lerp(-0.02, 0.10, r) + 0.10 * look, o); fov = lerp(FOV, 1.22, o * lerp(0.4, 1, r)); }
   let a = 0, f = 15; const n = P.T.filter((x) => t >= x).length; if (n && t < 19.8) { const q = t - P.T[n - 1]; a = (0.002 + 0.0009 * n) * Math.exp(-q * 6); } if (t > 21 && t < P.END) { a = 0.004 * sm((t - 21) / 1.5) + 0.02 * sm((t - 25.9) / 0.8); f = 6; }
   return [...pos, yaw + a * n1(t * f + 3), pitch + a * n1(t * f + 57), fov];
 }
