@@ -56,7 +56,7 @@ Y = 1452  # tout tient au-dessus de 1580 : plus bas, les applis posent leurs tex
 def compteur(im, L, s, a, x=CX, sous=None, ss=9.):
     n = str(L); dx = 62; text(im, 'LEVEL', x - dx, Y - 34, 40, '#ffffff', a, 1, 'r'); text(im, f'/ {P.N}', x + dx, Y - 34, 40, '#ffffff', a, 1, 'l'); text(im, n, x, Y, 150, '#ffffff' if L < P.N else '#ffd23f', a, pop(s)); text(im, sous or P.NAMES[L - 1], x, Y + 112, 66, RAR[L], a * P.sm(ss / .08), pop(ss - .03) or 1)
 def ui(im, t):
-    ha = 1 - P.ramp(t, 1.30, 1.48) if t < P.CUT2 else P.ramp(t, P.CUT3 - .32, P.CUT3 - .16)
+    ha = 1 - P.ramp(t, .38, .56) if t < P.CUT2 else P.ramp(t, P.CUT3 - .32, P.CUT3 - .16)
     for s, y, c in (('Every hit, Opus 5.6', 190, '#ffffff'), ('makes this shield', 294, '#ffffff'), ('more legendary.', 400, '#ffd23f')): text(im, s, 540, y, 100, c, ha)
     L, s = P.level(t)
     if t < P.CUT0:
