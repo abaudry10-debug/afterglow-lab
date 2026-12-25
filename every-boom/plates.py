@@ -83,7 +83,7 @@ if __name__ == '__main__':
             for g in ('ciel', 'feu'): on(g); q[g], pos = shoot(pre)
             np.savez(r, box=B_, pos=pos.astype(np.float32), **{g: a.astype(np.float16) for g, a in q.items()}); seen(True)
         ref = np.load(r)['pos']
-        for f in (eval(f'({sys.argv[5]},)') if len(sys.argv) > 5 else range(round(P.CUT * P.FPS), P.NF)):
+        for f in (eval(f'({sys.argv[5]},)') if len(sys.argv) > 5 else range(P.HERO[0], P.HERO[1] + 1)):
             fn = f'{d}/{f:04d}.npz'
             if os.path.exists(fn): continue
             t = time.time(); D = P.dogf(f / P.FPS + 1e-4); A['dome'].matrix_world = S.Matrix(S.tr(*P.BTNF[:2], -.10 * D['h']['press']).tolist()); on_b = D['h']['air'] == 0 and D['z'] > .3; A['dog'].pose(D['h'], (D['x'], D['y'], D['z'] - .03 - .10 * D['h']['press'] * on_b), yaw=D['yaw'], walk=D['walk']); g = D['glass']; A['glass'].hide_render = g is None

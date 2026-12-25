@@ -47,7 +47,7 @@ def can(lv): z = np.load(f'{PL}/v{lv:02d}-baril.npz'); return {k: z[k] for k in 
 def energy(lv):
     """lumière du feu, image par image et par hauteur, ramenée à un maximum de 1"""
     if lv < 10: s = (np.arange(60) + .5) / 30; e = np.exp(-s / (.30 if lv == 9 else .34)) * np.minimum(1, s / .05); return np.stack([e * np.exp(-s * 1.5), e * .8 * np.minimum(1, s / .2), e * .3 * np.minimum(1, s / .5)], 1)
-    d = f'{VO}/v{lv}'; f = sorted(q for q in os.listdir(d) if q[:4].isdigit() and 'tmp' not in q); E = np.array([np.load(f'{d}/{q}')['E'][:, 0] for q in f]); E = E / E.sum(1).max(); return np.sign(E) * (E.sum(1, keepdims=True) + 1e-6) ** -.3 * E
+    d = f'{VO}/v{lv}'; f = sorted(q for q in os.listdir(d) if q[:4].isdigit() and 'tmp' not in q); E = np.array([np.load(f'{d}/{q}')['E'][:, 0] for q in f]); E = E / E.sum(1).max(); return (E.sum(1, keepdims=True) + 1e-6) ** (-.5 if lv == 16 else -.3) * E
 def vol(lv, i):
     d = f'{VO}/v{lv}'
     for k in range(i, -1, -1):                 # (aperçus : dernière image déjà calculée)
@@ -154,7 +154,7 @@ def scene(lv, n):
 
 def hero(x, n, w):
     """dernière scène : Pixel devant l'explosion"""
-    f = f'{PL}/v16-chien/{n:04d}.npz'; r = f'{PL}/v16-chien/fond.npz'
+    f = f'{PL}/v16-chien/{min(max(n, P.HERO[0]), P.HERO[1]):04d}.npz'; r = f'{PL}/v16-chien/fond.npz'
     if not os.path.exists(f): return x
     z = np.load(f); b = z['box']; m = z['mask']; ww = F4(w.sum() / 3 * .85); R = refs(); B = R['box']; h, wd = m.shape; c = z['ciel'].astype(F4)[..., :3] + z['feu'].astype(F4)[..., :3] * ww; c0 = R['c'][b[1] - B[1]:b[1] - B[1] + h, b[0] - B[0]:b[0] - B[0] + wd] + R['f'][b[1] - B[1]:b[1] - B[1] + h, b[0] - B[0]:b[0] - B[0] + wd] * ww; S = np.s_[b[1]:b[1] + h, b[0]:b[0] + wd]
     q = np.where(cv2.dilate(m.astype(np.uint8), np.ones((3, 3)))[..., None] > 0, 1, np.clip((c + .004) / (c0 + .004), .12, 1.5)).astype(F4); q = cv2.GaussianBlur(q, (0, 0), 2.2); e = np.ones((h, wd), F4); e[:8] = np.linspace(0, 1, 8)[:, None]; e[:, -8:] *= np.linspace(1, 0, 8)[None]; e[-8:] *= np.linspace(1, 0, 8)[:, None] if b[1] + h < H else 1; x[S] *= 1 + (q - 1) * e[..., None]; a, c = soft(m, c); x[S] = x[S] * (1 - a) + c * a; return x

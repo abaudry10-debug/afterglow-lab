@@ -33,7 +33,10 @@ def motion(lv):
         S, T, D, o, dx = Bm.load(lv, i, res); m = S * (T > .02); M = m.sum() + 1e-6; mz, mx = m.sum((0, 1)), m.sum((1, 2)); z, x = (np.arange(len(mz)) + .5) * dx + o[2], (np.arange(len(mx)) + .5) * dx + o[0]; cx = (mx * x).sum() / M; R.append((T_[i], cx, np.sqrt((mx * (x - cx) ** 2).sum() / M), z[np.searchsorted(np.cumsum(mz) / M, .97)]))
     R = np.array(R); u = np.log(R[:, 0]); F = np.stack([np.polyval(np.polyfit(u, R[:, k], 3), u) for k in (1, 2, 3)], 1); R = np.concatenate([R[:, :1], F], 1); os.makedirs(OUT, exist_ok=True); np.save(f, R); return R
 def follow(lk, lv, i):
-    M = motion(lv); t = Bm.times(lv)[i]; cx, sx, top = (np.interp(t, M[:, 0], M[:, k]) for k in (1, 2, 3)); j = len(M) // 3; f = 7. if lv == 16 else 20.; e = np.array(P.EXP) if lv < 16 else np.zeros(3); lk.nc = (cx + e[0], e[1], 0.); lk.nk = (f * M[j, 2] / sx, f * M[j, 2] / sx, f * M[j, 3] / top); return lk
+    M = motion(lv); t = Bm.times(lv)[i]; cx, sx, top = (np.interp(t, M[:, 0], M[:, k]) for k in (1, 2, 3)); j = len(M) // 3; f = 7. if lv == 16 else 20.; e = np.array(P.EXP) if lv < 16 else np.zeros(3); lk.nc = (cx + e[0], e[1], 0.); lk.nk = (f * M[j, 2] / sx, f * M[j, 2] / sx, f * M[j, 3] / top)
+    if lv in (13, 14, 15): k = P.sm((i - 12) / 28); lk.tscale = 1 + (lv - 12) * .16 * k; lk.ext *= 1 - .35 * k
+    if lv == 16: k = P.sm((i - 78) / 95); lk.tscale = 1 + .55 * k; lk.ext = 3.6 - .9 * k      # au ralenti, le feu refroidit moins vite : la fin reste incandescente
+    return lk
 def bands(T, o, dx, lk, H):
     """lumière totale émise, rangée selon les trois hauteurs de lampe du décor"""
     t = V.down(np.clip(T, 0, 2), 4); e = V.fire_ramp()[(t / 2 * 1023).astype(int)] * np.clip((t - .12) * 3, 0, 1)[..., None]; z = o[2] + (np.arange(t.shape[2]) + .5) * dx * 4; Z = e.sum((0, 1)) * (dx * 4) ** 3 * lk.efire
@@ -47,7 +50,7 @@ def one(lv, i, res=1., sc=1.5, pos=None):
     # le cadre utile : la boîte du volume projetée
     n = np.array(S.shape); C = np.array([[o[k] + (n[k] * dx if b >> k & 1 else 0) for k in range(3)] for b in range(8)]); C[:, 1] = np.maximum(C[:, 1], c['pos'][1] + 2.5); X = c['cx'] + (C[:, 0] - c['pos'][0]) / (C[:, 1] - c['pos'][1]) * c['f']; Y = c['cy'] - (C[:, 2] - c['pos'][2]) / (C[:, 1] - c['pos'][1]) * c['f']
     x0, x1 = max(0, int(X.min() / sc) - 1), min(W, int(X.max() / sc) + 2); y0, y1 = max(0, int(Y.min() / sc) - 1), min(H, int(Y.max() / sc) + 2); box = np.array([x0, y0, x1, y1])
-    im, _ = V.render(S, T, D, o, dx, cam, lk, box=tuple(box * sc), sc=sc, depth=np.ascontiguousarray(dep[y0:y1, x0:x1]), lit=lit); E = bands(T, o, dx, lk, [f[0][2] for f in (FIREF if fin else FIRE)]); R = {'a': im.astype(np.float16), 'box': box * sc, 'E': E}
+    im, _ = V.render(S, T, D, o, dx, cam, lk, box=tuple(box * sc), sc=sc, depth=np.ascontiguousarray(dep[y0:y1, x0:x1]), lit=lit); E = bands(T * F4(lk.tscale), o, dx, lk, [f[0][2] for f in (FIREF if fin else FIRE)]); R = {'a': im.astype(np.float16), 'box': box * sc, 'E': E}
     if lv in WZ:                               # le reflet : la même scène vue par une caméra symétrique sous l'eau
         w = (np.abs(pz - WZ[lv]) < .006) & (a > .5); s2 = 2; w = cv2.dilate(w.astype(np.uint8), np.ones((5, 5)))[::s2, ::s2] > 0; ys, xs = np.flatnonzero(w.any(1)), np.flatnonzero(w.any(0))
         if len(ys):

@@ -69,4 +69,5 @@ def rate(s):
 def simt(s):
     """temps écoulé dans l'explosion s secondes après le bouton"""
     n = max(1, int(s * 240)); return sum(rate((i + .5) * s / n) for i in range(n)) * s / n
+HERO = (566, 764)                              # images où Pixel bouge dans la dernière scène (avant : immobile ; après : gros pixels)
 POPS = [1.0, 2.0, 3.0, 4.0]                    # explosions secondaires de la fin, calées sur la musique
