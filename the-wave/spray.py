@@ -35,6 +35,17 @@ def landing(R, p, t, r, extra=(), force=1.):
     for x, y, z, H, W, share in extra:
         m = int(ns * share); base[j:j + m] = np.c_[r.normal(x, W * .3, m), r.normal(y, W * .3, m), np.full(m, z)]; v0 = np.sqrt(2 * G * max(force, 1e-3) * H * (.25 + .75 * r.random(m) ** 1.3)); v[j:j + m] = np.c_[r.normal(-.12, .3, m) * v0, r.normal(0, .3, m) * v0, v0]; on[j:j + m] = force; j += m
     g, a = jets(r, n, ns, 1., t * p['burst_rate']); life = 2 * v[g, 2] / G * .92 + 1e-3; q = a.copy(); a = a * life; tight = .06 + .15 * q; vv = v[g] * (1 + r.normal(0, 1, n) * .16)[:, None]; d, w = fall(vv, a, G); P = base[g] + d + r.normal(0, 1, (n, 3)) * tight[:, None] * v[g, 2][:, None] * .55; k = (P[:, 2] > -.2) & (on[g] > .02 + r.random(n) * .6 + .38 * q); return P[k], (np.exp(r.normal(np.log(.030), .6, n)) * (1 - .4 * q))[k], w[k]
+def impact(e, t, r, G):
+    """one hit on the cliff: strands of water thrown up as a fan at time e['at'], then falling. Drops of a strand leave one after the other, so it stays a jet"""
+    n = int(e['count']); m = n // 1800; T = (t - e['at']) * e.get('speed', 1.45); x, y, z = e['where']; H, W = e['height'], e['width']; k = r.random(m) ** 1.25; v0 = np.sqrt(2 * G * H * (.10 + .90 * k)); fan = r.normal(0, .30, m) * (1.25 - .7 * k); base = np.c_[x + r.normal(0, W * .22, m), y + r.normal(0, W * .3, m), np.full(m, z)]; v = np.c_[fan * v0 + r.normal(-.09, .06, m) * v0, r.normal(-.10, .16, m) * v0, v0]
+    late = .75 * r.random(m) ** 1.6 * (1.3 - k); g = r.integers(0, m, n); u = r.random(n) ** 1.3; a = T - late[g] - .62 * u; mist = r.random(n) < .38; drag = np.where(mist, .75, .08); b = (1 - np.exp(-drag * np.maximum(a, 0))) / drag; vv = v[g] * (1 - .30 * u)[:, None]; fallen = np.where(mist, .55, 1.) * G; P = base[g] + vv * b[:, None] - np.c_[0 * a, 0 * a, .5 * fallen * np.maximum(a, 0) ** 2]
+    size = np.exp(r.normal(np.log(.034), .55, n)) * np.where(mist, .62, 1.) * np.clip(1.15 - .13 * a, .3, 1); P += r.normal(0, 1, (n, 3)) * (.10 + np.where(mist, .52, .20) * np.maximum(a, 0))[:, None]; w = vv * np.exp(-drag * np.maximum(a, 0))[:, None] - np.c_[0 * a, 0 * a, fallen * a]; ok = (a > 0) & (P[:, 2] > -.2) & (r.random(n) > sm(a, 3.2, 6.))
+    return P[ok], size[ok], w[ok] * e.get('speed', 1.45)
+def surge(e, t, r):
+    """the white mass at the foot of a hit: blobs that swell up and sink back"""
+    T = (t - e['at']) * e.get('speed', 1.45); n = int(e.get('foot', 0)); up = float(sm(T, 0, .9) * (1 - .8 * sm(T, 1.6, 4.6)))
+    if up < .02 or not n: return np.zeros((0, 3)), np.zeros(0)
+    x, y, z = e['where']; W, H = e['width'], e['height']; k = r.random(n) ** 1.7; P = np.c_[x + r.normal(0, W * .34, n) * (1 + .5 * k), y + r.normal(0, W * .42, n), z + k * H * .15 * up + r.normal(0, .3, n)]; return P, (.13 + .26 * r.random(n) ** 2) * up * (1.1 - .6 * k)
 def white_water(R, p, r, t):
     """heaps of foam: blobs of blobs along the landing line, rolling slowly"""
     n = int(p['heap_count']); m = n // 34; Y = r.uniform(*p['land'], m); on = np.interp(Y, R.y, sm(R.stage, 3.7, 4.5)) * sm(Y, p['land'][0] + 2, p['land'][0] + 20); T, L = along(R, Y, R.tip), along(R, Y, R.land); ph = r.random(m) * 6.28; c = np.c_[T[:, 0] * .75 + L[:, 0] * .25 + r.normal(0, 1.5, m) + .35 * np.sin(t * 1.7 + ph), Y, (np.abs(r.normal(0, 1., m)) * p['heap'] * .42 + .3 * np.sin(t * 2.3 + ph)) * on]; big = (.45 + 1.1 * r.random(m) ** 2) * on; g = r.integers(0, m, n); d = r.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; P = c[g] + d * big[g][:, None] * r.random((n, 1)) ** .3; k = on[g] > .05; return P[k], (big[g] * (.16 + .34 * r.random(n) ** 2))[k]
@@ -45,8 +56,9 @@ def blob_tree(mat, voxel):
     m = g.node('GeometryNodeVolumeToMesh'); g.set(m, 'Volume', g.o(v)); g.set(m, 'Threshold', .12); geo = g.o(m); P = g.pos(); n = g.o(g.node('GeometryNodeInputNormal')); geo = g.setpos(geo, None, g.vscale(n, (g.noise(P, 1.1, 6., .65) - .45) * .55)); s = g.node('GeometryNodeSetShadeSmooth'); g.set(s, 0, geo); g.end(g.setmat(g.o(s), mat)); return g
 class Spray:
     def __init__(s, p, wp, voxel=.14): s.p, s.dm, s.fm = p, drops_mat(wp), foam_mat(wp); s.tree = blob_tree(s.fm, voxel); s.heap = None
-    def update(s, ob, t, rocks=(), force=1.):
-        R = Reader(ob); p = s.p; Q = [f(R, p, t, np.random.default_rng(i)) for i, f in enumerate((lip_drops, crest_mist))] + [landing(R, p, t, np.random.default_rng(2), rocks, force)]; P, rad, V = (np.concatenate([q[k] for q in Q]) for k in range(3)); H, hr = white_water(R, p, np.random.default_rng(6), t); far = np.array([[0., 0., -900.]])
+    def update(s, ob, t, rocks=(), force=1., amount=1.):
+        R = Reader(ob); p = s.p; Q = [f(R, p, t, np.random.default_rng(i)) for i, f in enumerate((lip_drops, crest_mist))] + [landing(R, p, t, np.random.default_rng(2), rocks, force)] + [impact(e, t, np.random.default_rng(20 + i), p['gravity']) for i, e in enumerate(p.get('impacts', []))]; P, rad, V = (np.concatenate([q[k] for q in Q]) for k in range(3)); H, hr = white_water(R, p, np.random.default_rng(6), t); S = [surge(e, t, np.random.default_rng(40 + i)) for i, e in enumerate(p.get('impacts', []))]; H, hr = np.concatenate([H] + [q[0] for q in S]), np.concatenate([hr] + [q[1] for q in S]); far = np.array([[0., 0., -900.]])
+        if amount < 1: k = np.random.default_rng(9).random(len(P)) < amount ** 1.5; P, rad, V = P[k], rad[k], V[k]; hr = hr * min(1., amount * 1.4); H, hr = H[hr > .04], hr[hr > .04]  # fewer drops, smaller heaps
         if not len(P): P, rad, V = far, np.array([.01]), 0 * far
         if not len(H): H, hr = far, np.array([.3])
         cloud('Drops', P, rad * p['drop_size'], s.dm, V); o = cloud('White water', H, hr, s.fm)

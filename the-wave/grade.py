@@ -1,6 +1,9 @@
 """Finish of a picture: glow around the lights, contrast, slight vignette, fine grain. python grade.py in.png out.png"""
 import sys
 import numpy as np, cv2
+def punch(a, k):
+    """k 0..1: deeper water and sky in full daylight, where foam and spray lighten the whole picture"""
+    y = np.clip(a, 0, 1) ** (1 + .38 * k); return y * (1 - .78 * k) + .78 * k * y * y * (3 - 2 * y)
 def grade(a, glow=.07, sat=1.10, con=.10, grain=.010, seed=0):
     """a: picture 0..1, BGR"""
     h, w = a.shape[:2]; lin = a.astype(np.float32) ** 2.2; hi = np.maximum(lin - .62, 0) * 2.2; s = cv2.resize(hi, (w // 4, h // 4), interpolation=cv2.INTER_AREA); b = sum(cv2.GaussianBlur(s, (0, 0), w / 4 * k) * g for k, g in ((.006, .45), (.02, .33), (.07, .22))); lin = lin + cv2.resize(b, (w, h)) * glow * 3
