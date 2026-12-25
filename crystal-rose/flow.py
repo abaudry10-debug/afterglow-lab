@@ -13,7 +13,7 @@ def K(t, *P, f=soft):
 # les neuf curseurs (et la courbe) : nom, étape à l'écran, début, fin du geste
 STEP = dict(cup=(1, 5.40, 6.15), curl=(2, 6.35, 7.05), petals=(3, 7.55, 8.70), angle=(4, 8.95, 10.35), grow=(5, 11.25, 12.55), trans=(6, 14.85, 16.30), core=(7, 17.25, 18.45), dust=(8, 19.05, 20.15), bloom=(9, 20.75, 22.45))
 PULLS = ((3.95, 4.42), (4.48, 4.80), (4.86, 5.16)); LINK = (13.85, 14.40)
-A_ = dict(cup=.8, curl=.5, trans=.88, core=11., dust=260, angle=137.508)   # valeurs d'arrivée ; après tournage, celles que la souris a vraiment données
+A_ = dict(cup=.8, curl=.5, trans=.88, core=11., dust=420, angle=137.508)   # valeurs d'arrivée ; après tournage, celles que la souris a vraiment données
 def params(t):
     r = 1. - soft((t - 2.5) / .1)
     v = dict(bloom=K(t, (.25, .20), (1.75, .66), (2.55, .66), (3.3, .5), (20.75, .5), (22.45, 1.), (23.55, 1.), (25., .20)),

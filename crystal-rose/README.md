@@ -1,7 +1,7 @@
 # The Crystal Rose (extra-72-A-crystal-rose, « Behind the Prompt »)
 
 Un curseur de Blender bouge, la rose change : neuf curseurs mènent d'un pétale plat à une rose de cristal qui éclot. 25 s, 1080 × 1920, 30 images/s, sans voix, boucle.
-État : **prévisualisation**. Le calcul final attend l'accord de l'auteur ; rien n'est publié.
+État : prévisualisation validée le 24/12 (rubis et or), **calcul final sur le Mac d'Intech dans la nuit du 24 au 25/12** ; rien n'est publié.
 
 ## Déroulé
 | Temps | À l'écran | Logiciel |
@@ -13,7 +13,7 @@ Un curseur de Blender bouge, la rose change : neuf curseurs mènent d'un pétale
 | 10,7–13,4 s | intérieur du groupe VEINS (132 nœuds), 5/9 *Grow* : les nervures poussent dans la vraie vue 3D, puis balayage vers l'image calculée, même caméra | fenêtre entière de Blender |
 | 13,4–16,9 s | un câble tiré à la souris amène la couleur ; 6/9 *Transmission Weight* 0 → 0,88 : le cristal | moitié basse : Shader Editor |
 | 16,9–18,8 s | studio éteint, 7/9 *Emission Strength* 0 → 10,8 : le cœur et les nervures s'allument | nœud détouré |
-| 18,9–20,4 s | 8/9 *Amount* 0 → 261 poussières ; la caméra recule et découvre la sculpture | nœud détouré |
+| 18,9–20,4 s | 8/9 *Amount* 0 → 420 poussières ; la caméra recule et découvre la sculpture | nœud détouré |
 | 20,5–25 s | 9/9 *Bloom* 0,5 → 1, plan final, puis la rose se referme sur la première image | nœud détouré, puis plein écran |
 
 ## Principe : ce qui est affiché est ce qui calcule l'image

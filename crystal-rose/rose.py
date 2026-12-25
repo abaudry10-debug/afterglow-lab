@@ -46,8 +46,9 @@ def veins_group():
     root = (x + absf(s) * .01) < .0025; sp = g.n('GeometryNodeInputShortestEdgePaths', root, cost, out=None); nxt, tot = E(g, sp.outputs[0]), E(g, sp.outputs[1]); geo = g.store(geo, 'c', tot / 1.5)
     rim = (absf(s) > .985) * (x > .22); idx = g.n('GeometryNodeInputIndex'); pick = fract(sin(idx * 7.13 + seed * 1.) * 917.3) < g.inp('Branches') / 60.; start = mx(rim * pick, (absf(s) < .02) * (x > .9995))
     cur = g.n('GeometryNodeEdgePathsToCurves', geo, start, nxt); rs = g.n('GeometryNodeResampleCurve', cur, out=None); rs.inputs['Count'].default_value = 44; cur = E(g, rs.outputs[0])
+    f = E(g, g.n('GeometryNodeSplineParameter', out=None).outputs['Factor'])
     for k in ('a', 'l'):
-        q = g.t.nodes.new('GeometryNodeBlurAttribute'); q.data_type = 'FLOAT'; g.link(g.attr(k), q.inputs['Value']); q.inputs['Iterations'].default_value = 3; cur = g.store(cur, k, E(g, q.outputs[0]))
+        q = g.t.nodes.new('GeometryNodeBlurAttribute'); q.data_type = 'FLOAT'; g.link(g.attr(k), q.inputs['Value']); q.inputs['Iterations'].default_value = 3; g.link(clamp(f * (1. - f) * 400.), q.inputs['Weight']); cur = g.store(cur, k, E(g, q.outputs[0]))   # poids nul aux deux bouts : la nervure rejoint exactement le fil du bord
     c = g.attr('c'); reach = sm(grow * 1.12 - c, 0., .10); cur = g.store(cur, 'r', g.inp('Thickness') * (.62 + 1.1 * (1. - clamp(c)) ** 2.2) * reach); veins = g.n('GeometryNodeSetPosition', cur, None, flatpos)
     # le bord : un fil fermé qui suit le contour
     u = g.n('GeometryNodeInputIndex') / 159. * 2. - 1.; ln = g.n('GeometryNodeMeshLine', 160); ln = g.store(g.n('GeometryNodeMeshToCurve', ln), 's', (u > 0.) * 2. - 1.); ln = g.store(ln, 'x', 1. - absf(u) ** 1.9); ln = g.store(ln, 'a', a); ln = g.store(ln, 'l', l)
@@ -60,7 +61,7 @@ def spiral_group(bend):
     pts = g.n('GeometryNodePoints', g.inp('Petals')); pts = g.store(pts, 'i', g.n('GeometryNodeInputIndex')); ins = g.n('GeometryNodeInstanceOnPoints', pts, None, g.inp('Petal')); geo = g.n('GeometryNodeRealizeInstances', ins)
     q = g.group(bend, g.attr('a'), g.attr('l'), g.attr('i'), g.inp('Petals'), g.inp('Angle'), g.inp('Bloom'), g.attr('p_curl'), g.attr('p_cup'), g.inp('Ruffle'), out=None)
     geo = g.store(geo, 'nn', E(g, q.outputs[1]), ty='FLOAT_VECTOR'); geo = g.n('GeometryNodeSetPosition', geo, None, E(g, q.outputs[0])); sc = g.n('GeometryNodeSeparateComponents', geo, out=None); mesh, cur = E(g, sc.outputs['Mesh']), E(g, sc.outputs['Curve'])
-    s, x = g.attr('s'), g.attr('x'); T_ = g.attr('p_thickness'); lens = sqrt(mx(1. - absf(s) ** 6., 0.)) * sm(1. - x, 0., .12, .35, 1.); pil = 1. - g.attr('grow') * .72 * (1. - sm(g.attr('vd'), 0., .034))
+    s, x = g.attr('s'), g.attr('x'); T_ = g.attr('p_thickness'); lens = sqrt(mx(1. - absf(s) ** 6., 0.)) * sm(1. - x, 0., .12, .35, 1.); pil = 1. - g.attr('grow') * .88 * (1. - sm(g.attr('vd'), .004, .040))
     mesh = g.n('GeometryNodeSetPosition', mesh, None, None, vm('SCALE', g.n('GeometryNodeInputNormal'), scale=T_ * .5 * lens * pil * mix(1.35, .8, x))); g.out('Crystal', mesh)
     pc = g.n('GeometryNodeCurvePrimitiveCircle', 8, in_Radius=1.); cm = g.n('GeometryNodeCurveToMesh', cur, pc, out=None); g.link(g.attr('r'), cm.inputs['Scale']); g.out('Metal', E(g, cm.outputs[0])); g.layout(); return g.t
 from rose_const import *
