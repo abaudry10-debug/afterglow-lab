@@ -31,7 +31,7 @@ Aucun Blender, aucune image, aucune vidéo, aucun son extérieur. (L'autre clip 
     /tmp/sim final /tmp/vol/final 1 178 conf=2 turb=60 kc=.44 bf=7 buoy=26 kb=1.25 spd=46 nb=54 burst=15 dtB=.0205      # ~15 min, 7 Go
     for i in 1 2 3; do /tmp/sim near$i /tmp/vol/near$i 1 66 conf=4 turb=60 kc=1.2 bf=6 buoy=13 kb=2.6 spd=21 nb=44 burst=34 R0=1.2 dtB=.028; done      # ~2 min chacune
     for n in final near1 near2 near3; do cp /tmp/vol/$n/stats.json every-bomb/fire/stats/$n.json; done
-    node every-bomb/clip/jobs.mjs > /tmp/jobs.txt && /tmp/render /tmp/jobs.txt      # les images de feu → film/every-bomb/layers, ~15 min
+    node every-bomb/clip/jobs.mjs > /tmp/jobs.txt && /tmp/render /tmp/jobs.txt      # les images de feu → film/every-bomb/layers, ~20 min
     node every-bomb/clip/render.cjs 4 1.5     # le tournage, reprend là où il s'est arrêté (vider film/every-bomb/frames après un changement)
     node every-bomb/clip/make-clip.mjs        # son + montage → export/
 Vérifier quelques images : `node every-bomb/clip/shots.cjs "20.5,22,24.5"`. Voir la page : `node every-bomb/clip/serve.cjs`.
