@@ -28,9 +28,11 @@ Python avec bpy 5.3, numpy, numba, scipy, opencv, pillow, OpenEXR. Tout tient su
     python sky.py && python sky.py net                      # ciels
     python plates.py fonds 16 1.0 56 ; ONLY=ciel python plates.py fonds-avant 16 1.0 56
     python plates.py fonds <7 à 15> 1.0 48 ; python plates.py fonds 6 .25 1
-    python plates.py perso <7 à 15> 1.0 10 ; python plates.py perso 6 .25 1 ; python plates.py perso-final 16 1.0 9
+    python plates.py perso <7 à 15> 1.0 10 ; python plates.py perso 6 .25 1 ; python plates.py perso-final 16 1.0 8
     python boom.py <11 à 16>                                 # simulations (~5 à 40 min chacune)
     python volumes.py <10 à 16>                              # rendu des explosions
     bash clip/montage.sh                                     # images, son, export
 
 Une image seule : `python compose.py vues 600 image.jpg 1`. Le son n'a pas été écouté par Claude (vérifié par mesures).
+
+Piège : pour quelques cadrages précis (9 images sur 199), Blender calcule la dernière scène sans pierres ni herbe autour de Pixel. On les repère au masque (`mask`) qui couvre plus de 35 % du cadre ; les effacer et les refaire avec une marge différente : `MARGE=9 python plates.py perso-final 16 1.0 8 "704,709"`.
