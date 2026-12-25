@@ -1,6 +1,7 @@
 // Monte le clip « Every wave, Opus 5.6 makes the next one prettier. » : l'image filmée image par image + la bande-son écrite en code (sound.mjs).
 // Repris du montage de xmas-lights (même mastering, même pré-roulage AAC, mêmes vérifications).
 //   bash every-wave/clip/render.sh               → film/every-wave/images/ (le moteur C++) ; node every-wave/clip/ui-frames.cjs → film/every-wave/ui/ (les textes)
+//   python3 every-wave/clip/denoise.py          → film/every-wave/propre/ (les mêmes images sans le grain du lancer de rayons)
 //   node every-wave/clip/make-clip.mjs           → film/every-wave-clip.mp4, copié dans every-wave/export/
 //   node every-wave/clip/make-clip.mjs --audio   → seulement le son (film/every-wave-son/music.wav), son spectrogramme,
 //                                                    le volume de chaque scène et la liste des bruitages, pour vérifier
@@ -71,7 +72,7 @@ if (process.argv.includes('--audio')) {
   process.exit(0);
 }
 
-for (const f of ['images/f0000.ppm', 'images/f0839.ppm', 'ui/u0000.png', 'ui/u0839.png']) if (!existsSync(`${FILM}/${f}`)) throw new Error(`il manque ${f} : lancer render.sh puis ui-frames.cjs`);
+for (const f of ['propre/f0000.ppm', 'propre/f0839.ppm', 'ui/u0000.png', 'ui/u0839.png']) if (!existsSync(`${FILM}/${f}`)) throw new Error(`il manque ${f} : lancer render.sh, denoise.py puis ui-frames.cjs`);
 // L'encodeur AAC abîme le tout début d'un flux quand celui-ci s'ouvre sur un choc (ici la première note) :
 // 4 ms faussées, jusqu'à +2,4 dB au-dessus de 0 dB, donc écrêtées chez les plateformes, quel que soit le débit.
 // Le son étant une boucle, on place devant le début ses PRE derniers échantillons : l'encodeur a déjà démarré quand
@@ -81,9 +82,9 @@ const PRE = 1024;
 const WAVPRE = `${SON}/music-pre.wav`;
 const loopIn = (x) => { const y = new Float32Array(PRE + N); y.set(x, PRE); return y; }; // ici pas de boucle : du silence devant
 writeWav(WAVPRE, loopIn(out.l), loopIn(out.r));
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', `${FILM}/images/f%04d.ppm`, '-framerate', '30', '-i', `${FILM}/ui/u%04d.png`, '-itsoffset', String(-PRE / SR), '-i', WAVPRE,
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', `${FILM}/propre/f%04d.ppm`, '-framerate', '30', '-i', `${FILM}/ui/u%04d.png`, '-itsoffset', String(-PRE / SR), '-i', WAVPRE,
   '-filter_complex', '[0:v][1:v]overlay=format=gbrp,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]', '-map', '[v]', '-map', '2:a', '-r', '30', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-  '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p',
+  '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-maxrate', '24M', '-bufsize', '36M', '-pix_fmt', 'yuv420p', // plafond : moins de 90 Mo, GitHub refuse au-delà de 100
   // sans substitution de bruit (PNS) : l'encodeur remplaçait les éclats (craquement, échardes) par du bruit synthétique,
   // avec des écarts de crête jusqu'à 0,4 ; 256k : la copie envoyée sera ré-encodée par chaque plateforme
   '-c:a', 'aac', '-b:a', '256k', '-aac_pns', '0', '-movflags', '+faststart', OUT], { stdio: 'inherit' });

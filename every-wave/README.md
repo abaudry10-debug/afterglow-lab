@@ -19,12 +19,13 @@ Aucun Blender, aucune image, aucune vidéo, aucun son extérieur. À ne pas conf
 - `water/breaker.cpp` : la forme de la vague est **calculée**, pas dessinée : une onde solitaire monte sur un récif et se casse (équations de l'eau sans viscosité, méthode des éléments de frontière, d'après Longuet-Higgins et Cokelet, 1976). Le calcul s'arrête quand la lèvre touche l'eau ; la suite (chute, gerbe, écume) est dessinée par des règles simples. Résultat : `water/breaker.bin`, 3,9 Mo.
 - `water/wave.h`, `world.h` : ce profil est balayé le long de la crête, chaque tranche à un instant un peu différent, puis couvert de houle et de rides (jusqu'à 11 millions de triangles par image).
 - `water/shade.h` : le lancer de rayons écrit pour l'eau : reflets, réfraction, lumière du soleil filtrée par l'épaisseur de la vague, fond de sable, dentelle d'écume étirée par le mouvement. `water/sky.h` : le ciel (diffusion de l'air, nuages en volume). `water/spray.h` : jusqu'à 190 000 gouttes lancées avec la vraie vitesse de la lèvre, brume, dauphins, souffle du tube. `water/scene.h` : Pixel, l'île creusée par la pluie, les palmiers. `water/flat.h` : les versions 1 à 5 (la même vague, sur des grilles de 72 à 6 pixels) et l'éclat d'eau qui sert de transition.
-- Seule bibliothèque : Embree (Intel, libre), qui trouve quel triangle un rayon touche.
+- Deux bibliothèques libres d'Intel : Embree, qui trouve quel triangle un rayon touche, et Open Image Denoise, qui retire le grain à la fin.
 - `plan.js` (minutage) · `clip/frames.cjs` (Pixel, vague et caméra de chaque image) · `ui.js`, `index.html` (textes) · `clip/` (calcul, son, montage).
 
 ## Refaire le clip
     apt-get install -y libembree-dev
     bash every-wave/clip/render.sh            # 840 images, ~2 h 30 sur 4 cœurs, reprend où il s'est arrêté (vider film/every-wave/images après un changement)
+    pip install oidn && python3 every-wave/clip/denoise.py    # retire le grain de l'eau → film/every-wave/propre, ~12 min
     node every-wave/clip/ui-frames.cjs        # les textes, ~1 min (Playwright)
     node every-wave/clip/make-clip.mjs        # son + montage → export/
 Quelques images d'essai : `SKYQ=2 FAST=1 film/every-wave/wave film/every-wave/frames.bin /tmp/essai 740 741 1 540 3` (première image, dernière, pas, largeur, rayons par pixel).
