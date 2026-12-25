@@ -19,7 +19,7 @@
   }
   // la taille des vagues, en mètres
   const Hv = (v) => (v >= 20 ? 11 : 2.2 + 0.2 * (v - 1) + (v === 19 ? 0.5 : 0));
-  const TE = 8.40, DTAU = 2.35, CP = 1.0, XT = 4.40; // instant du contact, chemin parcouru en 1 s, vitesse de Pixel, sa place dans le tube
-  const PLAN = { DUR, FPS, NV, NAMES, T, CALM, RISE, BIG, LINE1, LINE2, WHITE, END, WAVE, Hv, TE, DTAU, CP, XT, ver, clamp, sm, lerp, h1, n1 };
+  const TE = 8.40, UT = 0.92, DTAU = 2.35, CP = 1.0, XT = 4.40; // instant du contact, à quel moment de la seconde, chemin parcouru en 1 s, vitesse de Pixel, sa place dans le tube
+  const PLAN = { DUR, FPS, NV, NAMES, T, CALM, RISE, BIG, LINE1, LINE2, WHITE, END, WAVE, Hv, TE, UT, DTAU, CP, XT, ver, clamp, sm, lerp, h1, n1 };
   if (typeof module !== 'undefined') module.exports = PLAN; else window.PLAN = PLAN;
 })();
