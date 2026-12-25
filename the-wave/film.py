@@ -21,7 +21,7 @@ def _flow():
 FX, FY = _flow()
 def flow(t): return float(np.interp(tau(t), FX, FY))  # metres of water drawn towards the wave
 def peel(t): T = tau(t); return -10. * float(sm(T, 15.8, 22.4) * (1 - sm(T, 23.4, 25.2)))  # the breaking part moves along the crest, towards the camera
-def ring(t): T = tau(t); return (.9 * float(sm(T, 9.35, 9.6) * (1 - sm(T, 11.2, 12.6))), max(T - 9.35, 0.)) if T < 13 else (0., 0.)  # the first push on the flat sea
+def ring(t): T = tau(t); return (.17 * float(sm(T, 9.35, 9.6) * (1 - sm(T, 10.6, 12.0))), max(T - 9.35, 0.)) if T < 13 else (0., 0.)  # the first push on the flat sea
 def force(t): T = tau(t); return float(sm(T, 17.2, 18.4) * .45 + sm(T, 19.0, 20.4) * .55) * float(1 - sm(T, 22.5, 23.5))  # splashes on the rocks
 def ribs(t, n):
     """brightness of each line of the skeleton: out one by one once filled, back one by one when the sea is flat again"""

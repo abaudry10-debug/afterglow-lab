@@ -235,6 +235,7 @@
   "foam_face": 0.17,
   "foam_trough": 0.25,
   "foam_patch": 0.22,
+  "ring_k": 3.1,
   "ring": [
    13.8,
    -12
