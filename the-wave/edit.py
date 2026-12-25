@@ -31,17 +31,16 @@ ANCHOR = {'relief': (22, 46, 13), 'chop': (9.5, 2, .2)}
 def node(x, name, t, a, b, val, f):
     o = fade(t, 0 if a in JOIN else a, 99 if b in JOIN else b) if a <= t < b else 0.
     if o < .01: return
-    v = val(t); sky = name == 'sun'; k = .84 if sky else 1.08; u = (v + 4) / 26 if sky else v; h, w = np.array(O.nodes(name).shape[1:3]) * k; cx = 60 + w / 2 - 18; cy = 1552 - h / 2 + (1 - (sm(t, a, a + .25) if a > 0 and a not in JOIN else 1)) * 26; top, left = cy - h / 2, cx - w / 2; sock = (left + (786 - 272) * k, top + ((728 - 636) if sky else (955 - 836)) * k)
+    v = val(t); sky = name == 'sun'; k = 1.08; u = (v + 4) / 26 if sky else v; keep = 505 if sky else None; h, w = (keep or O.nodes(name).shape[1]) * k, O.nodes(name).shape[2] * k; cx = 60 + w / 2 - 18; cy = 1552 + 34 * sky - h / 2 + (1 - (sm(t, a, a + .25) if a > 0 and a not in JOIN else 1)) * 26; top, left = cy - h / 2, cx - w / 2; sock = (left + (786 - 272) * k, top + 118 * k)
     grow = float(sm(t, a + .1, a + .55)) if a > 0 else float(sm(t, 1.45, 2.1))
     if name in ('wave', 'foam'): end, back = TIP[f], True; grow = grow if name == 'foam' else float(sm(t, 10.75, 11.5)) if 5 < t < 20 else float(sm(t, 1.5, 2.1) * (t < 5)) if t < 5 else float(t < 24.3); grow = 0. if name == 'wave' and PL.wave(t) < .045 else grow
-    elif sky: end, back = (300 + 6 * np.sin(t), 520), True
+    elif sky: end, back = np.array([745., 372.]), True
     else: end, back = project(np.array([ANCHOR[name]], float), *PL.camera(t))[0], False
-    if sky: end, back = np.array([330., 470.]), True
     if grow > .02:
         L = bezier(sock, end, back); n = max(3, int(80 * grow)); c = YELLOW if sky else GREEN; stroke(x, L[:n], (.04, .10, .10), 11, o * .55); stroke(x, L[:n], c, 6, o, .35)
         if n == 80: cv2.circle(x, tuple(int(q) for q in end), 11, tuple(np.array(c) * o + x[int(np.clip(end[1], 0, 1919)), int(np.clip(end[0], 0, 1079))] * (1 - o)), -1, cv2.LINE_AA)
-    O.node(x, u, cx, cy, k, o, name)
-    if sky: y0, y1, x0, x1 = top + (993 - 636) * k, top + (1046 - 636) * k, left + (321 - 272) * k, left + (757 - 272) * k; stroke(x, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], GOLD, 6, o, .4)
+    O.node(x, u, cx, cy, k, o, name, keep)
+    if sky: y0, y1, x0, x1 = top + 311 * k, top + 367 * k, left + 51 * k, left + 485 * k; stroke(x, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], GOLD, 6, o, .4)  # the setting that moves
 def profile(x, t, f):
     """the live profile of the wave and its real control points"""
     q = TR[f]; live = float(sm(t, 10.6, 11.2) * (1 - sm(t, 15.3, 15.9))) + float(sm(t, 1.6, 2.1) * (1 - sm(t, 2.9, 3.4)))

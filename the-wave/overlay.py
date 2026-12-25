@@ -29,6 +29,6 @@ def cut(folder, name):
     R = np.stack(R); os.makedirs(os.path.dirname(out), exist_ok=True); np.savez_compressed(out, node=R); return R
 @functools.lru_cache(None)
 def nodes(name='wave'): return np.load(os.path.join(HERE, 'captures', name + '.npz'))['node']
-def node(img, value, x, y, scale=1., op=1., name='wave'):
-    """the real node at the value that computed this picture; x, y = centre"""
-    q = nodes(name)[int(round(np.clip(value, 0, 1) * (len(nodes(name)) - 1)))].astype(np.float32) / 255; q = cv2.resize(q, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC) if scale != 1 else q; return paste(img, q, x - q.shape[1] / 2, y - q.shape[0] / 2, op)
+def node(img, value, x, y, scale=1., op=1., name='wave', keep=None):
+    """the real node at the value that computed this picture; x, y = centre. keep: only the top rows of a tall node, the last 80 fade out"""
+    q = nodes(name)[int(round(np.clip(value, 0, 1) * (len(nodes(name)) - 1)))].astype(np.float32) / 255; q = q[:keep] * np.clip((keep - np.arange(keep)) / 80, 0, 1)[:, None, None].astype(np.float32) if keep else q; q = cv2.resize(q, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC) if scale != 1 else q; return paste(img, q, x - q.shape[1] / 2, y - q.shape[0] / 2, op)
