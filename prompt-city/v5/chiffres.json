@@ -1,0 +1,155 @@
+{
+ "immeubles": 2506,
+ "modeles": 14,
+ "formes_differentes": 14,
+ "iles": 9,
+ "copies_par_modele": {
+  "House 01": 268,
+  "House 02": 253,
+  "House 03": 275,
+  "House 04": 259,
+  "House 05": 271,
+  "House 06": 254,
+  "Tower 07": 125,
+  "Tower 08": 107,
+  "Tower 09": 112,
+  "Tower 10": 134,
+  "Tower 11": 124,
+  "Tower 12": 95,
+  "Tower 13": 108,
+  "Tower 14": 121
+ },
+ "moyenne_par_modele": 179.0,
+ "immeubles_par_ile": {
+  "0": 660,
+  "1": 127,
+  "2": 406,
+  "3": 241,
+  "4": 199,
+  "5": 102,
+  "6": 357,
+  "7": 240,
+  "8": 174
+ },
+ "modeles_presents_par_ile": {
+  "0": 14,
+  "1": 14,
+  "2": 14,
+  "3": 14,
+  "4": 14,
+  "5": 14,
+  "6": 14,
+  "7": 14,
+  "8": 14
+ },
+ "copies_sur_l_ile_centrale": {
+  "House 01": 80,
+  "House 02": 66,
+  "House 03": 93,
+  "House 04": 71,
+  "House 05": 62,
+  "House 06": 63,
+  "Tower 07": 28,
+  "Tower 08": 24,
+  "Tower 09": 30,
+  "Tower 10": 35,
+  "Tower 11": 29,
+  "Tower 12": 14,
+  "Tower 13": 31,
+  "Tower 14": 34
+ },
+ "iles_centre_et_taille": {
+  "0": {
+   "centre": [
+    0.0,
+    0.0,
+    -7.4
+   ],
+   "largeur": 20.0,
+   "dessus": 0.0
+  },
+  "1": {
+   "centre": [
+    18.899999618530273,
+    25.399999618530273,
+    -0.20000000298023224
+   ],
+   "largeur": 9.8,
+   "dessus": 4.75
+  },
+  "2": {
+   "centre": [
+    -13.699999809265137,
+    35.79999923706055,
+    -5.099999904632568
+   ],
+   "largeur": 15.0,
+   "dessus": 1.31
+  },
+  "3": {
+   "centre": [
+    21.700000762939453,
+    46.599998474121094,
+    3.0999999046325684
+   ],
+   "largeur": 15.2,
+   "dessus": 10.19
+  },
+  "4": {
+   "centre": [
+    -31.100000381469727,
+    57.5,
+    1.600000023841858
+   ],
+   "largeur": 10.7,
+   "dessus": 5.8
+  },
+  "5": {
+   "centre": [
+    21.600000381469727,
+    67.30000305175781,
+    -4.199999809265137
+   ],
+   "largeur": 7.6,
+   "dessus": 0.05
+  },
+  "6": {
+   "centre": [
+    -32.5,
+    77.80000305175781,
+    6.400000095367432
+   ],
+   "largeur": 18.0,
+   "dessus": 11.98
+  },
+  "7": {
+   "centre": [
+    20.100000381469727,
+    88.5,
+    -0.8999999761581421
+   ],
+   "largeur": 11.2,
+   "dessus": 5.29
+  },
+  "8": {
+   "centre": [
+    -32.20000076293945,
+    99.19999694824219,
+    16.299999237060547
+   ],
+   "largeur": 11.2,
+   "dessus": 19.84
+  }
+ },
+ "tour_centrale": {
+  "objet": "Spire",
+  "maillage": "Spire",
+  "dans_les_14": false,
+  "dans_les_2506": false,
+  "hauteur": 13.6
+ },
+ "lointain": {
+  "villes": 7,
+  "remarque": "silhouettes au loin, faites des memes 14 modeles, jamais comptees"
+ }
+}

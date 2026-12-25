@@ -1,0 +1,225 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/source.gd" id="1_3cxur"]
+[ext_resource type="ArrayMesh" path="res://meshes/socket_well.res" id="2_j10xw"]
+[ext_resource type="Material" path="res://materials/orb.tres" id="3_s0ny7"]
+[ext_resource type="ArrayMesh" path="res://meshes/well_ring_a.res" id="4_jgf8j"]
+[ext_resource type="ArrayMesh" path="res://meshes/well_ring_b.res" id="5_u8hhc"]
+[ext_resource type="Material" path="res://materials/mote.tres" id="6_7rejl"]
+[ext_resource type="Material" path="res://materials/shock_1.tres" id="7_47mro"]
+[ext_resource type="Material" path="res://materials/spark.tres" id="8_40nkp"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_oso54"]
+height = 1.6
+radius = 1.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_cpdtx"]
+radius = 0.62
+height = 1.24
+radial_segments = 48
+
+[sub_resource type="Gradient" id="Gradient_n2j4p"]
+offsets = PackedFloat32Array(0, 1, 0.01, 0.4)
+colors = PackedColorArray(1, 1, 1, 0, 0.52, 0.32, 1, 0, 0.66400003, 0.524, 1, 1, 0.52, 0.32, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_deq0e"]
+gradient = SubResource("Gradient_n2j4p")
+
+[sub_resource type="Curve" id="Curve_xc8n7"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.15), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_piq8j"]
+curve = SubResource("Curve_xc8n7")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_02uk2"]
+emission_shape = 1
+emission_sphere_radius = 0.35
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 2.0
+initial_velocity_max = 13.0
+gravity = Vector3(0, -0.6, 0)
+damping_min = 6.0
+damping_max = 8.4
+scale_min = 0.02
+scale_max = 0.1
+scale_curve = SubResource("CurveTexture_piq8j")
+color_ramp = SubResource("GradientTexture1D_deq0e")
+turbulence_enabled = true
+turbulence_noise_strength = 1.2
+turbulence_noise_scale = 2.2
+turbulence_influence_min = 0.04
+turbulence_influence_max = 0.12
+
+[sub_resource type="QuadMesh" id="QuadMesh_tnxjv"]
+material = ExtResource("6_7rejl")
+
+[sub_resource type="Gradient" id="Gradient_5vscj"]
+offsets = PackedFloat32Array(0, 1, 0.05, 0.4)
+colors = PackedColorArray(1, 1, 1, 0, 0.513, 0.48799998, 1, 0, 0.65910006, 0.6416, 1, 1, 0.513, 0.48799998, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_a1gmw"]
+gradient = SubResource("Gradient_5vscj")
+
+[sub_resource type="Curve" id="Curve_6othr"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.15), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_sn3fe"]
+curve = SubResource("Curve_6othr")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sw613"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.2
+emission_ring_radius = 0.9
+emission_ring_inner_radius = 0.1
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 20.0
+initial_velocity_min = 3.0
+initial_velocity_max = 6.2
+gravity = Vector3(0, -7.5, 0)
+scale_min = 0.025
+scale_max = 0.1
+scale_curve = SubResource("CurveTexture_sn3fe")
+color_ramp = SubResource("GradientTexture1D_a1gmw")
+turbulence_noise_strength = 0.0
+turbulence_noise_scale = 2.2
+turbulence_influence_min = 0.04
+turbulence_influence_max = 0.12
+
+[sub_resource type="QuadMesh" id="QuadMesh_v7x37"]
+material = ExtResource("6_7rejl")
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8xgu5"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="SphereMesh" id="SphereMesh_ryue8"]
+radius = 0.085
+height = 0.17
+radial_segments = 16
+rings = 8
+
+[sub_resource type="Gradient" id="Gradient_n7bff"]
+offsets = PackedFloat32Array(0, 1, 0.02, 0.4)
+colors = PackedColorArray(1, 1, 1, 0, 1, 0.5, 0.12, 0, 1, 0.65, 0.384, 1, 1, 0.5, 0.12, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_g8axe"]
+gradient = SubResource("Gradient_n7bff")
+
+[sub_resource type="Curve" id="Curve_50r2v"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.15), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_bs1km"]
+curve = SubResource("Curve_50r2v")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_3nruo"]
+emission_shape = 1
+emission_sphere_radius = 0.03
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.7
+gravity = Vector3(0, 0, 0)
+scale_min = 0.04
+scale_max = 0.16
+scale_curve = SubResource("CurveTexture_bs1km")
+color_ramp = SubResource("GradientTexture1D_g8axe")
+turbulence_noise_strength = 0.0
+turbulence_noise_scale = 2.2
+turbulence_influence_min = 0.04
+turbulence_influence_max = 0.12
+
+[sub_resource type="QuadMesh" id="QuadMesh_7sclk"]
+material = ExtResource("6_7rejl")
+
+[node name="SourceTide" type="Node3D" unique_id=1119363823 node_paths=PackedStringArray("spinning")]
+script = ExtResource("1_3cxur")
+channel = 1
+spinning = [NodePath("Floating/RingA"), NodePath("Floating/RingB")]
+spin_axis = Array[Vector3]([Vector3(1, 0, 0.35), Vector3(0.3, 0, 1)])
+asleep_pose = Array[Vector3]([Vector3(0.3, 0, 0.18), Vector3(1.15, 0.5, -0.2)])
+lift = 0.45
+
+[node name="Base" type="StaticBody3D" parent="." unique_id=1766138641]
+
+[node name="Mesh" type="MeshInstance3D" parent="Base" unique_id=554836236]
+mesh = ExtResource("2_j10xw")
+
+[node name="Shape" type="CollisionShape3D" parent="Base" unique_id=1906449374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("CylinderShape3D_oso54")
+
+[node name="Floating" type="Node3D" parent="." unique_id=714954589]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+
+[node name="Orb" type="MeshInstance3D" parent="Floating" unique_id=209700093]
+material_override = ExtResource("3_s0ny7")
+mesh = SubResource("SphereMesh_cpdtx")
+
+[node name="RingA" type="MeshInstance3D" parent="Floating" unique_id=460712724]
+mesh = ExtResource("4_jgf8j")
+
+[node name="RingB" type="MeshInstance3D" parent="Floating" unique_id=1511027332]
+mesh = ExtResource("5_u8hhc")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=352538433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+light_color = Color(0.52, 0.32, 1, 1)
+light_energy = 0.0
+omni_range = 11.0
+
+[node name="Burst" type="GPUParticles3D" parent="." unique_id=327847710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+cast_shadow = 0
+emitting = false
+amount = 420
+lifetime = 1.9
+one_shot = true
+explosiveness = 0.96
+visibility_aabb = AABB(-30, -20, -30, 60, 60, 60)
+process_material = SubResource("ParticleProcessMaterial_02uk2")
+draw_pass_1 = SubResource("QuadMesh_tnxjv")
+
+[node name="Rise" type="GPUParticles3D" parent="." unique_id=690050964]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+cast_shadow = 0
+emitting = false
+amount = 460
+lifetime = 1.5
+visibility_aabb = AABB(-30, -20, -30, 60, 60, 60)
+process_material = SubResource("ParticleProcessMaterial_sw613")
+draw_pass_1 = SubResource("QuadMesh_v7x37")
+
+[node name="Shock" type="MeshInstance3D" parent="." unique_id=924520010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+material_override = ExtResource("7_47mro")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_8xgu5")
+
+[node name="Bolt" type="MeshInstance3D" parent="." unique_id=1640548425]
+material_override = ExtResource("8_40nkp")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ryue8")
+
+[node name="Light" type="OmniLight3D" parent="Bolt" unique_id=1466592740]
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 3.0
+omni_range = 4.0
+
+[node name="Trail" type="GPUParticles3D" parent="Bolt" unique_id=142860645]
+cast_shadow = 0
+emitting = false
+amount = 90
+lifetime = 0.5
+visibility_aabb = AABB(-30, -20, -30, 60, 60, 60)
+process_material = SubResource("ParticleProcessMaterial_3nruo")
+draw_pass_1 = SubResource("QuadMesh_7sclk")

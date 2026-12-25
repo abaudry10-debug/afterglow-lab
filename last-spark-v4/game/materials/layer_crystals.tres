@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ScatterLayer" format=3]
+
+[ext_resource type="ArrayMesh" path="res://meshes/crystal_a.res" id="1_aakyp"]
+[ext_resource type="ArrayMesh" path="res://meshes/crystal_b.res" id="2_bldmh"]
+[ext_resource type="ArrayMesh" path="res://meshes/crystal_c.res" id="3_y254i"]
+[ext_resource type="ArrayMesh" path="res://meshes/crystal_violet_a.res" id="4_oaitm"]
+[ext_resource type="Script" path="res://scripts/scatter_layer.gd" id="5_xusg3"]
+
+[resource]
+resource_name = "crystals"
+script = ExtResource("5_xusg3")
+meshes = Array[Mesh]([ExtResource("1_aakyp"), ExtResource("2_bldmh"), ExtResource("3_y254i"), ExtResource("4_oaitm")])
+density = 3.6
+size = Vector2(0.5, 1.15)
+flatness = 0.55
+path_gap = 2.0
+clump = 0.52
+sink = 0.1
+reflected = true
+salt = 8

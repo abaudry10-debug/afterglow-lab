@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pebble.gd" id="1_syt0e"]
+[ext_resource type="ArrayMesh" path="res://meshes/pebble_body.res" id="2_lcdxi"]
+[ext_resource type="ArrayMesh" path="res://meshes/pebble_sprout.res" id="3_vmsin"]
+[ext_resource type="ArrayMesh" path="res://meshes/pebble_eye.res" id="4_do21d"]
+[ext_resource type="ArrayMesh" path="res://meshes/pebble_glint.res" id="5_s12jq"]
+[ext_resource type="ArrayMesh" path="res://meshes/pebble_feet.res" id="6_hebuf"]
+
+[node name="Pebble" type="Node3D" unique_id=86949884]
+script = ExtResource("1_syt0e")
+
+[node name="Body" type="Node3D" parent="." unique_id=1737590476]
+
+[node name="Stone" type="MeshInstance3D" parent="Body" unique_id=1474036289]
+mesh = ExtResource("2_lcdxi")
+metadata/coat = true
+
+[node name="Sprout" type="MeshInstance3D" parent="Body" unique_id=1920729917]
+mesh = ExtResource("3_vmsin")
+
+[node name="EyeL" type="MeshInstance3D" parent="Body" unique_id=1870310942]
+transform = Transform3D(0.971338, 0.028455906, -0.23599322, 0, 0.99280864, 0.119712204, 0.23770262, -0.11628101, 0.9643527, -0.135, 0.075, 0.405)
+mesh = ExtResource("4_do21d")
+
+[node name="Glint" type="MeshInstance3D" parent="Body/EyeL" unique_id=1301839804]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.012, 0.03, 0.026)
+cast_shadow = 0
+mesh = ExtResource("5_s12jq")
+
+[node name="EyeR" type="MeshInstance3D" parent="Body" unique_id=1559093154]
+transform = Transform3D(0.971338, -0.028455906, 0.23599322, 0, 0.99280864, 0.119712204, -0.23770262, -0.11628101, 0.9643527, 0.135, 0.075, 0.405)
+mesh = ExtResource("4_do21d")
+
+[node name="Glint" type="MeshInstance3D" parent="Body/EyeR" unique_id=511487641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.012, 0.03, 0.026)
+cast_shadow = 0
+mesh = ExtResource("5_s12jq")
+
+[node name="Feet" type="MeshInstance3D" parent="." unique_id=2053932242]
+mesh = ExtResource("6_hebuf")
+metadata/coat = true

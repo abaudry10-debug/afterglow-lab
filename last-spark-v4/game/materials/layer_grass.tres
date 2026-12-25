@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ScatterLayer" format=3]
+
+[ext_resource type="ArrayMesh" path="res://meshes/grass_a.res" id="1_p0kwn"]
+[ext_resource type="ArrayMesh" path="res://meshes/grass_b.res" id="2_1da2j"]
+[ext_resource type="ArrayMesh" path="res://meshes/grass_c.res" id="3_qm0uv"]
+[ext_resource type="Script" path="res://scripts/scatter_layer.gd" id="4_s3pqq"]
+
+[resource]
+resource_name = "grass"
+script = ExtResource("4_s3pqq")
+meshes = Array[Mesh]([ExtResource("1_p0kwn"), ExtResource("2_1da2j"), ExtResource("3_qm0uv")])
+density = 520.0
+size = Vector2(0.6, 1.35)
+path_gap = 1.05
+clump_size = 7.0
+clump = 0.3
+border = Vector2(0, 40)
+see_from = 48.0

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ScatterLayer" format=3]
+
+[ext_resource type="ArrayMesh" path="res://meshes/rock_a.res" id="1_nenyu"]
+[ext_resource type="ArrayMesh" path="res://meshes/rock_b.res" id="2_6323m"]
+[ext_resource type="ArrayMesh" path="res://meshes/rock_c.res" id="3_8ayym"]
+[ext_resource type="ArrayMesh" path="res://meshes/rock_e.res" id="4_ma02u"]
+[ext_resource type="Script" path="res://scripts/scatter_layer.gd" id="5_nkyae"]
+
+[resource]
+resource_name = "rocks"
+script = ExtResource("5_nkyae")
+meshes = Array[Mesh]([ExtResource("1_nenyu"), ExtResource("2_6323m"), ExtResource("3_8ayym"), ExtResource("4_ma02u")])
+density = 7.0
+size = Vector2(0.18, 0.75)
+height = Vector2(-0.6, 9)
+flatness = 0.4
+path_gap = 1.7
+clump_size = 6.0
+clump = 0.42
+border = Vector2(0, 50)
+sink = 0.25
+tilt = 0.3
+shadows = true
+reflected = true
+salt = 9
