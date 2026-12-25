@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/shell.gdshader" id="1_vcews"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="2_3u7ni"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vcews")
+shader_parameter/paint = null
+shader_parameter/worn = null
+shader_parameter/noise_tex = ExtResource("2_3u7ni")
+shader_parameter/rough = null
+shader_parameter/metal = null
+shader_parameter/rim_power = null
