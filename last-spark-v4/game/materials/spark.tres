@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/spark.gdshader" id="1_52oiq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_52oiq")
+shader_parameter/color = Color(1, 0.58, 0.16, 1)
+shader_parameter/whiten = null
+shader_parameter/power = 1.9

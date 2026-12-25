@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/flora.gdshader" id="1_mrul1"]
+[ext_resource type="Texture2D" path="res://textures/noise.png" id="2_r48su"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_mrul1")
+shader_parameter/channel = null
+shader_parameter/sleep_color = Color(0.09, 0.14, 0.24, 1)
+shader_parameter/sleep_size = 1.0
+shader_parameter/droop = 0.0
+shader_parameter/fold = 1.0
+shader_parameter/body_color = null
+shader_parameter/glow_a = Color(0.05, 0.95, 0.8, 1)
+shader_parameter/glow_b = Color(0.22, 0.42, 1, 1)
+shader_parameter/glow = 1.05
+shader_parameter/wind = 0.22
+shader_parameter/gills = null
+shader_parameter/pattern = null
+shader_parameter/noise_tex = ExtResource("2_r48su")
+shader_parameter/petals = null
+shader_parameter/flat_normal = null
