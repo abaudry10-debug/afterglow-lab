@@ -164,15 +164,20 @@ def mirror(n, w, pos, al, wz, off):
     """dernière scène : Pixel et son bouton, retournés dans l'eau (masque et couleurs)"""
     f = f'{PL}/v16-chien/{min(max(n, P.HERO[0]), P.HERO[1]):04d}.npz'
     if not os.path.exists(f): return None
-    cam = P.CAMF; z = np.load(f); b = z['box']; m = z['mask']; h, wd = m.shape; ww = F4(w.sum() / 3 * .85); c = z['ciel'].astype(F4)[..., :3] + z['feu'].astype(F4)[..., :3] * ww; a, c = soft(m, c); q = np.zeros((H, W, 4), F4); q[b[1]:b[1] + h, b[0]:b[0] + wd] = np.concatenate([c * a, a], 2)
+    cam = P.CAMF; z = np.load(f); b = z['box']; m = z['mask']; h, wd = m.shape; ww = F4(w.sum() / 3 * .85); c = z['ciel'].astype(F4)[..., :3] + z['feu'].astype(F4)[..., :3] * ww; c = shade(c, n); a, c = soft(m, c); q = np.zeros((H, W, 4), F4); q[b[1]:b[1] + h, b[0]:b[0] + wd] = np.concatenate([c * a, a], 2)
     def flip(q, y): g = cam['cy'] + (cam['pos'][2] - wz) / (y - cam['pos'][1]) * cam['f']; return cv2.remap(q, xx - F4(.5) + off * .7, (2 * g - yy - F4(.5) - off * 3.2).astype(F4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
     r = flip(q, P.dogf(n / P.FPS + 1e-4)['y'] - .1); k = ((np.abs(pos[..., 0] - P.BTNF[0]) < .75) & (np.abs(pos[..., 1] - P.BTNF[1]) < .75) & (pos[..., 2] > .03) & (al > .5)).astype(F4); k = flip(k, P.BTNF[1] - .55)
     r = cv2.GaussianBlur(r, (0, 0), sigmaX=1.2, sigmaY=2.4); k = cv2.GaussianBlur(k, (0, 0), 1.6); return np.maximum(r[..., 3], k)[..., None], r[..., :3]
+def shade(c, n):
+    """les lunettes posées cachent la lueur des yeux qui dépassait d'un pixel en dessous"""
+    g = P.dogf(n / P.FPS + 1e-4)['glass']; k = 0. if g is None else 1 - P.sm(g / .12)
+    if k <= 0: return c
+    q = np.clip((c[..., 1] / (c[..., 0] + .003) - 1.12) / .25, 0, 1).astype(F4); q = cv2.dilate(q, np.ones((3, 3)))[..., None] * F4(k); return c * (1 - q) + np.array([.010, .011, .014], F4) * q
 def hero(x, n, w):
     """dernière scène : Pixel devant l'explosion"""
     f = f'{PL}/v16-chien/{min(max(n, P.HERO[0]), P.HERO[1]):04d}.npz'; r = f'{PL}/v16-chien/fond.npz'
     if not os.path.exists(f): return x
-    z = np.load(f); b = z['box']; m = z['mask']; ww = F4(w.sum() / 3 * .85); R = refs(); B = R['box']; h, wd = m.shape; c = z['ciel'].astype(F4)[..., :3] + z['feu'].astype(F4)[..., :3] * ww; c0 = R['c'][b[1] - B[1]:b[1] - B[1] + h, b[0] - B[0]:b[0] - B[0] + wd] + R['f'][b[1] - B[1]:b[1] - B[1] + h, b[0] - B[0]:b[0] - B[0] + wd] * ww; S = np.s_[b[1]:b[1] + h, b[0]:b[0] + wd]
+    z = np.load(f); b = z['box']; m = z['mask']; ww = F4(w.sum() / 3 * .85); R = refs(); B = R['box']; h, wd = m.shape; c = z['ciel'].astype(F4)[..., :3] + z['feu'].astype(F4)[..., :3] * ww; c = np.where(m[..., None], shade(c, n), c); c0 = R['c'][b[1] - B[1]:b[1] - B[1] + h, b[0] - B[0]:b[0] - B[0] + wd] + R['f'][b[1] - B[1]:b[1] - B[1] + h, b[0] - B[0]:b[0] - B[0] + wd] * ww; S = np.s_[b[1]:b[1] + h, b[0]:b[0] + wd]
     q = np.where(cv2.dilate(m.astype(np.uint8), np.ones((3, 3)))[..., None] > 0, 1, np.clip((c + .004) / (c0 + .004), .12, 1.5)).astype(F4); q = cv2.GaussianBlur(q, (0, 0), 2.2); e = np.ones((h, wd), F4); e[:8] = np.linspace(0, 1, 8)[:, None]; e[:, -8:] *= np.linspace(1, 0, 8)[None]; e[-8:] *= np.linspace(1, 0, 8)[:, None] if b[1] + h < H else 1; x[S] *= 1 + (q - 1) * e[..., None]; a, c = soft(m, c); x[S] = x[S] * (1 - a) + c * a; return x
 @functools.lru_cache(1)
 def refs(): z = np.load(f'{PL}/v16-chien/fond.npz'); return dict(box=z['box'], c=z['ciel'].astype(F4)[..., :3], f=z['feu'].astype(F4)[..., :3])
