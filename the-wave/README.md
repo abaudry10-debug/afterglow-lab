@@ -2,7 +2,7 @@
 
 Une vague de 13 m naît d'une mer calme et frappe une côte rocheuse. On voit d'abord ses courbes en lignes de lumière, puis l'eau monte les remplir pendant qu'un vrai réglage de Blender passe de 0 à 1.
 
-**État** : trois directions artistiques comparées, accroches et storyboard écrits, prototype de 7 s. La production (25 s) attend la validation du prototype. Rien n'est publié.
+**État (25/12)** : direction B choisie par l'auteur, accroches et storyboard écrits, prototype de 7 s livré (210 images, 4 h 20 de calcul dans le cloud). La production (25 s) attend la validation du prototype. Rien n'est publié.
 Concept, dix accroches et storyboard : https://claude.ai/artifact/Efo8PdjgySEHTef2LyeAMp
 
 ## Ce qui est vrai à l'écran
@@ -50,7 +50,12 @@ Refaire la capture du nœud (Blender avec fenêtre, sous Xvfb) : voir l'en-tête
 | Machine | Réglage | Par image |
 |---|---|---|
 | Mac d'Intech (M1 Pro) | 1080 × 1920, 32 échantillons | 109 s (A), 113 s (B), 174 s (C) |
-| Cloud (4 cœurs) | 720 × 1280, 8 échantillons | 60 à 70 s |
+| Cloud (4 cœurs) | 720 × 1280, 8 échantillons | 46 s (mer calme) à 120 s (vague et embruns) |
 | Cloud | 270 × 480, 5 échantillons | 10 à 15 s |
 
 La mémoire est le point faible du Mac (8 à 9 Go par calcul) : une seule scène à la fois.
+
+## À corriger pour la version de 25 s
+
+- Deux ou trois lignes de lumière traînent sur l'eau, en bas à droite, entre 4,6 et 5,3 s : arrêter les lignes les plus proches de la caméra avant le creux de la vague.
+- Le prototype est calculé en 720 × 1280 puis agrandi ; la version finale doit l'être en 1080 × 1920.
