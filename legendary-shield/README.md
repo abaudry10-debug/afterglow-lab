@@ -46,7 +46,7 @@ Pas « sans logiciel 3D » : tout est calculé par Blender (Cycles), piloté par
     for L in 5 6 7 8; do $V/bin/python projet.py version $L PJ/$L.blend; done; $V/bin/python projet.py projet PJ projet.blend
     for L in 5 6 7 8; do $V/bin/python projet.py scene $L niveau-$L.blend; done                       # un niveau complet, avec la salle dans son état du moment
 
-Mesuré sur le Mac M1 Pro en 1080×1920 : 23 s par image à 16 échantillons (niveau 6), 35 s à 24 échantillons (niveau 9).
+Mesuré sur le Mac M1 Pro en 1080×1920 : 6,6 s par image au niveau 5, 22 à 23 s aux niveaux 6 à 8 (16 échantillons), 34 s au niveau 9 (24 échantillons). Les 404 images des niveaux 5 à 8 : 2 h 18.
 
 ## Pièges
 - Pièces attachées au bouclier : les déplacer par `matrix_basis`, jamais par `matrix_world`, sinon la transformation compte deux fois (d'où le `shutter()` propre à ce dossier).
