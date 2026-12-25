@@ -1,20 +1,21 @@
-"""Enregistre les fichiers Blender : les cinq modèles, chacun dans son fichier, et le projet complet, animé, qu'on ouvre et qu'on lit sans aucun script.
-  python projet.py modele VERSION SORTIE.blend     le bouclier seul, éclairé par les lampes de studio du clip
-  python projet.py version VERSION SORTIE.blend    (étape) le bouclier et son animation en images clés
-  python projet.py projet DOSSIER SORTIE.blend     la salle, la caméra, le marteau, Pixel et les cinq boucliers sur la ligne de temps (DOSSIER contient 1.blend à 4.blend)
-Les ondes, les étincelles, les textes et la comparaison sont ajoutés après, par compose.py : ils ne sont pas dans ces fichiers."""
+"""Enregistre les fichiers Blender des niveaux 5 à 9 (les quatre premiers sont des dessins : pixels.py) : les cinq modèles, chacun dans son fichier, et le projet animé, qu'on ouvre et qu'on lit sans aucun script.
+  python projet.py modele NIVEAU SORTIE.blend     le bouclier seul, éclairé par les lampes du clip
+  python projet.py scene NIVEAU SORTIE.blend      un niveau complet et animé : la salle dans l'état de ce niveau, la caméra, le marteau, Pixel et le bouclier
+  python projet.py version NIVEAU SORTIE.blend    (étape) le bouclier et son animation en images clés
+  python projet.py projet DOSSIER SORTIE.blend    la salle du niveau 9 et les cinq boucliers sur la ligne de temps du clip (DOSSIER contient 5.blend à 8.blend)
+Dans ces fichiers, le numéro d'image est celui du clip. Les ondes, les étincelles, les textes et la comparaison sont ajoutés après, par compose.py : ils n'y sont pas."""
 import sys, os, math, types
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); ARG = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 import numpy as np
 import plan as P, kit as K, decor, render as R
 from kit import bpy, G
 from bpy_extras import anim_utils
-N = round(P.DUR * P.FPS)
-SHOW = {1: [(0, P.UP[0]), (P.CUT3, P.DUR)], 2: [(P.UP[0], P.UP[1])], 3: [(P.UP[1], P.UP[2])], 4: [(P.UP[2], P.UP[3])], 5: [(P.UP[3], P.CUT3)]}  # dans le projet, chaque version laisse la place à la suivante au moment du coup
-shown = lambda L, t: any(a - 1e-6 <= t < b - 1e-6 for a, b in SHOW[L])
-END = {1: .9, 2: 4.4, 3: 8.4, 4: 12.9, 5: 17.}
+N = round(P.DUR * P.FPS); T = lambda i: i / P.FPS - P.OFF; I = lambda t: round((t + P.OFF) * P.FPS)  # image du clip ↔ heure du bouclier
+SHOW = {L: (P.UP[L - 2], P.UP[L - 1] if L < P.N else P.CUT3) for L in range(P.FLAT + 1, P.N + 1)}  # dans le projet, chaque niveau laisse la place au suivant au moment du coup
+shown = lambda L, t: SHOW[L][0] - 1e-6 <= t < SHOW[L][1] - 1e-6; DEB = I(SHOW[P.FLAT + 1][0])
+END = {5: 2.6, 6: 5.4, 7: 8.9, 8: 12.9, 9: 17.}
 def scene(L):
-    bpy.ops.wm.read_factory_settings(use_empty=True); expo = decor.build(L); s = R.RE.settings(1080, 24, expo); s.render.fps = P.FPS; s.frame_start, s.frame_end = 0, N - 1
+    bpy.ops.wm.read_factory_settings(use_empty=True); expo = decor.build(L); s = R.RE.settings(1080, 24, expo); s.render.fps = P.FPS; s.frame_start, s.frame_end = (DEB, I(P.CUT3) - 1) if L == P.N else (I(SHOW[L][0]), I(SHOW[L][1]))
     cam = K.obj('camera', bpy.data.cameras.new('camera')); s.camera = cam; cam.data.clip_end = 9000; cam.data.clip_start = .02; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; cam.data.dof.focus_distance = float(np.linalg.norm(P.AIM - P.CAM)) - .20
     s.render.use_motion_blur = True; s.render.motion_blur_shutter = .5; s.render.motion_blur_position = 'CENTER'; s.render.filepath = '//images/'; return s, cam
 def pose(t, cam):
@@ -46,7 +47,7 @@ def values():
 def bake(cam, frames, before=lambda t: None, after=lambda t: None):
     """joue le clip image par image et écrit tout ce qui change en images clés"""
     ob = list(bpy.data.objects); [setattr(o, 'rotation_mode', 'QUATERNION') for o in ob]; Ms, Vs = [], []
-    for i in frames: t = i / P.FPS; before(t); pose(P.warp(t), cam); after(t); a = np.empty(16 * len(ob), np.float32); bpy.data.objects.foreach_get('matrix_basis', a); Ms.append(a); Vs.append(values())
+    for i in frames: t = T(i); before(t); pose(P.warp(t), cam); after(t); a = np.empty(16 * len(ob), np.float32); bpy.data.objects.foreach_get('matrix_basis', a); Ms.append(a); Vs.append(values())
     Ms = np.stack(Ms).reshape(len(frames), len(ob), 16); mv = np.nonzero((np.abs(Ms - Ms[:1]) > 1e-6).any((0, 2)))[0]
     for k in mv:
         o = ob[k]; q0 = None; rows = []
@@ -64,21 +65,22 @@ def look(cam):
 if __name__ == '__main__':
     mode, a, out = ARG[:3]
     if mode == 'modele':
-        L = int(a); s, cam = scene(L); pose(END[L], cam); K.setm(G.shield.root, K.tr(0, 0, P.CZ)); fam = family(G.shield.root); G.shield.root.name = f'bouclier {L} {P.NAMES[L - 1].lower()}'; collect(G.shield.root, f'{L} {P.NAMES[L - 1]}'); purge(set(fam + G.studio + [cam])); G.wbg = None; s.render.use_motion_blur = False; s.frame_set(0); save(out)
+        L = int(a); s, cam = scene(L); pose(END[L], cam); K.setm(G.shield.root, K.tr(0, 0, P.CZ)); fam = family(G.shield.root); G.shield.root.name = f'bouclier {L} {P.NAMES[L - 1].lower()}'; collect(G.shield.root, f'{L} {P.NAMES[L - 1]}'); purge(set(fam + G.studio + [cam])); G.wbg = None; s.render.use_motion_blur = False; s.frame_set(s.frame_start); save(out)
         me = [o.data for o in fam if o.data and hasattr(o.data, 'polygons')]; print('MODELE', L, len(me), 'pièces,', sum(len(m.vertices) for m in me), 'sommets,', sum(len(m.polygons) for m in me), 'faces,', len({m.name for o in fam for m in (o.data.materials if o.data else []) if m}), 'matières', flush=True)
     if mode == 'version':
-        L = int(a); s, cam = scene(L); pose(P.UP[L - 1] - .5 if L > 1 else 0, cam); bake(cam, [i for i in range(N) if shown(L, i / P.FPS)]); fam = family(G.shield.root); G.shield.root.name = f'bouclier {L}'; collect(G.shield.root, f'{L} {P.NAMES[L - 1]}'); purge(set(fam)); save(out)
+        L = int(a); s, cam = scene(L); pose(P.UP[L - 1] - .5, cam); bake(cam, [i for i in range(N) if shown(L, T(i))]); fam = family(G.shield.root); G.shield.root.name = f'bouclier {L}'; collect(G.shield.root, f'{L} {P.NAMES[L - 1]}'); purge(set(fam)); save(out)
+    if mode == 'scene': L = int(a); s, cam = scene(L); pose(END[L], cam); bake(cam, list(range(s.frame_start, s.frame_end + 1))); G.shield.root.name = f'bouclier {L}'; collect(G.shield.root, f'{L} {P.NAMES[L - 1]}'); s.frame_set(I(END[L])); save(out)
     if mode == 'projet':
-        s, cam = scene(5); pose(13.5, cam); B0 = P.BURST; A4 = types.SimpleNamespace(s=types.SimpleNamespace(L=4))
-        def before(t): P.BURST = B0 if shown(5, t) else -99.  # la salle ne s'éteint que juste avant la forme légendaire
+        s, cam = scene(P.N); pose(13.5, cam); B0 = P.BURST; A4 = types.SimpleNamespace(s=types.SimpleNamespace(L=4))
+        def before(t): P.BURST = B0 if shown(9, t) else -99.  # la salle ne s'éteint que juste avant la forme légendaire
         def after(t):
-            if not shown(5, t): G.lueur.data.energy = decor.Anim.light(A4, P.warp(t)) if shown(4, t) else 0.
-        bake(cam, list(range(N)), before, after); P.BURST = B0; G.shield.root.name = 'bouclier 5'; cs = {5: collect(G.shield.root, '5 LEGENDARY')}
-        for L in (1, 2, 3, 4):
+            if not shown(9, t): G.lueur.data.energy = decor.Anim.light(A4, P.warp(t)) if shown(8, t) else 0.
+        bake(cam, list(range(DEB, I(P.CUT3))), before, after); P.BURST = B0; G.shield.root.name = 'bouclier 9'; cs = {9: collect(G.shield.root, '9 LEGENDARY')}
+        for L in (5, 6, 7, 8):
             with bpy.data.libraries.load(os.path.join(a, f'{L}.blend'), link=False) as (src, dst): dst.collections = [c for c in src.collections if c.startswith(str(L))]
             cs[L] = dst.collections[0]; s.collection.children.link(cs[L])
         def hide(o, Ls):
-            fr = [0] + [round(x * P.FPS) for x in P.UP + [P.CUT3]]; v = [0. if any(shown(L, f / P.FPS) for L in Ls) else 1. for f in fr]; [curve(o, p, 0, fr, v, True) for p in ('hide_render', 'hide_viewport')]
-        [hide(o, [L]) for L, c in cs.items() for o in c.objects]; hide(G.braises[1], [4, 5])
-        for L, t in enumerate([0] + P.UP, 1): s.timeline_markers.new(f'{L} {P.NAMES[L - 1]}', frame=round(t * P.FPS))
-        s.timeline_markers.new('SWORD', frame=round(P.SWORD * P.FPS)); s.frame_set(round(16 * P.FPS)); save(out)
+            fr = [I(x) for x in P.UP[P.FLAT - 1:]]; v = [0. if any(shown(L, T(f)) for L in Ls) else 1. for f in fr]; [curve(o, p, 0, fr, v, True) for p in ('hide_render', 'hide_viewport')]
+        [hide(o, [L]) for L, c in cs.items() for o in c.objects]; hide(G.braises[1], [8, 9])
+        for L, t in enumerate(P.UP[P.FLAT - 1:], P.FLAT + 1): s.timeline_markers.new(f'{L} {P.NAMES[L - 1]}', frame=I(t))
+        s.timeline_markers.new('SWORD', frame=I(P.SWORD)); s.frame_set(I(16)); save(out)
