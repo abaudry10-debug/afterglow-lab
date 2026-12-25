@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every wave, Opus 5.6 makes the next one prettier. (Afterglow Studio)</title>
+<style>html, body { margin: 0; background: transparent; overflow: hidden; } canvas { display: block; width: 1080px; height: 1920px; }</style>
+</head>
+<body>
+<canvas id="ui" width="1080" height="1920"></canvas>
+<script src="plan.js"></script>
+<script src="ui.js"></script>
+<script>
+// Les textes seuls, sur fond transparent (l'image vient du moteur C++, dossier water/) : window.__render(t) dessine l'instant t.
+const g = document.getElementById('ui').getContext('2d');
+Promise.all(['900 100px', '800 40px'].map((f) => document.fonts.load(f + ' "Inter Display"'))).then(() => { window.__render = (t) => UI.draw(g, t); window.__ready = true; });
+</script>
+</body>
+</html>
