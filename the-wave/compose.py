@@ -3,7 +3,7 @@ import sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np, cv2
 import plan as PL, overlay as O, grade as G
-sm = PL.sm; TR = json.load(open(f'{HERE}/captures/track.json'))['frames']; GREEN, GOLD = (.0, .84, .64), (1., .74, .30)
+sm = PL.sm; TR = json.load(open(f'{HERE}/captures/track-plan.json'))['frames']; GREEN, GOLD = (.0, .84, .64), (1., .74, .30)
 def stroke(img, pts, col, width, op=1., glow=0.):
     """smooth line drawn at 4x precision on its own small box"""
     P = np.asarray(pts, float); m = int(width * 3 + 8); x0, y0 = np.floor(np.maximum(P.min(0) - m, 0)).astype(int); x1, y1 = np.ceil(np.minimum(P.max(0) + m, [img.shape[1], img.shape[0]])).astype(int)

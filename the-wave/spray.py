@@ -45,8 +45,9 @@ def blob_tree(mat, voxel):
     m = g.node('GeometryNodeVolumeToMesh'); g.set(m, 'Volume', g.o(v)); g.set(m, 'Threshold', .12); geo = g.o(m); P = g.pos(); n = g.o(g.node('GeometryNodeInputNormal')); geo = g.setpos(geo, None, g.vscale(n, (g.noise(P, 1.1, 6., .65) - .45) * .55)); s = g.node('GeometryNodeSetShadeSmooth'); g.set(s, 0, geo); g.end(g.setmat(g.o(s), mat)); return g
 class Spray:
     def __init__(s, p, wp, voxel=.14): s.p, s.dm, s.fm = p, drops_mat(wp), foam_mat(wp); s.tree = blob_tree(s.fm, voxel); s.heap = None
-    def update(s, ob, t, rocks=(), force=1.):
+    def update(s, ob, t, rocks=(), force=1., amount=1.):
         R = Reader(ob); p = s.p; Q = [f(R, p, t, np.random.default_rng(i)) for i, f in enumerate((lip_drops, crest_mist))] + [landing(R, p, t, np.random.default_rng(2), rocks, force)]; P, rad, V = (np.concatenate([q[k] for q in Q]) for k in range(3)); H, hr = white_water(R, p, np.random.default_rng(6), t); far = np.array([[0., 0., -900.]])
+        if amount < 1: k = np.random.default_rng(9).random(len(P)) < amount ** 1.5; P, rad, V = P[k], rad[k], V[k]; hr = hr * min(1., amount * 1.4); H, hr = H[hr > .04], hr[hr > .04]  # fewer drops, smaller heaps
         if not len(P): P, rad, V = far, np.array([.01]), 0 * far
         if not len(H): H, hr = far, np.array([.3])
         cloud('Drops', P, rad * p['drop_size'], s.dm, V); o = cloud('White water', H, hr, s.fm)

@@ -15,7 +15,7 @@ def control_points():
     P = np.stack([PR.P[..., 0], 0 * PR.P[..., 0], PR.P[..., 1]], -1).reshape(-1, 3); me = bpy.data.meshes.new('Wave curves'); me.from_pydata(P.tolist(), [], []); ob = bpy.data.objects.new('Wave curves', me); bpy.context.scene.collection.objects.link(ob); ob.hide_render = True; return ob
 def image(name, a):
     n, m = a.shape[:2]; im = bpy.data.images.get(name) or bpy.data.images.new(name, m, n, alpha=False, float_buffer=True, is_data=True); im.pixels.foreach_set(np.dstack([a, np.ones((n, m))]).astype(np.float32).ravel()); im.update(); return im
-CONTROLS = [('Wave', 'Float', 1., 0., 1., 'FACTOR'), ('Height', 'Float', 11., 0., 40.), ('Position', 'Float', 0.), ('Time', 'Float', 0.), ('Chop', 'Float', 1., 0., 4.), ('Foam', 'Float', 1., 0., 3.), ('Ring', 'Float', 0.), ('Ring age', 'Float', 0.), ('Flow', 'Float', 0.), ('Peel', 'Float', 0.)]
+CONTROLS = [('Wave', 'Float', 1., 0., 1., 'FACTOR'), ('Height', 'Float', 11., 0., 40.), ('Position', 'Float', 0.), ('Time', 'Float', 0.), ('Chop', 'Float', 1., 0., 1., 'FACTOR'), ('Foam', 'Float', 1., 0., 1., 'FACTOR'), ('Ring', 'Float', 0.), ('Ring age', 'Float', 0.), ('Flow', 'Float', 0.), ('Peel', 'Float', 0.)]
 def build(p, curves, sea_img, sea_foam_img, tile, floor_img, floor_box, mat, sun):
     """p: parameters (see params/*.json)"""
     g = Geo('The Wave', CONTROLS); W, H, X, T = (g.inp(k) for k in ('Wave', 'Height', 'Position', 'Time')); u, y, _ = g.sep(g.pos()); N = PR.N
