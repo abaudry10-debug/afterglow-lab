@@ -34,6 +34,11 @@ def view(t):
     if t < 5.0: return float(sm(t, 2.45, 3.15))
     if t < 6.4: return float(1 - sm(t, 5.45, 6.1))
     return .56 * float(sm(t, 11.5, 12.3) * (1 - sm(t, 14.2, 15.0)))
+def edge(t): return -240 + 1560 * (view(t) if not 5. < t < 7. else 1 - view(t))  # where the slanted line between the two pictures crosses mid-height, in pixels out of 1080
+def seen(t):
+    """part of the width not covered by Blender's view, 0..1 (with a margin): only that part is computed"""
+    if view(t) <= 0: return 0., 1.
+    return (0., max(.04, min(1., (edge(t) + 240) / 1080))) if 5. < t < 7. else (min(.96, max(0., (edge(t) - 240) / 1080)), 1.)
 def hidden(t): return 3.15 <= t < 5.45  # pictures that need no 3D render
 # ── the real settings shown: (name of the capture, start, end, value) ──
 NODES = [('wave', 0., 2.75, wave), ('relief', 3.3, 5.75, relief), ('sun', 5.8, 8.95, sun), ('chop', 8.95, 9.85, chop), ('wave', 9.85, 16.85, wave), ('foam', 16.85, 18.65, foam), ('wave', 22.35, 25., wave)]

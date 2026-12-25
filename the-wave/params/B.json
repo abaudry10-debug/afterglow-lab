@@ -229,12 +229,12 @@
   "band_warp": 2.0
  },
  "wave": {
-  "foam_lip": 0.42,
+  "foam_lip": 0.36,
   "foam_top": 0.1,
   "foam_relief": 1.9,
   "foam_face": 0.17,
   "foam_trough": 0.25,
-  "foam_patch": 0.3
+  "foam_patch": 0.22
  },
  "spray": {
   "rocks": [

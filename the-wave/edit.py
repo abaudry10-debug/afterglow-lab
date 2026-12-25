@@ -21,7 +21,7 @@ def split(x, V, t):
     c = PL.view(t)
     if c <= 0: return x
     if c >= 1: return V
-    left = not 5. < t < 7.; X = -240 + 1560 * (c if left else 1 - c); d = EDGE - X; m = np.clip(d + .5, 0, 1)[..., None]; x = V * (1 - m) + x * m if left else x * (1 - m) + V * m
+    left = not 5. < t < 7.; d = EDGE - PL.edge(t); m = np.clip(d + .5, 0, 1)[..., None]; x = V * (1 - m) + x * m if left else x * (1 - m) + V * m
     a = np.abs(d); x += (np.exp(-(a / 26) ** 2) * .38)[..., None] * np.array([.35, .85, 1.], np.float32); return x + (np.clip(3.2 - a, 0, 1)[..., None]) * (1 - np.clip(x, 0, 1))
 def fade(t, a, b, d=.22): return float((sm(t, a, a + d) if a > 0 else 1) * ((1 - sm(t, b - d, b)) if b < PL.END else 1))
 TREE = ('wave', 'chop', 'foam')  # three settings of the same node: it stays in place when the setting shown changes
@@ -31,7 +31,7 @@ ANCHOR = {'relief': (22, 46, 13), 'chop': (9.5, 2, .2)}
 def node(x, name, t, a, b, val, f):
     o = fade(t, 0 if a in JOIN else a, 99 if b in JOIN else b) if a <= t < b else 0.
     if o < .01: return
-    v = val(t); sky = name == 'sun'; k = .84 if sky else 1.08; u = (v + 4) / 26 if sky else v; h, w = np.array(O.nodes(name).shape[1:3]) * k; cx = 60 + w / 2 - 18; cy = 1612 - h / 2 + (1 - (sm(t, a, a + .25) if a > 0 and a not in JOIN else 1)) * 26; top, left = cy - h / 2, cx - w / 2; sock = (left + (786 - 272) * k, top + ((728 - 636) if sky else (955 - 836)) * k)
+    v = val(t); sky = name == 'sun'; k = .84 if sky else 1.08; u = (v + 4) / 26 if sky else v; h, w = np.array(O.nodes(name).shape[1:3]) * k; cx = 60 + w / 2 - 18; cy = 1552 - h / 2 + (1 - (sm(t, a, a + .25) if a > 0 and a not in JOIN else 1)) * 26; top, left = cy - h / 2, cx - w / 2; sock = (left + (786 - 272) * k, top + ((728 - 636) if sky else (955 - 836)) * k)
     grow = float(sm(t, a + .1, a + .55)) if a > 0 else float(sm(t, 1.45, 2.1))
     if name in ('wave', 'foam'): end, back = TIP[f], True; grow = grow if name == 'foam' else float(sm(t, 10.75, 11.5)) if 5 < t < 20 else float(sm(t, 1.5, 2.1) * (t < 5)) if t < 5 else float(t < 24.3); grow = 0. if name == 'wave' and PL.wave(t) < .045 else grow
     elif sky: end, back = (300 + 6 * np.sin(t), 520), True
@@ -57,7 +57,7 @@ def words(x, t):
     for i, (s, on) in enumerate(W):
         q = float(sm(t, a + .10 * i, a + .10 * i + .2)); nxt = W[i + 1][1] if i + 1 < len(W) else 99; act = float(sm(t, on, on + .15) * (1 - sm(t, nxt, nxt + .3))); done = float(sm(t, nxt, nxt + .3)); col = tuple(int(255 * v) for v in np.array([1, 1, 1]) * (1 - act) + np.array([1., .80, .34]) * act); I, m = O.label(s, 66, 'Black', tuple(int(round(c / 16) * 16) if c < 250 else 255 for c in col), .6); O.paste(x, I, 64 - m, 196 + 78 * i - m, o * q * (.42 + .58 * max(act, done)))
 def frame(im, V, f):
-    t = f / PL.FPS; x = np.ascontiguousarray(G.grade(im, seed=f)[..., ::-1]).astype(np.float32) if im is not None else None
+    t = f / PL.FPS; x = np.ascontiguousarray(G.grade(G.punch(im, float(sm(PL.sun(t), 1.5, 14.))), seed=f)[..., ::-1]).astype(np.float32) if im is not None else None
     if PL.view(t) > 0: v = np.roll(V, -7, 0); v[-7:] = v[-8]; x = split(x, v[..., ::-1].astype(np.float32) / 255, t)
     x = np.ascontiguousarray(x); profile(x, t, f)
     for name, a, b, val in PL.NODES: node(x, name, t, a, b, val, f)
