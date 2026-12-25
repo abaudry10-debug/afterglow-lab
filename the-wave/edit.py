@@ -26,14 +26,14 @@ def split(x, V, t):
 def fade(t, a, b, d=.22): return float((sm(t, a, a + d) if a > 0 else 1) * ((1 - sm(t, b - d, b)) if b < PL.END else 1))
 TREE = ('wave', 'chop', 'foam')  # three settings of the same node: it stays in place when the setting shown changes
 JOIN = {q[1] for p, q in zip(PL.NODES, PL.NODES[1:]) if p[0] in TREE and q[0] in TREE and p[2] == q[1]}
-SHADE = cv2.resize(cv2.GaussianBlur(np.pad(np.ones((52, 72), np.float32), ((38, 150), (0, 63))), (0, 0), 14), (1080, 1920), interpolation=cv2.INTER_LINEAR)[..., None]
-ANCHOR = {'relief': (22, 46, 13), 'chop': (9.5, 2, .2)}
+SHADE = (np.clip(1.25 - YY / 560, 0, 1) ** .8 * np.clip(1.25 - .55 * XX / 1080, 0, 1))[..., None] * np.array([.60, .42, .22], np.float32)  # a deeper blue sky behind the words
+ANCHOR = {'relief': (22, 46, 13), 'chop': (13.8, -12, .1)}
 def node(x, name, t, a, b, val, f):
     o = fade(t, 0 if a in JOIN else a, 99 if b in JOIN else b) if a <= t < b else 0.
     if o < .01: return
     v = val(t); sky = name == 'sun'; k = 1.08; u = (v + 4) / 26 if sky else v; keep = 505 if sky else None; h, w = (keep or O.nodes(name).shape[1]) * k, O.nodes(name).shape[2] * k; cx = 60 + w / 2 - 18; cy = 1552 + 34 * sky - h / 2 + (1 - (sm(t, a, a + .25) if a > 0 and a not in JOIN else 1)) * 26; top, left = cy - h / 2, cx - w / 2; sock = (left + (786 - 272) * k, top + 118 * k)
     grow = float(sm(t, a + .1, a + .55)) if a > 0 else float(sm(t, 1.45, 2.1))
-    if name in ('wave', 'foam'): end, back = TIP[f], True; grow = grow if name == 'foam' else float(sm(t, 10.75, 11.5)) if 5 < t < 20 else float(sm(t, 1.5, 2.1) * (t < 5)) if t < 5 else float(t < 24.3); grow = 0. if name == 'wave' and PL.wave(t) < .045 else grow
+    if name in ('wave', 'foam'): end, back = TIP[f], True; grow = grow if name == 'foam' else float(sm(t, 10.3, 10.9)) if 5 < t < 20 else float(sm(t, 1.5, 2.1) * (t < 5)) if t < 5 else float(t < 24.3); grow = 0. if name == 'wave' and PL.wave(t) < .045 else grow
     elif sky: end, back = np.array([745., 372.]), True
     else: end, back = project(np.array([ANCHOR[name]], float), *PL.camera(t))[0], False
     if grow > .02:
@@ -43,20 +43,22 @@ def node(x, name, t, a, b, val, f):
     if sky: y0, y1, x0, x1 = top + 311 * k, top + 367 * k, left + 51 * k, left + 485 * k; stroke(x, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], GOLD, 6, o, .4)  # the setting that moves
 def profile(x, t, f):
     """the live profile of the wave and its real control points"""
-    q = TR[f]; live = float(sm(t, 10.6, 11.2) * (1 - sm(t, 15.3, 15.9))) + float(sm(t, 1.6, 2.1) * (1 - sm(t, 2.9, 3.4)))
+    q = TR[f]; live = float(sm(t, 10.25, 10.8) * (1 - sm(t, 15.3, 15.9))) + float(sm(t, 1.6, 2.1) * (1 - sm(t, 2.9, 3.4)))
     if live < .01: return
     stroke(x, q['line'], (1, 1, 1), 4, live * .95, .5)
     for px, py in q['points']:
         if -20 < px < 1100 and 0 < py < 1920: s = 7; stroke(x, [(px - s, py - s), (px + s, py - s), (px + s, py + s), (px - s, py + s), (px - s, py - s)], WIRE, 5, live * .8); cv2.rectangle(x, (int(px - s + 1), int(py - s + 1)), (int(px + s - 1), int(py + s - 1)), tuple(np.array((1., .62, .10)) * live + x[int(np.clip(py, 0, 1919)), int(np.clip(px, 0, 1079))] * (1 - live)), -1, cv2.LINE_AA)
+def lit(t): a, b = PL.WORDS_ON; return float(sm(t, a, a + .2) * (1 - sm(t, b - .4, b)))
 def words(x, t):
     """the request, line by line; the line being built is gold, the finished ones stay white"""
-    a, b = PL.WORDS_ON; o = float(sm(t, a, a + .2) * (1 - sm(t, b - .4, b)))
+    o = lit(t)
     if o < .01: return
-    W = PL.WORDS; x *= 1 - .42 * o * (1 - PL.view(t) * (t < 7)) * SHADE
+    W = PL.WORDS
     for i, (s, on) in enumerate(W):
         q = float(sm(t, a + .10 * i, a + .10 * i + .2)); nxt = W[i + 1][1] if i + 1 < len(W) else 99; act = float(sm(t, on, on + .15) * (1 - sm(t, nxt, nxt + .3))); done = float(sm(t, nxt, nxt + .3)); col = tuple(int(255 * v) for v in np.array([1, 1, 1]) * (1 - act) + np.array([1., .80, .34]) * act); I, m = O.label(s, 66, 'Black', tuple(int(round(c / 16) * 16) if c < 250 else 255 for c in col), .6); O.paste(x, I, 64 - m, 196 + 78 * i - m, o * q * (.42 + .58 * max(act, done)))
 def frame(im, V, f):
     t = f / PL.FPS; x = np.ascontiguousarray(G.grade(G.punch(im, float(sm(PL.sun(t), 1.5, 14.))), seed=f)[..., ::-1]).astype(np.float32) if im is not None else None
+    if x is not None and lit(t) > 0: x *= 1 - lit(t) * float(sm(PL.sun(t), -1, 9)) * SHADE
     if PL.view(t) > 0: v = np.roll(V, -7, 0); v[-7:] = v[-8]; x = split(x, v[..., ::-1].astype(np.float32) / 255, t)
     x = np.ascontiguousarray(x); profile(x, t, f)
     for name, a, b, val in PL.NODES: node(x, name, t, a, b, val, f)

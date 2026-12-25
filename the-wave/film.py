@@ -5,7 +5,7 @@ from plan import key, sm
 FPS, END = 30, 25.0; N = int(FPS * END)
 def tau(t): return t if t >= 4.4 else t + END  # time along the continuous shot
 # ── the sliders ──
-WAVE = [(0, 0), (9.7, 0), (10.6, .07), (11.8, .21), (13.1, .42), (14.5, .66), (15.7, .87), (16.6, 1.), (22.5, 1.), (23.1, .82), (23.8, .42), (24.5, .08), (24.9, 0), (25.3, 0), (27.5, .10), (28.4, .14), (30, .14)]
+WAVE = [(0, 0), (9.7, 0), (10.2, .08), (10.9, .22), (12.0, .40), (13.2, .57), (14.5, .75), (15.7, .91), (16.6, 1.), (22.5, 1.), (23.1, .82), (23.8, .42), (24.5, .08), (24.9, 0), (25.3, 0), (27.5, .10), (28.4, .14), (30, .14)]
 CHOP = [(0, 0), (8.95, 0), (9.7, .45), (11, .5), (15, 1.), (22.5, 1.), (24.6, .45), (30, .45)]
 FOAM = [(0, 0), (16.9, 0), (18.2, 1.), (22.8, 1.), (25.2, .12), (30, .12)]
 SUN = [(0, -4.), (5.75, -4.), (6.7, -.5), (7.6, 3.5), (8.3, 9.), (9., 22.), (22.5, 22.), (23.5, 9.), (24.7, 1.5), (30, 1.5)]   # degrees; it sets while the wave falls: the film opens on lines that glow at dusk
@@ -20,7 +20,7 @@ def _flow():
 FX, FY = _flow()
 def flow(t): return float(np.interp(tau(t), FX, FY))  # metres of water drawn towards the wave
 def peel(t): T = tau(t); return -10. * float(sm(T, 15.8, 22.4) * (1 - sm(T, 23.4, 25.2)))  # the breaking part moves along the crest, towards the camera
-def ring(t): T = tau(t); return (.8 * float(sm(T, 9.35, 9.6) * (1 - sm(T, 11.2, 12.6))), max(T - 9.35, 0.)) if T < 13 else (0., 0.)  # the first push on the flat sea
+def ring(t): T = tau(t); return (.9 * float(sm(T, 9.35, 9.6) * (1 - sm(T, 11.2, 12.6))), max(T - 9.35, 0.)) if T < 13 else (0., 0.)  # the first push on the flat sea
 def force(t): T = tau(t); return float(sm(T, 17.2, 18.4) * .45 + sm(T, 19.0, 20.4) * .55) * float(1 - sm(T, 22.5, 23.5))  # splashes on the rocks
 def ribs(t, n):
     """brightness of each line of the skeleton: out one by one once filled, back one by one when the sea is flat again"""

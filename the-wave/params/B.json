@@ -234,7 +234,11 @@
   "foam_relief": 1.9,
   "foam_face": 0.17,
   "foam_trough": 0.25,
-  "foam_patch": 0.22
+  "foam_patch": 0.22,
+  "ring": [
+   13.8,
+   -12
+  ]
  },
  "spray": {
   "rocks": [
