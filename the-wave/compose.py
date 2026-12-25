@@ -19,7 +19,7 @@ def tips():
     q = [np.array(k['line']) for k in TR]; p = np.array([max(k[k[:, 1] < k[:, 1].min() + .22 * np.ptp(k[:, 1])], key=lambda v: v[0]) for k in q]); n = 9; g = np.exp(-np.linspace(-2, 2, 2 * n + 1) ** 2 / 2); g /= g.sum(); return np.stack([np.convolve(np.pad(p[:, i], n, mode='edge'), g, 'valid') for i in (0, 1)], 1)
 TIP = tips()
 def frame(im, f):
-    t = f / PL.FPS; x = np.ascontiguousarray(G.grade(im, seed=f)[..., ::-1]); q = TR[f]; w = PL.wave(t); on = float(1 - sm(t, 5.05, 5.4))
+    t = f / PL.FPS; x = np.ascontiguousarray(G.grade(im, seed=f)[..., ::-1]); q = TR[f]; w = PL.wave(t); on = float(1 - sm(t, 5.6, 5.9))
     live = float(sm(t, 1.5, 2.1) * (1 - sm(t, 4.5, 5.0)))
     if live > .01:  # the live profile of the wave and its real control points
         stroke(x, q['line'], (1, 1, 1), 4, live * .95, .5)

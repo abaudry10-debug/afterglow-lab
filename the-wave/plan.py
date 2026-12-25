@@ -17,4 +17,4 @@ def ribs(t, n):
     k = np.arange(n) / max(n - 1, 1); return 1 - sm(t, 4.55 + .55 * (1 - k), 4.95 + .55 * (1 - k))
 CAM = [(0, (13.4, -35.0, 2.2), (7.2, 20, 8.7), 64), (4.6, (12.8, -32.6, 2.5), (5.8, 20, 8.6), 65), (7.0, (12.0, -29.6, 3.1), (4.6, 18, 9.2), 67)]
 def camera(t): f = lambda get: key(t, [(k[0], get(k)) for k in CAM]); return tuple(f(lambda k, i=i: k[1][i]) for i in range(3)), tuple(f(lambda k, i=i: k[2][i]) for i in range(3)), f(lambda k: k[3])
-TITLE = (0, 2.7); NODE = (.0, 5.35)
+TITLE = (0, 2.7); NODE = (.0, 5.9)
