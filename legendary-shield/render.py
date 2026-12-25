@@ -32,5 +32,5 @@ if __name__ == '__main__':
         if time.time() - t0 > lim: break
         q = time.time(); t = i / P.FPS; tw = P.warp(t); K.setm(G.dome, K.tr(*P.CAM))
         for f in G.tick: f(tw)
-        mv = fixe + [o for o, a, b in mob if a - .05 < tw < a + b + .05] + ([G.shield.sword.root] if L == 5 else []); [o.animation_data_clear() for o, *_ in mob]; shutter(mv, place, tw)
+        mv = fixe + [o for o, a, b in mob if a - .05 < tw < a + b + .05] + ([G.shield.sword.root] if L == 9 else []); [o.animation_data_clear() for o, *_ in mob]; shutter(mv, place, tw)
         s.cycles.seed = i; s.render.filepath = name(dst, L, i) + '.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(s.render.filepath, name(dst, L, i)); print('IMG', L, round(t, 2), round(time.time() - q, 1), 's', flush=True)
