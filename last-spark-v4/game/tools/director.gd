@@ -203,7 +203,7 @@ func _process(_delta: float) -> void:
 	var step := int(_args.get("step", "1"))          # previews: draw one picture out of N
 	var wanted := clip >= -0.12 if step == 1 else clip >= -0.001 and roundi(clip * 30.0) % step == 0
 	if _args.has("from"):     # only a part of the take: --from=picture --to=picture
-		wanted = clip >= (int(_args.from) - 1.1) / 30.0 and clip <= (int(_args.to) + 0.1) / 30.0
+		wanted = clip >= (int(_args.from) - 1.1) / 30.0 and clip <= (int(_args.to) + 0.1) / 30.0 and (step == 1 or roundi(clip * 30.0) % step == 0)
 		if clip > (int(_args.to) + 2) / 30.0:
 			_take = _take.duplicate()
 			_take.length = 0.0
@@ -219,6 +219,8 @@ func _process(_delta: float) -> void:
 		_cam.look_at_from_position(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]))
 		_cam.rotate_object_local(Vector3.RIGHT, shake.x)
 		_cam.rotate_object_local(Vector3.UP, shake.y)
+	for d: Array in _take.get("tune", []):
+		load(d[0]).set(d[1], _tuned(d, _time - _take.skip))
 	if _take.has("drive"):   # values of the scene animated for the camera: [node, property, [t, v]…]
 		for d in _take.drive:
 			_main.get_node(d[0]).set(d[1], _sample(d[2], _time - _take.skip)[0])
@@ -240,6 +242,9 @@ func _shoot() -> void:
 			o["cam"] = [x.origin.x, x.origin.y, x.origin.z, x.basis.x.x, x.basis.x.y, x.basis.x.z, x.basis.y.x, x.basis.y.y, x.basis.y.z, x.basis.z.x, x.basis.z.y, x.basis.z.z]
 			var at_robot := cam.unproject_position(_robot.global_position + Vector3.UP * 0.6) / size
 			o["robot"] = [snappedf(at_robot.x, 0.0001), snappedf(at_robot.y, 0.0001)]
+			for d: Array in _take.get("tune", []):
+				var v: Variant = _tuned(d, t)
+				o[d[0] + "|" + d[1]] = [v.r, v.g, v.b] if v is Color else v
 			for id: String in _take.get("track", {}):
 				var d: Array = _take.track[id]     # [node or "", x, y, z]
 				var at: Vector3 = Vector3(d[1], d[2], d[3]) + (_main.get_node(d[0]).global_position if d[0] != "" else Vector3.ZERO)
@@ -247,6 +252,16 @@ func _shoot() -> void:
 				o[id] = [snappedf(s.x, 0.0001), snappedf(s.y, 0.0001), 0 if cam.is_position_behind(at) else 1]
 			_track.append(o)
 		frame += 1
+
+
+## Value of a material setting at this instant: straight lines between the keys; three numbers are a color.
+func _tuned(d: Array, t: float) -> Variant:
+	var k := 2
+	while k < d.size() - 1 and d[k + 1][0] <= t: k += 1
+	var a: Array = d[k]
+	var b: Array = d[mini(k + 1, d.size() - 1)]
+	var u := clampf((t - a[0]) / maxf(b[0] - a[0], 0.001), 0.0, 1.0)
+	return Color(a[1], a[2], a[3]).lerp(Color(b[1], b[2], b[3]), u) if a.size() == 4 else lerpf(a[1], b[1], u)
 
 
 ## Smooth curve through the keys (Catmull-Rom with real times), flat at both ends.

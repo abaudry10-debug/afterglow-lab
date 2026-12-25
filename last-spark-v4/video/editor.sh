@@ -19,6 +19,9 @@ text_editor/appearance/minimap/show_minimap = false
 text_editor/appearance/caret/highlight_current_line = true
 L
 cp ${LAYOUT:-$(dirname "$0")/layout-godot.cfg} $D/.godot/editor/editor_layout.cfg; sed -i "s/__BAS__/$B/g; s/__TAILLE__/${W}, ${H}/" $D/.godot/editor/editor_layout.cfg
-XDG_CONFIG_HOME=$C FILM=$SPEC FILM_OUT=$OUT xvfb-run -a -s "-screen 0 ${S}x24" godot -e --path $D --fixed-fps 60 --audio-driver Dummy --rendering-driver vulkan --resolution $S --position 0,0 res://scenes/main.tscn > $OUT/log.txt 2>&1
+for essai in 1 2 3; do   # l'éditeur plante parfois au lancement (« system_error ») : on le relance
+    XDG_CONFIG_HOME=$C FILM=$SPEC FILM_OUT=$OUT xvfb-run -a -s "-screen 0 ${S}x24" godot -e --path $D --fixed-fps 60 --audio-driver Dummy --rendering-driver vulkan --resolution $S --position 0,0 res://scenes/main.tscn > $OUT/log.txt 2>&1
+    grep -q 'FILM OK' $OUT/log.txt && break
+done
 echo "$(basename $OUT) : $(ls $OUT/*.jpg 2>/dev/null | wc -l) images  $(grep -E 'SCRIPT|FILM OK|terminate' $OUT/log.txt | head -3)"
 [ -n "$KEEP" ] && cp $D/.godot/editor/editor_layout.cfg $KEEP; rm -rf $T

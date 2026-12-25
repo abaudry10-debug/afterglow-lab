@@ -1,4 +1,5 @@
 film/
+!last-spark*/game/addons/film/
 node_modules/
 rays/frames
 __pycache__/

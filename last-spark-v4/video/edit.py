@@ -1,142 +1,163 @@
-# Montage : prises du jeu + vraie interface de Godot + textes -> MP4.
-#   python3 edit.py RUSHES SORTIE.mp4 [début fin] [--son mix.wav] [--taille 1080] [--ips 30]      python3 edit.py RUSHES DOSSIER --stills 0,2.6,7.8
-# RUSHES : <prise>/ (images et track.json), <prise>_wire/, <prise>_mask/ (film.sh), <prise>_ui/ (ui.sh), census.json (../game/tools/count.gd)
-import sys, os, math, json, subprocess
-from bisect import bisect_right
-from functools import lru_cache
+# Montage de la version 4 : le jeu et le vrai Godot dans la même image.
+#   python3 edit.py PRISES CAPTURES SORTIE.mp4 [--son mix.wav] [--taille 540] [--de 7 --a 12]        python3 edit.py PRISES CAPTURES DOSSIER --stills 0.6,2.8,10.4
+# Trois mises en page qui alternent :
+#   A  le jeu plein cadre, l'inspecteur en grand, relié à son effet           (forêt, ruines, aube)
+#   B  le code au-dessus, le jeu au-dessous : chaque ligne qui s'allume agit  (eau, Cœur)
+#   C  la caméra recule : le jeu était dans la vue 3D de l'éditeur            (entre la forêt et l'eau)
+# PRISES : images et track.json de chaque prise (prise.sh, film.sh).  CAPTURES : fenêtres de Godot (captures.sh) et lagon (lagoon.sh).
+# Chaque pixel de Godot vient d'une capture de l'éditeur ; le montage recadre, agrandit, surligne et relie. Minutage et textes : timeline.py.
+import sys, os, subprocess
 from multiprocessing import Pool
-import numpy as np, cv2
-from PIL import Image, ImageDraw, ImageFont
-from timeline import *
-cv2.setNumThreads(1); W, H = 1080, 1920
-SANS = '/usr/share/fonts/opentype/inter/InterDisplay-'
-clamp = lambda x: max(0., min(1., x)); smooth = lambda x: (lambda q: q * q * (3 - 2 * q))(clamp(x)); ramp = lambda t, a, b: smooth((t - a) / (b - a)); out3 = lambda x: 1 - (1 - clamp(x)) ** 3; lerp = lambda a, b, k: a + (b - a) * k
-pop = lambda x: 1 + 2.2 * (clamp(x) - 1) ** 3 + 1.2 * (clamp(x) - 1) ** 2      # arrive avec un petit rebond
-bgr = lambda c: np.array(c[::-1], np.float32)
+from image import *
+BG, BAR = 41 / 255, 20 / 255            # les gris de la fenêtre de Godot
+TAKES = CAPS = None
 
-# ── images des prises ──
+# ── morceaux de captures ──
+@lru_cache(8)
+def capture(path): return cv2.imread(path)
 @lru_cache(None)
-def track(root, name): return json.load(open(f'{root}/{name}/track.json'))
-def index(root, name, T):   # l'image filmée la plus proche avant T (les brouillons n'ont qu'une image sur deux)
-    tr = track(root, name); return max(0, bisect_right([q['t'] for q in tr], T + 1e-3) - 1)
-def picture(root, name, k): im = cv2.imread(f'{root}/{name}/{k:04d}.jpg'); return im if im is not None else np.zeros((H // 2, W // 2, 3), np.uint8)
-fit = lambda im: im if im.shape[:2] == (H, W) else cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC)
-yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); VIG = (1 - .13 * np.clip((((xx - W / 2) / (W * .72)) ** 2 + ((yy - H * .46) / (H * .66)) ** 2) - .35, 0, 1))[..., None]
-def grade(x):   # halo doux des lumières, contraste léger, vignettage
-    s = cv2.resize(x, (W // 4, H // 4), interpolation=cv2.INTER_AREA); l = s.max(axis=2, keepdims=True); hi = s * np.clip((l - .74) / .26, 0, 1) ** 1.5
-    g = cv2.resize(.40 * cv2.GaussianBlur(hi, (0, 0), 4) + .34 * cv2.GaussianBlur(hi, (0, 0), 16), (W, H)) * .42; x = 1 - (1 - np.clip(x, 0, 1)) * (1 - np.clip(g, 0, 1))
-    x = x + .22 * (x - x * x) * (2 * x - 1); l = x.mean(axis=2, keepdims=True); return np.clip((l + (x - l) * 1.10) * VIG, 0, 1)
-def wired(x, root, name, k, amount, col):   # sur le bord de l'onde, l'image du jeu laisse place à la vue fil de fer du moteur
-    m = picture(root, name + '_mask', k).max(axis=2)
-    if amount <= 0 or m.max() < 12: return x
-    m = cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32)[..., None] / 255 * amount; w = fit(picture(root, name + '_wire', k)).astype(np.float32) / 255
-    c = bgr(col); l = w.max(axis=2, keepdims=True); ln = np.minimum(w * .85 + l * c * .75, 1.05); s = cv2.resize(ln * m, (W // 4, H // 4), interpolation=cv2.INTER_AREA); g = cv2.resize(cv2.GaussianBlur(s, (0, 0), 5), (W, H))
-    return x * (1 - m) + (x * .20 + c * .035 + ln * (1 - x * .20)) * m + g * .50 * (1 - np.clip(x, 0, 1))
-def project(tr, p):   # un point du monde -> l'image, avec la caméra enregistrée pendant la prise
-    c = tr['cam']; d = np.array(p, float) - c[:3]; x, y, z = d @ c[3:6], d @ c[6:9], d @ c[9:12]; f = H / 2 / math.tan(math.radians(tr['fov'] / 2)); return (W / 2 - x / z * f, H / 2 + y / z * f) if z < -.1 else None
-
-# ── textes et dessins ──
+def rects(name): return json.load(open(f'{CAPS}/{name}/rects.json'))
 @lru_cache(None)
-def font(p, s): return ImageFont.truetype(p, s)
-def width(tx, f, tr): return sum(f.getlength(c) + tr for c in tx) - tr
+def spec(name): return json.load(open(f'{CAPS}/{name}.json'))['frames']
+def piece(im, box, s):                  # box = x, y, largeur, hauteur dans la fenêtre de Godot
+    x, y, w, h = [round(v) for v in box]; return cv2.resize(im[y:y + h, x:x + w], None, fx=s, fy=s, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+def paste(board, p, x, y, light=1.):
+    x, y = round(x), round(y); h = min(p.shape[0], board.shape[0] - y); w = min(p.shape[1], board.shape[1] - x); q = p[:h, :w].astype(np.float32) / 255; board[y:y + h, x:x + w] = BG + (q - BG) * light
 @lru_cache(None)
-def glyphs(tx, s, tr=0., w='Bold', pad=60):   # masque net et ombre douce
-    f = font(f'{SANS}{w}.otf', s); asc, desc = f.getmetrics(); m = Image.new('L', (int(width(tx, f, tr)) + 2 * pad, asc + desc + 2 * pad), 0); d = ImageDraw.Draw(m); x = pad
-    for c in tx: d.text((x, pad), c, 255, f); x += f.getlength(c) + tr
-    a = np.asarray(m, np.float32) / 255; return a, np.minimum(1, cv2.GaussianBlur(a, (0, 0), 14) * 1.5 + cv2.GaussianBlur(a, (0, 0), 4) * .5)
-def stamp(im, A, cx, cy, op=1., col=WHITE, shadow=.62, scale=1.):
-    a, s = A
-    if op <= 0 or scale <= .02: return
-    if abs(scale - 1) > .002: a, s = [cv2.resize(q, None, fx=scale, fy=scale, interpolation=cv2.INTER_LINEAR) for q in (a, s)]
-    h, w = a.shape; x0, y0 = round(cx - w / 2), round(cy - h / 2); X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
-    if X1 <= X0 or Y1 <= Y0: return
-    a = a[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0, None] * op; s = s[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0, None] * op * shadow; r = im[Y0:Y1, X0:X1]; r *= 1 - s * (1 - bgr((.05, .08, .16))); r *= 1 - a; r += a * bgr(col)
-def rounded(x0, y0, x1, y1, r):
-    m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).rounded_rectangle((x0, y0, x1, y1), r, 255); return np.asarray(m, np.float32) / 255
-def beam(im, pts, col, op, w=4):   # trait de lumière
+def logo(s): a = cv2.resize(cv2.imread(os.path.dirname(os.path.abspath(__file__)) + '/images/godot.png', -1), (s, s), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; return a[..., :3], a[..., 3:]
+def bar(board, cap, y, s=.72):          # le logo, le menu et les boutons lecture / pause / arrêt
+    w = board.shape[1]; c, a = logo(62); r = board[y + 7:y + 69, 24:86]; r[:] = r * (1 - a) + c * a; paste(board, piece(cap, (24, 14, 992, 104), s), 100, y); paste(board, piece(cap, (cap.shape[1] - 610, 14, 246, 104), s), w - 196, y)
+def show(im, board, x, y, edge, r=30):  # panneau : ombre douce, coins ronds, liseré lumineux
+    h, w = board.shape[:2]; m = rounded(x, y, x + w - 1, y + h - 1, r); sh = cv2.resize(cv2.GaussianBlur(cv2.resize(m, (W // 8, H // 8)), (0, 0), 6), (W, H))[..., None]; im *= 1 - .55 * sh
+    a, b = max(0, y), min(H, y + h)
+    if b <= a: return
+    k = m[a:b, x:x + w, None]; q = im[a:b, x:x + w]; q[:] = q * (1 - k) + board[a - y:b - y] * k; e = np.clip(cv2.dilate(m, np.ones((5, 5))) - m, 0, 1)[..., None]; halo(im, e * bgr(edge) * .8); im[:] = im * (1 - e) + e * (bgr(edge) * .8 + .2)
+def halo(im, e, blur=4): im += cv2.resize(cv2.GaussianBlur(cv2.resize(e, (W // 4, H // 4)), (0, 0), blur), (W, H)).reshape(H, W, 3) * (1 - np.clip(im, 0, 1))
+def tag(im, text, x, y, col, op, s=1.): stamp(im, glyphs(text, 92, 0), x, y, op, WHITE, .8, s); stamp(im, glyphs(text, 92, 0), x, y, op * .55, col, 0, s)
+def link(im, p, q, col, grow, op, bend=0., w=5):   # trait de lumière qui part du réglage et arrive sur son effet
     if op <= 0: return
-    m = np.zeros((H, W), np.uint8); cv2.polylines(m, [np.int32(np.array(pts) * 8)], False, 255, w, cv2.LINE_AA, 3); a = m.astype(np.float32) / 255
-    g = cv2.resize(cv2.GaussianBlur(cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (0, 0), 3.2), (W, H))[..., None] * 1.8 * op; a = a[..., None] * op; c = bgr(col); im[:] = im + g * c * (1 - im * .6); im[:] = im * (1 - a) + (c * .45 + .55) * a
-def glow(im, x, y, r, col, op=1.):   # point lumineux
-    R = int(r * 4); x0, y0 = int(x) - R, int(y) - R; X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(W, x0 + 2 * R), min(H, y0 + 2 * R)
-    if X1 <= X0 or Y1 <= Y0: return
-    q, p = np.meshgrid(np.arange(X0, X1) - x, np.arange(Y0, Y1) - y); d = np.sqrt(q * q + p * p) / r; k = (np.clip(1.25 - d, 0, 1) + .55 * np.exp(-d * d * .45))[..., None] * op; c = bgr(col) * .6 + .4 * np.clip(1.4 - d, 0, 1)[..., None]; r_ = im[Y0:Y1, X0:X1]; r_[:] = r_ + k * c * (1.15 - r_ * .8)
-def star(x, y, r):   # l'étincelle du compteur : une étoile à quatre branches
-    P = []
-    for i in range(96): a = i / 96 * 2 * math.pi; c, d = abs(math.cos(a)), abs(math.sin(a)); q = r * (c ** .82 + d ** .82) ** (-1 / .82); P.append((x + q * math.sin(a), y - q * math.cos(a)))
-    m = np.zeros((H, W), np.uint8); cv2.fillPoly(m, [np.int32(np.array(P) * 16)], 255, cv2.LINE_AA, 4); return m.astype(np.float32)[..., None] / 255
-def key(im, letter, x, y, down, op, col):   # la touche que le jeu reçoit à cet instant
-    if op <= 0: return
-    s = 62 - 5 * down; m = rounded(x - s, y - s, x + s, y + s, 30)[..., None] * op; sh = cv2.GaussianBlur(cv2.resize(m, (W // 4, H // 4)), (0, 0), 5); im[:] = im * (1 - .35 * cv2.resize(sh, (W, H))[..., None]); c = lerp(np.ones(3, np.float32), bgr(col), down); im[:] = im * (1 - m) + c * m; stamp(im, glyphs(letter, 76), x, y - 2, op, (.08, .11, .2), 0)
+    P = [np.array(v, float) for v in (p, (lerp(p[0], q[0], .5) + bend, lerp(p[1], q[1], .45)), q)]; L = [tuple((1 - u) ** 2 * P[0] + 2 * u * (1 - u) * P[1] + u * u * P[2]) for u in np.linspace(0, 1, 40)]
+    n = max(2, int(len(L) * clamp(grow))); beam(im, L[:n], col, op, w); glow(im, *p, 9, col, op); glow(im, *L[n - 1], 15, col, op)
+def flash(im, t, t0, force, col, length=.24):
+    if t0 <= t < t0 + length: im += (force * (1 - (t - t0) / length) ** 2) * bgr(col) * (1 - np.clip(im, 0, 1))
+def game(name, T, col=TURQUOISE, wire=.95): k = nearest(TAKES, name, T); return grade(wired(fit(picture(TAKES, name, k)).astype(np.float32) / 255, TAKES, name, k, wire, col)), track(TAKES, name)[k]
+def shifted(im, dy):                    # l'image du jeu descend pour laisser la place au code
+    dy = round(dy); return im if dy <= 0 else np.concatenate([np.repeat(im[:1], dy, 0), im[:H - dy]])
 
-# ── le compteur ──
-SLOT = lambda i: (W / 2 + (i - 1) * 76, 262)
-def counter(im, t):
-    hits = [HIT['bloom'], HIT['tide'], HIT['ember']]; back = ramp(t, HIT['sleep'] + .25, HIT['sleep'] + 1.35); FLY = .42; n = sum(t >= h + FLY for h in hits); left = 3 - int(back * 3.001); n = min(n, left) if back > 0 else n
-    last = max([h + FLY for h in hits if t >= h + FLY] or [-9]); s = 1 + .30 * math.exp(-(t - last) * 7) * (t >= last); stamp(im, glyphs(f'{n} / 3', 104, 1), W / 2, 168, 1, WHITE, .62, s)
-    for i, (h, col) in enumerate(zip(hits, (TURQUOISE, VIOLET, GOLD))):
-        x, y = SLOT(i); on = i < n; a = star(x, y, 34 * (1 + .55 * math.exp(-(t - h - FLY) * 6) if on else 1)); o = cv2.dilate(a[..., 0], np.ones((5, 5)))[..., None]; im[:] = im * (1 - o * .38 * (not on)); 
-        if on: glow(im, x, y, 26, col, .55); im[:] = im * (1 - a) + a * (bgr(col) * .75 + .25)
-        else: im[:] = im * (1 - a * .42) + a * .42
-def flight(im, t, name, p):   # l'étincelle reçue par la source monte jusqu'au compteur
-    if name not in TOOLS: return
-    h = HIT[name]; k = (t - h) / .42
-    if p is None or not 0 <= k < 1: return
-    i = ('bloom', 'tide', 'ember').index(name); x1, y1 = SLOT(i)
-    for j in range(7):
-        q = clamp(k - j * .035); q = q * q * (3 - 2 * q); x = lerp(p[0], x1, q) + 130 * math.sin(math.pi * q) * (-1, 1, 1)[i]; y = lerp(p[1], y1, q); glow(im, x, y, 24 - 2.6 * j, SPARK, .9 - .11 * j)
+# ── A : l'inspecteur en grand ──
+ROW = 78
+def inspector(name, i, title, rows, hot, col, op, ball=None):   # title : la ligne du nom ; rows : les propriétés ; hot : les lignes éclairées ; ball : la sphère d'aperçu de la matière
+    im = capture(f'{CAPS}/{name}/{i:04d}.jpg'); R = rects(name); s = .72; P = 20; w = 1040; top = 146 + (round(ball[3] * s) + 14 if ball else 0); b = np.full((top + len(rows) * ROW + 24, w, 3), BG, np.float32); b[:78] = BAR; bar(b, im, 1, .70); paste(b, piece(im, title, s), P + 4, 80); at = {}
+    if ball: paste(b, piece(im, ball, s), P, 148)
+    for j, r in enumerate(rows):
+        x, y, ww, h = R['prop:' + r]; Y = top + j * ROW; on = r in hot; c = col[r] if isinstance(col, dict) else col; f = 1. if on else .55; cut = x + ww / 2 - 90; paste(b, piece(im, (x, y, 330, h), s), P + 6, Y, f); paste(b, piece(im, (cut, y, x + ww - cut, h), s), w - P - (x + ww - cut) * s, Y, f)
+        q = im[int(y + h - 24):int(y + h - 4), int(cut + 110):int(x + ww - 14)].min(axis=2).max(axis=0); lit = np.where(q > 225)[0]; knob = cut + 110 + (lit[-1] - 4 if len(lit) else 0); at[r] = (w - P - (x + ww - knob) * s, Y + h * s - 11)
+        if on and op > 0: b[Y - 1:Y + 76, P - 6:round(w - P - (x + ww - cut) * s) if ball else w - P + 6] += bgr(c) * .13 * op; cv2.rectangle(b, (P - 6, Y - 1), (w - P + 6, Y + 76), tuple(float(v) for v in lerp(np.full(3, BG), bgr(c), op)), 3, cv2.LINE_AA)
+    return b, at
+WAVES = ['forest', 'water', 'stone', 'dawn']; NODE = (880, 748, 460, 86); PX, PY = 20, 128
+def slide(k): return round(lerp(-720, PY, out3(k)))
+def front(tr, r, center, a):            # un point du bord de l'onde, sur le sol
+    p = project(tr, (center[0] + r * math.sin(a), .9, center[1] - r * math.cos(a))); return (min(max(p[0], 200), W - 170), min(max(p[1], 700), 1560)) if p else None
+def forest(t):
+    im, tr = game('bloom', t + OFFSET['bloom'] if t < LOOP else t - LOOP); r = tr['waves'][0]; h = HIT['bloom']; flash(im, t, h, .16, TURQUOISE); on = ramp(t, h - .05, h + .2) if t < LOOP else 0
+    b, at = inspector('A', min(max(round((t + OFFSET['bloom']) * 30) - 55, 0), 94) if t < LOOP else 0, NODE, WAVES, ['forest'], TURQUOISE, on); show(im, b, PX, PY, TURQUOISE); p = front(tr, max(r, 1.2), (0, 13), .62)
+    if on > 0 and p: link(im, (PX + at['forest'][0], PY + at['forest'][1]), p, TURQUOISE, out3((t - h) / .3), on, 60); tag(im, f'{r:.0f} m', p[0], p[1] + 84, TURQUOISE, ramp(t, h + .45, h + .65), 1.2)
+    return im
+INLAY = 'shader_parameter/inlay_color', 'shader_parameter/inlay_glow'
+def material(): x, y, w, h = rects('R')['inspector']; return (x + 172, y - 222, 460, 86), (x + 937 - 694, y + 18, 1388, 300)      # le nom de la matière, la sphère d'aperçu
+def ruins(t):
+    T = t - RUINS + OFFSET['ember']; h = HIT['ember']; k = nearest(TAKES, 'ember', T); col = PINK if COLORS[0] <= t < COLORS[1] else CYAN if COLORS[1] <= t < COLORS[2] else GOLD; im, tr = game('ember', T, col, .8)
+    for a, f, c in ((RUINS, .16, WHITE), (h, .18, GOLD), *((v, .14, c) for v, c in zip(COLORS, (PINK, CYAN, GOLD)))): flash(im, t, a, f, c)
+    on = ramp(t, h - .05, h + .15); Y = slide((t - RUINS - .12) / .32) if t < HEART - .3 else slide(1 - (t - HEART + .3) / .3); title, ball = material(); b, at = inspector('R', k - min(track(TAKES, 'ember')), title, INLAY, INLAY[:1], col, on, ball); show(im, b, PX, Y, col)
+    if Y == PY or t < RUINS + .6:
+        q = tr['disc']; o = on * (1 - ramp(t, HEART - .5, HEART - .3)); pulse = max(math.exp(-(t - v) * 7) for v in [h] + COLORS if t >= v) if t >= h else 0; link(im, (PX + 760, Y + b.shape[0] - 24 - ROW * 1.5), (q[0] * W, q[1] * H), col, out3((t - h) / .25), o * (.75 + .25 * pulse), 90)
+    return im
+def dawn(t):
+    T = t - DAWN + OFFSET['dawn']; h = HIT['sleep']; back = ramp(t, h, h + .15); im, tr = game('dawn', T, GOLD, .85 * (1 - .45 * (t > h))); r = tr['waves'][3]; flash(im, t, DAWN, .45, GOLD, .3); flash(im, t, h, .10, WHITE)
+    if t >= LOOP - .2: q = ramp(t, LOOP - .2, LOOP); im = im * (1 - q) + game('bloom', 0)[0] * q
+    b, at = inspector('D', min(max(nearest(TAKES, 'dawn', T) - 15, 0), 156), NODE, WAVES, [w for j, w in enumerate(WAVES) if t > UNFOLD + .3 + .1 * j or w == 'dawn'], dict.fromkeys(WAVES, WHITE) if t > h else dict(zip(WAVES, (TURQUOISE, VIOLET, SPARK, GOLD))), 1 - ramp(t, LOOP - .4, LOOP - .15))
+    full = 68 + 3 * ROW; f = round(full * ramp(t, UNFOLD, UNFOLD + .4)); b = np.concatenate([b[:78], b[78 + full - f:]]); Y = slide((t - DAWN - .25) / .35); show(im, b, PX, Y, GOLD if t < h else lerp(np.array(GOLD), np.array(TURQUOISE), ramp(t, LOOP - .8, LOOP)))      # replié : la barre et la ligne Dawn
+    o = ramp(t, DAWN + .5, DAWN + .65) * (1 - ramp(t, UNFOLD - .35, UNFOLD - .1)); p = front(tr, min(r, 62), (0, -30), math.pi + .16)
+    if o > 0 and p: link(im, (PX + 34, Y + b.shape[0] - 24), p, GOLD, out3((t - DAWN - .5) / .25), o, -90); tag(im, f'{r:.0f} m', p[0] + 20, p[1] + 84, GOLD, o, 1.2)
+    o = ramp(t, h - .20, h - .05) * (1 - ramp(t, h + .95, h + 1.15))
+    if o > 0: A = glyphs(AGAIN, 92, -.5); w = A[0].shape[1] - 120; key(im, 'R', W / 2 - w / 2 - 26, 1390, 1 - clamp(abs(t - h - .06) / .14 - .5), o, GOLD); stamp(im, A, W / 2 + 62, 1390, o, WHITE, .8)
+    return im
 
-# ── le vrai curseur de Godot ──
-@lru_cache(None)
-def rows(root, name): return {r[0]: r[1:] for r in json.load(open(f'{root}/{name}_ui/rows.json'))}
-def panel(im, root, name, k, t, p):
-    c = TOOLS[name]; h = HIT[name]; b = SHOTS[name][1]; op = out3((t - h + .10) / .28) * (1 - ramp(t, b - .5, b - .22))
-    if op <= 0: return
-    u = cv2.imread(f'{root}/{name}_ui/{k:04d}.png'); x, y, w, hh = [int(v) for v in rows(root, name)[c['row']]]; u = u[y:y + hh, x:x + w]; s = 1.44
-    knob = np.where(u[-14:-6].min(axis=2).max(axis=0) > 215)[0]; knob = float(knob.mean()) if len(knob) else w * .5
-    u = cv2.resize(u, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC); hh, w = u.shape[:2]; X = round(W / 2 - w / 2); Y = round(lerp(300, 336, op)); pad = 20; m = rounded(X - pad, Y - 10, X + w + pad, Y + hh + 10, 28); e = np.clip(cv2.dilate(m, np.ones((5, 5))) - m, 0, 1)[..., None] * op
-    kx, ky = X + knob * s, Y + hh - 13
-    if p is not None and p[1] > Y + hh + 60: d = out3((t - h + .02) / .30); lo = op * .85 * (1 - ramp(t, h + .85, h + 1.15)); q = (lerp(kx, p[0], .10), lerp(Y + hh, p[1], .22)); L = [(kx, Y + hh + 12), q, p]; beam(im, [L[0], (lerp(L[0][0], q[0], min(1, d * 2)), lerp(L[0][1], q[1], min(1, d * 2)))] + ([(lerp(q[0], p[0], d * 2 - 1), lerp(q[1], p[1], d * 2 - 1))] if d > .5 else []), c['color'], lo); glow(im, *L[-1], 13, c['color'], lo * (d > .98))
-    m = m[..., None] * op; im[:] = im * (1 - m) + u[3, 3].astype(np.float32) / 255 * m; r = im[Y:Y + hh, X:X + w]; r[:] = r * (1 - op) + u.astype(np.float32) / 255 * op; im[:] = im * (1 - e) + e * bgr(c['color']); glow(im, kx, ky, 9, c['color'], op)
-    if c.get('census'):
-        n = bisect_right(CENSUS_D[c['wave']], track(root, name)[k]['waves'][c['wave']] - 3.5); o = out3((t - h - 1.05) / .3) * op; f = glyphs(f'{n:,}', 92, -1); g = glyphs(CENSUS, 44, 2); stamp(im, f, W / 2, Y + hh + 86, o, WHITE, .7); stamp(im, g, W / 2, Y + hh + 156, o, c['color'], .85)
-CENSUS_D = None
+# ── C : le jeu était dans la vue 3D de Godot ──
+def editor(t):
+    u = t if t < WAKES[0] else WAKES[0] + (t - WAKES[0]) * 1.55; i = min(104, round((u - EDITOR) * 30)); n = i // 35; cap = capture(f'{CAPS}/C{n}/{i % 35:04d}.jpg'); R = rects('C0'); vx, vy, vw, vh = R['view']; f = spec(f'C{n}')[i % 35]; r = f['waves'][0]
+    gw = vh * 9 / 16; gx = vx + vw / 2 - gw / 2; Z0 = (gx, vy, gw); w1 = 1080 / .69; Z1 = (cap.shape[1] / 2 - w1 / 2, -48 / .69, w1); w2 = 1064; x, y, ww, h = R['prop:forest']; Z2 = (vx - 26, y + h / 2 - 1440 * w2 / 1080, w2)   # trois cadrages : la vue 3D, toute la fenêtre, la vue et le curseur
+    def mix(a, b, q): q = smooth(q); w = a[2] * (b[2] / a[2]) ** q; g = (w - a[2]) / (b[2] - a[2]); return (lerp(a[0], b[0], g), lerp(a[1], b[1], g), w)
+    z = mix(Z0, Z1, (t - EDITOR) / .65) if t < 4.95 else mix(Z1, Z2, (t - 4.95) / .5) if t < 6.5 else mix(Z2, Z0, (t - 6.5) / .5); s = 1080 / z[2]; to = lambda p: ((p[0] - z[0]) * s, (p[1] - z[1]) * s); view = cap[int(vy):int(vy + vh), int(gx):int(gx + gw)]
+    back = cv2.resize(cv2.GaussianBlur(cv2.resize(view, (W // 16, H // 16), interpolation=cv2.INTER_AREA), (0, 0), 5), (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255 * .42
+    im = cv2.warpAffine(cap, np.float32([[s, 0, -z[0] * s], [0, s, -z[1] * s]]), (W, H), flags=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype(np.float32) / 255; x0, y0 = to((0, 0)); x1, y1 = to((cap.shape[1], cap.shape[0])); m = rounded(x0, y0, x1, y1, 26 * s)[..., None]; im = back * (1 - m) + im * m
+    if t < 4.75:   # l'image du jeu, avec son étalonnage, laisse place à la vue 3D : même caméra, même onde
+        g = game('bloom', t + OFFSET['bloom'])[0]; a, b = to((gx, vy)), to((gx + gw, vy + vh)); q = 1 - ramp(t, 4.35, 4.75); gs = (b[0] - a[0]) / W; w = cv2.warpAffine(g, np.float32([[gs, 0, a[0]], [0, gs, a[1]]]), (W, H), flags=cv2.INTER_AREA); mk = rounded(a[0], a[1], b[0] - 1, b[1] - 1, 1)[..., None] * q; im = im * (1 - mk) + w * mk
+    if t < EDITOR + .2: A = forest(t); q = ramp(t, EDITOR, EDITOR + .2); im = A * (1 - q) + im * q      # le panneau de la forêt s'efface pendant que la caméra recule
+    o = ramp(t, 5.0, 5.25) * (1 - ramp(t, 6.5, 6.7))
+    if o > 0:   # la ligne du curseur, reliée au bord de l'onde dans la vue 3D
+        a, b = to((x, y)), to((x + ww, y + h)); e = np.zeros((H, W), np.uint8); cv2.rectangle(e, (int(a[0]), int(a[1])), (int(b[0]), int(b[1])), 255, 4, cv2.LINE_AA); e = e[..., None].astype(np.float32) / 255 * o; halo(im, e * bgr(TURQUOISE) * 1.1); im = im * (1 - e) + e * bgr(TURQUOISE)
+        row = cap[int(y + h - 18):int(y + h - 2), int(x + ww * .52):int(x + ww - 14)].min(axis=2).max(axis=0); on = np.where(row > 225)[0]; glow(im, *to((x + ww * .52 + (on[-1] if len(on) else 0) - 3, y + h - 9)), 8, TURQUOISE, o); p = project(dict(cam=f['cam'], fov=f['fov']), (r * math.sin(.3), .9, 13 - r * math.cos(.3)))
+        if p and r > 1.5: link(im, (b[0] - 30, (a[1] + b[1]) / 2), to((gx + p[0] / W * gw, vy + p[1] / H * vh)), TURQUOISE, 1, o * .9, 50)      # part du bout de la ligne pour ne pas couvrir la valeur
+        stamp(im, glyphs('0 = ASLEEP', 120, -1), W / 2, 250, ramp(t, 5.45, 5.6) * (1 - ramp(t, 6.0, 6.12)), WHITE, .9); stamp(im, glyphs(f'{r:.0f} = AWAKE', 120, -1), W / 2, 250, ramp(t, 6.12, 6.25) * o, TURQUOISE, .9)
+    return im
+
+# ── B : le code au-dessus, le jeu au-dessous ──
+S = .685; LINE = 83; TOP = 262
+TABS = dict(B=(717, 889, 566, 80), H=(717, 506, 566, 80)); MENUS = dict(B=(838, 655, 690, 80), H=(838, 270, 690, 80))      # l'onglet du fichier et le menu de l'éditeur de code
+SHADER = ['\tvec3 color = ash_grey;', '\tfloat swell = still;', '\tfloat light = 0.0;', '', '\t// what the wave wakes up', '\tfloat life = waking(wave_tide, wpos);', '\tcolor = mix(color, deep_blue, life);', '\tswell = mix(swell, ripple, life);', '\tlight = glow * life;']
+SCRIPT = ['func _on_energy(_channel: int) -> void:', '\tlight_ring(sparks)', '\tsparks += 1', '\tif sparks == 3:', '\t\tawait wait(0.7)', '\t\tawaken()']
+row = lambda i: TOP + (4 + LINE * i) * S
+def code(name, i, first, n, tab, menu, lit, col):   # lit : (numéro de ligne, éclairage de 0 à 1)
+    cap = capture(f'{CAPS}/{name}/{i:04d}.jpg'); R = rects(name); h = round(row(n)) + 58; b = np.full((h, W, 3), BG, np.float32); b[:180] = BAR; bar(b, cap, 104); paste(b, piece(cap, tab, .74), 28, 190); paste(b, piece(cap, menu, .70), 486, 192); cx, cy, cw, ch = R['code']; paste(b, piece(cap, (cx + 60, R['line:' + first][1] - 4, W / S, LINE * n + 8), S), 0, TOP)
+    for j, a in lit: y, e = round(row(j)), round(row(j + 1)); b[y:e] += bgr(col) * .30 * a; b[y:e, :10] = b[y:e, :10] * (1 - a) + bgr(col) * a
+    return b
+def over(im, b, k, col):                # le code descend du haut de l'écran ; un trait lumineux le sépare du jeu
+    h = b.shape[0]; y = round(h * out3(k)) if k < 1 else h
+    if y <= 0: return
+    im[:y] = b[h - y:]; e = np.zeros((H, W, 3), np.float32); e[y:y + 4] = bgr(col); halo(im, e * 1.6, 7); im[y:y + 4] = im[y:y + 4] * .2 + bgr(col) * .8
+def lagoon(n, k): return cv2.imread(f'{CAPS}/lagoon/{n}/{k:04d}.jpg').astype(np.float32) / 255
+def water(t):
+    n = sum(t >= h for h in LINES)
+    if t < LAGOON: im, tr = game('tide', t - WELL + OFFSET['tide'], VIOLET); im = shifted(im, 330 * out3((t - WELL) / .45)); flash(im, t, WELL, .5, WHITE, .22); flash(im, t, HIT['tide'], .18, VIOLET)
+    else:
+        k = min(135, round((t - LAGOON + OFFSET['lagoon']) * 30)); g = lagoon(n, k)
+        if n and t - LINES[n - 1] < .15: q = smooth((t - LINES[n - 1] + .033) / .18); g = lagoon(n - 1, k) * (1 - q) + g * q
+        im = np.zeros((H, W, 3), np.float32); im[H - g.shape[0]:] = g; im = grade(im)
+        if t < LAGOON + .2: q = ramp(t, LAGOON, LAGOON + .2); im = im * q + shifted(game('tide', t - WELL + OFFSET['tide'], VIOLET)[0], 330) * (1 - q)
+    lit = [(6 + i, ramp(t, h, h + .08) * (1 - .72 * ramp(t, h + .75, h + .95))) for i, h in enumerate(LINES)]; over(im, code('B', n, SHADER[0], 9, TABS['B'], MENUS['B'], lit, VIOLET), (t - WELL) / .42, VIOLET)
+    for i, h in enumerate(LINES):
+        o = ramp(t, h, h + .06) * (1 - ramp(t, h + .80, h + .95) * (i < 2)) * (1 - ramp(t, RUINS - .15, RUINS)); q = [(300, 1330), (330, 1360), (560, 1470)][i]; flash(im[840:], t, h, .20, VIOLET)
+        if o > 0: link(im, ((1024, 962, 690)[i], row(6.5 + i)), q, VIOLET, out3((t - h) / .22), o, (40, 60, 60)[i]); tag(im, ('COLOR', 'WAVES', 'LIGHT')[i], q[0], q[1] + 80, VIOLET, o * ramp(t, h + .08, h + .2), 1.12)
+    return im
+def heart(t):
+    k = min((t - HEART) / .35, 1) if t < PANEL_OUT else 1 - (t - PANEL_OUT) / .4; im, tr = game('heart', t - HEART + OFFSET['heart'], GOLD, 0); im = shifted(im, 300 * out3(k)); flash(im, t, HEART, .16, WHITE); flash(im, t, HIT['ring'], .10, GOLD); flash(im, t, HIT['heart'], .42, GOLD)
+    n = max(0, sum(t >= h for h in CODE) - 1); rows = (1, 2, 3, 5); lit = [(rows[i], ramp(t, h, h + .06) * (1 - .72 * ramp(t, CODE[i + 1] - .05, CODE[i + 1] + .1) if i < 3 else 1)) for i, h in enumerate(CODE)]
+    b = code('H', n, SCRIPT[0], 6, TABS['H'], MENUS['H'], lit, GOLD); over(im, b, k, GOLD); a = tr['heart']; h = CODE[3]; o = ramp(t, h, h + .06) * (1 - ramp(t, PANEL_OUT - .1, PANEL_OUT + .05))
+    if o > 0: link(im, (580, row(5.5)), (a[0] * W, a[1] * H + 300), GOLD, out3((t - h) / .3), o, 60)
+    return im
 
 # ── une image du clip ──
-def render(root, t):
-    global CENSUS_D
-    if CENSUS_D is None: CENSUS_D = json.load(open(f'{root}/census.json'))
-    n = shot(t); T = take_time(n, t); k = index(root, n, T); tr = track(root, n)[k]; im = fit(picture(root, n, k)).astype(np.float32) / 255
-    if n in CUT and 0 <= t - CUT[n][0] < .2: q = smooth((t - CUT[n][0]) / .2); im = im * q + fit(picture(root, n, index(root, n, T - CUT[n][1]))).astype(np.float32) / 255 * (1 - q)
-    wcol = TOOLS[n]['color'] if n in TOOLS else GOLD; amt = WIRE[n] * (1 - .45 * (n == 'dawn' and t > HIT['sleep'])); im = grade(wired(im, root, n, k, amt, wcol)); p = None
-    if n in TOOLS: a = tr[TOOLS[n]['anchor']]; p = (a[0] * W, a[1] * H) if a[2] else None
-    for tx, s, y, a, b, col in TEXTS:
-        if a <= t < b: stamp(im, glyphs(tx, s, -1.5 if s > 100 else -.5), W / 2, y - 26 * ramp(t, b - .22, b), 1 - ramp(t, b - .22, b), col, .75)
-    if n in TOOLS:
-        panel(im, root, n, k, t, p); h = HIT[n]; r = tr.get('robot'); q = (r[0] * W, r[1] * H) if r else (W / 2, 1200); key(im, 'E', min(W - 170, q[0] + 300), q[1], 1 - clamp(abs(t - h + .56) / .12 - .5), ramp(t, h - 1.05, h - .85) * (1 - ramp(t, h - .30, h - .12)), wcol)
-    counter(im, t); flight(im, t, n, p)
-    if n == 'dawn':
-        h = HIT['sleep']; o = ramp(t, h - .50, h - .25) * (1 - ramp(t, h + .75, h + 1.05)); A = glyphs(AGAIN, 84, -.5); w = A[0].shape[1] - 120; key(im, 'R', W / 2 - w / 2 - 26, 420, 1 - clamp(abs(t - h - .06) / .14 - .5), o, GOLD); stamp(im, A, W / 2 + 62, 420, o, WHITE, .75)
-    for c, g, col in ((HIT['bloom'], .16, TURQUOISE), (SHOTS['tide'][0], .16, WHITE), (HIT['tide'], .16, VIOLET), (SHOTS['ember'][0], .16, WHITE), (HIT['ember'], .18, GOLD), (HIT['heart'], .42, GOLD), (SHOTS['dawn'][0], .30, GOLD)):   # éclats très brefs, sur les temps
-        if c <= t < c + .24: im += (g * (1 - (t - c) / .24) ** 2) * bgr(col) * (1 - im)
+def render(t):
+    im = (forest if t < EDITOR or t >= LOOP else editor if t < WELL else water if t < RUINS else ruins if t < HEART else heart if t < DAWN else dawn)(t)
+    if RUINS <= t < RUINS + .3: over(im, code('B', 3, SHADER[0], 9, TABS['B'], MENUS['B'], [], VIOLET), 1 - (t - RUINS) / .3, VIOLET)      # le code de l'eau remonte
+    for big, small, a, b, y, col in TITLES:
+        if a <= t < b: o = ramp(t, a, a + .14) * (1 - ramp(t, b - .2, b)) if a >= 0 else 1 - ramp(t, b - .2, b); stamp(im, glyphs(big, 132, -1), W / 2, y, o, col, .9); stamp(im, glyphs(small, 84, -.5), W / 2, y + 108, o, WHITE, .9)
     return np.clip(im * 255 + .5, 0, 255).astype(np.uint8)
+def setup(takes, caps): global TAKES, CAPS; TAKES, CAPS = takes, caps
 def job(a):
-    root, t, size = a; im = render(root, t)
-    if size != W: im = cv2.resize(im, (size, size * H // W), interpolation=cv2.INTER_AREA)
-    return cv2.imencode('.jpg', im, [cv2.IMWRITE_JPEG_QUALITY, 98, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111])[1].tobytes()
+    t, size = a; im = render(t); im = im if size == W else cv2.resize(im, (size, size * H // W), interpolation=cv2.INTER_AREA); return cv2.imencode('.jpg', im, [cv2.IMWRITE_JPEG_QUALITY, 98, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111])[1].tobytes()
 if __name__ == '__main__':
     A = sys.argv[1:]
     def opt(k, d=None):
         if k in A: i = A.index(k); v = A[i + 1]; del A[i:i + 2]; return v
         return d
-    son, stills, size, ips = opt('--son'), opt('--stills'), int(opt('--taille', W)), int(opt('--ips', FPS)); root, out = A[:2]; t0, t1 = [float(x) for x in A[2:4]] if len(A) > 3 else (0, DUR)
-    if stills:
-        os.makedirs(out, exist_ok=True); L = [float(x) for x in stills.split(',')]
-        with Pool(4) as p:
-            for t, b in zip(L, p.map(job, [(root, t, size) for t in L])): open(f'{out}/{t:05.2f}.jpg', 'wb').write(b)
-        sys.exit()
-    cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', str(ips), '-i', '-'] + (['-ss', str(t0), '-t', str(t1 - t0), '-i', son] if son else []) + ['-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-r', str(ips), '-c:v', 'libx264', '-preset', 'slow' if size == W else 'fast', '-crf', '16' if size == W else '22', '-maxrate', '24M', '-bufsize', '36M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'] + (['-c:a', 'aac', '-b:a', '320k', '-ar', '48000'] if son else []) + ['-movflags', '+faststart', out]
-    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    with Pool(4) as p:
-        for b in p.imap(job, [(root, k / ips, size) for k in range(round(t0 * ips), round(t1 * ips))], chunksize=2): ff.stdin.write(b)
-    ff.stdin.close(); sys.exit(ff.wait())
+    son, stills, size, t0, t1 = opt('--son'), opt('--stills'), int(opt('--taille', W)), float(opt('--de', 0)), float(opt('--a', DUR)); out = A[2]
+    with Pool(4, setup, A[:2]) as p:
+        if stills:
+            os.makedirs(out, exist_ok=True); L = [float(x) for x in stills.split(',')]
+            for t, b in zip(L, p.map(job, [(t, size) for t in L], 1)): open(f'{out}/{t:05.2f}.jpg', 'wb').write(b)
+        else:
+            ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', str(FPS), '-i', '-'] + (['-ss', str(t0), '-t', str(t1 - t0), '-i', son] if son else []) + ['-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-r', str(FPS), '-c:v', 'libx264', '-preset', 'slow' if size == W else 'fast', '-crf', '16' if size == W else '21', '-maxrate', '24M', '-bufsize', '36M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'] + (['-c:a', 'aac', '-b:a', '320k', '-ar', '48000'] if son else []) + ['-movflags', '+faststart', out], stdin=subprocess.PIPE)
+            for b in p.imap(job, [(k / FPS, size) for k in range(round(t0 * FPS), round(t1 * FPS))], 2): ff.stdin.write(b)
+            ff.stdin.close(); sys.exit(ff.wait())
