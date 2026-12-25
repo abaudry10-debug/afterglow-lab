@@ -43,8 +43,8 @@ def impact(e, t, r, G):
     return P[ok], size[ok], w[ok] * e.get('speed', 1.45)
 def surge(e, t, r):
     """the white mass at the foot of a hit: blobs that swell up and sink back"""
-    T = (t - e['at']) * e.get('speed', 1.45); n = int(e['count'] / 36); up = float(sm(T, 0, .9) * (1 - .8 * sm(T, 1.6, 4.6)))
-    if up < .02: return np.zeros((0, 3)), np.zeros(0)
+    T = (t - e['at']) * e.get('speed', 1.45); n = int(e.get('foot', 0)); up = float(sm(T, 0, .9) * (1 - .8 * sm(T, 1.6, 4.6)))
+    if up < .02 or not n: return np.zeros((0, 3)), np.zeros(0)
     x, y, z = e['where']; W, H = e['width'], e['height']; k = r.random(n) ** 1.7; P = np.c_[x + r.normal(0, W * .34, n) * (1 + .5 * k), y + r.normal(0, W * .42, n), z + k * H * .15 * up + r.normal(0, .3, n)]; return P, (.13 + .26 * r.random(n) ** 2) * up * (1.1 - .6 * k)
 def white_water(R, p, r, t):
     """heaps of foam: blobs of blobs along the landing line, rolling slowly"""

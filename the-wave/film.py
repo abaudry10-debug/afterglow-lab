@@ -34,7 +34,7 @@ def camera(t): f = lambda get: key(t % END, [(k[0], get(k)) for k in CAM]); retu
 def view(t):
     if t < 5.0: return float(sm(t, 2.45, 3.15))
     if t < 6.4: return float(1 - sm(t, 5.45, 6.1))
-    return .56 * float(sm(t, 11.5, 12.3) * (1 - sm(t, 14.2, 15.0)))
+    return .54 * float(sm(t, 11.3, 12.0) * (1 - sm(t, 13.5, 14.3)))  # then the real water fills the lines in full view
 def edge(t): return -240 + 1560 * (view(t) if not 5. < t < 7. else 1 - view(t))  # where the slanted line between the two pictures crosses mid-height, in pixels out of 1080
 def seen(t):
     """part of the width not covered by Blender's view, 0..1 (with a margin): only that part is computed"""

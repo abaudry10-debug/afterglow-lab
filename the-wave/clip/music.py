@@ -43,7 +43,7 @@ def ticks(f, a, b, base, v0, v1, n, g=.045, down=False):
         if len(j): i = n - k if down else k; put(pluck(base + 12 * (i // 5) + S[i % 5], .4), x[j[0]], g * (1 + .3 * k / n), .25 * (-1) ** k, .35)
 ticks(PL.wave, .3, 2.4, 74, 0, .10, 5, .04); ticks(PL.sun, 5.7, 9.1, 62, -4, 22, 12, .05); ticks(PL.chop, 8.9, 9.8, 74, 0, .45, 5, .045); ticks(PL.wave, 9.6, 16.7, 62, 0, 1, 24, .046); ticks(PL.foam, 16.8, 18.25, 74, 0, 1, 8, .05); ticks(PL.wave, 22.4, 24.9, 62, 1, 0, 14, .05, True)
 # through the line of light, into Blender and back
-put(whoosh(.9), 2.35, .30, -.2, .5); put(whoosh(.9), 5.35, .30, .2, .5); put(whoosh(.9), 11.4, .16, -.3, .5); put(whoosh(.9), 14.1, .16, -.3, .5)
+put(whoosh(.9), 2.35, .30, -.2, .5); put(whoosh(.9), 5.35, .30, .2, .5); put(whoosh(.9), 11.2, .16, -.3, .5); put(whoosh(.9), 13.45, .16, -.3, .5)
 for a in (3.02, 3.12, 3.22, 3.32, 3.5, 5.8, 8.95, 9.85, 16.85): put(click(), a, .22, 0, .1)
 # the coast is carved: stones, faster and lower, then the lighthouse stands up
 for k in range(34):
