@@ -34,7 +34,8 @@ def pose(at, to, fov):
     r3.view_rotation = d.to_track_quat('-Z', 'Y'); r3.view_distance = d.length; r3.view_location = to
 def shot(f):
     t = f / PL.FPS; S, p, R = G['S'], G['p'], G['R']; W = p['wave']; at, to, fov = PL.camera(t); T = PL.tau(t); same = dict(Height=W['height'], Position=W['position'], Time=T, Peel=PL.peel(t)); S.images(T * .9); r = PL.ring(t)
-    S.tree.apply(S.mod, Wave=PL.wave(t), Chop=max(PL.chop(t), .03), Foam=0., Flow=PL.flow(t), Ring=r[0], Ring_age=r[1], **same); S.ob.update_tag(); R.eye = np.array(at); g = PL.ribs(t, R.nv); R.draw(R.points(Wave=1., Chop=0., Foam=0., **same), np.where(g > .02, PL.cut(R.nv), 0.), grow=g)
+    S.tree.apply(S.mod, Wave=PL.wave(t), Chop=max(PL.chop(t), .03), Foam=0., Flow=PL.flow(t), Ring=r[0], Ring_age=r[1], **same); S.ob.update_tag(); R.eye = np.array(at); g = PL.ribs(t, R.nv); at_time = lambda T: R.points(Wave=1., Chop=0., Foam=0., **dict(same, Time=T)); u = float(PL.sm(t, 3.3, 5.3)); V = at_time(t + PL.END) * (1 - u) + at_time(t) * u if 0 < u < 1 else at_time(T)  # the film's clock jumps back here: the lines glide from one moment to the other
+    R.draw(V, np.where(g > .02, PL.cut(R.nv), 0.), grow=g)
     rel = PL.relief(t); tree = next(m for m in G['rock'][0].modifiers if m.type == 'NODES').node_group
     if G.get('rel') != rel:
         G['rel'] = rel; k = next(i.identifier for i in tree.interface.items_tree if i.name == 'Relief')
