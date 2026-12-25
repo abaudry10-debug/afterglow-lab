@@ -14,7 +14,8 @@ def wave(t): return key(tau(t), WAVE) if not 3.1 < t < 5.6 else .137 * float(1 -
 def chop(t): return key(tau(t), CHOP) if not 3.1 < t < 5.6 else .45 * float(1 - sm(t, 3.1, 4.1))
 def foam(t): return key(tau(t), FOAM)
 def sun(t): return key(tau(t), SUN)
-def relief(t): return key(t, RELIEF) if 3.0 <= t < 5.6 else 1.
+def relief(t): return key(t, RELIEF) if 3.4 <= t < 5.6 else float(1 - sm(t, 2.95, 3.4)) if t < 3.4 else 1.
+def house(t): return float(1 - sm(t, 2.9, 3.2)) if t < 4 else float(sm(t, 4.75, 5.15)) if t < 7 else 1.  # the lighthouse, in Blender's view only
 def _flow():
     x = np.arange(4.4, 29.6, 1 / 240); w = np.array([key(v, WAVE) for v in x]); return x, np.cumsum(.5 + 6.5 * sm(w, .15, .95)) / 240
 FX, FY = _flow()

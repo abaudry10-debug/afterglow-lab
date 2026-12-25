@@ -35,11 +35,11 @@ def pose(at, to, fov):
 def shot(f):
     t = f / PL.FPS; S, p, R = G['S'], G['p'], G['R']; W = p['wave']; at, to, fov = PL.camera(t); T = PL.tau(t); same = dict(Height=W['height'], Position=W['position'], Time=T, Peel=PL.peel(t)); S.images(T * .9); r = PL.ring(t)
     S.tree.apply(S.mod, Wave=PL.wave(t), Chop=max(PL.chop(t), .03), Foam=0., Flow=PL.flow(t), Ring=r[0], Ring_age=r[1], **same); S.ob.update_tag(); R.eye = np.array(at); g = PL.ribs(t, R.nv); R.draw(R.points(Wave=1., Chop=0., Foam=0., **same), np.where(g > .02, PL.cut(R.nv), 0.), grow=g)
-    rel = PL.relief(t) if t < 7 else 1.; tree = next(m for m in G['rock'][0].modifiers if m.type == 'NODES').node_group
+    rel = PL.relief(t); tree = next(m for m in G['rock'][0].modifiers if m.type == 'NODES').node_group
     if G.get('rel') != rel:
         G['rel'] = rel; k = next(i.identifier for i in tree.interface.items_tree if i.name == 'Relief')
         for o in G['rock']: next(m for m in o.modifiers if m.type == 'NODES')[k] = rel; o.update_tag()
-    z = float(PL.sm(t, 4.75, 5.15)) if 3 < t < 7 else 1.; z = z * (1 + .25 * np.sin(np.pi * z)); base = np.array(p['coast']['lighthouse'])
+    z = PL.house(t); z = z * (1 + .25 * np.sin(np.pi * z)); base = np.array(p['coast']['lighthouse'])
     for o in G['house']: o.hide_set(z < .02); o.scale = (1, 1, max(z, .01)); o.location = (0, 0, base[2] * (1 - max(z, .01)))
     bpy.data.objects['Grass'].hide_set(z < .3); pose(at, to, fov)
 def check(f):

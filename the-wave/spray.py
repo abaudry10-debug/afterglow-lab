@@ -43,9 +43,9 @@ def impact(e, t, r, G):
     return P[ok], size[ok], w[ok] * e.get('speed', 1.45)
 def surge(e, t, r):
     """the white mass at the foot of a hit: blobs that swell up and sink back"""
-    T = (t - e['at']) * e.get('speed', 1.45); n = int(e['count'] / 90); up = float(sm(T, 0, .9) * (1 - .8 * sm(T, 1.6, 4.6)))
+    T = (t - e['at']) * e.get('speed', 1.45); n = int(e['count'] / 36); up = float(sm(T, 0, .9) * (1 - .8 * sm(T, 1.6, 4.6)))
     if up < .02: return np.zeros((0, 3)), np.zeros(0)
-    x, y, z = e['where']; W, H = e['width'], e['height']; k = r.random(n) ** 1.7; P = np.c_[x + r.normal(0, W * .34, n) * (1 + .5 * k), y + r.normal(0, W * .42, n), z + k * H * .26 * up + r.normal(0, .3, n)]; return P, (.22 + .55 * r.random(n) ** 2) * up * (1.1 - .6 * k)
+    x, y, z = e['where']; W, H = e['width'], e['height']; k = r.random(n) ** 1.7; P = np.c_[x + r.normal(0, W * .34, n) * (1 + .5 * k), y + r.normal(0, W * .42, n), z + k * H * .15 * up + r.normal(0, .3, n)]; return P, (.13 + .26 * r.random(n) ** 2) * up * (1.1 - .6 * k)
 def white_water(R, p, r, t):
     """heaps of foam: blobs of blobs along the landing line, rolling slowly"""
     n = int(p['heap_count']); m = n // 34; Y = r.uniform(*p['land'], m); on = np.interp(Y, R.y, sm(R.stage, 3.7, 4.5)) * sm(Y, p['land'][0] + 2, p['land'][0] + 20); T, L = along(R, Y, R.tip), along(R, Y, R.land); ph = r.random(m) * 6.28; c = np.c_[T[:, 0] * .75 + L[:, 0] * .25 + r.normal(0, 1.5, m) + .35 * np.sin(t * 1.7 + ph), Y, (np.abs(r.normal(0, 1., m)) * p['heap'] * .42 + .3 * np.sin(t * 2.3 + ph)) * on]; big = (.45 + 1.1 * r.random(m) ** 2) * on; g = r.integers(0, m, n); d = r.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; P = c[g] + d * big[g][:, None] * r.random((n, 1)) ** .3; k = on[g] > .05; return P[k], (big[g] * (.16 + .34 * r.random(n) ** 2))[k]
