@@ -46,7 +46,7 @@ def dens(N, x, y, z, cover, h0, h1):
     c = tile(N, x * s * 6 + 3, y * s * 6, z * s * 5, 0) * .55 + tile(N, x * s * 1.7, y * s * 1.7 + 9, 5.3, 1) * .62
     b = (c * .30 + cover) - (.50 + .42 * h * h) + .10 * min(h * 6, 1.0) - (1 - min(h * 9, 1.0)) * .35
     if b < -.18: return 0.0
-    b += .085 * tile(N, x * s * 22, y * s * 22, z * s * 22, 2) + .042 * tile(N, x * s * 61, y * s * 61, z * s * 61, 0) + .020 * tile(N, x * s * 160, y * s * 160, z * s * 160, 1)
+    b += .085 * tile(N, x * s * 22, y * s * 22, z * s * 22, 2) + .048 * tile(N, x * s * 61, y * s * 61, z * s * 61, 0) + .026 * tile(N, x * s * 160, y * s * 160, z * s * 160, 1)
     return min(max(b, 0.0) * 5.5, 1.0)
 
 
@@ -58,7 +58,7 @@ def clouds(D, base, N, cover, L, csun, amb, out, ox, oy, h0, h1, ns, g):
             dx, dy, dz = D[j, i, 0], D[j, i, 1], D[j, i, 2]; r = base[j, i, 0]; gg = base[j, i, 1]; b = base[j, i, 2]
             if dz > .012:
                 t0 = h0 / dz; t1 = min(h1 / dz, t0 + 9000.); st = (t1 - t0) / ns; tr = 1.0; ar = 0.0; ag = 0.0; ab = 0.0; mu = dx * L[0] + dy * L[1] + dz * L[2]
-                ph = .55 * (1 - g * g) / (1 + g * g - 2 * g * mu) ** 1.5 + .45 * (1 - .06) / (1 + .06 + .5 * mu) ** 1.5; jt = ((i * 73 + j * 151) % 97) / 97.; t = t0 + st * jt
+                ph = .55 * (1 - g * g) / (1 + g * g - 2 * g * mu) ** 1.5 + .45 * (1 - .06) / (1 + .06 + .5 * mu) ** 1.5; jt = .5 + .5 * (((i * 73 + j * 151) % 97) / 97. - .5) * (1 if ns < 100 else .5); t = t0 + st * jt
                 for k in range(ns):
                     x = dx * t + ox; y = dy * t + oy; z = dz * t; d = dens(N, x, y, z, cover, h0, h1)
                     if d > 0.002:
@@ -110,7 +110,7 @@ def dirs_pano(w=1536):
 
 if __name__ == '__main__':
     bake(); import volume as V, cv2
-    want = sys.argv[1:] or list(SKIES); t = []
+    net = 'net' in sys.argv; want = [a for a in sys.argv[1:] if a != 'net'] or list(SKIES); t = []     # net : seulement les fonds vus par la caméra, quatre fois plus fins
     for nm in want:
-        c = P.CAMF if nm == 'finale' else P.CAM; f = make(nm, dirs_cam(c)); np.save(f'{CACHE}/fond-{nm}.npy', f.astype(np.float16)); e = make(nm, dirs_pano(), 40); np.save(f'{CACHE}/ciel-{nm}.npy', e.astype(np.float16)); t.append(cv2.resize((V.film(f) * 255).astype('u1'), (270, 480), interpolation=cv2.INTER_AREA)); print(nm, 'zénith', e[60].mean(0), 'horizon', e[370].mean(0), flush=True)
+        c = P.CAMF if nm == 'finale' else P.CAM; f = make(nm, dirs_cam(c), 300 if net else 70); np.save(f'{CACHE}/fond-{nm}.npy', f.astype(np.float16)); e = np.zeros((400, 1, 3)) if net else make(nm, dirs_pano(), 40); net or np.save(f'{CACHE}/ciel-{nm}.npy', e.astype(np.float16)); t.append(cv2.resize((V.film(f) * 255).astype('u1'), (270, 480), interpolation=cv2.INTER_AREA)); print(nm, 'zénith', e[60].mean(0), 'horizon', e[370].mean(0), flush=True)
     cv2.imwrite('/tmp/look/sky.jpg', np.hstack(t)[..., ::-1], [1, 90])

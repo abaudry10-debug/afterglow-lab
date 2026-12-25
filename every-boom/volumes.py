@@ -15,15 +15,25 @@ GND = {9: (.35, .24, .16), 10: (.35, .24, .16), 11: (.33, .22, .14), 12: (.36, .
 def look(lv):
     q = sky.SKIES[SKY[lv]]; el, az = np.radians(max(q['el'], 1.5)), np.radians(q['az']); L = dict(sun=(np.sin(az) * np.cos(el), np.cos(az) * np.cos(el), np.sin(el)), csun=tuple(np.array(q['sun']) * q['e'] * 1.05), csky=tuple(np.array(SKYC[SKY[lv]]) * 1.2), cgnd=GND[lv])
     if lv == 10: L.update(fx.BALL)
-    if lv in (11, 12, 13): L.update(ext=5.0, kfire=4., efire=2.8, gs=1.1, detail=1.2)
-    if lv in (14, 15): L.update(ext=4.6, kfire=4., efire=2.8, gs=1.2, detail=1.4, ext_dust=1.6)
+    if lv in (11, 12, 13): L.update(ext=5.0, kfire=4., efire=2.8, gs=1.1, detail=1.8)
+    if lv in (14, 15): L.update(ext=4.6, kfire=4., efire=2.8, gs=1.2, detail=2.2, ext_dust=1.6)
     if lv == 15: L.update(csun=(.10, .07, .09), csky=(.42, .34, .52))
-    if lv == 16: L.update(sun=(-.35, .9, .12), csun=(.35, .20, .16), csky=(.55, .60, .95), cgnd=(.10, .05, .03), ext=3.0, ext_dust=.8, kfire=2.0, gs=2.6, efire=2.6)
+    if lv == 16: L.update(sun=(-.35, .9, .12), csun=(.35, .20, .16), csky=(.55, .60, .95), cgnd=(.10, .05, .03), ext=3.6, ext_dust=.8, kfire=2.0, gs=2.4, efire=1.5, glow=1.6, detail=3.2, tmod=.24, smod=.45)
     return V.Look(**L)
 def nframes(lv): return len(Bm.times(lv)) if lv > 10 else round((P.B[lv] - P.B[lv - 1]) * 30) + 4
 def fields(lv, i, res=1.):
     if lv == 10: return fx.ball((i + .5) / 30)
     S, T, D, o, dx = Bm.load(lv, i, res); return S, T, D, o + (np.array(P.EXP) if lv < 16 else 0), dx
+def motion(lv):
+    """mouvement d'ensemble du nuage : centre et taille au fil du temps (le grain du détail le suit)"""
+    f = f'{OUT}/masse-{lv}.npy'
+    if os.path.exists(f): return np.load(f)
+    R = []; res = .32 if lv == 16 else 1.; T_ = Bm.times(lv)
+    for i in range(2, len(T_), 3):
+        S, T, D, o, dx = Bm.load(lv, i, res); m = S * (T > .02); M = m.sum() + 1e-6; mz, mx = m.sum((0, 1)), m.sum((1, 2)); z, x = (np.arange(len(mz)) + .5) * dx + o[2], (np.arange(len(mx)) + .5) * dx + o[0]; cx = (mx * x).sum() / M; R.append((T_[i], cx, np.sqrt((mx * (x - cx) ** 2).sum() / M), z[np.searchsorted(np.cumsum(mz) / M, .97)]))
+    R = np.array(R); u = np.log(R[:, 0]); F = np.stack([np.polyval(np.polyfit(u, R[:, k], 3), u) for k in (1, 2, 3)], 1); R = np.concatenate([R[:, :1], F], 1); os.makedirs(OUT, exist_ok=True); np.save(f, R); return R
+def follow(lk, lv, i):
+    M = motion(lv); t = Bm.times(lv)[i]; cx, sx, top = (np.interp(t, M[:, 0], M[:, k]) for k in (1, 2, 3)); j = len(M) // 3; f = 7. if lv == 16 else 20.; e = np.array(P.EXP) if lv < 16 else np.zeros(3); lk.nc = (cx + e[0], e[1], 0.); lk.nk = (f * M[j, 2] / sx, f * M[j, 2] / sx, f * M[j, 3] / top); return lk
 def bands(T, o, dx, lk, H):
     """lumière totale émise, rangée selon les trois hauteurs de lampe du décor"""
     t = V.down(np.clip(T, 0, 2), 4); e = V.fire_ramp()[(t / 2 * 1023).astype(int)] * np.clip((t - .12) * 3, 0, 1)[..., None]; z = o[2] + (np.arange(t.shape[2]) + .5) * dx * 4; Z = e.sum((0, 1)) * (dx * 4) ** 3 * lk.efire
@@ -31,7 +41,7 @@ def bands(T, o, dx, lk, H):
 
 
 def one(lv, i, res=1., sc=1.5, pos=None):
-    lk = look(lv); fin = lv == 16; c = P.CAMF if fin else P.CAM; S, T, D, o, dx = fields(lv, i, res); W, H = round(P.W / sc), round(P.H / sc); lit = V.light(S, T, D, dx, lk); cam = V.camera(c['pos'], c['f'], c['cy'], c['cx'])
+    lk = look(lv) if lv == 10 else follow(look(lv), lv, i); fin = lv == 16; c = P.CAMF if fin else P.CAM; S, T, D, o, dx = fields(lv, i, res); W, H = round(P.W / sc), round(P.H / sc); lit = V.light(S, T, D, dx, lk); cam = V.camera(c['pos'], c['f'], c['cy'], c['cx'])
     if pos is None: pos = np.load(f'{PL}/v{lv:02d}-pos.npy'); 
     al = np.load(f'{PL}/v{lv:02d}-ciel.npy', mmap_mode='r')[..., 3]; al = np.asarray(al).astype(F4); q = lambda a: cv2.resize(a, (W, H), interpolation=cv2.INTER_NEAREST); pz, d = q(pos[..., 2]), q(pos[..., 1]) - F4(c['pos'][1]); a = q(al); dep = np.where(a > .5, np.maximum(d, .5), 1e9).astype(F4)
     # le cadre utile : la boîte du volume projetée

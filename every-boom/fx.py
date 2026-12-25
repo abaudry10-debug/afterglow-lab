@@ -121,8 +121,8 @@ def particles(s, lv):
     for i in range(n):
         a = i * 2.39996 + r.normal(0, .2); q = math.sqrt((i + .5) / n); o = np.array([math.cos(a) * q * 2.3, r.uniform(-1.2, 1.2), abs(math.sin(a)) * q * 2.9]); t0 = .11 * q * r.uniform(.4, 1.2); u = (s - t0) / (1.25 * r.uniform(.75, 1.25)); rr = r.uniform(.42, .85 if lv == 9 else 1.05); sp = r.normal(0, 1.2); ph = r.uniform(0, 6.28); I = r.integers(0, len(T))
         if not 0 < u < 1: continue
-        e = 1 - (1 - u) ** 4.5; c = ORG + o * (.18 + .95 * e) + [0, 0, 2.6 * u ** 1.5]; R = rr * (.35 + 1.05 * e + .5 * u); c[2] = max(c[2], R * .35); x, y, z = proj(c); heat = fire_col(u * (1.05 if lv == 9 else .95) + .10 * q); g = .11 + .10 * r.random()
-        al = min(1, u * 14) * (1 - np.clip((u - .55) / .45, 0, 1)) ** 1.2; Q.append((c[1], x, y, R * z, ph + sp * u, I, [g, g * .92, g * .86, al * (.85 if lv == 9 else .62)], heat * (1.0 if lv == 9 else .55)))
+        e = 1 - (1 - u) ** 4.5; c = ORG + o * (.18 + .95 * e) + [0, 0, 2.6 * u ** 1.5]; R = rr * (.35 + 1.05 * e + .5 * u); c[2] = max(c[2], R * .35); x, y, z = proj(c); heat = fire_col(u * (.80 if lv == 9 else .95) + .10 * q); g = (.055 if lv == 9 else .11) + (.05 if lv == 9 else .10) * r.random()
+        al = min(1, u * 14) * (1 - np.clip((u - .55) / .45, 0, 1)) ** 1.2; Q.append((c[1], x, y, R * z, ph + sp * u, I, [g, g * .92, g * .86, al * (.85 if lv == 9 else .62)], heat * (1.5 if lv == 9 else .55)))
     Q.sort(key=lambda q: -q[0]); out = np.zeros((P.H, P.W, 3), F4); tr = np.ones((P.H, P.W), F4)
     if Q:
         d, X, Y, R, A, I, C, E = zip(*Q); sd = SUND / np.linalg.norm(SUND); f = lambda a: np.array(a, np.float64)
@@ -145,8 +145,8 @@ def noiseball(S, T, N, dx, ox, oz, s, R, zc, cool):
                 T[i, j, k] = v * max(0., min(1.7, cool * (.80 - .62 * h + .35 * min(m, 1.))))
 def ball(s, n=136):
     """opacité, température, poussière, origine, taille de cellule"""
-    dx = 8.4 / n; nz = int(n * 1.3); S = np.empty((n, n, nz), F4); T = np.empty_like(S); R = 1.75 * (1 - math.exp(-s * 9)) + .5 * s; zc = .85 + 1.15 * (1 - math.exp(-s * 5)) + 1.35 * s; cool = max(.10, 1.9 * math.exp(-s * 1.7)); noiseball(S, T, noise_tile(), dx, -4.2, 0., s, R, zc, cool); fade = 1 - np.clip((s - 1.0) / .7, 0, .8); return S * F4(fade), T, S * 0, np.array([-4.2 + P.EXP[0], -4.2, 0.]), dx
-BALL = dict(ext=3.2, kfire=5., efire=3.4, gs=1.6, glow=1.4, detail=0.)      # réglages de rendu qui vont avec
+    dx = 8.4 / n; nz = int(n * 1.3); S = np.empty((n, n, nz), F4); T = np.empty_like(S); R = 2.25 * (1 - math.exp(-s * 9)) + .62 * s; zc = 1.05 + 1.35 * (1 - math.exp(-s * 5)) + 1.35 * s; cool = max(.10, 1.9 * math.exp(-s * 1.7)); noiseball(S, T, noise_tile(), dx, -4.2, 0., s, R, zc, cool); fade = 1 - np.clip((s - 1.0) / .7, 0, .8); return S * F4(fade), T, S * 0, np.array([-4.2 + P.EXP[0], -4.2, 0.]), dx
+BALL = dict(ext=3.2, kfire=5., efire=3.4, gs=1.6, glow=1.4, detail=0., tmod=0., smod=0.)      # réglages de rendu qui vont avec
 
 
 # ── étincelles, débris, braises ──
@@ -173,14 +173,15 @@ def sparks(out, s, n, seed, c=P.CAM, org=(.25, 0, .8), v=(5, 17), scale=1., shut
     if not k.any(): return
     a, V, life, dr, w, hot = a[k], V[k], life[k], dr[k], w[k], hot[k]; org = np.array(org, float); ph = np.flatnonzero(k) * 1.7
     f = lambda t: ballistic(org, V, np.maximum(t, 0), dr) + np.stack([wind * t + .10 * scale * np.sin(ph + t * 5) * t, 0 * t, .12 * scale * np.sin(ph * 1.3 + t * 7) * t], 1)
-    A, B = f(a - shutter * rate), f(a); ok = B[:, 2] > .02; x0, y0, z = proj(A, c); x1, y1, z = proj(B, c); u = a / life; I = hot * (1 - u) ** .8 * gain * (.75 + .35 * np.sin(ph * 9 + a * 60)); col = np.stack([6.5 * I, (2.9 - 1.8 * u) * I, (.75 - .6 * u) * I], 1); streaks(out, x0[ok], y0[ok], x1[ok], y1[ok], np.maximum(w * z, .75)[ok], col[ok])
+    A, B = f(a - shutter * rate), f(a); ok = B[:, 2] > .02; x0, y0, z = proj(A, c); x1, y1, z = proj(B, c); u = a / life; I = hot * (1 - u) ** .8 * gain * (.75 + .35 * np.sin(ph * 9 + a * 60)); col = np.stack([6.5 * I, (2.5 - 1.6 * u) * I, (.5 - .4 * u) * I], 1); streaks(out, x0[ok], y0[ok], x1[ok], y1[ok], np.maximum(w * z, .7)[ok], col[ok])
 def debris(s, n, seed, c=P.CAM, org=(.25, 0, .6), v=(6, 15), scale=1., rate=1., big=.16, drag=.35):
     """morceaux de tôle qui tournoient : masque lissé (flou de mouvement) et couleur (ventre éclairé par le feu)"""
     r = np.random.default_rng(seed); al = np.zeros((P.H, P.W), F4); co = np.zeros((P.H, P.W, 3), F4)
     for i in range(n):
         a = r.uniform(.2, 2.94); d = np.array([math.cos(a), r.normal(-.15, .45), math.sin(a)]); V = d * r.uniform(*v); sz = big * r.uniform(.3, 1.) ** 1.4; asp = r.uniform(.25, .9); w = r.normal(0, 9, 3) / scale ** .5; ph = r.uniform(0, 6.28, 3); red = r.random() < .45; m = np.zeros((P.H, P.W), np.uint8) if False else None; sh = np.array([[-1, -asp], [.7, -asp * r.uniform(.4, 1)], [1, asp * r.uniform(.2, 1)], [-.6, asp]]) * sz; box = None; polys = []
-        for q in range(4):
-            t = max(0, s - q * .006 * rate); p = ballistic(np.array(org, float)[None], V[None], np.array([t]), np.array([drag]))[0]
+        sp = np.linalg.norm(V) * math.exp(-drag * s) * c['f'] / max(1., org[1] - c['pos'][1]) * .018 * rate; ns = int(np.clip(sp / 5, 2, 14))
+        for q in range(ns):
+            t = max(0, s - q / ns * .018 * rate); p = ballistic(np.array(org, float)[None], V[None], np.array([t]), np.array([drag]))[0]
             if p[2] < -.1 or p[1] < c['pos'][1] + .8: polys = []; break
             M = rotm(*(ph + w * t)); W = np.c_[sh, np.zeros(4)] @ M.T + p; x, y, z = proj(W, c); polys.append(np.stack([x, y], 1)); nz = abs(M[2, 2]); lit = max(0., -M[2, 2] * (1 if p[2] > 1 else -1))
         if not polys: continue

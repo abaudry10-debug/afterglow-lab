@@ -12,7 +12,7 @@ def fire_ramp(n=1024, tmax=2.0):
     """couleur du feu selon la température (1 ≈ 1 500 K) : rouge sombre, orange, jaune, blanc chaud"""
     t = np.linspace(0, tmax, n); e = np.clip((t - .10) / 1.0, 0, None)
     I = e ** 2.6
-    r = I * 1.0; g = I * np.clip(.10 + .27 * e ** 1.1, 0, .62); b = I * np.clip(.0 + .035 * e ** 3, 0, .24)
+    r = I * 1.0; g = I * np.clip(.075 + .235 * e ** 1.1, 0, .56); b = I * np.clip(.0 + .028 * e ** 3, 0, .20)
     return np.stack([r, g, b], 1).astype(F4)
 
 
@@ -65,7 +65,7 @@ def occupancy(sig, f, thr):
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def march(sig, T, dust, sun, amb, fire, occ, of, lf, org, dx, cam, R, f, cx, cy, x0, y0, W, H, sc, depth, Ls, csun, csky, cgnd, smoke_alb, dust_alb, ramp, tmax, kfire, efire, step, jit, det, N, nfr, out, g1):
+def march(sig, T, dust, sun, amb, fire, occ, of, lf, org, dx, cam, R, f, cx, cy, x0, y0, W, H, sc, depth, Ls, csun, csky, cgnd, smoke_alb, dust_alb, ramp, tmax, kfire, efire, step, jit, det, N, nc, nk, tm, sm, out, g1):
     """un rayon par pixel ; out = rgb diffusé + émis, puis transmittance"""
     nx, ny, nz = sig.shape; nr = len(ramp); hi = np.array([nx - 1.0, ny - 1.0, nz - 1.0]); ilf = np.float32(1.0 / lf)
     for py in prange(H):
@@ -91,14 +91,16 @@ def march(sig, T, dust, sun, amb, fire, occ, of, lf, org, dx, cam, R, f, cx, cy,
                     x = o[0] + d[0] * t; y = o[1] + d[1] * t; z = o[2] + d[2] * t
                     if occ[int(x) // of, int(y) // of, int(z) // of] == 0:
                         t += of * .5; continue
+                    # détail plus fin que la grille : un bruit qui grandit et monte avec la boule de feu
+                    q0 = (x * dx + org[0] - nc[0]) * nk[0]; q1 = (y * dx + org[1] - nc[1]) * nk[1]; q2 = (z * dx + org[2] - nc[2]) * nk[2]; md = np.float32(0)
                     if det > 0:
-                        q = nfr
-                        a0 = tile(N, x * q, y * q, z * q, 0) + .5 * tile(N, x * q * 2.1, y * q * 2.1, z * q * 2.1, 0); a1 = tile(N, x * q, y * q, z * q, 1) + .5 * tile(N, x * q * 2.1, y * q * 2.1, z * q * 2.1, 1); a2 = tile(N, x * q, y * q, z * q, 2) + .5 * tile(N, x * q * 2.1, y * q * 2.1, z * q * 2.1, 2)
-                        xs = x + det * a0; ys = y + det * a1; zs = z + det * a2
+                        a0 = tile(N, q0, q1, q2, 0) + .5 * tile(N, q0 * 2.3, q1 * 2.3, q2 * 2.3, 0); a1 = tile(N, q0, q1, q2, 1) + .5 * tile(N, q0 * 2.3, q1 * 2.3, q2 * 2.3, 1); a2 = tile(N, q0, q1, q2, 2) + .5 * tile(N, q0 * 2.3, q1 * 2.3, q2 * 2.3, 2)
+                        xs = x + det * a0; ys = y + det * a1; zs = max(z + det * a2, 0.)
                     else: xs = x; ys = y; zs = z
                     s = tri(sig, xs, ys, zs)
+                    if tm > 0 and s > 1e-3: md = np.float32(.7 * tile(N, q0 + 31., q1 + 17., q2 + 5., 0) + .55 * tile(N, q0 * 2.3 + 11., q1 * 2.3, q2 * 2.3, 1) + .4 * tile(N, q0 * 5.1, q1 * 5.1 + 7., q2 * 5.1, 2)); s *= min(max(np.float32(1) - sm * md, np.float32(.12)), np.float32(3))
                     if s > 1e-3:
-                        tt = tri(T, xs, ys, zs); hot = min(max((tt - np.float32(.12)) * 3, np.float32(0)), np.float32(1))
+                        tt = tri(T, xs, ys, zs) * max(np.float32(1) + tm * md, np.float32(.05)); hot = min(max((tt - np.float32(.12)) * 3, np.float32(0)), np.float32(1))
                         sg = s + kfire * hot * hot
                         al = np.float32(1) - np.exp(-sg * np.float32(step))
                         lx = x * ilf; ly = y * ilf; lz = z * ilf
@@ -141,7 +143,7 @@ class Look:
         s.ext = 9.0       # opacité de la suie (par mètre et par unité)
         s.ext_dust = 2.2; s.kfire = 6.0; s.efire = 2.6; s.tscale = 1.0
         s.sun = (.45, -.35, .55); s.csun = (4.5, 3.9, 3.1); s.csky = (.55, .75, 1.1); s.cgnd = (.35, .24, .16)
-        s.smoke = (.07, .062, .058); s.dust = (.62, .44, .29); s.glow = 1.0; s.detail = 1.4; s.nfreq = .35; s.step = .7; s.g = .55; s.gs = 1.0
+        s.smoke = (.07, .062, .058); s.dust = (.62, .44, .29); s.glow = 1.0; s.detail = 1.4; s.nc = (0, 0, 0); s.nk = (7., 7., 7.); s.tmod = .20; s.smod = .35; s.step = .7; s.g = .55; s.gs = 1.0
         s.__dict__.update(k)
 
 
@@ -171,7 +173,7 @@ def render(S, T, D, org, dx, cam, lk, box=(0, 0, 1080, 1920), sc=1.0, depth=None
     occ = occupancy(np.maximum(sig, (T * lk.tscale > .15) * F4(.01)), 6, 2e-3); out = np.empty((H, W, 4), F4); d = D * F4(lk.ext_dust * dx)
     v = lambda a: np.array(a, F4); L = np.array(lk.sun, float); L /= np.linalg.norm(L)
     march(sig, (T * F4(lk.tscale)).astype(F4), d, sun, amb, fire, occ, 6, nlf, np.array(org, float), dx, np.array(cam['pos'], float), np.array(cam['R'], float), cam['f'], cam['cx'], cam['cy'], x0, y0, W, H, sc, depth,
-          L, v(lk.csun), v(lk.csky), v(lk.cgnd), v(lk.smoke), v(lk.dust), fire_ramp(), 2.0, F4(lk.kfire * dx), F4(lk.efire), lk.step, blue(), F4(lk.detail), noise_tile(), F4(lk.nfreq), out, F4(lk.g))
+          L, v(lk.csun), v(lk.csky), v(lk.cgnd), v(lk.smoke), v(lk.dust), fire_ramp(), 2.0, F4(lk.kfire * dx), F4(lk.efire), lk.step, blue(), F4(lk.detail), noise_tile(), np.array(lk.nc, float), np.array(lk.nk, float), F4(lk.tmod), F4(lk.smod), out, F4(lk.g))
     return out, E
 
 

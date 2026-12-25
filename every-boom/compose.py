@@ -8,7 +8,7 @@ import plan as P, volume as V, fx, flat, sky
 from plates import SKY, CROP, CROPB
 cv2.setNumThreads(1); F4 = np.float32; HERE = os.path.dirname(os.path.abspath(__file__)); FILM = os.path.join(HERE, '..', 'film', 'every-boom'); PL, VO = f'{FILM}/plates', f'{FILM}/vol'
 W, H = P.W, P.H; C0 = (573., 1105.); CF = (540., 1050.)
-KF = {7: 5., 8: 5., 9: 7., 10: 7., 11: 8., 12: 8., 13: 7., 14: 6., 15: 4.6, 16: 9.}                          # force de la lueur sur le décor
+KF = {7: 5., 8: 5., 9: 7., 10: 7., 11: 8., 12: 8., 13: 7., 14: 6., 15: 4.6, 16: 125.}                          # force de la lueur sur le décor
 TINT = {7: (1.32, 1.10, .98), 8: (1.12, 1.05, 1.)}                 # petits étalonnages du décor
 EXPO = {7: .80, 8: .82, 9: 1.16, 10: 1.08, 11: 1., 12: 1.02, 13: 1.05, 14: 1.12, 15: 1.15, 16: 1.12}
 SHAKE = [3, 4, 5, 6, 7, 8, 8, 9, 9, 10, 11, 12, 14, 15, 17, 20]
@@ -127,21 +127,21 @@ def scene(lv, n):
     if z is not None: a, S = paste(z); x[S] = x[S] * np.clip(a[..., 3:], 0, 1) + np.maximum(a[..., :3], 0)
     if on:                                     # étincelles, tôles, poussières brûlantes
         if fin:
-            R = P.rate(s); fx.sparks(x, sr, 1500, 160, cam, (0, 0, 3.), (12, 52), 2.6, .016, 1.5, R, 1.); q, a = fx.debris(sr, 120, 161, cam, (0, -.5, 2.6), (12, 34), 2.2, R, .60, .28); x = x * (1 - a[..., None]) + q
+            R = P.rate(s); fx.sparks(x, sr, 1500, 160, cam, (0, 0, 3.), (12, 52), 2.0, .028, 1.1, R, 1.); q, a = fx.debris(sr, 190, 161, cam, (0, -.5, 2.6), (10, 36), 2.2, R, .36, .28); x = x * (1 - a[..., None]) + q
             for k, tp in enumerate(P.POPS):
-                if s > tp: fx.sparks(x, sr - P.simt(tp), 420, 170 + k, cam, (((-3.9, -1, 1.2), (4.4, -.4, 1.3), (-1.6, -1.6, 1.2), (2.3, -1.3, 1.3))[k]), (9, 36), 2.2, .016, 1.4, R, 1.)
-        elif lv >= 8: fx.sparks(x, s, {8: 60, 9: 90, 10: 110, 11: 160, 12: 460, 13: 520, 14: 640, 15: 900}[lv], lv, cam, (.25, -.1, .8), (5, 17), 1., .016, 1.15 if lv > 11 else .8)
+                if s > tp: fx.sparks(x, sr - P.simt(tp), 420, 170 + k, cam, (((-3.9, -1, 1.2), (4.4, -.4, 1.3), (-1.6, -1.6, 1.2), (2.3, -1.3, 1.3))[k]), (9, 36), 1.8, .028, 1.1, R, 1.)
+        elif lv >= 8: fx.sparks(x, s, {8: 60, 9: 90, 10: 110, 11: 160, 12: 460, 13: 520, 14: 640, 15: 900}[lv], lv, cam, (.25, -.1, .8), (5, 17), 1., .024, 1. if lv > 11 else .7)
         if 12 <= lv < 16: q, a = fx.debris(s, {12: 60, 13: 60, 14: 70, 15: 80}[lv], lv, cam); x = x * (1 - a[..., None]) + q
     if ring and ring[2] > .02:                 # l'onde de choc courbe la lumière derrière elle
         d = np.hypot(xx - ce[0], (yy - (cam['cy'] + 10)) * 1.0); wd = 26 + ring[0] * .035; u = (d - ring[0]) / wd; k = (u * np.exp(-u * u)).astype(F4) * F4((34 if fin else 30) * ring[2] ** .5) / np.maximum(d, 1); sky_ = np.clip((cam['cy'] + 40 - yy) / 60, 0, 1); k *= sky_; x = cv2.remap(x, xx - F4(.5) + k * (xx - ce[0]), yy - F4(.5) + k * (yy - cam['cy']), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); x = x * (1 + (bump(u * 1.3) * sky_ * .30 * ring[2] ** .6)[..., None]) + (bump((u + .5) * 1.1) * sky_ * .045 * ring[2])[..., None]
     if not fin: x = actors(x, lv, n, w)
     else: x = hero(x, n, w)
-    if lv >= 15 and on: fx.embers(x, sr if fin else s, 150 if fin else 70, 5, cam, ((-3.2, -32.6, 0), (3.2, -20, 6.)) if fin else ((-2.4, -9.8, 0), (2.4, -4, 4.4)), min(1, s * 1.6) * (.9 if fin else .7), (.006, .018) if fin else (.004, .012), .9, .5)
+    if lv >= 15 and on: fx.embers(x, sr if fin else s, 150 if fin else 70, 5, cam, ((-3.2, -32.6, 0), (3.2, -20, 6.)) if fin else ((-2.4, -9.8, 0), (2.4, -4, 4.4)), P.sm((s - .35) / 1.1) * (.9 if fin else .7), (.006, .018) if fin else (.004, .012), .9, .5)
     e = float(w.sum()) / KF[lv] if on else 0
     if on: g = math.exp(-s / .045) * (1.6 if lv > 8 else 1.0); d = np.hypot(xx - ce[0], (yy - (cam['cy'] - (60 if fin else -40)))); x += (g * np.exp(-d / (210 if fin else 170)))[..., None].astype(F4) * np.array([5., 3.6, 2.0], F4)
     if lv == 8: flare(x, min(e, 1.1), (C0[0], 1000 - 120 * min(1, max(0, s))))
     x = bloom(x, {7: .3, 8: 1.3}.get(lv, 1.))
-    if lv >= 14 and on: q = cv2.resize(x[..., :3], (W // 8, H // 8), interpolation=cv2.INTER_AREA); q = np.maximum(q - 3.2, 0); q = cv2.blur(cv2.blur(q, (95, 1)), (61, 1)); x += up(q) * np.array([.10, .055, .05], F4) * (1.4 if fin else 1)
+    if lv >= 14 and on: q = cv2.resize(x[..., :3], (W // 8, H // 8), interpolation=cv2.INTER_AREA); q = np.maximum(q - 3.2, 0); q = cv2.GaussianBlur(cv2.blur(cv2.blur(q, (95, 1)), (61, 1)), (0, 0), sigmaX=1, sigmaY=5); x += up(q) * np.array([.10, .055, .05], F4) * (1.4 if fin else 1)
     ex = EXPO[lv] * (1 + (.55 * math.exp(-s / .05) if on else 0)); 
     if fin: ex *= 1 - .22 * P.sm(s / 1.2) if on else .35 + .65 * P.sm((t - P.CUT) / .35)
     y = game(x, F4(ex)) if lv < 9 else V.film(x, F4(ex), 1.45 if lv < 13 else 1.5, 1.42)
