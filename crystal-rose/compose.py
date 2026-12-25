@@ -28,6 +28,14 @@ def base(d, f):
 def proj(P, t):
     c = flow.camera(t); e, a = math.radians(c['el']), math.radians(c['az']); T = np.array(c['tgt']); d = np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)]); p = T + c['dist'] * d; z = d; x = np.cross([0, 0, 1], z); x /= np.linalg.norm(x); y = np.cross(z, x); q = np.array(P) - p; k = c['lens'] / 24. / -(q @ z)
     return W / 2 + (q @ x) * k * H, H / 2 - (q @ y) * k * H - c['up'] * H
+def heart(im, t):
+    """étalonnage de l'étape 7 : pendant que le studio est éteint, les rouges et les ors s'éclaircissent autour du cœur, en proportion de la valeur « Strength » lue dans Blender ; sans effet quand le studio est allumé"""
+    p = flow.params(t); k = p['core'] / flow.A_['core'] * min(max((1 - p['studio']) / .87, 0.), 1.)
+    if k <= .004: return im
+    x, y = proj((0, 0, .30), t); X, Y = np.meshgrid(np.arange(W // 4, dtype=np.float32) * 4 - x, np.arange(H // 4, dtype=np.float32) * 4 - y); w = cv2.resize(.30 + .70 * np.exp(-(X * X + Y * Y * 1.7) / 470.**2), (W, H))[..., None]
+    f = im.astype(np.float32) / 255.; warm = np.clip((f[..., :1] - f[..., 2:]) / (f[..., :1] + .04) * 1.3, 0, 1); v = f * (1 + HEART * k * warm * w) ** (1 / 2.2); v = np.where(v > .8, .8 + .2 * np.tanh((v - .8) / .2), v)
+    q = cv2.resize(v * warm * w, (W // 4, H // 4), interpolation=cv2.INTER_AREA); g = cv2.resize(cv2.GaussianBlur(q, (0, 0), 9) * .5 + cv2.GaussianBlur(q, (0, 0), 34) * .6, (W, H)) * (1., .62, .45); v = 1 - (1 - v) * (1 - np.clip(g * .62 * k, 0, 1)); return (np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)
+HEART = 3.2
 # ---------- éléments dessinés
 def over(im, rgba, x, y, op=1.):
     """pose une image RGBA (uint8) sur im, en place"""
@@ -57,12 +65,12 @@ def title(im, runs, size, cy, op=1., weight='Black', dy=0., cx=W / 2, track=0, l
 def beam(im, A, B, k, t, col0=GOLD, col1=GOLD, bend=.22, speed=1.5):
     """liaison lumineuse du curseur vers la partie de la rose qui change ; des impulsions remontent le long du trait"""
     if k <= .01: return im
-    A, B = np.array(A, float), np.array(B, float); n = np.array([-(B - A)[1], (B - A)[0]]); C = (A + B) / 2 + n * bend; u = np.linspace(0, 1, 90)[:, None]; P = (1 - u)**2 * A + 2 * u * (1 - u) * C + u * u * B; s = 2; L = np.zeros((H // s, W // s, 3), np.float32)
+    A, B = np.array(A, float), np.array(B, float); n = np.array([-(B - A)[1], (B - A)[0]]); C = (A + B) / 2 + n * bend; u = np.linspace(0, 1, 90)[:, None]; P = (1 - u)**2 * A + 2 * u * (1 - u) * C + u * u * B; L = np.zeros((H, W), np.uint8)   # OpenCV ne lisse les traits que sur des images 8 bits
     reach = min(1., k * 1.25); pul = np.clip(1 - np.abs(((u[:, 0] * 2.2 - t * speed) % 1.) - .5) * 5., 0, 1)
     for i in range(int(89 * reach)):
-        c = np.array(col0) * (1 - u[i]) + np.array(col1) * u[i]; e = .30 + .95 * pul[i]; cv2.line(L, tuple(int(v * 16 / s) for v in P[i]), tuple(int(v * 16 / s) for v in P[i + 1]), tuple(float(v) * e for v in c), 1 if pul[i] < .4 else 2, cv2.LINE_AA, 4)
-    if reach >= 1: cv2.circle(L, tuple(int(v / s) for v in B), 6, tuple(float(v) * .9 for v in col1), -1, cv2.LINE_AA)
-    q = cv2.resize(L, (W // 8, H // 8), interpolation=cv2.INTER_AREA); G = L * .9 + cv2.resize(cv2.GaussianBlur(q, (0, 0), 1.6) * 2.2 + cv2.GaussianBlur(q, (0, 0), 6) * 2.6, (W // s, H // s), interpolation=cv2.INTER_LINEAR); return add(im, cv2.resize(G, (W, H), interpolation=cv2.INTER_LINEAR), min(1., k * 1.4))
+        e = .30 + .70 * pul[i]; cv2.line(L, tuple(int(v * 16) for v in P[i]), tuple(int(v * 16) for v in P[i + 1]), int(255 * e), 2 if pul[i] < .4 else 4, cv2.LINE_AA, 4)
+    if reach >= 1: cv2.circle(L, tuple(int(v * 16) for v in B), 12 * 16, 230, -1, cv2.LINE_AA, 4)
+    q = cv2.resize(L, (W // 8, H // 8), interpolation=cv2.INTER_AREA).astype(np.float32); G = cv2.GaussianBlur(q, (0, 0), 1.6) * 2.6 + cv2.GaussianBlur(q, (0, 0), 6) * 3.; G = np.clip(cv2.resize(G, (W, H), interpolation=cv2.INTER_LINEAR) + L * 1.1, 0, 420) * min(1., k * 1.4) / 255.; return cv2.add(im, np.clip(G[..., None] * np.array(col0, np.float32), 0, 255).astype(np.uint8))
 # ---------- la vraie interface
 def ui(name, f):
     d = f'{HERE}/film/{name}'; fs = sorted(int(x[:4]) for x in os.listdir(d)); q = min(max(f, fs[0]), fs[-1])
@@ -100,7 +108,7 @@ def veil(im, y, k):
     if 'veil' not in _T: q = np.zeros((300, W, 4), np.uint8); cv2.ellipse(q, (W // 2, 150), (440, 52), 0, 0, 360, (8, 6, 22, 255), -1); _T['veil'] = np.dstack([np.full((300, W, 3), (8, 6, 22), np.uint8), cv2.GaussianBlur(q[..., 3], (0, 0), 38)])
     over(im, _T['veil'], 0, y - 150, .62 * k)
 def frame(d, f, hook=None):
-    t = f / FPS; im = base(d, f).copy(); m = None; mk = 1.
+    t = f / FPS; im = heart(base(d, f).copy(), t); m = None; mk = 1.
     pk = ramp(t, 3.55, 3.95) * (1 - ramp(t, 7.22, 7.52)) if t < 9 else ramp(t, 10.68, 10.98) * (1 - ramp(t, 16.72, 17.02)); full = ramp(t, 10.74, 11.06) if t < 12 else 0.
     # --- fenêtre
     if t < 9 and pk > 0: m = panel(im, 'petal', f, pk)

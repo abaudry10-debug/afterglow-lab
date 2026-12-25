@@ -1,6 +1,6 @@
 # Textes de publication : « Every slider makes this rose more beautiful »
 
-**Rien n'est publié sans l'accord de l'auteur.** Fichier : à venir (version finale).
+**Rien n'est publié sans l'accord de l'auteur.** Fichier : `version-finale/extra-72-A-crystal-rose.mp4` (25 s, 1080 × 1920, 30 images/s, boucle). Son mesuré à −14 LUFS, à écouter avant de publier.
 Vrai et vérifiable : 34 pétales, 9 curseurs, un seul fichier Blender ; vrais nœuds, vraie souris ; les valeurs à l'écran calculent l'image. À ne pas dire : « real time », « one take », « no AI » (Claude Code a écrit les scripts qui construisent la rose).
 
 ## YouTube Shorts
