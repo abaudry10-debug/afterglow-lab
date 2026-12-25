@@ -5,7 +5,7 @@ Demande de l'auteur (25/12) : « exactement le même concept » que l'explosion 
 Aucun Blender, aucune image, aucune vidéo, aucun son extérieur.
 
 ## Le principe
-- Pixel hurle à la lune, la foudre tombe sur un érable. Un éclair par seconde, pile sur la musique : l'image se déchire de part et d'autre de l'éclair et laisse voir la version suivante, éclair **et** décor.
+- Pixel lève la tête et hurle, la foudre tombe sur un érable. Un éclair par seconde, pile sur la musique : l'image se déchire de part et d'autre de l'éclair et laisse voir la version suivante, éclair **et** décor.
 - 1 pixels gris · 2 couleur · 3 un héros · 4 pixel art · 5 un monde en 16 bits · 6 3D à plat · 7 lumière et ombres · 8 fourches · 9 montagnes · 10 un vrai arbre · 11 halo · 12 herbe ·
   13 nuages d'orage · 14 vraie physique de l'éclair · 15 pluie · 16 coucher de soleil · 17 la plaine inondée qui reflète · 18 étincelles · 19 nuit · 20 le ralenti.
 - La fin : coupure de courant, un orage géant s'allume de l'intérieur, « ??? ». La pluie se fige, le traceur descend branche par branche, l'arbre et les oreilles de Pixel lancent leurs propres étincelles vers le haut.

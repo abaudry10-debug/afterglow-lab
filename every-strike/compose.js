@@ -4,7 +4,13 @@
   const P = window.PLAN, { clamp, sm, lerp, h1, n1 } = P, W = 1080, H = 1920; let dir = '/film/every-strike/r', ext = 'png';
   const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const tg = tmp.getContext('2d');
   const load = (v, i) => new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => no(new Error(`image absente : version ${v}, image ${i}`)); m.src = `${dir}/${String(v).padStart(2, '0')}_${String(i).padStart(4, '0')}.${ext}`; });
-  async function layer(g, t, v) { if (v < 6) FLAT.draw(g, t, v); else { const m = await load(v, Math.round(t * P.FPS)); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(m, 0, 0, W, H); } }
+  // un rideau de pluie fine par-dessus les gouttes calculées (versions 15 à 20) ; il s'arrête quand le temps ralentit
+  const RAIN = { 15: '#dfe8f4', 16: '#ffe3c4', 17: '#ffdcc0', 18: '#ffe0c8', 19: '#c9d0ff', 20: '#e8cfc4' };
+  function rain(g, t, v) {
+    const s = P.sim(t), r = P.rate(t), fl = v < 20 ? P.stroke(P.age(t, v), v) : 0, md = (x, m) => ((x % m) + m) % m, k = v === 20 ? sm((r - 0.12) / 0.7) * sm((t - P.REVEAL) / 0.5) * 0.8 : v === 15 ? 1 : v === 19 ? 0.72 : 0.85; if (k <= 0) return;
+    g.save(); g.strokeStyle = RAIN[v]; g.lineCap = 'round'; for (let i = 0; i < 420; i++) { const z = h1(i * 1.7 + 3), sp = 1500 + 1700 * z, x = md(h1(i * 3.1) * 1500 + sp * 0.27 * s, 1500) - 210, y = md(h1(i * 5.3 + 1) * 2200 + sp * s, 2200) - 140, L = sp * 0.021 * r; g.globalAlpha = k * (0.09 + 0.16 * z) * (1 + 0.8 * fl); g.lineWidth = 0.9 + 1.3 * z; g.beginPath(); g.moveTo(x, y); g.lineTo(x - L * 0.27, y - L); g.stroke(); } g.restore();
+  }
+  async function layer(g, t, v) { if (v < 6) FLAT.draw(g, t, v); else { const m = await load(v, Math.round(t * P.FPS)); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(m, 0, 0, W, H); if (v >= 15) rain(g, t, v); } }
   // le bord de la déchirure : en escalier pour les pixels, en éclats pour les polygones, électrique ensuite
   function edge(t, b, u, s) {
     const c = P.cam(t), e = P.at(b), tip = P.project(c, [e[0], P.treeH(b) * 0.95, e[2]]), foot = P.project(c, e), w = 1180 * (1 - Math.pow(1 - u, 2.3)) + 26, k = Math.floor(t * 30), pts = [];
