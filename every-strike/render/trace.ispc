@@ -67,17 +67,18 @@ static float cloud(const uniform Clouds &C, const uniform unsigned int T[], floa
     cif (d > 0.002f && lod < 1.5f) { float<4> e = tex3(T, p.x * 0.0127f + 0.3f, p.y * 0.0150f + warp, p.z * 0.0127f); float er = (e.y * 0.6f + e.z * 0.4f); d = sat(d - (1 - d) * er * C.detail); }
   }
   if (C.superc) { // la supercellule : des plateaux empilés en vis, un mur plus bas au centre
-    float y = p.y - C.y0; cif (y > -60 && y < 330 && rc < 520) {
+    float y = p.y - C.y0; cif (y > -70 && y < 330 && rc < 560) {
       float th = atan2(dz, dx) + C.rot * (1.0f + 0.9f * exp(-rc / 90)); float cs = cos(th); float sn = sin(th);
       float<4> a = tex3(T, cs * rc * 0.0026f + 0.21f, y * 0.0030f, sn * rc * 0.0026f + 0.57f);
       // le bruit étiré le long de la rotation : des stries lisses
-      float<4> s = tex3(T, th * 0.3183f * 0.5f + 0.1f, y * 0.0105f + 0.05f * th, rc * 0.0032f);
-      float sp = y / 36.0f - th * 0.159155f * 2.0f + 0.7f * (a.x - 0.5f); float fr = sp - floor(sp); float lip = fr < 0.22f ? smst(0.0f, 0.22f, fr) : 1 - 0.72f * pow((fr - 0.22f) / 0.78f, 0.8f);
-      float yy = max(y, 0.0f) / 100; float Rr = C.R0 * (1 + 0.62f * yy + 0.24f * yy * yy) + (13 + 13 * yy) * lip + 34 * (a.x - 0.5f) + 13 * (s.x - 0.5f);
-      float cone = smst(0, 1, (Rr - rc) / 13.0f) * smst(-7, 9, y - 10 * (a.y - 0.5f) + 5 * (s.y - 0.5f));
-      float wr = C.R0 * 0.44f + 12 * (a.y - 0.5f) + y * 0.12f; float wall = smst(0, 1, (wr - rc) / 9.0f) * smst(-34, -20, y - 16 * (a.z - 0.5f) + 0.22f * (dx * cs)); // le mur
+      float<4> s = tex3(T, th * 0.3183f * 0.5f + 0.1f, y * 0.0125f + 0.05f * th, rc * 0.0032f);
+      float<4> s2 = tex3(T, th * 0.3183f * 1.5f + 0.4f, y * 0.041f + 0.10f * th, rc * 0.0060f + 0.3f);
+      float sp = y / 38.0f - th * 0.159155f + 0.5f * (a.x - 0.5f); float fr = sp - floor(sp); float lip = fr < 0.13f ? smst(0.0f, 0.13f, fr) : 1 - 0.95f * pow((fr - 0.13f) / 0.87f, 0.62f);
+      float yy = max(y, 0.0f) / 100; float Rr = C.R0 * (0.90f + 0.50f * yy + 0.27f * yy * yy) + (34 + 20 * yy) * lip + 22 * (a.x - 0.5f) + 16 * (s.x - 0.5f) + 8 * (s2.y - 0.5f);
+      float cone = smst(0, 1, (Rr - rc) / 9.0f) * smst(-9, 6, y - 16 * (a.y - 0.5f) + 9 * (s.y - 0.5f));
+      float wr = C.R0 * 0.50f + 22 * (a.y - 0.5f) + y * 0.30f + 9 * (s2.x - 0.5f); float wall = smst(0, 1, (wr - rc) / 8.0f) * smst(-46, -34, y - 14 * (a.z - 0.5f) + 0.20f * dz - 10 * (s2.z - 0.5f)); // le mur, déchiqueté
       float g = max(cone, wall * (1 - smst(0, 14, y)));
-      cif (g > 0.002f) { float<4> e = tex3(T, cs * rc * 0.0115f, y * 0.0135f, sn * rc * 0.0115f); float er = e.y * 0.55f + s.z * 0.30f + e.z * 0.15f; g = sat(g - (1 - g) * er * 1.05f); if (lod < 1) { float<4> f = tex3(T, cs * rc * 0.034f, y * 0.040f + 0.3f, sn * rc * 0.034f); g = sat(g - (1 - g) * f.z * 0.55f); } d = max(d, g * 1.6f); }
+      cif (g > 0.002f) { float<4> e = tex3(T, cs * rc * 0.0115f, y * 0.0150f, sn * rc * 0.0115f); float er = e.y * 0.50f + s.z * 0.25f + s2.z * 0.25f; g = sat(g - (1 - g) * er * 1.35f); if (lod < 1) { float<4> f = tex3(T, cs * rc * 0.034f, y * 0.046f + 0.3f, sn * rc * 0.034f); g = sat(g - (1 - g) * (f.z * 0.6f + f.y * 0.25f) * 0.95f); } d = max(d, g * 2.2f); }
     }
   }
   return d * C.dens;
@@ -181,7 +182,7 @@ static float<3> shade(const uniform Frame &F, const uniform Ctx &C, float<3> org
     float<3> gr = mix3(v3(0.105f, 0.120f, 0.030f), v3(0.20f, 0.155f, 0.050f), sat(0.5f + g1 * 1.4f + F.gdry * 0.35f)); float<3> dirt = v3(0.085f, 0.058f, 0.036f); float dm = smst(0.10f, 0.42f, g1 * 0.6f + g2 * 0.7f); al = mix3(gr, dirt, dm * 0.75f) * (1 + 0.55f * g2 + 0.30f * g3);
     cif (far < 1) { float e2 = 0.02f; float b0 = gn(p.x * 9, p.z * 9); float bx = gn((p.x + e2) * 9, p.z * 9); float bz = gn(p.x * 9, (p.z + e2) * 9); n = norm(n + v3(b0 - bx, 0, b0 - bz) * (0.9f / (1 + dist * 0.05f))); }
     cif (far > 0) { float rk = fbm2(p.x * 0.012f, p.z * 0.012f + p.y * 0.02f, 5); float y = p.y; float<3> rock = v3(0.125f, 0.112f, 0.108f) * (1 + 0.9f * rk); float<3> low = v3(0.050f, 0.062f, 0.036f) * (1 + 0.8f * rk); float steep = 1 - n.y; float<3> mt = mix3(low, rock, smst(40, 190, y + 90 * rk + 160 * (steep - 0.3f))); float sn = smst(150, 330, y + 120 * rk) * smst(0.62f, 0.34f, steep + 0.12f * rk); mt = mix3(mt, v3(0.80f, 0.86f, 0.95f), sn * F.snow); al = mix3(al, mt, far); }
-    float wt = F.wet * (1 - far); al = al * (1 - 0.45f * wt); spec = 0.05f * wt; gloss = 30; if (F.water > -5) { float sh = smst(F.water + 0.10f, F.water, p.y); al = al * (1 - 0.45f * sh); spec += 0.10f * sh; }
+    float wt = F.wet * (1 - far); al = al * (1 - 0.45f * wt); spec = 0.025f * wt; gloss = 12; if (F.water > -5) { float sh = smst(F.water + 0.10f, F.water, p.y); al = al * (1 - 0.45f * sh); spec += 0.03f * sh; }
   } else if (m == 2) { // l'herbe
     float t = col.w; float<3> gA = v3(0.050f, 0.085f, 0.014f); float<3> gB = v3(0.30f, 0.27f, 0.070f); float<3> gC = v3(0.42f, 0.27f, 0.085f); float q = sat(I.tint * 0.7f + F.gdry * 0.3f + (col.x - 0.5f) * 0.9f); al = mix3(gA, mix3(gB, gC, q), t * (0.45f + 0.55f * q)) * (0.55f + 0.75f * t); ao = 0.22f + 0.78f * t; trans = 0.75f; spec = 0.035f + 0.035f * F.wet; gloss = 14; off = 0.012f; n = norm(n + v3(0, 0.55f, 0));
   } else if (m == 3) { // l'écorce

@@ -59,7 +59,7 @@
   const frame = (s) => { const u = clamp((s - 0.4) / 0.19, 0, 99.999), i = Math.floor(u), w = u - i; return TAB[i].map((v, j) => lerp(v, TAB[i + 1][j], w)); };
   function cam(t) {
     if (t >= REVEAL - 0.1 && t < END) {
-      const u = clamp((t - REVEAL) / (END - REVEAL)), D = 7.7 - 1.5 * u, yaw = YAW20 - 0.015 + 0.03 * u, up = 1.34 - 0.10 * u, F = [0.35, 0, -0.52], scrY = 1262, pitch = Math.atan((scrY - 960) / 960 * TY);
+      const u = clamp((t - REVEAL) / (END - REVEAL)), D = 7.7 - 1.5 * u, yaw = YAW20 - 0.030 + 0.030 * u, up = 1.34 - 0.10 * u, F = [Math.sin(yaw) * 0.5 + Math.cos(yaw) * 0.137 * D, 0, -Math.cos(yaw) * 0.5 + Math.sin(yaw) * 0.137 * D], scrY = 1262, pitch = Math.atan((scrY - 960) / 960 * TY);
       let a = 0.0010; if (t >= SHOCK) a += 0.022 * Math.exp(-(t - SHOCK) * 2.6); if (t >= LAST) a += 0.004; const y2 = yaw + a * n1(t * 13 + 3), p2 = pitch + a * n1(t * 13 + 57), pos = [F[0] - Math.sin(yaw) * D, up + 0.42, F[2] + Math.cos(yaw) * D];
       return { pos, dir: [Math.sin(y2) * Math.cos(p2), Math.sin(p2), -Math.cos(y2) * Math.cos(p2)], fov: FOV, yaw: y2, pitch: p2, D };
     }
