@@ -104,10 +104,11 @@ def scene(lv, n):
     """la version lv à l'image n, en couleurs d'écran 0-1"""
     t = n / 30
     if lv < 5: return flat.frame(lv, t).astype(F4) / 255
-    if lv == 5:
-        i = n - round(P.B[4] * 30); z = vol(11, min(i, 48)) if i >= 0 else None
+    if lv == 5:                                   # l'explosion simulée réduite à un petit dessin animé : gros pixels, peu de détails, dissipée en tramé
+        i = n - round(P.B[4] * 30); z = vol(11, round(12 * (1 - math.exp(-i / 6)))) if i >= 0 else None
         if z is None: return flat.frame(5, t).astype(F4) / 255
-        q = np.zeros((H, W, 4), F4); q[..., 3] = 1; a, S = paste(z); q[S] = a; q = cv2.resize(q, (270, 480), interpolation=cv2.INTER_AREA); al = 1 - q[..., 3]; return flat.frame(5, t, (V.film(q[..., :3] / np.maximum(al, .05)[..., None], 1.1), al)).astype(F4) / 255
+        q = np.zeros((H, W, 4), F4); q[..., 3] = 1; a, S = paste(z); q[S] = a; q = cv2.GaussianBlur(cv2.resize(q, (270, 480), interpolation=cv2.INTER_AREA), (0, 0), 1.5); k = .8 + .05 * P.sm(i / 25); q = cv2.warpAffine(q, np.float32([[k, 0, C0[0] / 4 * (1 - k)], [0, k, 298 * (1 - k) - 1.1 * max(0, i - 8)]]), (270, 480), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 1))
+        q = cv2.resize(cv2.resize(q, (135, 240), interpolation=cv2.INTER_AREA), (270, 480), interpolation=cv2.INTER_NEAREST); al = 1 - q[..., 3]; hot = 1 - .55 * P.sm((i - 6) / 16); return flat.frame(5, t, (V.film(q[..., :3] * F4(hot) / np.maximum(al, .05)[..., None], 1.1), al * F4(1 - P.sm((i - 13) / 21)))).astype(F4) / 255
     if lv == 6: return v6(n)
     fin = lv == 16; i = n - round(P.B[lv - 1] * 30); s = (i + .5) / 30; cam = P.CAMF if fin else P.CAM; ce = CF if fin else C0; sr = P.simt(s) if fin and s > 0 else s; on = i >= 0; x, L, al, pos = plate(lv, fin and not on); x = x.copy(); w = np.zeros(3); wz = -.052 if lv < 16 else .012
     if on: E = energy(lv); w = E[min(i, len(E) - 1)] * KF[lv]; fl = math.exp(-s / .055) * .9; w = w + np.array([1., .7, .3]) * fl * KF[lv]; x += sum(q * F4(a) for q, a in zip(L, w))
