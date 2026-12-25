@@ -1,6 +1,9 @@
 """Small helper to write Geometry Nodes and shaders as formulas: a wrapped socket understands + - * / and a few functions."""
 import bpy
 def unwrap(v): return v.s if isinstance(v, F) else v
+def pick(socks, i):
+    """a socket by number or name. Blender 4 keeps one hidden socket per data type under the same name: take the one in use"""
+    q = socks[i]; return q if q.enabled else next((k for k in socks if k.name == q.name and k.enabled), q)
 class F:
     """a socket you can do maths with"""
     def __init__(s, g, sock): s.g, s.s = g, sock
@@ -26,11 +29,11 @@ class Tree:
         return n
     def set(s, n, i, v):
         if v is None: return
-        v = unwrap(v); sock = n.inputs[i]
+        v = unwrap(v); sock = pick(n.inputs, i)
         if hasattr(v, 'is_output'): s.t.links.new(v, sock)
         elif sock.type == 'RGBA' and hasattr(v, '__len__') and len(v) == 3: sock.default_value = (*v, 1)
         else: sock.default_value = v
-    def o(s, n, k=0): return F(s, n.outputs[k])
+    def o(s, n, k=0): return F(s, pick(n.outputs, k))
     def math(s, op, *a, cl=False): return s.o(s.node('ShaderNodeMath', *a, operation=op, use_clamp=cl))
     def max(s, a, b): return s.math('MAXIMUM', a, b)
     def min(s, a, b): return s.math('MINIMUM', a, b)
@@ -76,12 +79,13 @@ class Shader(Tree):
         return s.o(n)
     def mixs(s, f, a, b): return s.o(s.node('ShaderNodeMixShader', f, a, b))
     def adds(s, a, b): return s.o(s.node('ShaderNodeAddShader', a, b))
+    fog_mix = []  # colour nodes of the haze, dimmed at dawn by scene.Scene.daylight
     fog = None  # {'col', 'glow', 'dir', 'dens', 'start', 'low'} : sea haze, thicker with distance and near the water, tinted towards the sun
     def out(s, sh, fog=True):
         f = Shader.fog
         if f and fog:
             geo = s.node('ShaderNodeNewGeometry'); d = s.max(s.o(s.node('ShaderNodeCameraData'), 'View Distance') - f['start'], 0.); z = s.sep(s.o(geo, 'Position'))[2]; a = 1. - s.exp(-(d * f['dens'] * (1. + s.exp(-(s.max(z, 0.) / f['low_height'])) * f['low'])))
-            t = s.max(-s.dot(s.o(geo, 'Incoming'), tuple(f['dir'])), 0.) ** f['pow']; cam = s.o(s.node('ShaderNodeLightPath'), 'Is Camera Ray'); sh = s.mixs(a * f['max'] * cam, sh, s.o(s.node('ShaderNodeEmission', s.mix(t, f['col'], f['glow']), 1.)))
+            t = s.max(-s.dot(s.o(geo, 'Incoming'), tuple(f['dir'])), 0.) ** f['pow']; cam = s.o(s.node('ShaderNodeLightPath'), 'Is Camera Ray'); hz = s.mix(t, f['col'], f['glow']); Shader.fog_mix.append(hz.s.node); sh = s.mixs(a * f['max'] * cam, sh, s.o(s.node('ShaderNodeEmission', hz, 1.)))
         s.node('ShaderNodeOutputMaterial', sh); return s.mat
 class Geo(Tree):
     """a Geometry Nodes group with named, typed controls"""

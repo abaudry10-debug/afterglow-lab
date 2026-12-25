@@ -19,15 +19,16 @@ def paste(img, rgba, x, y, op=1.):
 def title(img, lines, y, size=92, op=1., x=None, w='Black', gap=1.12, col=(255, 255, 255)):
     for i, s in enumerate(lines): q, m = label(s, size, w, col); paste(img, q, (img.shape[1] - q.shape[1]) / 2 if x is None else x - m, y + i * size * gap - m, op)
     return img
-def cut(folder, box=(836, 1222, 272, 812), out=os.path.join(HERE, 'captures', 'node.npz')):
+BOX = {'sun': (636, 1422, 272, 812)}  # where the node stands in the captures; the others: (836, 1222, 272, 812)
+def cut(folder, name):
     """two captures of the same node, on black and on white, give its colour and its transparency; box: top, bottom, left, right in the capture"""
-    names = sorted({f[:4] for f in os.listdir(folder)}); R = []
+    box = BOX.get(name, (836, 1222, 272, 812)); out = os.path.join(HERE, 'captures', name + '.npz'); names = sorted({f[:4] for f in os.listdir(folder)}); R = []
     for n in names:
         a, b = (cv2.imread(f'{folder}/{n}_{k}.png')[..., ::-1].astype(np.float32) / 255 for k in (0, 1)); al = 1 - np.clip((b - a).mean(-1), 0, 1); q = np.dstack([a, al])
         R.append((q[box[0]:box[1], box[2]:box[3]] * 255).round().astype(np.uint8))
     R = np.stack(R); os.makedirs(os.path.dirname(out), exist_ok=True); np.savez_compressed(out, node=R); return R
 @functools.lru_cache(None)
-def nodes(): return np.load(os.path.join(HERE, 'captures', 'node.npz'))['node']
-def node(img, value, x, y, scale=1., op=1.):
-    """the real node at the value that computed this picture; x, y = centre"""
-    q = nodes()[int(round(np.clip(value, 0, 1) * (len(nodes()) - 1)))].astype(np.float32) / 255; q = cv2.resize(q, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC) if scale != 1 else q; return paste(img, q, x - q.shape[1] / 2, y - q.shape[0] / 2, op)
+def nodes(name='wave'): return np.load(os.path.join(HERE, 'captures', name + '.npz'))['node']
+def node(img, value, x, y, scale=1., op=1., name='wave', keep=None):
+    """the real node at the value that computed this picture; x, y = centre. keep: only the top rows of a tall node, the last 80 fade out"""
+    q = nodes(name)[int(round(np.clip(value, 0, 1) * (len(nodes(name)) - 1)))].astype(np.float32) / 255; q = q[:keep] * np.clip((keep - np.arange(keep)) / 80, 0, 1)[:, None, None].astype(np.float32) if keep else q; q = cv2.resize(q, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC) if scale != 1 else q; return paste(img, q, x - q.shape[1] / 2, y - q.shape[0] / 2, op)

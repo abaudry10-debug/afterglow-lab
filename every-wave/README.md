@@ -24,7 +24,7 @@ Aucun Blender, aucune image, aucune vidéo, aucun son extérieur. À ne pas conf
 
 ## Refaire le clip
     apt-get install -y libembree-dev
-    bash every-wave/clip/render.sh            # 840 images, ~2 h 30 sur 4 cœurs, reprend où il s'est arrêté (vider film/every-wave/images après un changement)
+    bash every-wave/clip/render.sh            # 840 images, ~1 h 45 sur 4 cœurs, reprend où il s'est arrêté (vider film/every-wave/images après un changement)
     pip install oidn && python3 every-wave/clip/denoise.py    # retire le grain de l'eau → film/every-wave/propre, ~12 min
     node every-wave/clip/ui-frames.cjs        # les textes, ~1 min (Playwright)
     node every-wave/clip/make-clip.mjs        # son + montage → export/
