@@ -10,14 +10,14 @@ HERE = os.path.dirname(os.path.abspath(__file__)); DIR = os.path.join(HERE, '..'
 CFG = {
     11: dict(n=96, height=1.35, size=9.0, seed=2, trails=0),
     12: dict(n=136, height=1.35, size=9.0, seed=5, trails=11, trail_v=11.5),
-    13: dict(n=168, height=1.35, size=9.4, seed=9, trails=9, dust=.55, dust_h=.35),
+    13: dict(n=168, height=1.35, size=9.4, seed=17, trails=9, dust=.55, dust_h=.35),
     14: dict(n=184, height=1.35, size=9.4, seed=14, trails=10, dust=.35, dust_h=.3),
     15: dict(n=200, height=1.35, size=9.4, seed=21, trails=14, trail_v=12.5, dust=.35, dust_h=.3),
     16: dict(n=300, height=1.34, size=27., seed=33, trails=6, trail_v=19., trail_r=.30, dust=.10, dust_h=.9, r0=2.3, blast=17., thrust=17., up=1.5, turb=22., buoy=19., cool=.05, cool2=.22, rate=7., drag=.72, buffet=170., eps=11., expand=1.35),
 }
 def fires(lv):
     """(instant, position, rayon, puissance, graine)"""
-    if lv < 16: return [(0., (0, 0, .75), None, 1., lv)]
+    if lv < 16: return [(0., (0, 0, .75), None, 1., 17 if lv == 13 else lv)]
     sp = [((-3.9, -1.0, 1.0), .95, .8, 42), ((4.4, -.4, 1.1), 1.1, .85, 43), ((-1.6, -1.6, 1.0), 1.15, .8, 44), ((2.3, -1.3, 1.1), 1.2, .8, 45)]
     return [(0., (-1.3, -.4, 1.7), 1.9, 1., 40), (.10, (1.1, 1.0, 2.0), 2.2, 1.0, 47)] + [(P.simt(s), *q) for s, q in zip(P.POPS, sp)]
 def times(lv):
