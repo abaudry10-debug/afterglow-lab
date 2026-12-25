@@ -36,10 +36,10 @@ const moodOf = (v) => (v < 9 ? 'toy' : v < 13 ? 'grey' : v < 16 ? 'storm' : v < 
 const pulse = (t, t0, d, up = 0.03) => (t < t0 ? 0 : (1 - Math.exp(-(t - t0) / up)) * Math.exp(-(t - t0) / d));
 const STORM = 420, onYaw = (r, y, dy = 0, off = 0) => [Math.sin(P.YAW20 + dy) * r + Math.cos(P.YAW20) * off, y, -Math.cos(P.YAW20 + dy) * r + Math.sin(P.YAW20) * off];
 const CL = [onYaw(STORM - 10, 262, 0.02), onYaw(STORM - 130, 150, 0.42), onYaw(STORM - 20, 330, -0.42), onYaw(268, 262, -0.10)]; // quatre lampes dans les nuages
-function finale(J, t, tip, D, c) {
+function finale(J, t, tip, D, c, o) {
   const { BIG, SHOCK, LEADER, REVEAL, LAST, WHITE, END } = P, a = t - BIG, S = P.stroke(a, 20), sl = P.sim(t) - P.sim(BIG), g = [0.60, 0.66, 1.20], pv = [0.95, 0.55, 1.30], wall = onYaw(STORM, 0);
-  const lead = t < LEADER ? 0 : a < 0 ? Math.pow((t - LEADER) / (BIG - LEADER), 1.25) : 1.01, last = t > LAST ? sm((t - LAST) / (WHITE - LAST)) : 0;
-  Object.assign(J, MOOD.night.c, { clouds: 1, cSuper: 1, cWall: [wall[0], wall[2]], cR0: 104, cY0: 168, cRot: 0.05 * P.sim(t), cHole: 70, cBase: 168, cThick: 150, cAmp: 15, cCover: 0.66, cDens: 0.055, cFar: 2400, cDetail: 0.62, cMam: 0.8, cAlb: 1, cScale: 0.6, gA0: 0.70, gA1: 1.85 });
+  const lead = t < LEADER ? 0 : a < 0 ? 0.05 + 0.95 * Math.pow((t - LEADER) / (BIG - LEADER), 1.12) : 1.01, last = t > LAST ? sm((t - LAST) / (WHITE - LAST)) : 0;
+  Object.assign(J, MOOD.night.c, { clouds: 1, cSuper: 1, cWall: [wall[0], wall[2]], cR0: 104, cY0: 168, cRot: 0.05 * P.sim(t), cHole: 70, cBase: 168, cThick: 150, cAmp: 15, cCover: 0.66, cDens: 0.055, cFar: 2400, cDetail: 0.62, cMam: 0.8, cAlb: 1, cScale: 0.6, cNs: o.cns ?? 4, gA0: 0.70, gA1: 1.85 });
   J.hs = [1.15, 0.36, 0.09]; J.hz = [0.13, 0.060, 0.075]; J.cGlow = [0.42, 0.145, 0.060]; J.cHaze = [0.050, 0.032, 0.048]; J.glowAz = 1.36; J.glowW = 0.42; J.cGlowD = [Math.sin(1.36) * 0.99, -0.12, -Math.cos(1.36) * 0.99];
   // les lueurs dans les nuages : trois avant l'éclair, puis l'éclair, puis l'orage entier
   const F = [0.10 + 0.9 * pulse(t, 19.72, 0.30) + 0.8 * pulse(t, 20.55, 0.16) + 0.5 * pulse(t, 20.72, 0.2) + 0.7 * pulse(t, 23.55, 0.35) + 0.9 * pulse(t, 25.2, 0.3), 0.7 * pulse(t, 20.15, 0.22) + 0.55 * pulse(t, 21.05, 0.25) + 0.8 * pulse(t, 24.1, 0.35) + 0.7 * pulse(t, 25.75, 0.3), 0.6 * pulse(t, 20.9, 0.25) + 0.9 * pulse(t, 23.9, 0.4) + 0.8 * pulse(t, 24.75, 0.3), 0];
@@ -58,12 +58,12 @@ function finale(J, t, tip, D, c) {
   // la dernière salve
   if (t > LAST) for (const [i, d, dy, r] of [[0, 0, 0.17, 170], [1, 0.07, -0.19, 200], [2, 0.15, 0.27, 120], [3, 0.22, -0.10, 150], [4, 0.28, 0.08, 230]]) { const q = t - LAST - d; if (q < 0) continue; const f = onYaw(r, 0.1, dy), o2 = onYaw(r * 1.9, 0, dy - 0.03); o2[1] = c.pos[1] + r * 1.9 * Math.tan(c.pitch + 0.47); bolts.push([[105, 100, 106, 103, 101][i], 0, ...o2, ...f, 2.7 * Math.sqrt(150 / r), 20 * (0.55 + 0.45 * Math.exp(-q * 6)), 1.01, 0, 0.35, 1.2, 0.6, 0.13, 0.60, 0.50, 0.50, 0.0066]); }
   // ses lampes : le pied de l'éclair, puis de plus en plus haut (la lumière qui rase la plaine)
-  const E = S + 1.6 * last, lp = [[...tip.slice(0, 1), tip[1] + 2.5, tip[2]], [tip[0], tip[1] + 22, tip[2]], onYaw(120, 75, -0.02), onYaw(170, 130, -0.03)]; J.LP = lp.flat(); J.LC = [260, 2600, 9000, 16000].flatMap((k) => mul([0.74, 0.80, 1.18], k * E)); J.nl = 4; J.LR = 6;
+  const E = S + 1.6 * last, lp = [[...tip.slice(0, 1), tip[1] + 2.5, tip[2]], [tip[0], tip[1] + 22, tip[2]], onYaw(120, 75, -0.02), onYaw(170, 130, -0.03)]; J.LP = lp.flat(); J.LC = [150, 1500, 9000, 16000].flatMap((k) => mul([0.74, 0.80, 1.18], k * E)); J.nl = 4; J.LR = 6;
   if (E < 0.004) { J.nl = 2; J.LP = [tip[0], tip[1] + 6 + 40 * (1 - Math.min(1, lead)), tip[2], ...D.ears[0]]; J.LC = [...mul(pv, 40 * lead ** 3), ...mul(pv, t > 21.45 ? 0.16 * sm((t - 21.45) / 0.6) * flick : 0)]; }
   // l'arbre s'embrase, les feuilles et les braises s'envolent, l'onde court sur l'eau
   J.leafGlow = a > 0 ? 3.4 * Math.exp(-a * 1.1) + 0.55 * Math.exp(-a * 0.25) : 0.0; if (a > 0) { J.spA = sl; J.spN = 1500; J.spO = [tip[0], tip[1] - 2, tip[2]]; J.spV = 30; J.spL = 1.7; J.spR = 2.4; J.spD = 5; J.spI = 1.6; J.spW = 0.050; J.spE = 0.010; J.spG = 7; J.flyA = sl; J.flyN = 420; J.flyO = [tip[0], tip[1] - 5, tip[2]]; J.flyV = 26; J.flyS = 0.34; J.flyG = 2.0; J.blast = Math.exp(-sl * 4) * (1 - Math.exp(-sl * 40)); J.shockR = 78 * a / (SHOCK - BIG); J.shockA = 0.15 * Math.exp(-Math.max(0, a - 0.75) * 1.2) * sm((J.shockR - 48) / 26); J.shockC = [P.E20[0], P.E20[2]]; }
   // la pluie se fige
-  const r = P.rate(t); J.rainE = Math.max(0.0009, 0.013 * r); J.rainN = 6500; J.rainA = lerp(1.6, 0.5, sm((r - 0.05) / 0.9)); J.rainL = 0.9; J.rainR = lerp(1.7, 1, sm((r - 0.05) / 0.6)); J.dof = 0.010 * (1 - sm((r - 0.05) / 0.9)); J.rainF = 7.5; J.rainC = J.ambU.map((x, i) => x * 1.2 + 0.10 * J.cGlow[i]);
+  const r = P.rate(t); J.rainE = Math.max(0.0007, 0.007 * r); J.rainN = 6500; J.rainA = lerp(1.1, 0.5, sm((r - 0.05) / 0.9)); J.rainL = 0.9; J.rainR = lerp(1.5, 1, sm((r - 0.05) / 0.6)); J.dof = 0.010 * (1 - sm((r - 0.05) / 0.9)); J.rainF = 7.5; J.rainC = J.ambU.map((x, i) => x * 1.2 + 0.10 * J.cGlow[i]);
   // l'œil s'habitue au noir, puis l'éclair l'éblouit
   J.exp = 2.1 * sm((t - REVEAL) / 0.5) * lerp(1, 0.62, a > 0 ? Math.exp(-a * 0.55) : 0); J.eye = 0.9 + 2 * S;
   return bolts;
@@ -74,7 +74,7 @@ export function job(t, v, o = {}) {
   for (const k in m) if (k !== 'c') J[k] = m[k];
   const real = v >= 9, bz = P.project(c, [tp[0], H, tp[2]])[2], flash = st;
   // l'arbre et le sol
-  J.terr = v < 9 ? 0 : f20 ? 2 : 1; J.toy = v < 9 ? 1 : 0; J.tree = v < 10 ? 1 : 2; const gy = f20 ? 0.68 : real ? 0.02 : 0; J.treeP = [tp[0], gy, tp[2]]; J.treeH = H; J.treeYaw = f20 ? 2.2 : 0.5; J.leafS = f20 ? 0.030 : 0.037; J.grass = v >= 12 ? 1 : 0; J.grassH = f20 ? 1.05 : 1.0; J.grassW = v >= 15 ? 0.75 : 0.4; J.windA = v >= 15 ? 1 : 0.4; J.wind = f20 ? lerp(0.45, 1.2, sm((P.rate(t) - 0.05) / 0.9)) : v >= 19 ? 1.3 : 1; J.snow = v < 13 ? 1 : 0.5; J.ao = v < 7 ? 0 : 1; J.shadows = v < 7 ? 0 : 1; J.wet = v >= 15 ? 1 : 0; J.dogM = v >= 15 ? 0.10 : 0.04; J.eye = v < 9 ? 1 : 1.2 + 2.5 * flash;
+  J.terr = v < 9 ? 0 : f20 ? 2 : 1; J.toy = v < 9 ? 1 : 0; J.mount = v >= 9 && v < 13 ? 1 : 0; J.tree = v < 10 ? 1 : 2; const gy = f20 ? 0.68 : real ? 0.02 : 0; J.treeP = [tp[0], gy, tp[2]]; J.treeH = H; J.treeYaw = f20 ? 2.2 : 0.5; J.leafS = f20 ? 0.030 : 0.037; J.grass = v >= 12 ? 1 : 0; J.grassH = f20 ? 1.05 : 1.0; J.grassW = v >= 15 ? 0.75 : 0.4; J.windA = v >= 15 ? 1 : 0.4; J.wind = f20 ? lerp(0.45, 1.2, sm((P.rate(t) - 0.05) / 0.9)) : v >= 19 ? 1.3 : 1; J.snow = v < 13 ? 1 : 0.5; J.ao = v < 7 ? 0 : 1; J.shadows = v < 7 ? 0 : 1; J.wet = v >= 15 ? 1 : 0; J.dogM = f20 ? 0.18 : v >= 15 ? 0.10 : 0.04; J.eye = v < 9 ? 1 : 1.2 + 2.5 * flash;
   const tip = [tp[0], gy + H * (v < 10 ? 0.99 : TOP), tp[2]];
   // l'éclair
   const right = [Math.cos(c.yaw), 0, Math.sin(c.yaw)], yTop = c.pos[1] + bz * (Math.tan(c.pitch + 0.5) + 0.10); let bolts = [];
@@ -86,23 +86,23 @@ export function job(t, v, o = {}) {
     // ses lampes : quatre le long du canal
     if (v >= 7 && st > 0.004) { const n = 4, K = (v < 9 ? 2.4 : v < 11 ? 5 : v < 13 ? 26 : v < 16 ? 34 : 40) * st, col = v < 9 ? [1, 0.86, 0.35] : v < 14 ? [1, 0.93, 0.74] : [0.80, 0.87, 1.15]; J.nl = n; J.LP = []; J.LC = []; J.LR = 1.5; for (let i = 0; i < n; i++) { const u = (i + 0.35) / n; J.LP.push(lerp(tip[0], org[0], u) + 0.3 * n1(i * 3.1 + v), lerp(tip[1], yTop, u) + 0.12, lerp(tip[2], org[2], u) + 0.3 * n1(i * 5.3 + v + 9)); J.LC.push(...mul(col, K * (i ? 1 : 0.8))); } }
   }
-  else bolts = finale(J, t, tip, D, c);
+  else bolts = finale(J, t, tip, D, c, o);
   bolts.forEach((b, i) => { J['bolt' + i] = b; });
   // les nuages
-  if (v >= 13 && !f20) { Object.assign(J, m.c, { clouds: 1, cBase: 150, cThick: 150, cAmp: 15, cCover: 0.66, cDens: 0.055, cFar: 2600, cDetail: 0.62, cMam: 0.8, cAlb: 1, cScale: o.cs ?? 0.5, cWall: [2000, 2000] });
+  if (v >= 13 && !f20) { Object.assign(J, m.c, { clouds: 1, cBase: 150, cThick: 150, cAmp: 15, cCover: 0.66, cDens: 0.055, cFar: 2600, cDetail: 0.62, cMam: 0.8, cAlb: 1, cScale: o.cs ?? 0.5, cNs: 2, cWall: [2000, 2000] });
     const L = [[0.30, 330, 235], [0.62, 520, 250], [0.05, 700, 240]]; J.cNl = 3; J.cLP = L.flatMap(([az, r, y]) => [Math.sin(az) * r, y, -Math.cos(az) * r]); const k = (v < 14 ? 6000 : v < 16 ? 11000 : 15000) * st, g = [0.62, 0.70, 1.12]; J.cLC = [1.0, 0.55, 0.30].flatMap((q, i) => mul(g, k * q * (0.6 + 0.8 * h1(v * 5 + i)))); if (st > 0.004) { J.ambU = J.ambU.map((x, i) => x + 0.34 * g[i] * st); J.flash = mul(g, 0.10 * st); } }
   if (v >= 11) { J.bloom = v < 14 ? 0.40 : 0.30; J.bthr = 1.2; }
   if (v >= 15) J.fogK *= f20 ? 1 : 2.2;
   if (v >= 15) J.rainP = 0.75;
   if (v >= 15 && !f20) { J.rainN = v >= 17 ? 5200 : 4200; J.rainA = v < 16 ? 0.55 : 0.5; J.rainC = J.ambU.map((x, i) => x * 1.6 + J.hs[i] * 0.05); J.rainE = 0.020; J.rainL = 0.35; }
   if (v >= 17) J.water = f20 ? -0.13 : -0.085;
-  if (v >= 18 && !f20) { J.spA = a; J.spN = 520; J.spO = tip; J.spV = 10; J.spL = 0.95; J.spR = 0.5; J.spD = 1.2; J.spI = 1.2; J.spW = 0.011; J.leafGlow = a > 0 ? 3.2 * Math.exp(-a * 3.2) : 0; }
+  if (v >= 18 && !f20) { J.spA = a; J.spN = 520; J.spO = tip; J.spV = 10; J.spL = 0.95; J.spR = 0.5; J.spD = 1.2; J.spI = 1.2; J.spW = 0.011; J.leafGlow = a > 0 ? 1.7 * Math.exp(-a * 3.2) : 0; }
   if (v >= 12 && !f20) { J.flyA = a > 0 ? a : -1; J.flyN = v >= 15 ? 130 : 60; J.flyO = [tip[0], tip[1] - 0.25 * H, tip[2]]; J.flyV = 7; J.flyS = 0.10; J.blast = a > 0 ? Math.exp(-a * 5) * (1 - Math.exp(-a * 40)) : 0; }
   return Object.assign(J, o.over ?? {});
 }
 export const line = (J, out) => `@out=${out} ` + Object.entries(J).map(([k, v]) => `${k}=${(Array.isArray(v) ? v : [v]).map((x) => (Number.isFinite(+x) ? +(+x).toFixed(6) : (() => { throw new Error(k + ' : ' + x); })())).join(',')}`).join(' ');
 if (process.argv[1]?.endsWith('jobs.mjs')) {
   const [, , what = 'all', scale, spp, dir] = process.argv;
-  if (what === 'all') { const R = new URL('../../film/every-strike/r', import.meta.url).pathname; for (let i = 0; i < P.DUR * 30; i++) { const t = i / 30, v = P.ver(t); for (const k of new Set([v.b, v.a])) if (k >= 6) console.log(line(job(t, k, { scale: +(scale ?? 1), spp: +(spp ?? 8) }), `${R}/${String(k).padStart(2, '0')}_${String(i).padStart(4, '0')}.png`)); } }
+  if (what === 'all') { const R = new URL('../../film/every-strike/r', import.meta.url).pathname; const I = [...Array(P.DUR * 30).keys()]; for (const i of [...I.filter((i) => P.ver(i / 30).b === 20), ...I.filter((i) => P.ver(i / 30).b !== 20)]) { const t = i / 30, v = P.ver(t); for (const k of new Set([v.b, v.a])) if (k >= 6) console.log(line(job(t, k, { scale: +(scale ?? 1), spp: +(spp ?? (k === 20 ? 12 : 10)) }), `${R}/${String(k).padStart(2, '0')}_${String(i).padStart(4, '0')}.png`)); } }
   else for (const e of what.split(',')) { const [t, v] = e.split(':'); console.log(line(job(+t, +(v ?? P.ver(+t).b), { scale: +(scale ?? 0.5), spp: +(spp ?? 4) }), `${dir ?? '/tmp/es'}/t${t}${v ? 'v' + v : ''}.png`)); }
 }

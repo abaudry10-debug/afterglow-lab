@@ -18,6 +18,7 @@ struct Frame {
   float wet, snow, eye, dogM, gdry, moon[3], moonI, leafGlow, bez;
 };
 struct Clouds { // les nuages : forme et lumière
+  int ns;
   float base, thick, amp, cover, dens, wall[2], R0, y0, rot, hole, far, extU[3], extD[3], glow[3], glowD[3], sunC[3], sunD[3], albedo, haze[3], hazeK, detail, mam;
   int nl; float LP[24]; float LC[24]; int superc;
 };
@@ -99,12 +100,13 @@ static inline float gfetch(const uniform float g[], int i) {
   return g[i]; }
 // une bande de l'image des nuages
 export void sky_rows(const uniform Frame &F, const uniform Clouds &C, const uniform Grid &G, const uniform unsigned int T[], const uniform float g[], uniform int y0, uniform int y1, uniform float out[]) {
-  foreach (y = y0 ... y1, x = 0 ... F.SW) {
-    float u = ((x + 0.5f) / F.SW * 2 - 1) * F.tx * F.sext; float v = (1 - (y + 0.5f) / F.SH * 2) * F.ty * F.sext; float<3> d = norm(u3(F.F) + u3(F.S) * u + u3(F.U) * v); float<3> o = u3(F.cam);
-    float<3> L = v3(0, 0, 0); float Tr = 1; int idx = (x + F.SW * y) * 4;
+  foreach (y = y0 ... y1, x = 0 ... F.SW) { int idx = (x + F.SW * y) * 4; float<3> LS = v3(0, 0, 0); float TS = 0; uniform const float iv = 1.0f / C.ns;
+   for (uniform int q = 0; q < C.ns; q++) { // plusieurs départs par pixel : les bords restent lisses
+    float u = ((x + 0.5f + (q * 0.618f - floor(q * 0.618f) - 0.3f) * (C.ns > 1 ? 0.8f : 0)) / F.SW * 2 - 1) * F.tx * F.sext; float v = (1 - (y + 0.5f + ((q + 0.5f) * iv - 0.5f) * 0.8f) / F.SH * 2) * F.ty * F.sext; float<3> d = norm(u3(F.F) + u3(F.S) * u + u3(F.U) * v); float<3> o = u3(F.cam);
+    float<3> L = v3(0, 0, 0); float Tr = 1;
     cif (d.y > 0.004f) {
       uniform float ymin = C.base - C.amp * 2.2f - 30; uniform float ymax = C.base + C.amp * 1.8f + C.thick + C.hole; if (C.superc) { ymin = C.y0 - 60; ymax = max(ymax, C.y0 + 330); }
-      float t0 = max((ymin - o.y) / d.y, 20.0f); float t1 = min((ymax - o.y) / d.y, C.far * 1.25f); float ign = 52.9829189f * ((0.06711056f * x + 0.00583715f * y) - floor(0.06711056f * x + 0.00583715f * y)); ign -= floor(ign);
+      float t0 = max((ymin - o.y) / d.y, 20.0f); float t1 = min((ymax - o.y) / d.y, C.far * 1.25f); float ign = 52.9829189f * ((0.06711056f * x + 0.00583715f * y) - floor(0.06711056f * x + 0.00583715f * y)); ign += q * iv; ign -= floor(ign);
       float t = t0; float dt = max(2.6f, 0.0115f * t0); t += dt * ign; int miss = 0;
       float mu = d.x * C.sunD[0] + d.y * C.sunD[1] + d.z * C.sunD[2]; float ph = 0.45f + 1.1f * pow(sat(mu * 0.5f + 0.5f), 6);
       for (uniform int i = 0; i < 230; i++) { if (t > t1 || Tr < 0.012f) break;
@@ -121,6 +123,8 @@ export void sky_rows(const uniform Frame &F, const uniform Clouds &C, const unif
           S = (S + u3(C.extD)) * C.albedo; float e = exp(-ds * dt); float hz = 1 - exp(-t * C.hazeK); S = mix3(S, u3(C.haze), hz); L = L + S * (Tr * (1 - e)); Tr *= e; } else miss++;
         t += dt; }
     }
+    LS = LS + L * iv; TS += Tr * iv; }
+    float<3> L = LS; float Tr = TS;
     out[idx] = L.x; out[idx + 1] = L.y; out[idx + 2] = L.z; out[idx + 3] = Tr < 0.014f ? 0 : Tr;
   }
 }
@@ -181,7 +185,9 @@ static float<3> shade(const uniform Frame &F, const uniform Ctx &C, float<3> org
     float R = sqrt(p.x * p.x + p.z * p.z); float far = smst(600, 1500, R); float g1 = fbm2(p.x * 0.45f, p.z * 0.45f, 4); float g2 = fbm2(p.x * 3.7f + 9, p.z * 3.7f, 3); float g3 = gn(p.x * 23, p.z * 23);
     float<3> gr = mix3(v3(0.105f, 0.120f, 0.030f), v3(0.20f, 0.155f, 0.050f), sat(0.5f + g1 * 1.4f + F.gdry * 0.35f)); float<3> dirt = v3(0.085f, 0.058f, 0.036f); float dm = smst(0.10f, 0.42f, g1 * 0.6f + g2 * 0.7f); al = mix3(gr, dirt, dm * 0.75f) * (1 + 0.55f * g2 + 0.30f * g3);
     cif (far < 1) { float e2 = 0.02f; float b0 = gn(p.x * 9, p.z * 9); float bx = gn((p.x + e2) * 9, p.z * 9); float bz = gn(p.x * 9, (p.z + e2) * 9); n = norm(n + v3(b0 - bx, 0, b0 - bz) * (0.9f / (1 + dist * 0.05f))); }
-    cif (far > 0) { float rk = fbm2(p.x * 0.012f, p.z * 0.012f + p.y * 0.02f, 5); float y = p.y; float<3> rock = v3(0.125f, 0.112f, 0.108f) * (1 + 0.9f * rk); float<3> low = v3(0.050f, 0.062f, 0.036f) * (1 + 0.8f * rk); float steep = 1 - n.y; float<3> mt = mix3(low, rock, smst(40, 190, y + 90 * rk + 160 * (steep - 0.3f))); float sn = smst(150, 330, y + 120 * rk) * smst(0.62f, 0.34f, steep + 0.12f * rk); mt = mix3(mt, v3(0.80f, 0.86f, 0.95f), sn * F.snow); al = mix3(al, mt, far); }
+    cif (far > 0) { float y = p.y; float rk = fbm2(p.x * 0.011f, p.z * 0.011f + y * 0.02f, 5); float rf = fbm2(p.x * 0.055f + y * 0.03f, p.z * 0.055f - y * 0.05f, 4); float st = gn((p.x + p.z) * 0.002f, y * 0.075f + 2.2f * rk); float steep = 1 - n.y;
+      float<3> rock = mix3(v3(0.075f, 0.070f, 0.074f), v3(0.175f, 0.150f, 0.130f), sat(0.5f + 0.9f * rk + 0.55f * st)) * (1 + 0.9f * rf); float<3> low = mix3(v3(0.036f, 0.050f, 0.022f), v3(0.085f, 0.075f, 0.030f), sat(0.5f + 1.4f * rk)) * (1 + 0.8f * rf); float<3> mt = mix3(low, rock, smst(60, 260, y + 130 * rk + 420 * (steep - 0.22f)));
+      float sn = smst(260, 440, y + 170 * rk + 50 * rf) * smst(0.46f, 0.30f, steep + 0.14f * rf + 0.05f * st); mt = mix3(mt, v3(0.74f, 0.80f, 0.90f), sn * F.snow); al = mix3(al, mt, far); n = norm(n + v3(rf, 0, st * 0.4f + rk) * (0.30f * far * (1 - 0.8f * sn))); }
     float wt = F.wet * (1 - far); al = al * (1 - 0.45f * wt); spec = 0.025f * wt; gloss = 12; if (F.water > -5) { float sh = smst(F.water + 0.10f, F.water, p.y); al = al * (1 - 0.45f * sh); spec += 0.03f * sh; }
   } else if (m == 2) { // l'herbe
     float t = col.w; float<3> gA = v3(0.050f, 0.085f, 0.014f); float<3> gB = v3(0.30f, 0.27f, 0.070f); float<3> gC = v3(0.42f, 0.27f, 0.085f); float q = sat(I.tint * 0.7f + F.gdry * 0.3f + (col.x - 0.5f) * 0.9f); al = mix3(gA, mix3(gB, gC, q), t * (0.45f + 0.55f * q)) * (0.55f + 0.75f * t); ao = 0.22f + 0.78f * t; trans = 0.75f; spec = 0.035f + 0.035f * F.wet; gloss = 14; off = 0.012f; n = norm(n + v3(0, 0.55f, 0));

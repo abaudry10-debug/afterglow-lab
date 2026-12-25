@@ -9,8 +9,8 @@
     'GLOW', 'GRASS', 'STORM CLOUDS', 'REAL PHYSICS', 'RAIN', 'SUNSET', 'A FLOOD', 'SPARKS', 'NIGHT', 'SLOW MOTION'];
   const NB = 19, T = [...Array(NB).keys()].map((k) => 0.5 + k); // les éclairs 1 à 19 (T[k-1] : version k)
   // la fin : le noir, l'orage se devine, le temps ralentit, le traceur descend, l'éclair, puis le tonnerre
-  const DARK = 19.34, REVEAL = 19.62, SLOW = 20.75, LEADER = 21.2, BIG = 22.5, SHOCK = 23.25, LINE1 = 24.0, LINE2 = 24.85, LAST = 26.4, WHITE = 26.95, END = 27.4;
-  const WAVE = 0.5;
+  const DARK = 19.34, REVEAL = 19.62, SLOW = 20.75, LEADER = 21.0, BIG = 22.5, SHOCK = 23.25, LINE1 = 24.0, LINE2 = 24.85, LAST = 26.4, WHITE = 26.95, END = 27.4;
+  const WAVE = 0.42;
   // l'arbre : largeur du feuillage (demi), hauteur, distance à Pixel ; il grandit avec les versions
   const Rf = (s) => 1.05 + 0.105 * (s - 1), Hf = (s) => 1.72 * Rf(s) + 0.1, dist = (s) => 1.55 + 1.12 * Rf(s);
   const YAW20 = 1.262, D20 = 78, E20 = [Math.sin(YAW20) * D20, 0, -Math.cos(YAW20) * D20], H20 = 15.5;
@@ -31,7 +31,7 @@
     if (a < 0) return 0;
     if (v === 20) return Math.min(1.0, 1.35 * Math.exp(-a * 5.5) + 0.52 * Math.exp(-a * 0.55) + (a > 1.02 ? 0.42 * Math.exp(-(a - 1.02) * 4.2) : 0) + (a > 2.35 ? 0.34 * Math.exp(-(a - 2.35) * 3.6) : 0)) * (1 - 0.10 * Math.sin(a * 41) * Math.exp(-a * 1.1));
     if (v < 8) return a < 0.62 ? 1 : 0;
-    const k = Math.exp(-a * 9) + (a > 0.13 ? 0.62 * Math.exp(-(a - 0.13) * 9) : 0) + (a > 0.30 ? 0.36 * Math.exp(-(a - 0.30) * 8) : 0) + 0.16 * (1 - sm((a - 0.35) / 0.35)); return Math.min(1, k) * (1 - sm((a - 0.62) / 0.12));
+    const k = Math.exp(-a * 9) + (a > 0.13 ? 0.48 * Math.exp(-(a - 0.13) * 9) : 0) + (a > 0.30 ? 0.26 * Math.exp(-(a - 0.30) * 8) : 0) + 0.16 * (1 - sm((a - 0.35) / 0.35)); return Math.min(1, k) * (1 - sm((a - 0.62) / 0.12));
   }
   // le temps de la pluie, des feuilles et des étincelles : il ralentit pour la fin
   const rate = (t) => (t < SLOW ? 1 : lerp(1, 0.035, sm((t - SLOW) / 0.55)) + 0.13 * sm((t - BIG) / 0.12) + 0.10 * sm((t - SHOCK) / 0.2)), ST = [0]; for (let i = 0; i < DUR * 240; i++) ST.push(ST[i] + rate(i / 240) / 240);
