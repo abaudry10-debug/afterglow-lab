@@ -44,6 +44,7 @@ python track.py B                                        # positions de la vague
 python edit.py images vues composees                     # habillage (ajouter 3 si une image sur trois) ; vues = captures de tools_ui/view.py
 python clip/music.py son.wav && clip/montage.sh composees son.wav the-wave.mp4
 python save_blend.py B 5.4 the-wave-B.blend              # projet Blender à ouvrir à la main
+python save_film.py the-wave-film.blend                  # projet du film, réglages, caméra et soleil animés
 ```
 
 Refaire les captures (Blender avec fenêtre, sous Xvfb) : voir l'en-tête de `tools_ui/node.py` et de `tools_ui/view.py`.

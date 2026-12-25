@@ -14,7 +14,7 @@ def sliders(t): r = PL.ring(t); return dict(Wave=PL.wave(t), Chop=W['chop'] * PL
 def key_slider(name, f):
     k = S.tree.ids[name.replace('_', ' ')]
     try: S.ob.keyframe_insert(f'modifiers["{S.mod.name}"]["{k}"]', frame=f)
-    except TypeError: S.mod.keyframe_insert(f'properties.inputs.{k}.value', frame=f)
+    except TypeError: getattr(S.mod.properties.inputs, k).keyframe_insert('value', frame=f)  # Blender 5.3 and later
 S.images(PL.tau(still) * .9); S.tree.apply(S.mod, **sliders(still)); S.ob.update_tag(); S.spray.update(S.ob, PL.tau(still), p['spray']['rocks'], PL.force(still), PL.foam(still))
 R.eye = np.array(PL.camera(0)[0]); R.draw(R.points(Wave=1., Chop=0., Foam=0., **shape(0.)), PL.cut(R.nv), grow=np.ones(R.nv))
 for f in range(0, PL.N, 3):
