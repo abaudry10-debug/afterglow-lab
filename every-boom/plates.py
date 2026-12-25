@@ -76,6 +76,25 @@ if __name__ == '__main__':
 
     def mv(t):                                # place Pixel et le bouton à l'instant t
         h = P.hop(t); A['dome'].matrix_world = S.Matrix(S.tr(*P.BTN[:2], -.10 * h['press']).tolist()); A['dog'].pose(h, (P.BTN[0], P.BTN[1], P.BTN_H - .03 - .10 * h['press'] * (h['air'] == 0)), yaw=.42)
+    if what == 'perso-final':                 # la dernière scène, image par image : cadre serré autour de Pixel, reprise possible
+        d = f'{OUT}/v16-chien'; os.makedirs(d, exist_ok=True); hid = [q[0] for q in A['dog'].q] + [A['dome'], A['glass']]; B_ = (0, 860, 860, P.H); r = f'{d}/fond.npz'; seen = lambda v: [setattr(o, 'hide_render', not v) for o in hid]
+        if not os.path.exists(r):
+            seen(False); setup(lv, k, spp * 2, B_); q = {}
+            for g in ('ciel', 'feu'): on(g); q[g], pos = shoot(pre)
+            np.savez(r, box=B_, pos=pos.astype(np.float32), **{g: a.astype(np.float16) for g, a in q.items()}); seen(True)
+        ref = np.load(r)['pos']
+        for f in (eval(f'({sys.argv[5]},)') if len(sys.argv) > 5 else range(round(P.CUT * P.FPS), P.NF)):
+            fn = f'{d}/{f:04d}.npz'
+            if os.path.exists(fn): continue
+            t = time.time(); D = P.dogf(f / P.FPS + 1e-4); A['dome'].matrix_world = S.Matrix(S.tr(*P.BTNF[:2], -.10 * D['h']['press']).tolist()); on_b = D['h']['air'] == 0 and D['z'] > .3; A['dog'].pose(D['h'], (D['x'], D['y'], D['z'] - .03 - .10 * D['h']['press'] * on_b), yaw=D['yaw'], walk=D['walk']); g = D['glass']; A['glass'].hide_render = g is None
+            if g is not None: A['glass'].matrix_world = S.Matrix((A['dog'].head @ S.tr(0, 0, g * 1.6)).tolist())
+            C = np.array([(D['x'] + a, D['y'] + b, c) for a in (-.62, .62) for b in (-.62, .62) for c in (-.02, 1.25 + D['z'] + D['h']['z'])] + [(P.BTNF[0] + a, P.BTNF[1] + b, c) for a in (-.62, .62) for b in (-.62, .62) for c in (0, .4)] * (f / P.FPS < 24)); d_ = np.maximum(C[:, 1] - cam['pos'][1], .5); X = cam['cx'] + (C[:, 0] - cam['pos'][0]) / d_ * cam['f']; Y = cam['cy'] - (C[:, 2] - cam['pos'][2]) / d_ * cam['f']; m = 26
+            if g is not None and g > .05: Y = np.append(Y, Y.min() - g * 1.4 * cam['f'] / 5)
+            b = (max(B_[0], int(X.min()) - m), max(B_[1], int(Y.min()) - m), min(B_[2], int(X.max()) + m), min(B_[3], int(Y.max()) + m)); q = {}; setup(lv, k, spp, b)
+            for g in ('ciel', 'feu'): on(g); q[g], ps = shoot(pre); q['pos'] = q.get('pos', ps)
+            h, w = q['ciel'].shape[:2]; y0, x0 = b[1] - B_[1], b[0] - B_[0]; z = lambda a: a if k == 1 else a
+            if k == 1: q['mask'] = np.linalg.norm(q['pos'] - ref[y0:y0 + h, x0:x0 + w], axis=-1) > .004
+            del q['pos']; np.savez(fn + '.tmp.npz', box=b, **{g: a.astype(np.float16) if a.dtype != bool else a for g, a in q.items()}); os.replace(fn + '.tmp.npz', fn); print(f, b, round(time.time() - t, 1), 's', flush=True)
     if what == 'perso':                       # numérotés par rapport à l'explosion : -19..-1 le saut, 0..14 l'atterrissage, 15 immobile
         A['barrel'].hide_render = True; b = P.B[lv - 1]; T = [(f, b + f / 30 + 1e-4) for f in range(16)] + [(f - 19, P.B[lv] + (f - 19) / 30 + 1e-4) for f in range(19)]
         if lv == 15: T = T[:16]

@@ -220,11 +220,11 @@ class Dog3D:
 
 def glasses():
     """les lunettes de soleil en gros pixels, posées sur l'écran de Pixel"""
-    G_ = ["1111111111111111", "0121111001211110", "0112110001121100", "0011100000111000"]; px = .034; V, F, C = [], [], []; n = 0
+    G_ = ["1111111111111111", "0121111001211110", "0112111001121110", "0111211001112110", "0011110000111100"]; px = .034; V, F, C = [], [], []; n = 0
     for r, row in enumerate(G_):
         for c, ch in enumerate(row):
-            if ch != '0': v, f = box((.545, (c - 7.5) * px, .905 - r * px), (.028, px / 2, px / 2)); V.append(v); F.append(f + n); C.append(np.full((8, 3), .85 if ch == '2' else .012)); n += 8
-    for sd in (1, -1): v, f = box((.40, sd * .29, .905), (.16, .012, px / 2)); V.append(v); F.append(f + n); C.append(np.full((8, 3), .012)); n += 8
+            if ch != '0': v, f = box((.545, (c - 7.5) * px, .893 - r * px), (.028, px / 2, px / 2)); V.append(v); F.append(f + n); C.append(np.full((8, 3), .85 if ch == '2' else .012)); n += 8
+    for sd in (1, -1): v, f = box((.40, sd * .29, .893), (.16, .012, px / 2)); V.append(v); F.append(f + n); C.append(np.full((8, 3), .012)); n += 8
     return obj('lunettes', mesh('lunettes', np.concatenate(V), np.concatenate(F), plain('verre', (1, 1, 1), .12, attr=True, Coat_Weight=1.), False, np.concatenate(C)))
 
 

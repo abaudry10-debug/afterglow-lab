@@ -60,7 +60,7 @@ def dogf(t):
     u = clamp((s - go) / .55); x, y, z = BTNF[0], Y0 - .62 * u, BTN_H * (1 - u) + .30 * 4 * u * (1 - u) * (1 if u < 1 else 0) if s > go else BTN_H
     if 0 < u < 1: h['air'], h['u'] = .6, .2 + .6 * u; h['pitch'] = .25 * (.5 - u)
     w = max(0., s - go - .55); d = .62 * w - .25 * (1 - math.exp(-w * 2.5)) ; ph = d * 7.4
-    return dict(h=h, x=x + .06 * d, y=y - d, z=z if u < 1 else 0., yaw=-math.pi / 2 + .22 - .10 * sm(w), walk=ph if w > 0 else None, glass=gl, look=0.)
+    return dict(h=h, x=x + .17 * d, y=y - d, z=z if u < 1 else 0., yaw=-math.pi / 2 + .22 - .10 * sm(w), walk=ph if w > 0 else None, glass=gl, look=0.)
 
 
 def rate(s):

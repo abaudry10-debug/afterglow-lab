@@ -50,35 +50,77 @@ def back(u, v, w, x, y, z, h):
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def adv1(q, out, u, v, w, h, ox, oy, oz):
-    nx, ny, nz = q.shape
-    for i in prange(nx):
-        for j in range(ny):
-            for k in range(nz):
-                x, y, z = back(u, v, w, i + ox, j + oy, k + oz, h)
-                out[i, j, k] = tri(q, x - ox, y - oy, z - oz)
+def copy4(a, b):
+    for i in prange(a.shape[0]): b[i] = a[i]
+@njit(parallel=True, fastmath=True, cache=True)
+def zero(a):
+    for i in prange(a.shape[1]): a[:, i] = 0
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def adv2(q, q1, out, u, v, w, h, ox, oy, oz, keep):
+def advu(q, t1, out, u, v, w, h, ox, oy, oz, bl):
+    """MacCormack pour une composante de vitesse, seulement près de la fumée (ailleurs l'air bouge à peine)"""
     nx, ny, nz = q.shape
-    for i in prange(nx):
-        for j in range(ny):
-            for k in range(nz):
-                xf, yf, zf = back(u, v, w, i + ox, j + oy, k + oz, -h)
-                e = q[i, j, k] - tri(q1, xf - ox, yf - oy, zf - oz)
-                if abs(e) < 1e-7:
-                    out[i, j, k] = q1[i, j, k]; continue
-                x, y, z = back(u, v, w, i + ox, j + oy, k + oz, h)
-                _, lo, hi = trimm(q, x - ox, y - oy, z - oz)
-                r = q1[i, j, k] + np.float32(.5) * keep * e
-                out[i, j, k] = min(max(r, lo), hi)
+    for b in prange(len(bl)):
+        for i in range(bl[b, 0] * 8, min(bl[b, 0] * 8 + 8, nx)):
+            for j in range(bl[b, 1] * 8, min(bl[b, 1] * 8 + 8, ny)):
+                for k in range(bl[b, 2] * 8, min(bl[b, 2] * 8 + 8, nz)): x, y, z = back(u, v, w, i + ox, j + oy, k + oz, h); t1[i, j, k] = tri(q, x - ox, y - oy, z - oz)
+    for b in prange(len(bl)):
+        for i in range(bl[b, 0] * 8, min(bl[b, 0] * 8 + 8, nx)):
+            for j in range(bl[b, 1] * 8, min(bl[b, 1] * 8 + 8, ny)):
+                for k in range(bl[b, 2] * 8, min(bl[b, 2] * 8 + 8, nz)):
+                    xf, yf, zf = back(u, v, w, i + ox, j + oy, k + oz, -h); e = q[i, j, k] - tri(t1, xf - ox, yf - oy, zf - oz)
+                    if abs(e) < 1e-7: out[i, j, k] = t1[i, j, k]; continue
+                    x, y, z = back(u, v, w, i + ox, j + oy, k + oz, h); _, lo, hi = trimm(q, x - ox, y - oy, z - oz); out[i, j, k] = min(max(t1[i, j, k] + np.float32(.5) * e, lo), hi)
 
 
-def advect(q, u, v, w, h, o, keep=1.0):
-    a = np.empty_like(q); adv1(q, a, u, v, w, h, *o)
-    b = np.empty_like(q); adv2(q, a, b, u, v, w, h, *o, F4(keep))
-    return b
+@njit(parallel=True, fastmath=True, cache=True)
+def advs(Q, O, u, v, w, h, bl, tmp):
+    """MacCormack pour tous les champs transportés à la fois : une seule remontée de trajectoire par cellule"""
+    nf, nx, ny, nz = Q.shape; c = .5
+    for b in prange(len(bl)):
+        for i in range(bl[b, 0] * 8, min(bl[b, 0] * 8 + 8, nx)):
+            for j in range(bl[b, 1] * 8, min(bl[b, 1] * 8 + 8, ny)):
+                for k in range(bl[b, 2] * 8, min(bl[b, 2] * 8 + 8, nz)):
+                    x, y, z = back(u, v, w, i + c, j + c, k + c, h)
+                    for f in range(nf): tmp[f, i, j, k] = tri(Q[f], x - c, y - c, z - c)
+    for b in prange(len(bl)):
+        for i in range(bl[b, 0] * 8, min(bl[b, 0] * 8 + 8, nx)):
+            for j in range(bl[b, 1] * 8, min(bl[b, 1] * 8 + 8, ny)):
+                for k in range(bl[b, 2] * 8, min(bl[b, 2] * 8 + 8, nz)):
+                    xf, yf, zf = back(u, v, w, i + c, j + c, k + c, -h); x, y, z = back(u, v, w, i + c, j + c, k + c, h)
+                    for f in range(nf):
+                        a = tmp[f, i, j, k]; e = Q[f, i, j, k] - tri(tmp[f], xf - c, yf - c, zf - c); _, lo, hi = trimm(Q[f], x - c, y - c, z - c); O[f, i, j, k] = min(max(a + np.float32(.5) * e, lo), hi)
+
+
+@njit(parallel=True, fastmath=True, cache=True)
+def active(Q, grow):
+    """blocs de 8 cellules qui contiennent quelque chose, élargis de quelques blocs"""
+    nf, nx, ny, nz = Q.shape; A, B, C = (nx + 7) // 8, (ny + 7) // 8, (nz + 7) // 8; o = np.zeros((A, B, C), np.uint8)
+    for a in prange(A):
+        for b in range(B):
+            for c in range(C):
+                hit = 0
+                for f in range(nf):
+                    for i in range(a * 8, min(a * 8 + 8, nx)):
+                        for j in range(b * 8, min(b * 8 + 8, ny)):
+                            for k in range(c * 8, min(c * 8 + 8, nz)):
+                                if Q[f, i, j, k] > 1e-4: hit = 1; break
+                            if hit: break
+                        if hit: break
+                    if hit: break
+                o[a, b, c] = hit
+    for g in range(grow):
+        q = o.copy()
+        for a in prange(A):
+            for b in range(B):
+                for c in range(C):
+                    if q[a, b, c] == 0:
+                        for i in range(max(a - 1, 0), min(a + 2, A)):
+                            for j in range(max(b - 1, 0), min(b + 2, B)):
+                                for k in range(max(c - 1, 0), min(c + 2, C)):
+                                    if q[i, j, k]: o[a, b, c] = 1
+    return o
 
 
 @njit(parallel=True, fastmath=True, cache=True)
@@ -138,12 +180,13 @@ def forces(u, v, w, T, S, F, D, buoy, weight, dt, wind, drag):
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def confine(u, v, w, eps, om):
+def confine(u, v, w, eps, om, act):
     """confinement de tourbillons : rend au fluide les petits rouleaux que la grille efface"""
     nx, ny, nz = om.shape[1:]
     for i in prange(1, nx - 1):
         for j in range(1, ny - 1):
             for k in range(1, nz - 1):
+                if act[i >> 3, j >> 3, k >> 3] == 0: om[0, i, j, k] = 0; om[1, i, j, k] = 0; om[2, i, j, k] = 0; om[3, i, j, k] = 0; continue
                 wy = (w[i, j + 1, k] + w[i, j + 1, k + 1] - w[i, j - 1, k] - w[i, j - 1, k + 1]) * .25
                 vz = (v[i, j, k + 1] + v[i, j + 1, k + 1] - v[i, j, k - 1] - v[i, j + 1, k - 1]) * .25
                 uz = (u[i, j, k + 1] + u[i + 1, j, k + 1] - u[i, j, k - 1] - u[i + 1, j, k - 1]) * .25
@@ -155,6 +198,7 @@ def confine(u, v, w, eps, om):
     for i in prange(2, nx - 2):
         for j in range(2, ny - 2):
             for k in range(1, nz - 2):
+                if act[i >> 3, j >> 3, k >> 3] == 0: continue
                 gx = om[3, i + 1, j, k] - om[3, i - 1, j, k]; gy = om[3, i, j + 1, k] - om[3, i, j - 1, k]; gz = om[3, i, j, k + 1] - om[3, i, j, k - 1]
                 n = np.sqrt(gx * gx + gy * gy + gz * gz) + 1e-3
                 gx /= n; gy /= n; gz /= n
@@ -194,20 +238,21 @@ def lift(D, u, v, H, dt, rate, ztop):
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def buffet(u, v, w, T, N, off, fr, amp):
+def buffet(u, v, w, T, N, off, fr, amp, bl):
     """petites bourrasques dans les gaz chauds : elles réveillent les volutes que la grille lisserait"""
     nx, ny, nz = T.shape; n = N.shape[1]
-    for i in prange(1, nx - 1):
-        for j in range(1, ny - 1):
-            for k in range(1, nz - 1):
-                t = T[i, j, k]
-                if t > .02:
-                    a = amp * min(t * 1.5, 1.0) * min(1.0, k * .25)
-                    x = i * fr + off[0]; y = j * fr + off[1]; z = k * fr + off[2]; e = .5
-                    # rotationnel d'un potentiel : des tourbillons purs, sans compression
-                    u[i, j, k] += a * ((tile(N, x, y + e, z, 2) - tile(N, x, y - e, z, 2)) - (tile(N, x, y, z + e, 1) - tile(N, x, y, z - e, 1)))
-                    v[i, j, k] += a * ((tile(N, x, y, z + e, 0) - tile(N, x, y, z - e, 0)) - (tile(N, x + e, y, z, 2) - tile(N, x - e, y, z, 2)))
-                    w[i, j, k] += a * ((tile(N, x + e, y, z, 1) - tile(N, x - e, y, z, 1)) - (tile(N, x, y + e, z, 0) - tile(N, x, y - e, z, 0)))
+    for b in prange(len(bl)):
+        for i in range(max(1, bl[b, 0] * 8), min(bl[b, 0] * 8 + 8, nx - 1)):
+            for j in range(max(1, bl[b, 1] * 8), min(bl[b, 1] * 8 + 8, ny - 1)):
+                for k in range(max(1, bl[b, 2] * 8), min(bl[b, 2] * 8 + 8, nz - 1)):
+                    t = T[i, j, k]
+                    if t > .02:
+                        a = amp * min(t * 1.5, 1.0) * min(1.0, k * .25)
+                        x = i * fr + off[0]; y = j * fr + off[1]; z = k * fr + off[2]; e = .5
+                        # rotationnel d'un potentiel : des tourbillons purs, sans compression
+                        u[i, j, k] += a * ((tile(N, x, y + e, z, 2) - tile(N, x, y - e, z, 2)) - (tile(N, x, y, z + e, 1) - tile(N, x, y, z - e, 1)))
+                        v[i, j, k] += a * ((tile(N, x, y, z + e, 0) - tile(N, x, y, z - e, 0)) - (tile(N, x + e, y, z, 2) - tile(N, x - e, y, z, 2)))
+                        w[i, j, k] += a * ((tile(N, x + e, y, z, 1) - tile(N, x - e, y, z, 1)) - (tile(N, x, y + e, z, 0) - tile(N, x, y - e, z, 0)))
 
 
 @njit(parallel=True, fastmath=True, cache=True)
@@ -278,11 +323,13 @@ class Sim:
         self.o = np.array([-size * center[0], -size * center[1], 0.0]); self.rng = np.random.default_rng(seed); self.t = 0.0
         z = lambda s: np.zeros(s, F4)
         self.u, self.v, self.w = z((nx + 1, ny, nz)), z((nx, ny + 1, nz)), z((nx, ny, nz + 1))
-        self.T, self.S, self.F, self.D, self.s = (z(self.shape) for _ in range(5))
+        self.nu, self.nv, self.nw, self.tu, self.tv, self.tw = (np.zeros_like(a) for a in (self.u, self.v, self.w) * 2); self.Q, self.O, self.tmp = (z((4, *self.shape)) for _ in range(3)); self.s = z(self.shape); self.names()
         self.lx = (2 - 2 * np.cos(np.pi * (np.arange(nx) + 1) / nx)).astype(F4); self.ly = (2 - 2 * np.cos(np.pi * (np.arange(ny) + 1) / ny)).astype(F4)
         self.lz = (2 - 2 * np.cos(np.pi * (np.arange(nz) + .5) / nz)).astype(F4)
         self.p = dict(buoy=16.0, weight=1.2, eps=16.0, rate=13.0, heat=1.1, soot=1.2, expand=2.0, cool=.22, cool2=.60, drag=1.3, sfade=.05, wind=0.0, dust=0.0, dust_h=.5, blast=18.0, turb=14.0, r0=.85, fuel=1.0, blobs=40, up=1.0, thrust=3.0, buffet=120.0, trails=0, trail_v=11.0, trail_r=.16)
         self.p.update(kw)
+
+    def names(self): self.T, self.S, self.F, self.D = self.Q
 
     def grid(self):
         nx, ny, nz = self.shape
@@ -302,7 +349,7 @@ class Sim:
             M = np.maximum(M, w)
             for i, (e, dd) in enumerate(zip(q[m], (dX, dY, dZ))): vel[i] += (w * F4(sp) * (F4(e) + .75 * dd / F4(R))).astype(F4)
         vel[2] += M * F4(p['thrust'] * power)
-        self.F += M * fuel * np.clip(1 + .75 * bump, .05, 3); self.T = np.maximum(self.T, M * np.clip(.95 + .3 * bump, .2, 1.6).astype(F4))
+        self.F += M * F4(fuel) * np.clip(1 + .75 * bump, .05, 3).astype(F4); self.T[:] = np.maximum(self.T, M * np.clip(.95 + .3 * bump, .2, 1.6).astype(F4))
         vx, vy, vz = (v * M for v in vel)
         self.u[1:-1] += .5 * (vx[1:] + vx[:-1]); self.v[:, 1:-1] += .5 * (vy[:, 1:] + vy[:, :-1]); self.w[:, :, 1:-1] += .5 * (vz[:, :, 1:] + vz[:, :, :-1])
         if p['trails']:
@@ -312,11 +359,10 @@ class Sim:
 
     def step(self, dt):
         p = self.p; h = dt / self.dx; u, v, w = self.u, self.v, self.w
-        nu = advect(u, u, v, w, h, (0, .5, .5)); nv = advect(v, u, v, w, h, (.5, 0, .5)); nw = advect(w, u, v, w, h, (.5, .5, 0))
-        c = (.5, .5, .5); T, S = advect(self.T, u, v, w, h, c), advect(self.S, u, v, w, h, c)
-        F = advect(self.F, u, v, w, h, c) if self.F.max() > 1e-3 else self.F
-        D = advect(self.D, u, v, w, h, c) if p['dust'] else self.D
-        self.u, self.v, self.w, self.T, self.S, self.F, self.D = u, v, w, T, S, F, D = nu, nv, nw, T, S, F, D
+        act = self.act = np.pad(active(self.Q, 2), ((0, 1),) * 3, mode="edge"); nu, nv, nw = self.nu, self.nv, self.nw; bl = np.argwhere(act).astype(np.int64)
+        for q, o, t1, of in ((u, nu, self.tu, (0., .5, .5)), (v, nv, self.tv, (.5, 0., .5)), (w, nw, self.tw, (.5, .5, 0.))): copy4(q, o); copy4(q, t1); advu(q, t1, o, u, v, w, h, *of, bl)
+        zero(self.O); zero(self.tmp); advs(self.Q, self.O, u, v, w, h, bl, self.tmp)
+        self.Q, self.O = self.O, self.Q; self.names(); self.nu, self.nv, self.nw = u, v, w; self.u, self.v, self.w = u, v, w = nu, nv, nw; T, S, F, D = self.T, self.S, self.F, self.D
         if getattr(self, 'tr', None):
             q = self.tr; age = self.t - q['t0']; q['v'] *= np.exp(-.55 * dt); q['v'][:, 2] -= 9.8 * dt; q['p'] += q['v'] * dt
             k = np.clip(1 - age / q['life'], 0, 1) * (q['p'][:, 2] > .05); on = k > 0
@@ -327,13 +373,13 @@ class Sim:
         forces(u, v, w, T, S, F, D, F4(p['buoy']), F4(p['weight']), F4(dt), F4(p['wind']), F4(p['drag']))
         if p['buffet']:
             age = self.t; am = p['buffet'] * dt * (np.exp(-age / .5) + .18)
-            for fr, g in ((.16, 1.0), (.37, .8)): buffet(u, v, w, T, noise_tile(), np.array([age * 9 * fr + 11 * g, 7.3 * g, -age * 21 * fr], F4), F4(fr), F4(am * g))
+            for fr, g in ((.16, 1.0), (.37, .8)): buffet(u, v, w, T, noise_tile(), np.array([age * 9 * fr + 11 * g, 7.3 * g, -age * 21 * fr], F4), F4(fr), F4(am * g), bl)
         if p['dust']:
             if not hasattr(self, 'H'): self.H = np.clip(1 + .55 * noise3(np.random.default_rng(5), (*self.shape[:2], 4), 14, 4, .6)[:, :, 0], .05, 2.5)
             lift(D, u, v, self.H, dt, p['dust'], max(2, int(p['dust_h'] / self.dx)))
         if p['eps']:
             if not hasattr(self, 'om'): self.om = np.zeros((4, *self.shape), F4)
-            confine(u, v, w, F4(p['eps'] * dt * (np.exp(-self.t / .6) + .15)), self.om)
+            confine(u, v, w, F4(p['eps'] * dt * (np.exp(-self.t / .6) + .15)), self.om, act)
         self.project(self.s * F4(self.dx))
         self.t += dt
 
