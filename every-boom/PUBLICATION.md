@@ -1,7 +1,7 @@
 # Textes de publication : extra-74-A-every-boom
 
 Fichier : `export/extra-74-A-every-boom.mp4` (26,0 s, boucle). Rien n'est publié sans l'accord de l'auteur. Son à écouter avant de poster (Claude ne l'a vérifié que par mesures).
-Créneau conseillé : 19h (heure de Paris), pas le même jour qu'un autre clip « Every… » (épée, bouclier, rose).
+Créneau conseillé : 19h (heure de Paris), pas le même jour qu'un autre clip « Every… » (épée, bouclier, rose) et surtout pas le même jour que les bombes (extra-75).
 
 ## YouTube Shorts
 

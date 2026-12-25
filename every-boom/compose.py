@@ -122,9 +122,13 @@ def scene(lv, n):
         d = np.maximum(pos[..., 1] - cam['pos'][1], 1.); dist = np.hypot(pos[..., 0], pos[..., 1]); rp = np.sin(pos[..., 1] * 9 + np.sin(pos[..., 0] * 5.1 + t * 2) * 1.6 + t * 3.1) * .35
         if ring: rp = rp + 3.2 * np.sin((dist - ring[1]) * 3.4) * np.where(dist < ring[1], np.exp(-(ring[1] - dist) / 9), 0) * math.exp(-sr * .9)
         off = (rp * wat * (26 if fin else 14) / d).astype(F4); x = cv2.remap(x, xx - F4(.5), yy - F4(.5) + off * 1.6, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        M = mirror(n, w, pos, al, wz, off) if fin else None
         if z is not None and 'r' in z:
             q = np.zeros((H, W, 4), F4); q[..., 3] = 1; a, S = paste(z, 'r', 'rbox'); q[S] = a; q = cv2.GaussianBlur(q, (0, 0), sigmaX=1.2, sigmaY=3.0); q = cv2.remap(q, xx - F4(.5) + off * .7, yy - F4(.5) + off * 3.2, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-            ct = (cam['pos'][2] - wz) / np.sqrt(d * d + (cam['pos'][2] - wz) ** 2); fr = (.02 + .98 * (1 - np.clip(ct, 0, 1)) ** 5) * wat; fr = np.minimum(fr * 1.25, 1)[..., None].astype(F4); x = x * (1 - fr * (1 - q[..., 3:])) + q[..., :3] * fr
+            fr = fresnel(d, cam['pos'][2] - wz, wat)
+            if M is not None: q[..., 3:] = 1 - (1 - q[..., 3:]) * (1 - M[0]); q[..., :3] *= 1 - M[0]
+            x = x * (1 - fr * (1 - q[..., 3:])) + q[..., :3] * fr
+        if M is not None: x = x * (1 - M[0] * wat[..., None] * F4(.75)) + M[1] * fresnel(d, cam['pos'][2] - wz, wat)
     if lv == 7 and on and s < 1.45: q, a = fx.paint(fx.lowpoly(s), W * 2, H * 2, 2.); q, a = cv2.resize(q, (W, H), interpolation=cv2.INTER_AREA), cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA)[..., None]; x = x * (1 - a) + q
     if lv in (8, 9) and on and s < 1.6: q, tr = fx.particles(s, lv); x = x * tr[..., None] + q
     if z is not None: a, S = paste(z); x[S] = x[S] * np.clip(a[..., 3:], 0, 1) + np.maximum(a[..., :3], 0)
@@ -152,6 +156,17 @@ def scene(lv, n):
     return y
 
 
+def fresnel(d, h, wat):
+    """part de lumière que l'eau renvoie, selon l'angle du regard"""
+    ct = h / np.sqrt(d * d + h * h); return np.minimum((.02 + .98 * (1 - np.clip(ct, 0, 1)) ** 5) * wat * 1.25, 1)[..., None].astype(F4)
+def mirror(n, w, pos, al, wz, off):
+    """dernière scène : Pixel et son bouton, retournés dans l'eau (masque et couleurs)"""
+    f = f'{PL}/v16-chien/{min(max(n, P.HERO[0]), P.HERO[1]):04d}.npz'
+    if not os.path.exists(f): return None
+    cam = P.CAMF; z = np.load(f); b = z['box']; m = z['mask']; h, wd = m.shape; ww = F4(w.sum() / 3 * .85); c = z['ciel'].astype(F4)[..., :3] + z['feu'].astype(F4)[..., :3] * ww; a, c = soft(m, c); q = np.zeros((H, W, 4), F4); q[b[1]:b[1] + h, b[0]:b[0] + wd] = np.concatenate([c * a, a], 2)
+    def flip(q, y): g = cam['cy'] + (cam['pos'][2] - wz) / (y - cam['pos'][1]) * cam['f']; return cv2.remap(q, xx - F4(.5) + off * .7, (2 * g - yy - F4(.5) - off * 3.2).astype(F4), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+    r = flip(q, P.dogf(n / P.FPS + 1e-4)['y'] - .1); k = ((np.abs(pos[..., 0] - P.BTNF[0]) < .75) & (np.abs(pos[..., 1] - P.BTNF[1]) < .75) & (pos[..., 2] > .03) & (al > .5)).astype(F4); k = flip(k, P.BTNF[1] - .55)
+    r = cv2.GaussianBlur(r, (0, 0), sigmaX=1.2, sigmaY=2.4); k = cv2.GaussianBlur(k, (0, 0), 1.6); return np.maximum(r[..., 3], k)[..., None], r[..., :3]
 def hero(x, n, w):
     """dernière scène : Pixel devant l'explosion"""
     f = f'{PL}/v16-chien/{min(max(n, P.HERO[0]), P.HERO[1]):04d}.npz'; r = f'{PL}/v16-chien/fond.npz'
