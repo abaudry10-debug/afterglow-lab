@@ -848,6 +848,7 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 | +34 h 34 (23/12 22h13, API) | YouTube | 3 183 | 47 | 5 | ? | ? | ? | ? |
 | +2,4 j (24/12 22h14, API) | YouTube | 4 473 | 69 | 5 | ? | ? | ? | ? |
 | +3,4 j (25/12 22h14, API) | YouTube | 4 635 | 71 | 5 | ? | ? | ? | ? |
+| +4,3 j (26/12 18h18, captures) | TikTok | 566 | 15 | 0 | ~56 % à 3 s (lu sur la courbe) | 47 % | 11,2 s | 0 |
 
 **Lecture (22/12, 22h14)** : très fort départ (2 065 en 10 h 35, le meilleur départ de la chaîne à cet âge ; 50 years avait ~1 200 à +6 h), 1,8 % de j'aime et 4 commentaires le 1er jour, du jamais vu sur la chaîne.
 
@@ -855,10 +856,11 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 (73 % de la durée), 8 792 j'aime, 775 partages, 1 991 enregistrements, 177 republications, 66 commentaires. 159 abonnés gagnés selon l'auteur (13h36, Paris).
 YouTube au même moment : 2 901 vues. L'explosion est propre à Instagram.
 
-**TikTok (26/12, 18h18 et 18h22, captures de l'auteur, +4 j)** : publié le 22/12 à 11h40 ; 566 vues, presque toutes le premier jour ; 15 j'aime, 0 commentaire, 0 partage, 0 enregistrement, 0 abonné ;
-visionnage moyen 11,2 s (47 % de la vidéo), 9,11 % ont tout regardé, 96,5 % « Pour toi ». Courbe lue à l'œil : ~77 % à 1 s, ~63 % à 2 s, ~56 % à 3 s, ~50 % à 4 s, puis une descente lente jusqu'à ~33 % vers 20 s,
-et ~8 % à la fin. **Pays** : France 74,9 %, Belgique 5,7 %, La Réunion 3,8 %, États-Unis 3,3 %, Suisse 2,5 %. Sur Instagram, le même jour : États-Unis 9,7 %, France 7 %, Turquie 6,6 %, Italie 6,5 %, Indonésie 6,3 %,
-99,9 % de non-abonnés. J'aime pour 1 000 vues : 26 sur les deux réseaux. Deux fuites à corriger (le début et la fin) : version remontée dans `every-jump/tiktok/`, à valider par l'auteur.
+**TikTok Studio (26/12, 18h18 et 18h22, captures)** : publié le 22/12 à 11h40 ; 566 vues, presque toutes le 1er jour ; 0 partage, 0 enregistrement ; 9,11 % vont au bout ;
+« Pour toi » 96,5 %. Courbe lue à l'œil : ~50 % à 4 s, descente lente jusque vers 20 s, puis chute à la fin. J'aime : 26 pour 1 000 vues, comme sur Instagram.
+Pays TikTok : France 74,9 %, Belgique 5,7 %, La Réunion 3,8 %, États-Unis 3,3 %, Suisse 2,5 %. Pays Instagram : États-Unis 9,7 %, France 7 %, Turquie 6,6 %, Italie 6,5 %, Indonésie 6,3 %.
+Détail de la courbe : ~77 % à 1 s, ~63 % à 2 s, ~33 % vers 20 s, ~8 % à la fin. Deux fuites à corriger (le début et la fin) : version remontée dans `every-jump/tiktok/`, à valider par l'auteur.
+
 
 
 ## 2026-12-22 · « What if light was SLOW? 💡 » · Technique (extra-58-T-slow-light)
@@ -1011,6 +1013,16 @@ Abonnés : Instagram 407, YouTube 48, TikTok 5.
   (2 429, contre 1 484 et 1 290) : la moyenne est tirée par les gros succès, que TikTok peut donc donner.
 - *Hypothèse, à vérifier* : les clips en anglais passent d'abord devant un public français sur TikTok. Indice sur YouTube, avant le succès du boss (données jusqu'au 21/12) : la France fait 28 % des vues
   et regarde 68 % du clip, contre 87 % aux États-Unis. Manque pour trancher : courbe de rétention et pays des spectateurs dans TikTok Studio (dernières captures de rétention : 13/12).
+
+**Faut-il refaire le compte TikTok ? (26/12, analyse demandée par l'auteur)** : conseil de Claude, non ; décision de l'auteur attendue.
+- *Observé* : aucun signe de blocage actuel. Premiers clips du compte (9 au 11/12) : 503 à 539 vues chacun ; creux sous 100 du 12 au 13/12 ; ~260 le 14/12 ; depuis le 22/12, 5 des 6 clips relevés entre 538 et 714 (la ville : 307).
+  J'aime du compte : 148 du 24/11 au 21/12, puis ~120 de plus au 26/12 (269 au total). 5 abonnés : refaire le compte coûterait peu, mais n'apporterait rien de connu.
+- *Repères extérieurs* : TikTok dit que ni les abonnés ni les succès passés ne sont des critères directs, et que la langue et le pays pèsent moins que les réactions (newsroom, 2020). La région de publication et la langue de l'auteur
+  font partie des critères cités (page Transparence). Le pays du compte vient de la SIM ou de l'adresse IP à l'inscription (viral.app, qui cite l'aide TikTok ; page de l'aide non lue directement) : un compte créé en France aurait le même public.
+  Comptes bloqués (10 vidéos de suite sous 500 vues, ce qui n'est pas notre cas) : 39 % font une vidéo à 1 000 vues ou plus dans les 30 suivantes (Yap & Done, 6 955 comptes, source commerciale).
+- *Hashtags* : déjà 4 ou 5 par clip, le maximum permis. 5 hashtags = +18 % de portée par rapport à aucun (Buffer, 9,5 M de posts, corrélation) : ça n'explique pas l'écart avec Instagram.
+- *Hypothèse, non prouvée* : le public français en cause. L'ouverture reste le point faible mesuré (56 % encore là à 3 s, contre 73 % sur Instagram).
+- *Conseillé* : nouvelle ouverture (objectif 70 % à 3 s), appli TikTok en anglais, bilan après 20 posts ; si aucun ne dépasse 1 000 vues, tester un 2e compte en parallèle avec des clips inédits.
 
 
 ## Relevé Instagram du 20/12 (12h39, heure de Paris, captures de la grille du profil)

@@ -14,7 +14,7 @@ Every jump, Opus 5.6 makes this game prettier 🤯 Version 1 → 20, all code. W
 
 | TikTok | Original à 4 jours | Ce qui serait un vrai mieux |
 |---|---|---|
-| Encore là à 3 s (lu sur la courbe) | ~56 % | ≥ 65 % |
+| Encore là à 3 s (lu sur la courbe) | ~56 % | ≥ 65 % (objectif 70 %) |
 | Encore là à 4 s | ~50 % | ≥ 60 % |
 | Ont tout regardé | 9,11 % | ≥ 15 % |
 | Visionnage moyen | 11,2 s | ≥ 11,2 s, malgré 4,5 s de moins |
