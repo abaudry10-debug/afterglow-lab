@@ -13,12 +13,12 @@ Repères (médiane des 27 vidéos jugées) : restés 41 %, rétention à 3 s 117
 
 | Publiée | Clip | Forme d'accroche | Texte d'accroche | Restés | Rét. 3 s | Perf. 3 s | Rét. 50 % | % regardé | Abonnés /1 000 | Vues J0–J2 | Vues | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-26 | **à enregistrer** (Every drift makes this car more real 🏎️ #shorts) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
-| 2026-12-25 | **à enregistrer** (Every hit, Opus 5.6 makes this sword more legendary ⚔️ #shorts) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
-| 2026-12-25 | **à enregistrer** (2,506 buildings. Only 14 designs. (made in Blender)) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
-| 2026-12-24 | **à enregistrer** (This AI does EXACTLY what you say 🐶 #shorts) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
-| 2026-12-24 | **à enregistrer** (Every door makes the game more real 🚪 #shorts) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
-| 2026-12-23 | **à enregistrer** (Don't look away from the dog 👀 #shorts) | ? | ? | 25 % ▼ | 131 % ▲ | 0,47 | 67 % | 76 | 0,0 ▼ | ? | 399 | trop tôt (2.9 j) |
+| 2026-12-26 | extra-78-A-every-drift | progression | Every drift / makes this car more real. | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
+| 2026-12-25 | extra-70-A-legendary-sword | progression | Every hit, Opus 5.6 / makes this sword / more legendary. | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
+| 2026-12-25 | extra-68-A-prompt-city | affirmation | 2,506 buildings. / 14 designs. | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
+| 2026-12-24 | extra-64-A-exact-ai | affirmation | This AI does / EXACTLY what you say. | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
+| 2026-12-24 | extra-66-A-every-door | progression | Every door / makes the game more real. | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
+| 2026-12-23 | extra-59-T-look-away | defi | Don't look away / from the dog. | 25 % ▼ | 131 % ▲ | 0,47 | 67 % | 76 | 0,0 ▼ | ? | 399 | trop tôt (2.9 j) |
 | 2026-12-23 | extra-60-A-every-hit | progression | Every hit, Opus 5.6 / makes this boss scarier. | 46 % ▲ | 166 % ▲ | 0,75 ▲ | 110 % ▲ | 115 ▲ | 0,7 ▲ | ? | 18678 | trop tôt (3.3 j) |
 | 2026-12-22 | extra-58-T-slow-light | question | What if light / was SLOW? | 39 % | 115 % | 0,44 | 72 % | 74 | 0,0 ▼ | ? | 1013 | trop tôt (3.9 j) |
 | 2026-12-22 | extra-54-A-every-jump | progression | Every jump, Opus 5.6 / makes this game prettier. | 52 % ▲ | 128 % | 0,61 ▲ | 95 % ▲ | 93 ▲ | 1,0 ▲ | ? | 3896 | trop tôt (4.3 j) |
@@ -71,6 +71,12 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 
 À reporter dans `journal/enseignements.md` dès que le clip est jugeable.
 
+- **extra-78-A-every-drift** — « un objet reconnu dès la 1re seconde (voiture rouge) retient mieux au début qu'un phénomène » → pas encore de données
+- **extra-70-A-legendary-sword** — « le même objet au même endroit amélioré à chaque action retient mieux qu'un lieu qui change » → pas encore de données
+- **extra-68-A-prompt-city** — « un paradoxe chiffré visible à la 1re image et prouvé en couleurs avant 3 s retient » → pas encore de données
+- **extra-64-A-exact-ai** — « des consignes dont on devine la bêtise retiennent comme une escalade et font commenter » → pas encore de données
+- **extra-66-A-every-door** — « le format « une action = une amélioration » marche-t-il sans nommer Opus 5.6 ? » → pas encore de données
+- **extra-59-T-look-away** — « une consigne au spectateur (compter les sauts) dont la réponse arrive tard retient jusqu'au bout » → trop tôt (2.9 j)
 - **extra-60-A-every-hit** — « même format que every-jump avec un boss : le format se répète-t-il ? » → trop tôt (3.3 j)
 - **extra-54-A-every-jump** — « une transformation comptée (20 versions en 24 s) retient jusqu'au bout » → trop tôt (4.3 j)
 - **extra-43-T-xmas-lights** — « un retournement au milieu (lag puis astuce) retient mieux à mi-vidéo qu'une escalade simple » → accroche faible (restés 36 %, perf. 3 s 0,36, rét. 50 % 53 %)
@@ -88,12 +94,6 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 
 ## Vidéos à enregistrer dans journal/hooks.csv
 
-- q7g0fxX_bdE · 2026-12-26 · Every drift makes this car more real 🏎️ #shorts
-- wqsBqZsWPDs · 2026-12-25 · Every hit, Opus 5.6 makes this sword more legendary ⚔️ #shorts
-- U1EUCxi1YGY · 2026-12-25 · 2,506 buildings. Only 14 designs. (made in Blender)
-- I7ETjd0aiN0 · 2026-12-24 · This AI does EXACTLY what you say 🐶 #shorts
-- ILrlpb0JBZk · 2026-12-24 · Every door makes the game more real 🚪 #shorts
-- 213_fjx8qYk · 2026-12-23 · Don't look away from the dog 👀 #shorts
 - 2xRX39M_3Ys · 2026-12-21 · This sea is just 8 sine waves 🌊
 
 ## Instagram
@@ -105,12 +105,12 @@ Repères (médiane des 30 Reels de 3 jours et plus) : vues 1992, balayés 3 s 40
 
 | Publié | Âge (j) | Clip | Forme d'accroche | Vues | Balayés 3 s | Visionnage moy. (s) | Partages /1 000 | Enreg. /1 000 | Comm. /1 000 |
 |---|---|---|---|---|---|---|---|---|---|
-| 2026-12-26 | 0,2 | **à relier** (Every drift makes this car more real.) | ? | 119968 ▲ | 23 % ▲ | 19,6 ▲ | 0,3 ▼ | 6,0 ▲ | 0,2 ▲ |
-| 2026-12-25 | 0,9 | **à relier** (Every hit, Opus 5.6 makes this sword more legendar) | ? | 3604 ▲ | 33 % ▲ | 13,2 | 2,8 ▲ | 4,7 ▲ | 0,0 |
-| 2026-12-25 | 1,2 | **à relier** (2,506 buildings. 14 designs. 🌆) | ? | 1440 ▼ | 61 % ▼ | 5,3 ▼ | 2,8 ▲ | 5,6 ▲ | 0,7 ▲ |
-| 2026-12-24 | 2,0 | **à relier** (This AI does EXACTLY what you say. 🐶) | ? | 1791 ▼ | 41 % | 11,2 | 0,0 ▼ | 2,2 ▼ | 0,0 |
-| 2026-12-24 | 2,3 | **à relier** (Every door makes the game more real 🚪 Wait for th) | ? | 14081 ▲ | 38 % | 13,9 ▲ | 1,8 ▲ | 5,3 ▲ | 0,1 ▲ |
-| 2026-12-23 | 2,9 | **à relier** (Don’t look away from the dog 👀 Count his jumps. B) | ? | 2576 ▲ | 39 % | 14,1 ▲ | 0,0 ▼ | 1,6 ▼ | 0,8 ▲ |
+| 2026-12-26 | 0,2 | extra-78-A-every-drift | progression | 119968 ▲ | 23 % ▲ | 19,6 ▲ | 0,3 ▼ | 6,0 ▲ | 0,2 ▲ |
+| 2026-12-25 | 0,9 | extra-70-A-legendary-sword | progression | 3604 ▲ | 33 % ▲ | 13,2 | 2,8 ▲ | 4,7 ▲ | 0,0 |
+| 2026-12-25 | 1,2 | extra-68-A-prompt-city | affirmation | 1440 ▼ | 61 % ▼ | 5,3 ▼ | 2,8 ▲ | 5,6 ▲ | 0,7 ▲ |
+| 2026-12-24 | 2,0 | extra-64-A-exact-ai | affirmation | 1791 ▼ | 41 % | 11,2 | 0,0 ▼ | 2,2 ▼ | 0,0 |
+| 2026-12-24 | 2,3 | extra-66-A-every-door | progression | 14081 ▲ | 38 % | 13,9 ▲ | 1,8 ▲ | 5,3 ▲ | 0,1 ▲ |
+| 2026-12-23 | 2,9 | extra-59-T-look-away | defi | 2576 ▲ | 39 % | 14,1 ▲ | 0,0 ▼ | 1,6 ▼ | 0,8 ▲ |
 | 2026-12-23 | 3,3 | extra-60-A-every-hit | progression | 29907 ▲ | 29 % ▲ | 18,8 ▲ | 1,4 ▲ | 5,3 ▲ | 0,5 ▲ |
 | 2026-12-22 | 3,9 | extra-58-T-slow-light | question | 5922 ▲ | 32 % ▲ | 15,5 ▲ | 0,5 ▼ | 1,5 ▼ | 0,0 |
 | 2026-12-22 | 4,3 | extra-54-A-every-jump | progression | 403183 ▲ | 27 % ▲ | 17,6 ▲ | 2,3 ▲ | 6,1 ▲ | 0,2 ▲ |
@@ -144,11 +144,5 @@ Repères (médiane des 30 Reels de 3 jours et plus) : vues 1992, balayés 3 s 40
 
 Reels à relier à leur clip (mettre leur identifiant dans la colonne `ig_media_id` de `journal/hooks.csv`) :
 
-- 18126401287957785 · 2026-12-26 · Every drift makes this car more real.
-- 18177353833460816 · 2026-12-25 · Every hit, Opus 5.6 makes this sword more legendary.
-- 18295868767289780 · 2026-12-25 · 2,506 buildings. 14 designs. 🌆
-- 18419580475093221 · 2026-12-24 · This AI does EXACTLY what you say. 🐶
-- 18127026992287893 · 2026-12-24 · Every door makes the game more real 🚪 Wait for the last one. Which door would y
-- 17921142153484293 · 2026-12-23 · Don’t look away from the dog 👀 Count his jumps. Be honest: when did you notice?
 - 18100616426153327 · 2026-12-21 · This sea is just 8 sine waves 🌊 No footage, only math. How many before it looke
 - 18012687791785522 · 2026-12-09 · This robot dog is made of 0 image files.

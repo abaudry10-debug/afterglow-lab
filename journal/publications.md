@@ -963,6 +963,51 @@ YouTube au même moment : 2 901 vues. L'explosion est propre à Instagram.
 **Lecture (25/12, 22h14)** : 3e épisode de la série « Opus 5.6 », 503 vues en 3 h (2 % de j'aime) ; « boss scarier » continue de monter (35 698 vues). Jour de Noël, audience atypique. Chaîne : 48 abonnés (+3), 81 439 vues.
 
 
+## 2026-12-26 · « Every drift makes this car more real 🏎️ » · IA (extra-78-A-every-drift)
+
+- **Heure** : YouTube et Instagram 13h33 (heure des API, 12:33 UTC) ; TikTok le même jour, heure exacte inconnue (épinglé sur le profil)
+- **Fichier** : `extra-78-A-every-drift.mp4` (28 s)
+- **Ouverture** : directe (un rectangle rouge en gros pixels, de travers sur une route grise + « Every drift / makes this car more real. », 1er coup de volant à 0,5 s)
+- **Fin** : « 20 versions. All code. » / « Made by Claude. », puis le rouge se referme en rectangle (boucle)
+- **Titre YouTube** : Every drift makes this car more real 🏎️ #shorts
+
+| Relevé | Réseau | Vues | J'aime | Comm. | Restés | % regardé | Durée moy. | Abonnés + |
+|---|---|---|---|---|---|---|---|---|
+| +4 h 33 (26/12 18h06, API) | Instagram | **119 968** | 4 963 | 20 | 77 % (23 % balayés à 3 s) | 70 % | 19,6 s | ? (compte : 352 → 407 depuis 12h41) |
+| +4 h 32 (26/12 18h05, API) | YouTube | 1 099 | 9 | 0 | ? | ? | ? | ? |
+| (26/12 18h02, capture) | TikTok | 673 | ? | ? | ? | ? | ? | ? |
+
+**Lecture (26/12, 18h06)** : meilleur taux de balayés du compte Instagram (23 %, devant « Every jump » à 27 %) et 120 000 vues en 4 h 33, contre 5 408 pour le boss à +4 h.
+Même fichier, même jour : 110 fois plus que sur YouTube, 180 fois plus que sur TikTok. Les textes à l'écran ne citent pas Opus 5.6.
+
+
+## Relevé des trois réseaux du 26/12 (18h02 à 18h06, heure de Paris)
+
+Demandé par l'auteur (« la différence flagrante de vues entre les réseaux »). YouTube et Instagram par API, TikTok par capture du profil : 5 abonnés, 269 j'aime.
+Abonnés : Instagram 407, YouTube 48, TikTok 5.
+
+| Clip | Publié | Instagram | YouTube | TikTok |
+|---|---|---|---|---|
+| Every drift, la voiture (extra-78) | 26/12 | 119 968 | 1 099 | 673 |
+| Every hit, l'épée (extra-70) | 25/12 | 3 604 | 1 047 | 538 |
+| 2,506 buildings (extra-68) | 25/12 | 1 440 | 883 | 307 |
+| EXACTLY what you say (extra-64) | 24/12 | 1 791 | 1 100 | 690 |
+| Every hit, le boss (extra-60) | 23/12 | 29 907 | 36 096 | 714 |
+| Every jump (extra-54) | 22/12 | 403 183 | 4 748 | 566 |
+| **Médiane depuis le 13/12** | | 2 405 (28 Reels) | 1 312 (28 vidéos) | ~620 (ces 6 clips seulement) |
+| **Clips au-dessus de 10 000 vues depuis le 13/12** | | 5 sur 28 | 1 sur 28 | 0 sur ces 6 |
+
+**Lecture**
+- *Observé* : l'écart entre clips ordinaires est modéré (de 1 à 4) ; l'écart flagrant vient de quelques clips que le réseau a montrés à un public de plus en plus large.
+  « Every jump » et la voiture font 79 % des vues Instagram depuis le 13/12. Le gagnant change avec le réseau (le boss sur YouTube, « Every jump » et la voiture sur Instagram).
+  La ville est dernière sur les trois.
+- *Repères extérieurs* : médiane TikTok d'environ 460 à 510 vues par post (Buffer, 11,4 M de posts) : nos clips TikTok sont dans la normale. Comptes de 1 000 à 10 000 abonnés :
+  1 700 vues médianes sur Instagram contre 704 sur TikTok (Social Fetch, décembre 2026, source commerciale). À l'inverse, en moyenne et sous 2 000 abonnés, Metricool place TikTok devant
+  (2 429, contre 1 484 et 1 290) : la moyenne est tirée par les gros succès, que TikTok peut donc donner.
+- *Hypothèse, à vérifier* : les clips en anglais passent d'abord devant un public français sur TikTok. Indice sur YouTube, avant le succès du boss (données jusqu'au 21/12) : la France fait 28 % des vues
+  et regarde 68 % du clip, contre 87 % aux États-Unis. Manque pour trancher : courbe de rétention et pays des spectateurs dans TikTok Studio (dernières captures de rétention : 13/12).
+
+
 ## Relevé Instagram du 20/12 (12h39, heure de Paris, captures de la grille du profil)
 
 Vues affichées sous chaque Reel. Analyse complète : `journal/analyse-hooks-2026-12-20.md`.
