@@ -6,3 +6,6 @@ __pycache__/
 every-strike/render/trace_ispc.h
 every-drift/sortie/
 every-shot/sortie/
+every-step/sortie/
+every-step/export/*
+!every-step/export/extra-80-A-every-step.mp4
