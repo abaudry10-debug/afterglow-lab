@@ -1,7 +1,7 @@
 # extra-78-A-every-drift : « Every drift makes this car more real. »
 
 28,0 s, 1080×1920, 30 i/s, boucle (la portière rouge remplit l'écran, le rouge se referme en rectangle : retour au premier plan). Fichier à publier : `export/extra-78-A-every-drift.mp4` (70 Mio).
-**Ce fichier n'est pas dans le dépôt** : il n'existe que sur le PC Windows de l'auteur (`Documents\Afterglow\every-drift\export\`), trop lourd pour être envoyé par la conversation. Le dépôt et le dossier partagé gardent une copie allégée, `export/extra-78-A-every-drift-telephone.mp4` (19 Mio, mêmes 840 images en 1080×1920, 5,5 Mb/s) : pour regarder, pas pour publier.
+Une copie allégée pour regarder sur téléphone, `extra-78-A-every-drift-telephone.mp4` (19 Mio), est gardée dans le dossier partagé du projet, pas dans le dépôt. Ne pas la publier.
 Demande de l'auteur (26/12) : « D'un rectangle rouge à une supercar qui dérape la nuit sous la pluie, avec néons et reflets », calculé sur son PC Windows.
 Statut : prêt, à valider par l'auteur, non publié (voir `journal/clips.md`).
 Aucune image, aucune vidéo, aucun modèle 3D, aucun son extérieur. Voiture, rue et enseignes inventées, aucune marque.
