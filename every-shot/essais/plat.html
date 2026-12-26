@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Essai pixels</title></head><body>
+<script src="util.js"></script><script src="../geo.js"></script><script src="../ships.js"></script><script src="../plan.js"></script><script src="../flat.js"></script>
+<script>
+(async () => { const L = Q.get('t').split(',').map((s) => s.split(':').map(Number)), w = num('w', 300), h = w * 16 / 9, cols = num('cols', 6), sh = new OffscreenCanvas(w * cols, h * Math.ceil(L.length / cols)), g = sh.getContext('2d'), c = new OffscreenCanvas(1080, 1920), q = c.getContext('2d'); let k = 0; for (const [t, v] of L) { const t0 = performance.now(); FLAT.draw(q, t, v ?? PLAN.ver(t).b, t >= PLAN.END ? Math.min(1, (t - PLAN.END) / 0.4) : null); await log(`${t} : ${(performance.now() - t0).toFixed(0)} ms`); g.drawImage(c, (k % cols) * w, Math.floor(k / cols) * h, w, h); k++; } await save(sh, `essais/${Q.get('tag') ?? 'plat'}.jpg`); await log('FIN plat'); })();
+</script></body></html>
