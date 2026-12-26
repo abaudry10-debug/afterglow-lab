@@ -855,6 +855,11 @@ Comptes : TikTok 3 abonnés et 11 j'aime au total ; Instagram 3 abonnés ; YouTu
 (73 % de la durée), 8 792 j'aime, 775 partages, 1 991 enregistrements, 177 republications, 66 commentaires. 159 abonnés gagnés selon l'auteur (13h36, Paris).
 YouTube au même moment : 2 901 vues. L'explosion est propre à Instagram.
 
+**TikTok (26/12, 18h18 et 18h22, captures de l'auteur, +4 j)** : publié le 22/12 à 11h40 ; 566 vues, presque toutes le premier jour ; 15 j'aime, 0 commentaire, 0 partage, 0 enregistrement, 0 abonné ;
+visionnage moyen 11,2 s (47 % de la vidéo), 9,11 % ont tout regardé, 96,5 % « Pour toi ». Courbe lue à l'œil : ~77 % à 1 s, ~63 % à 2 s, ~56 % à 3 s, ~50 % à 4 s, puis une descente lente jusqu'à ~33 % vers 20 s,
+et ~8 % à la fin. **Pays** : France 74,9 %, Belgique 5,7 %, La Réunion 3,8 %, États-Unis 3,3 %, Suisse 2,5 %. Sur Instagram, le même jour : États-Unis 9,7 %, France 7 %, Turquie 6,6 %, Italie 6,5 %, Indonésie 6,3 %,
+99,9 % de non-abonnés. J'aime pour 1 000 vues : 26 sur les deux réseaux. Deux fuites à corriger (le début et la fin) : version remontée dans `every-jump/tiktok/`, à valider par l'auteur.
+
 
 ## 2026-12-22 · « What if light was SLOW? 💡 » · Technique (extra-58-T-slow-light)
 
