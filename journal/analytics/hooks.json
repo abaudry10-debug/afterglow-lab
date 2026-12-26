@@ -26,7 +26,19 @@
    "subsK": null,
    "sharesK": null,
    "views3d": null,
-   "reg": null,
+   "reg": {
+    "video_id": "q7g0fxX_bdE",
+    "clip": "extra-78-A-every-drift",
+    "publie": "2026-12-26",
+    "serie": "A",
+    "pilier": "3",
+    "methode": "M1",
+    "forme_accroche": "progression",
+    "ouverture": "directe",
+    "texte_accroche": "Every drift / makes this car more real.",
+    "hypothese_testee": "un objet reconnu dès la 1re seconde (voiture rouge) retient mieux au début qu'un phénomène",
+    "ig_media_id": "18126401287957785"
+   },
    "verdict": "pas encore de données"
   },
   {
@@ -45,7 +57,19 @@
    "subsK": null,
    "sharesK": null,
    "views3d": null,
-   "reg": null,
+   "reg": {
+    "video_id": "wqsBqZsWPDs",
+    "clip": "extra-70-A-legendary-sword",
+    "publie": "2026-12-25",
+    "serie": "A",
+    "pilier": "3",
+    "methode": "M1",
+    "forme_accroche": "progression",
+    "ouverture": "directe",
+    "texte_accroche": "Every hit, Opus 5.6 / makes this sword / more legendary.",
+    "hypothese_testee": "le même objet au même endroit amélioré à chaque action retient mieux qu'un lieu qui change",
+    "ig_media_id": "18177353833460816"
+   },
    "verdict": "pas encore de données"
   },
   {
@@ -64,7 +88,19 @@
    "subsK": null,
    "sharesK": null,
    "views3d": null,
-   "reg": null,
+   "reg": {
+    "video_id": "U1EUCxi1YGY",
+    "clip": "extra-68-A-prompt-city",
+    "publie": "2026-12-25",
+    "serie": "A",
+    "pilier": "4",
+    "methode": "M1",
+    "forme_accroche": "affirmation",
+    "ouverture": "directe",
+    "texte_accroche": "2,506 buildings. / 14 designs.",
+    "hypothese_testee": "un paradoxe chiffré visible à la 1re image et prouvé en couleurs avant 3 s retient",
+    "ig_media_id": "18295868767289780"
+   },
    "verdict": "pas encore de données"
   },
   {
@@ -83,7 +119,19 @@
    "subsK": null,
    "sharesK": null,
    "views3d": null,
-   "reg": null,
+   "reg": {
+    "video_id": "I7ETjd0aiN0",
+    "clip": "extra-64-A-exact-ai",
+    "publie": "2026-12-24",
+    "serie": "A",
+    "pilier": "3",
+    "methode": "M1",
+    "forme_accroche": "affirmation",
+    "ouverture": "directe",
+    "texte_accroche": "This AI does / EXACTLY what you say.",
+    "hypothese_testee": "des consignes dont on devine la bêtise retiennent comme une escalade et font commenter",
+    "ig_media_id": "18419580475093221"
+   },
    "verdict": "pas encore de données"
   },
   {
@@ -102,7 +150,19 @@
    "subsK": null,
    "sharesK": null,
    "views3d": null,
-   "reg": null,
+   "reg": {
+    "video_id": "ILrlpb0JBZk",
+    "clip": "extra-66-A-every-door",
+    "publie": "2026-12-24",
+    "serie": "A",
+    "pilier": "3",
+    "methode": "M1",
+    "forme_accroche": "progression",
+    "ouverture": "directe",
+    "texte_accroche": "Every door / makes the game more real.",
+    "hypothese_testee": "le format « une action = une amélioration » marche-t-il sans nommer Opus 5.6 ?",
+    "ig_media_id": "18127026992287893"
+   },
    "verdict": "pas encore de données"
   },
   {
@@ -121,7 +181,19 @@
    "subsK": 0,
    "sharesK": 0,
    "views3d": null,
-   "reg": null,
+   "reg": {
+    "video_id": "213_fjx8qYk",
+    "clip": "extra-59-T-look-away",
+    "publie": "2026-12-23",
+    "serie": "T",
+    "pilier": "3",
+    "methode": "M1",
+    "forme_accroche": "defi",
+    "ouverture": "directe",
+    "texte_accroche": "Don't look away / from the dog.",
+    "hypothese_testee": "une consigne au spectateur (compter les sauts) dont la réponse arrive tard retient jusqu'au bout",
+    "ig_media_id": "17921142153484293"
+   },
    "verdict": "trop tôt (2.9 j)"
   },
   {
@@ -1055,7 +1127,19 @@
    "sharesK": 0.3250866897839424,
    "savesK": 5.959922646038944,
    "commentsK": 0.1667111229661243,
-   "reg": null
+   "reg": {
+    "video_id": "q7g0fxX_bdE",
+    "clip": "extra-78-A-every-drift",
+    "publie": "2026-12-26",
+    "serie": "A",
+    "pilier": "3",
+    "methode": "M1",
+    "forme_accroche": "progression",
+    "ouverture": "directe",
+    "texte_accroche": "Every drift / makes this car more real.",
+    "hypothese_testee": "un objet reconnu dès la 1re seconde (voiture rouge) retient mieux au début qu'un phénomène",
+    "ig_media_id": "18126401287957785"
+   }
   },
   {
    "id": "18177353833460816",
@@ -1068,7 +1152,19 @@
    "sharesK": 2.774694783573807,
    "savesK": 4.716981132075471,
    "commentsK": 0,
-   "reg": null
+   "reg": {
+    "video_id": "wqsBqZsWPDs",
+    "clip": "extra-70-A-legendary-sword",
+    "publie": "2026-12-25",
+    "serie": "A",
+    "pilier": "3",
+    "methode": "M1",
+    "forme_accroche": "progression",
+    "ouverture": "directe",
+    "texte_accroche": "Every hit, Opus 5.6 / makes this sword / more legendary.",
+    "hypothese_testee": "le même objet au même endroit amélioré à chaque action retient mieux qu'un lieu qui change",
+    "ig_media_id": "18177353833460816"
+   }
   },
   {
    "id": "18295868767289780",
@@ -1081,7 +1177,19 @@
    "sharesK": 2.7777777777777777,
    "savesK": 5.555555555555555,
    "commentsK": 0.6944444444444444,
-   "reg": null
+   "reg": {
+    "video_id": "U1EUCxi1YGY",
+    "clip": "extra-68-A-prompt-city",
+    "publie": "2026-12-25",
+    "serie": "A",
+    "pilier": "4",
+    "methode": "M1",
+    "forme_accroche": "affirmation",
+    "ouverture": "directe",
+    "texte_accroche": "2,506 buildings. / 14 designs.",
+    "hypothese_testee": "un paradoxe chiffré visible à la 1re image et prouvé en couleurs avant 3 s retient",
+    "ig_media_id": "18295868767289780"
+   }
   },
   {
    "id": "18419580475093221",
@@ -1094,7 +1202,19 @@
    "sharesK": 0,
    "savesK": 2.233389168062535,
    "commentsK": 0,
-   "reg": null
+   "reg": {
+    "video_id": "I7ETjd0aiN0",
+    "clip": "extra-64-A-exact-ai",
+    "publie": "2026-12-24",
+    "serie": "A",
+    "pilier": "3",
+    "methode": "M1",
+    "forme_accroche": "affirmation",
+    "ouverture": "directe",
+    "texte_accroche": "This AI does / EXACTLY what you say.",
+    "hypothese_testee": "des consignes dont on devine la bêtise retiennent comme une escalade et font commenter",
+    "ig_media_id": "18419580475093221"
+   }
   },
   {
    "id": "18127026992287893",
@@ -1107,7 +1227,19 @@
    "sharesK": 1.846459768482352,
    "savesK": 5.255308571834386,
    "commentsK": 0.07101768340316739,
-   "reg": null
+   "reg": {
+    "video_id": "ILrlpb0JBZk",
+    "clip": "extra-66-A-every-door",
+    "publie": "2026-12-24",
+    "serie": "A",
+    "pilier": "3",
+    "methode": "M1",
+    "forme_accroche": "progression",
+    "ouverture": "directe",
+    "texte_accroche": "Every door / makes the game more real.",
+    "hypothese_testee": "le format « une action = une amélioration » marche-t-il sans nommer Opus 5.6 ?",
+    "ig_media_id": "18127026992287893"
+   }
   },
   {
    "id": "17921142153484293",
@@ -1120,7 +1252,19 @@
    "sharesK": 0,
    "savesK": 1.5527950310559004,
    "commentsK": 0.7763975155279502,
-   "reg": null
+   "reg": {
+    "video_id": "213_fjx8qYk",
+    "clip": "extra-59-T-look-away",
+    "publie": "2026-12-23",
+    "serie": "T",
+    "pilier": "3",
+    "methode": "M1",
+    "forme_accroche": "defi",
+    "ouverture": "directe",
+    "texte_accroche": "Don't look away / from the dog.",
+    "hypothese_testee": "une consigne au spectateur (compter les sauts) dont la réponse arrive tard retient jusqu'au bout",
+    "ig_media_id": "17921142153484293"
+   }
   },
   {
    "id": "18124130150128137",
