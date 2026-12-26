@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Essai carte</title></head><body><script>
+const log = (s) => fetch('/log', { method: 'POST', body: s });
+addEventListener('unhandledrejection', (e) => log('ERREUR ' + (e.reason?.stack ?? e.reason)));
+(async () => {
+  const a = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }), i = a.info, L = a.limits;
+  await log(`carte : ${i.vendor} ${i.architecture} ${i.description} · tampon max ${(L.maxStorageBufferBindingSize / 1e9).toFixed(2)} Go · ${L.maxStorageBuffersPerShaderStage} tampons · texture3D ${L.maxTextureDimension3D} · ${[...a.features].join(' ')}`);
+  await log(`H264 ${JSON.stringify((await VideoEncoder.isConfigSupported({ codec: 'avc1.640032', width: 1080, height: 1920, bitrate: 25e6, framerate: 30 })).supported)} · AAC ${JSON.stringify((await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 })).supported)}`);
+  const w = 1080, h = 1920, d = new Float16Array(w * h * 12); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; const c = (x >> 6) + (y >> 6) & 1 ? 1 : .2; for (let k = 0; k < 3; k++) { d[o + k] = c * 2 * Math.random(); d[w * h * 4 + o + k] = c; d[w * h * 8 + o + k] = k === 1 ? 1 : 0; } }
+  for (let k = 0; k < 3; k++) { const t = performance.now(), r = await fetch(`/grain?w=${w}&h=${h}`, { method: 'POST', body: d }), b = new Float16Array(await r.arrayBuffer()); await log(`grain ${r.status} ${(performance.now() - t).toFixed(0)} ms · ${b.length} · ${b[0]} ${b[4 * 100]}`); }
+  const f = new FontFace('Inter', 'url(/police.woff2)', { weight: '100 900' }); await f.load(); await log('police ' + f.status);
+  await log('FIN carte');
+})();
+</script></body></html>

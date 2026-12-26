@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Essai scène</title><style>@font-face { font-family: 'Inter'; src: url(/police.woff2); font-weight: 100 900; }</style></head><body>
+<script src="util.js"></script><script src="../pixel-dog.js"></script><script src="../geo.js"></script><script src="../car.js"></script><script src="../city.js"></script><script src="../plan.js"></script><script src="../trace.js"></script><script src="../monde.js"></script><script src="../smoke.js"></script><script src="../post.js"></script>
+<script>
+// Des instants du clip, en petit. ?t=6.0:6,8.2 (instant:version) · w=360 · spp=24 · cols=6
+(async () => {
+  await Promise.all(['900 100px Inter', '800 40px Inter'].map((f) => document.fonts.load(f)));
+  const T0 = performance.now(), w = num('w', 360), h = Math.round(w * 16 / 9 / 8) * 8, tag = Q.get('tag') ?? 'scene', G = await TRACE.create(); await MONDE.build(G, { h: num('m', 0.0065) }); G.size(w, h); const Z = Q.has('sec') ? null : await SMOKE.create(G), PP = await POST.create(G); await log(`${G.info} · prêt en ${((performance.now() - T0) / 1000).toFixed(1)} s`);
+  const list = Q.get('t').split(',').map((s) => { const [t, v] = s.split(':').map(Number); return [t, v ?? PLAN.ver(t).b]; }), cols = num('cols', Math.min(6, list.length)), sheet = new OffscreenCanvas(w * cols, h * Math.ceil(list.length / cols)), g = sheet.getContext('2d'); let k = 0; for (const k of ['HX', 'HL', 'BK']) if (Q.has(k)) window[k] = num(k); if (Q.has('sm')) for (const v in MONDE.V) if (MONDE.V[v].smoke) MONDE.V[v].smoke = num('sm');
+  for (const [t, v] of list) { const t0 = performance.now(), f = MONDE.frame(G, t, v); f.spp = num('spp', 24); f.per = 2; if (Z && MONDE.V[v].smoke) { await Z.to(t); Z.use(f, MONDE.V[v].smoke * num('k', 1)); } const r = await G.render(f), t1 = performance.now(), d = f.mode === 0 ? r : await grain(r, w, h); g.drawImage(PP.draw(d, POST.drops(t, v, f, w, h), { ...POST.look(f), expo: f.expo * num('e', 1) }), (k % cols) * w, Math.floor(k / cols) * h); g.fillStyle = '#fff'; g.font = '700 18px Inter'; g.fillText(`v${v} ${t}`, (k % cols) * w + 8, Math.floor(k / cols) * h + 22); k++; await log(`t ${t} v ${v} : rayons ${(t1 - t0).toFixed(0)} ms · ${f.lights.length} lampes · grain ${(performance.now() - t1).toFixed(0)} ms`); }
+  await save(sheet, `essais/${tag}.jpg`); await log('FIN ' + tag);
+})();
+</script></body></html>

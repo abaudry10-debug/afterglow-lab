@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Planche du montage</title><style>@font-face { font-family: 'Inter'; src: url(/police.woff2); font-weight: 100 900; }</style></head><body>
+<script src="util.js"></script><script src="../geo.js"></script><script src="../plan.js"></script><script src="../flat.js"></script><script src="../compose.js"></script><script src="../ui.js"></script>
+<script>
+// Des images du clip monté (calques + transitions + textes) : ?t=0,0.6 ou ?de=0&a=28&pas=0.5 · w=216 · cols=10 · dir=apercu · ext=jpg
+(async () => {
+  await Promise.all(['900 100px Inter', '800 40px Inter'].map((f) => document.fonts.load(f))); COMPOSE.set('/sortie/' + (Q.get('dir') ?? 'apercu'), Q.get('ext') ?? 'jpg');
+  let L = Q.has('t') ? Q.get('t').split(',').map(Number) : []; if (!L.length) for (let t = num('de', 0); t < num('a', 28) - 1e-6; t += num('pas', 0.5)) L.push(t); const w = num('w', 216), h = w * 16 / 9, cols = num('cols', 10), sheet = new OffscreenCanvas(w * Math.min(cols, L.length), h * Math.ceil(L.length / cols)), s = sheet.getContext('2d'), c = new OffscreenCanvas(1080, 1920), g = c.getContext('2d'); let k = 0; s.imageSmoothingQuality = 'high';
+  for (let t of L) { t = Math.round(t * 30) / 30; try { await COMPOSE.draw(g, t); } catch (e) { await log(`${t} : ${e.message}`); } if (!Q.has('noui')) UI.draw(g, t); s.drawImage(c, (k % cols) * w, Math.floor(k / cols) * h, w, h); s.fillStyle = '#0f0'; s.font = '700 14px Inter'; s.fillText(t.toFixed(2), (k % cols) * w + 4, Math.floor(k / cols) * h + 14); k++; }
+  await save(sheet, `essais/${Q.get('tag') ?? 'planche'}.jpg`); await log('FIN ' + (Q.get('tag') ?? 'planche'));
+})();
+</script></body></html>
