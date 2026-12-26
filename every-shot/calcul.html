@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Calcul des images (versions 6 à 20)</title></head><body>
+<script src="essais/util.js"></script><script src="geo.js"></script><script src="ships.js"></script><script src="plan.js"></script><script src="flat.js"></script><script src="compose.js"></script><script src="trace.js"></script><script src="ciel.js"></script><script src="fire.js"></script><script src="monde.js"></script><script src="post.js"></script>
+<script>
+// Calcule les calques 3D image par image. Reprend là où il s'était arrêté : une image déjà présente n'est pas refaite.
+//   ?de=150&a=821 (images) · w=1080 · spp=48 · dir=r (dans sortie/) · ext=png · pas=1 · n=320 (finesse du feu) · big=1
+(async () => {
+  const T0 = performance.now(), w = num('w', 1080), h = Math.round(w * 16 / 9 / 8) * 8, tag = Q.get('tag') ?? 'calcul', dir = Q.get('dir') ?? 'r', ext = Q.get('ext') ?? 'png', spp = num('spp', 48), de = num('de', 0), a = num('a', PLAN.DUR * PLAN.FPS - 1), pas = num('pas', 1), bg = num('big', 1), jobs = [];
+  const there = new Set((await (await fetch('/liste?dir=' + dir)).text()).split('\n')); for (let i = de; i <= a; i += pas) for (const [v, k] of COMPOSE.need(i)) if (!there.has(`${COMPOSE.name(v, k)}.${ext}`)) jobs.push([v, k]);
+  if (!jobs.length) { await log(`rien à faire\nFIN ${tag}`); return; }
+  const G = await TRACE.create(); await MONDE.build(G, {}); G.size(w, h); const Z = await MONDE.feu(G, { n: num('n', 320), atlas: num('atlas', 128), big: [640, 384, 416].map((x) => Math.round(x * bg / 32) * 32) }), PP = await POST.create(G); await log(`${tag} : ${jobs.length} images à calculer (${there.size - 1} déjà là) · prêt en ${((performance.now() - T0) / 1000).toFixed(1)} s`);
+  const T1 = performance.now(), wait = [], n4 = w * h * 4; let n = 0, last = T1, f0 = null, t0 = -1;
+  for (const [v, i] of jobs) {
+    const t = i / PLAN.FPS, f = MONDE.frame(G, t, v); f.per = w > 700 ? 2 : 4; f.spp = f.mode === 0 ? 16 : f.mode === 1 ? Math.min(32, Math.max(16, spp)) : Math.round(spp * (v === 20 ? 1.35 : 1)); await Z.use(f);
+    const r = await G.render(f), d = f.mode === 0 ? r.slice(0, n4) : await grain(r.slice(0, n4 * 3), w, h); for (let k = 0; k < n4; k++) d[k] = (k & 3) === 3 ? r[k] : d[k] + r[n4 * 3 + k];
+    const c = PP.draw(d, POST.parts(f, w, h), POST.look(f, w, h)), b = await createImageBitmap(c), o = new OffscreenCanvas(w, h); o.getContext('2d').drawImage(b, 0, 0); b.close();
+    wait.push(save(o, `${dir}/${COMPOSE.name(v, i)}.${ext}`, 0.93)); if (wait.length > 5) await wait.shift(); n++;
+    if (performance.now() - last > 20000) { last = performance.now(); const s = (last - T1) / 1000; await log(`${tag} : ${n}/${jobs.length} · ${(s / n).toFixed(2)} s par image · reste ${((jobs.length - n) * s / n / 60).toFixed(1)} min`); }
+  }
+  await Promise.all(wait); await log(`${tag} : ${n} images en ${((performance.now() - T1) / 60000).toFixed(1)} min\nFIN ${tag}`);
+})();
+</script></body></html>

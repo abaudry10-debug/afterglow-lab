@@ -1,0 +1,4 @@
+// Où tombent le héros et l'ennemi dans l'image : node outils/cadre.mjs
+import fs from 'node:fs'; globalThis.window = globalThis; for (const f of ['geo.js', 'plan.js']) (0, eval)(fs.readFileSync(f, 'utf8'));
+const P = window.PLAN, pr = (t, p) => P.project(P.cam(t), p).map(Math.round);
+for (let v = 5; v < 19; v++) for (const d of [0.12, 0.35, 0.6, 0.82, 0.98]) { const t = P.T[v - 1] + d, h = P.hero(t).p, tip = [[7, 0, 0], [-6, 0, 0], [0, 0, 6], [0, 0, -6]].map((q) => pr(t, h.map((x, i) => x + q[i]))), e = v < 19 && P.enemy(v, t), b = pr(t, P.boomPos(v - 1, t)); console.log(`v${v} ${t.toFixed(2)} héros x ${Math.min(...tip.map((q) => q[0]))}–${Math.max(...tip.map((q) => q[0]))} y ${Math.min(...tip.map((q) => q[1]))}–${Math.max(...tip.map((q) => q[1]))} | ennemi ${e ? pr(t, e.p).join(' ') : '-'} | explosion ${b.join(' ')}`); }

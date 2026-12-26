@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Loupe</title></head><body><script src="util.js"></script><script>
+// Le même morceau d'image sur plusieurs images de suite, pour voir si ça scintille : ?f=10_0270,10_0271&x=300&y=1100&w=360&h=480
+(async () => { const L = Q.get('f').split(','), x = num('x', 300), y = num('y', 1100), w = num('w', 360), h = num('h', 480), c = new OffscreenCanvas(w * L.length, h), g = c.getContext('2d'); for (let i = 0; i < L.length; i++) { const m = await createImageBitmap(await (await fetch(`/sortie/${Q.get('dir') ?? 'r'}/${L[i]}.png`)).blob()); g.drawImage(m, x, y, w, h, i * w, 0, w, h); } await save(c, `essais/${Q.get('tag') ?? 'loupe'}.jpg`, 0.95); await log('FIN loupe'); })();
+</script></body></html>
