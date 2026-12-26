@@ -859,6 +859,8 @@ YouTube au même moment : 2 901 vues. L'explosion est propre à Instagram.
 **TikTok Studio (26/12, 18h18 et 18h22, captures)** : publié le 22/12 à 11h40 ; 566 vues, presque toutes le 1er jour ; 0 partage, 0 enregistrement ; 9,11 % vont au bout ;
 « Pour toi » 96,5 %. Courbe lue à l'œil : ~50 % à 4 s, descente lente jusque vers 20 s, puis chute à la fin. J'aime : 26 pour 1 000 vues, comme sur Instagram.
 Pays TikTok : France 74,9 %, Belgique 5,7 %, La Réunion 3,8 %, États-Unis 3,3 %, Suisse 2,5 %. Pays Instagram : États-Unis 9,7 %, France 7 %, Turquie 6,6 %, Italie 6,5 %, Indonésie 6,3 %.
+Détail de la courbe : ~77 % à 1 s, ~63 % à 2 s, ~33 % vers 20 s, ~8 % à la fin. Deux fuites à corriger (le début et la fin) : version remontée dans `every-jump/tiktok/`, à valider par l'auteur.
+
 
 
 ## 2026-12-22 · « What if light was SLOW? 💡 » · Technique (extra-58-T-slow-light)

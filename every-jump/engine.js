@@ -277,7 +277,7 @@ void main(){ vec2 q = (vUV - uC) * vec2(1080., 1920.); float d = length(q), e = 
 
   function dogDraw(pr, t) {
     const d = P0.dog(t), sx = 1 + d.squash * 0.5, sy = 1 - d.squash, ph = d.stride * Math.PI, bob = d.air ? 0 : Math.abs(Math.sin(ph)) * 0.07 * d.run + 0.008 * Math.sin(t * 6) * (1 - d.run), tilt = d.air ? d.vy * 0.26 : 0.05 * Math.sin(ph * 2) * d.run + 0.34 * d.sit;
-    const base = M4.mul(M4.trs(d.x, d.y + bob + 0.02 + 0.13 * d.sit, 0, -0.62 * d.sit, tilt, sx, sy, sx), ID), D = S.dog, vs = D.vs, seg = (n, m) => draw(pr, B.dog, { model: m, i0: D.parts[n][0], n: D.parts[n][1] });
+    const base = M4.mul(M4.trs(d.x, d.y + bob + 0.02 + 0.13 * d.sit, 0, -0.62 * d.sit - (d.turn ?? 0), tilt, sx, sy, sx), ID), D = S.dog, vs = D.vs, seg = (n, m) => draw(pr, B.dog, { model: m, i0: D.parts[n][0], n: D.parts[n][1] });
     seg('body', M4.mul(base, M4.trs(0, -0.02 - 0.12 * d.sit, 0, 0, 0, 1, 1, 1)));
     const piv = (x, y, rz, ry = 0) => M4.mul(M4.mul(base, M4.trs(x, y, 0, ry, rz, 1, 1, 1)), M4.trs(-x, -y, 0, 0, 0, 1, 1, 1));
     seg('tail', piv(-5 * vs, 6 * vs, 0.25 * Math.sin(ph * 2) * d.run, 0.6 * Math.sin(t * 13) * (1 - d.run)));
@@ -333,7 +333,7 @@ void main(){ vec2 q = (vUV - uC) * vec2(1080., 1920.); float d = length(q), e = 
       const s = project(cam.VP, cam.pos.map((c, i) => c + sun[i] * 1000)); target(F.rays); p = use(PR.rays); tex(p, 'uT', T.hdr); set(p, { uSunUV: [s[0], s[1]], uOn: s[2] > 0 ? clamp(1.6 - Math.abs(s[0] - 0.5) * 1.6) : 0 }); quad();
       let sr = src; T.bl.forEach((b, i) => { target(F.bl[i]); p = use(PR.down); tex(p, 'uT', sr); set(p, { uPx: [1 / sr.w, 1 / sr.h], uThr: i ? 0 : 1.1 }); quad(); sr = b; }); let low = T.bl[5]; for (let i = 4; i >= 0; i--) { target(F.bu[i]); p = use(PR.up); tex(p, 'uT', T.bl[i]); tex(p, 'uLow', low); set(p, { uPx: [1 / low.w, 1 / low.h] }); quad(); low = T.bu[i]; }
     }
-    target(F.out[slot]); p = use(PR.final); tex(p, 'uT', src); tex(p, 'uBloom', T.bu[0]); tex(p, 'uVol', T.vol2); tex(p, 'uRays', T.rays); set(p, { uV: v, uTime: t, uRes: [W, H], uExp: 0.86 - (v >= 20 ? 0.43 * cam.open : 0) }); quad();
+    target(F.out[slot]); p = use(PR.final); tex(p, 'uT', src); tex(p, 'uBloom', T.bu[0]); tex(p, 'uVol', T.vol2); tex(p, 'uRays', T.rays); set(p, { uV: v, uTime: t, uRes: [W, H], uExp: 0.86 - (v >= (P0.EXPV ?? 20) ? 0.43 * cam.open : 0) }); quad();
     return T.out[slot];
   }
   function one(t, v, slot) { if (v > 5) return world(t, v, slot); FLAT.draw(c2, t, v); gl.bindTexture(gl.TEXTURE_2D, T.flat[slot].t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cv2); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); return T.flat[slot]; }

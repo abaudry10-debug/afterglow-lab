@@ -22,6 +22,7 @@ rétention à mi-vidéo, % regardé, abonnés et partages pour 1 000 vues, vues 
 | A4 | Un beau premier plan ne suffit pas à retenir. | 270 caractères (perf. 3 s 0,29, la pire) | hypothèse | — |
 | A5 | L'ouverture lente n'est pas forcément punie si l'image est claire. | pixel (ouverture lente, meilleur taux de restés) | hypothèse (1 clip, ancien) | — |
 | A6 | Les deux plus gros succès commencent simples, clairs et calmes, puis s'enrichissent et accélèrent ; ils ne montrent pas la récompense au début. Luminosité moyenne 0–3 s (sur 255) : every-jump 169, every-hit 109, prompt-city 68. | pour : every-jump, every-hit · 14 clips mesurés : clarté et vues Instagram, Spearman 0,55 ; saturation 0,60 (deux succès pèsent lourd, clips d'avant le 16/12 non mesurés) | hypothèse (24/12) | prompt-city : comparer sa perte 4→7 s et sa fin aux succès si elle est publiée |
+| A7 | Sur TikTok, l'ouverture volontairement laide fait partir plus vite que sur Instagram : « Every jump » garde ~56 % du public à 3 s contre 73 % (mesures voisines, pas identiques), et ceux qui restent aiment autant (26 j'aime pour 1 000 vues sur les deux). Autre cause possible : le public, à 75 % en France. | Every jump (captures du 26/12) | hypothèse (1 clip) | `every-jump/tiktok/` : le monde fini d'abord, puis les rectangles |
 
 ## Corps du clip (mi-vidéo et fin)
 
