@@ -1,0 +1,3 @@
+# le détail du spectre entre deux instants : python outils/spectre.py début fin sortie.jpg [fréquence max]
+import numpy as np, sys; from PIL import Image
+a, z, o = float(sys.argv[1]), float(sys.argv[2]), sys.argv[3]; fm = float(sys.argv[4]) if len(sys.argv) > 4 else 3000; d = np.frombuffer(open('sortie/son/son.wav', 'rb').read()[44:], np.float32).reshape(-1, 2).mean(1); sr = 48000; N = 4096; x = d[int(a * sr):int(z * sr) + N]; fr = np.lib.stride_tricks.sliding_window_view(x, N)[::256] * np.hanning(N); S = 20 * np.log10(np.abs(np.fft.rfft(fr)) + 1e-6).T[:int(fm / sr * N)]; S = np.clip((S - S.max() + 62) / 62, 0, 1); Image.fromarray((S[::-1] * 255).astype(np.uint8)).resize((1300, 700)).save(o)

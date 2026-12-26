@@ -1,0 +1,3 @@
+#!/bin/bash
+# lance un script dans Blender 5.2, sans fenêtre : outils/bl.sh script.py arguments…
+s="$1"; shift; "/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P "$s" -- "$@" 2>&1 | grep -vE '^(Fra:|Saved:|Time:|Blender|$|[0-9:.]+ +(render|bke))|Rendering|Denois|Synchron|Updating' 

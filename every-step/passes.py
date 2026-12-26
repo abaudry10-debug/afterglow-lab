@@ -1,0 +1,15 @@
+# Les images de travail du pixel art (versions 1 à 4) : le même T-Rex, vu par la même caméra, avec dans chaque point sa zone (rouge), son éclairage (vert) et « patte du fond » (bleu).
+import bpy, sys, os, numpy as np
+ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI); from mathutils import Vector
+for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+import rex, marche as MA, plan as PL; from noeuds import Mat
+K = dict(x.split('=') for x in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}; IM = list(range(0, 150)) + list(range(822, 840)); IM = [int(x) for x in K['i'].split(',')] if 'i' in K else [i for i in IM if i % 2 == int(K.get('m', 0))]; dos = f'{ICI}/sortie/passes'; os.makedirs(dos, exist_ok=True)
+sc = bpy.context.scene; r = sc.render; c = sc.cycles; r.engine = 'CYCLES'; p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'OPTIX'; p.get_devices(); [setattr(d, 'use', d.type == 'OPTIX') for d in p.devices]; c.device = 'GPU'; c.samples = 1; c.use_denoising = False; c.max_bounces = 0; c.pixel_filter_type = 'BOX'; c.filter_width = .01; r.film_transparent = True; r.use_persistent_data = True; r.resolution_x, r.resolution_y = 540, 960; f = r.image_settings; f.file_format = 'OPEN_EXR'; f.color_depth = '16'; f.color_mode = 'RGBA'; f.exr_codec = 'ZIP'
+def mat(nom, zone=None):
+    m = Mat(nom); n = m.geo('Normal'); s = m.vm('DOT_PRODUCT', n, (-.45, -.62, .64)) * .5 + .5; return m.sortie(m.emit(m.vec(m.attr('zone') if zone is None else zone, s, m.attr('loin')), 1.))
+D = np.load(f'{ICI}/sortie/rex/rex.npz'); o = rex.maillage('rex', D['v'], D['f']); dv, u, mo = D['dors'], D['u'], D['mouth']; z = np.where((dv < -.38) & (D['tete'] < .6), .3, .1); z = np.where((np.sin(u * 7.2) > .15) & (dv > .25), .2, z); z = np.where(mo > .5, .4, z); ix = [k for k, n in enumerate(MA.ALL) if n.endswith('.L')]; rex.attr(o, 'zone', z); rex.attr(o, 'loin', D['w'][:, ix].sum(1)); o.data.materials.append(mat('peau'))
+A2 = np.load(f'{ICI}/sortie/rex/acc.npz'); a = rex.maillage('acc', A2['v'], A2['f']); a.data.polygons.foreach_set('material_index', A2['m'].astype(np.int32)); rex.attr(a, 'loin', A2['w'][:, ix].sum(1)); [a.data.materials.append(mat(f'a{k}', q)) for k, q in enumerate((.6, .7, .5, .8, .9))]
+arm = rex.armature(MA.ALL, np.zeros((len(MA.ALL), 3))); rex.lier(o, arm, D['w'], MA.ALL); rex.lier(a, arm, A2['w'], MA.ALL); rex.animer(arm, MA.ALL, np.zeros((len(MA.ALL), 3)), np.array(IM) + 10., np.array([MA.pose((i if i < 822 else i - 840) / 30, MA.upright(1)) for i in IM]))
+cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.sensor_fit = 'VERTICAL'; cam.rotation_mode = 'QUATERNION'
+for i in IM: P, T, fv = MA.cam(i / 30); cam.location = P; cam.rotation_quaternion = (Vector(T) - Vector(P)).to_track_quat('-Z', 'Y'); cam.data.angle_y = fv; sc.frame_set(i + 10); r.filepath = f'{dos}/{i:04d}.exr'; bpy.ops.render.render(write_still=True)
+print('FIN passes', len(IM))

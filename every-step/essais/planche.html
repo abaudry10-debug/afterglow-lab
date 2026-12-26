@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Planche</title><style>@font-face { font-family: 'Inter'; src: url(/police.woff2); font-weight: 100 900; }</style></head><body>
+<script src="util.js"></script><script src="../plan.data.js"></script><script src="../plan.js"></script><script src="../compose.js"></script><script src="../ui.js"></script>
+<script>
+// Une planche d'images montées (transitions et textes compris). ?i=0,17,19&dir=prp&l=360&cols=8&nom=planche
+(async () => {
+  await Promise.all(['900 100px Inter', '800 40px Inter'].map((f) => document.fonts.load(f))); COMPOSE.set('/sortie/' + (Q.get('dir') ?? 'rp')); const L = Q.get('i').split(',').map(Number), w = num('l', 360), h = w * 16 / 9, n = num('cols', 8), s = new OffscreenCanvas(w * Math.min(n, L.length), h * Math.ceil(L.length / n)), gs = s.getContext('2d'), c = new OffscreenCanvas(1080, 1920), g = c.getContext('2d'); gs.imageSmoothingQuality = 'high'; let k = 0;
+  for (const i of L) { try { await COMPOSE.draw(g, i / 30); UI.draw(g, i / 30); gs.drawImage(c, (k % n) * w, Math.floor(k / n) * h, w, h); } catch (e) { await log(String(e)); } k++; }
+  await save(s, 'essais/' + (Q.get('nom') ?? 'planche') + '.jpg'); await log('FIN planche');
+})();
+</script></body></html>
