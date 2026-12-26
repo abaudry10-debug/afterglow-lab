@@ -1,6 +1,6 @@
 # Textes de publication : extra-78-A-every-drift
 
-Fichier : `export/extra-78-A-every-drift.mp4` (28,0 s, boucle), sur le PC Windows seulement, dans `Documents\Afterglow\every-drift\`. Ne pas publier la copie `-telephone.mp4`, allégée. Rien n'est publié sans l'accord de l'auteur. **Son à écouter avant de poster** (Claude ne l'a pas entendu, seulement mesuré).
+Fichier : `export/extra-78-A-every-drift.mp4` (28,0 s, boucle, 70 Mio). Ne pas publier la copie `-telephone.mp4`, allégée. Rien n'est publié sans l'accord de l'auteur. **Son à écouter avant de poster** (Claude ne l'a pas entendu, seulement mesuré).
 À espacer des autres clips du même format (`every-bomb`, `every-strike`…) : un seul par jour, et de préférence pas deux jours de suite.
 
 ## YouTube Shorts
