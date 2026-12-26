@@ -1,4 +1,4 @@
-# Bilan des accroches — relevé du 2026-12-25 21:59 UTC
+# Bilan des accroches — relevé du 2026-12-26 11:41 UTC
 
 Généré par `tools/hook-report.mjs` (ne pas modifier à la main). Méthode et boucle : `journal/amelioration-continue.md`.
 
@@ -17,14 +17,14 @@ Repères (médiane des 27 vidéos jugées) : restés 41 %, rétention à 3 s 117
 | 2026-12-25 | **à enregistrer** (2,506 buildings. Only 14 designs. (made in Blender)) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-24 | **à enregistrer** (This AI does EXACTLY what you say 🐶 #shorts) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
 | 2026-12-24 | **à enregistrer** (Every door makes the game more real 🚪 #shorts) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | pas encore de données |
-| 2026-12-23 | **à enregistrer** (Don't look away from the dog 👀 #shorts) | ? | ? | 25 % ▼ | 131 % ▲ | 0,47 | 67 % | 76 | 0,0 ▼ | ? | 399 | trop tôt (2.2 j) |
-| 2026-12-23 | extra-60-A-every-hit | progression | Every hit, Opus 5.6 / makes this boss scarier. | 46 % ▲ | 166 % ▲ | 0,75 ▲ | 110 % ▲ | 115 ▲ | 0,7 ▲ | ? | 18678 | trop tôt (2.5 j) |
-| 2026-12-22 | extra-58-T-slow-light | question | What if light / was SLOW? | 39 % | 115 % | 0,44 | 72 % | 74 | 0,0 ▼ | ? | 1013 | trop tôt (3.1 j) |
-| 2026-12-22 | extra-54-A-every-jump | progression | Every jump, Opus 5.6 / makes this game prettier. | 52 % ▲ | 128 % | 0,61 ▲ | 95 % ▲ | 93 ▲ | 1,0 ▲ | ? | 3896 | trop tôt (3.5 j) |
-| 2026-12-21 | **à enregistrer** (This sea is just 8 sine waves 🌊) | ? | ? | 27 % ▼ | 115 % | 0,42 | 42 % ▼ | 54 ▼ | 1,4 ▲ | 740 ▼ | 740 | accroche faible |
-| 2026-12-21 | extra-51-T-cartridge | affirmation | Blowing in the cartridge / NEVER fixed it. | 45 % | 142 % ▲ | 0,60 ▲ | 102 % ▲ | 101 ▲ | 0,6 | 1638 ▲ | 1638 | accroche forte |
-| 2026-12-20 | extra-41-T-pop-in | question | Why do trees / POP IN? | 41 % | 116 % | 0,38 ▼ | 48 % ▼ | 58 ▼ | 0,0 ▼ | 1322 | 1341 | accroche faible |
-| 2026-12-20 | extra-43-T-xmas-lights | defi | YOUR GPU vs. / 100,000 CHRISTMAS LIGHTS | 36 % ▼ | 114 % | 0,36 ▼ | 53 % ▼ | 60 ▼ | 0,8 ▲ | 1221 | 1232 | accroche faible |
+| 2026-12-23 | **à enregistrer** (Don't look away from the dog 👀 #shorts) | ? | ? | 25 % ▼ | 131 % ▲ | 0,47 | 67 % | 76 | 0,0 ▼ | ? | 399 | trop tôt (2.7 j) |
+| 2026-12-23 | extra-60-A-every-hit | progression | Every hit, Opus 5.6 / makes this boss scarier. | 46 % ▲ | 166 % ▲ | 0,75 ▲ | 110 % ▲ | 115 ▲ | 0,7 ▲ | ? | 18678 | trop tôt (3 j) |
+| 2026-12-22 | extra-58-T-slow-light | question | What if light / was SLOW? | 39 % | 115 % | 0,44 | 72 % | 74 | 0,0 ▼ | ? | 1013 | trop tôt (3.7 j) |
+| 2026-12-22 | extra-54-A-every-jump | progression | Every jump, Opus 5.6 / makes this game prettier. | 52 % ▲ | 128 % | 0,61 ▲ | 95 % ▲ | 93 ▲ | 1,0 ▲ | ? | 3896 | trop tôt (4 j) |
+| 2026-12-21 | **à enregistrer** (This sea is just 8 sine waves 🌊) | ? | ? | 28 % ▼ | 115 % | 0,42 | 42 % ▼ | 54 ▼ | 1,4 ▲ | 730 ▼ | 730 | accroche faible |
+| 2026-12-21 | extra-51-T-cartridge | affirmation | Blowing in the cartridge / NEVER fixed it. | 45 % | 142 % ▲ | 0,60 ▲ | 102 % ▲ | 101 ▲ | 0,6 | 1631 ▲ | 1631 | accroche forte |
+| 2026-12-20 | extra-41-T-pop-in | question | Why do trees / POP IN? | 41 % | 116 % | 0,38 ▼ | 48 % ▼ | 58 ▼ | 0,0 ▼ | 1321 | 1340 | accroche faible |
+| 2026-12-20 | extra-43-T-xmas-lights | defi | YOUR GPU vs. / 100,000 CHRISTMAS LIGHTS | 36 % ▼ | 114 % | 0,36 ▼ | 53 % ▼ | 60 ▼ | 0,8 ▲ | 1220 | 1231 | accroche faible |
 | 2026-12-19 | extra-45-T-campfire | contemplatif | No camera. No footage. / Every pixel is code. | 13 % ▼ | 125 % | 0,46 | 48 % ▼ | 63 ▼ | 0,0 ▼ | 287 ▼ | 297 | accroche faible |
 | 2026-12-19 | extra-40-T-ocean | affirmation | Every game ocean / starts FLAT. | 41 % | 112 % | 0,36 ▼ | 53 % ▼ | 60 ▼ | 0,8 ▲ | 1252 | 1293 | accroche faible |
 | 2026-12-18 | extra-29-T-rubber-band | affirmation | The car behind you / is cheating. | 53 % ▲ | 110 % | 0,31 ▼ | 50 % ▼ | 56 ▼ | 0,8 ▲ | 1257 | 1270 | accroche moyenne |
@@ -60,9 +60,9 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 | comparaison | 2 | 42 % | 0,54 | 84 % | 3241 |
 | je-fabrique | 2 | 40 % | 0,40 | 65 % | 1045 |
 | progression | 3 | 40 % | 0,51 | 83 % | 1597 |
-| defi | 1 | 36 % | 0,36 | 53 % | 1221 |
+| defi | 1 | 36 % | 0,36 | 53 % | 1220 |
 | ia-demande | 4 | 33 % | 0,42 | 67 % | 1111 |
-| ? | 1 | 27 % | 0,42 | 42 % | 740 |
+| ? | 1 | 28 % | 0,42 | 42 % | 730 |
 | mystere | 1 | 26 % | 0,39 | 39 % | 309 |
 | contemplatif | 1 | 13 % | 0,46 | 48 % | 287 |
 
@@ -70,8 +70,8 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 
 À reporter dans `journal/enseignements.md` dès que le clip est jugeable.
 
-- **extra-60-A-every-hit** — « même format que every-jump avec un boss : le format se répète-t-il ? » → trop tôt (2.5 j)
-- **extra-54-A-every-jump** — « une transformation comptée (20 versions en 24 s) retient jusqu'au bout » → trop tôt (3.5 j)
+- **extra-60-A-every-hit** — « même format que every-jump avec un boss : le format se répète-t-il ? » → trop tôt (3 j)
+- **extra-54-A-every-jump** — « une transformation comptée (20 versions en 24 s) retient jusqu'au bout » → trop tôt (4 j)
 - **extra-43-T-xmas-lights** — « un retournement au milieu (lag puis astuce) retient mieux à mi-vidéo qu'une escalade simple » → accroche faible (restés 36 %, perf. 3 s 0,36, rét. 50 % 53 %)
 - **extra-45-T-campfire** — « une ambiance pure retient et se partage (contemplatif) » → accroche faible (restés 13 %, perf. 3 s 0,46, rét. 50 % 48 %)
 - **extra-40-T-ocean** — « affirmation surprenante prouvée sous les yeux 1,5 s plus tard » → accroche faible (restés 41 %, perf. 3 s 0,36, rét. 50 % 53 %)
@@ -96,48 +96,48 @@ Peu de vidéos par forme : une tendance, pas une preuve (il faut au moins 3 vid�
 
 ## Instagram
 
-Relevé Instagram du 2026-12-25 21:59 UTC. Connexion Instagram : clé acceptée (créée sans date d'expiration ; Meta ne laisse pas la clé le vérifier elle-même)
+Relevé Instagram du 2026-12-26 11:41 UTC. Connexion Instagram : clé acceptée (créée sans date d'expiration ; Meta ne laisse pas la clé le vérifier elle-même)
 
-Repères (médiane des 29 Reels de 3 jours et plus) : vues 1909, balayés 3 s 41 %, visionnage moyen 12,1 s, partages pour 1 000 vues 0,6, enregistrements pour 1 000 vues 2,0, commentaires pour 1 000 vues 0,0.
+Repères (médiane des 30 Reels de 3 jours et plus) : vues 1975, balayés 3 s 40 %, visionnage moyen 12,2 s, partages pour 1 000 vues 0,6, enregistrements pour 1 000 vues 2,7, commentaires pour 1 000 vues 0,0.
 ▲ / ▼ : meilleur / moins bon que la médiane de plus de 10 % (pour « balayés 3 s », ▲ veut dire moins de balayés).
 
 | Publié | Âge (j) | Clip | Forme d'accroche | Vues | Balayés 3 s | Visionnage moy. (s) | Partages /1 000 | Enreg. /1 000 | Comm. /1 000 |
 |---|---|---|---|---|---|---|---|---|---|
-| 2026-12-25 | 0,2 | **à relier** (Every hit, Opus 5.6 makes this sword more legendar) | ? | 2530 ▲ | 32 % ▲ | 12,3 | 3,6 ▲ | 4,0 ▲ | 0,0 |
-| 2026-12-25 | 0,4 | **à relier** (2,506 buildings. 14 designs. 🌆) | ? | 1253 ▼ | 63 % ▼ | 5,0 ▼ | 2,4 ▲ | 4,8 ▲ | 0,0 |
-| 2026-12-24 | 1,2 | **à relier** (This AI does EXACTLY what you say. 🐶) | ? | 1660 ▼ | 41 % | 11,3 | 0,0 ▼ | 1,8 ▼ | 0,0 |
-| 2026-12-24 | 1,5 | **à relier** (Every door makes the game more real 🚪 Wait for th) | ? | 13664 ▲ | 38 % | 13,9 ▲ | 1,8 ▲ | 5,3 ▲ | 0,1 ▲ |
-| 2026-12-23 | 2,1 | **à relier** (Don’t look away from the dog 👀 Count his jumps. B) | ? | 2461 ▲ | 39 % | 14,3 ▲ | 0,0 ▼ | 1,6 ▼ | 0,8 ▲ |
-| 2026-12-23 | 2,5 | extra-60-A-every-hit | progression | 29476 ▲ | 29 % ▲ | 18,8 ▲ | 1,4 ▲ | 5,3 ▲ | 0,5 ▲ |
-| 2026-12-22 | 3,1 | extra-58-T-slow-light | question | 5808 ▲ | 32 % ▲ | 15,6 ▲ | 0,5 ▼ | 1,5 ▼ | 0,0 |
-| 2026-12-22 | 3,5 | extra-54-A-every-jump | progression | 397725 ▲ | 27 % ▲ | 17,6 ▲ | 2,3 ▲ | 6,1 ▲ | 0,2 ▲ |
-| 2026-12-21 | 4,2 | **à relier** (This sea is just 8 sine waves 🌊 No footage, only ) | ? | 1195 ▼ | 57 % ▼ | 9,5 ▼ | 0,8 ▲ | 1,7 ▼ | 0,0 |
-| 2026-12-21 | 4,5 | extra-51-T-cartridge | affirmation | 2184 ▲ | 47 % ▼ | 12,1 | 0,0 ▼ | 0,5 ▼ | 0,0 |
-| 2026-12-20 | 5,2 | extra-41-T-pop-in | question | 4136 ▲ | 37 % | 11,0 | 2,4 ▲ | 7,3 ▲ | 0,7 ▲ |
-| 2026-12-20 | 5,4 | extra-43-T-xmas-lights | defi | 3204 ▲ | 38 % | 13,4 ▲ | 0,3 ▼ | 1,6 ▼ | 0,3 ▲ |
-| 2026-12-19 | 5,9 | extra-45-T-campfire | contemplatif | 1909 | 83 % ▼ | 3,2 ▼ | 1,6 ▲ | 8,4 ▲ | 0,0 |
-| 2026-12-19 | 6,4 | extra-40-T-ocean | affirmation | 1892 | 42 % | 10,0 ▼ | 1,6 ▲ | 7,9 ▲ | 0,0 |
-| 2026-12-18 | 7,1 | extra-29-T-rubber-band | affirmation | 2219 ▲ | 33 % ▲ | 12,7 | 0,5 ▼ | 0,0 ▼ | 0,5 ▲ |
-| 2026-12-18 | 7,4 | extra-36-T-screen-zoom | progression | 1774 | 39 % | 12,6 | 0,6 | 0,6 ▼ | 0,0 |
-| 2026-12-18 | 7,9 | extra-39-T-ps1 | question | 5918 ▲ | 35 % ▲ | 19,6 ▲ | 2,0 ▲ | 10,5 ▲ | 0,0 |
-| 2026-12-17 | 8,2 | extra-38-T-one-frame | affirmation | 1723 | 41 % | 11,0 | 2,3 ▲ | 10,4 ▲ | 0,6 ▲ |
-| 2026-12-17 | 8,4 | extra-34-T-map-scale | progression | 2020 | 41 % | 12,8 | 1,0 ▲ | 1,0 ▼ | 0,0 |
-| 2026-12-16 | 9,2 | extra-28-A-ia-triche | affirmation | 3121 ▲ | 29 % ▲ | 18,0 ▲ | 0,3 ▼ | 0,6 ▼ | 0,0 |
-| 2026-12-16 | 9,5 | extra-30-T-elevator | question | 1607 ▼ | 37 % | 11,4 | 0,6 | 1,2 ▼ | 0,0 |
-| 2026-12-15 | 10,2 | extra-26-T-triches-2 | affirmation | 2455 ▲ | 30 % ▲ | 18,9 ▲ | 0,8 ▲ | 5,3 ▲ | 0,0 |
-| 2026-12-15 | 10,5 | extra-25-T-un-pixel | question | 1671 ▼ | 32 % ▲ | 12,4 | 0,6 | 1,8 ▼ | 0,0 |
-| 2026-12-14 | 11,1 | extra-24-T-rayons | comparaison | 2063 | 36 % ▲ | 13,1 | 0,0 ▼ | 3,4 ▲ | 0,0 |
-| 2026-12-14 | 11,4 | extra-23-A-apprend-a-sauter | progression | 2315 ▲ | 38 % | 16,1 ▲ | 0,9 ▲ | 0,9 ▼ | 0,4 ▲ |
-| 2026-12-13 | 12,1 | extra-22-T-triches | affirmation | 38691 ▲ | 28 % ▲ | 20,3 ▲ | 1,2 ▲ | 9,6 ▲ | 0,2 ▲ |
-| 2026-12-13 | 12,4 | extra-21-A-50-ans | comparaison | 2461 ▲ | 45 % | 13,0 | 0,4 ▼ | 2,0 | 0,0 |
-| 2026-12-12 | 13,2 | extra-20-A-un-tweet | ia-demande | 289 ▼ | 70 % ▼ | 6,9 ▼ | 3,5 ▲ | 0,0 ▼ | 0,0 |
-| 2026-12-12 | 13,4 | extra-18-A-vallee-ascii | ia-demande | 238 ▼ | 61 % ▼ | 9,5 ▼ | 0,0 ▼ | 4,2 ▲ | 0,0 |
-| 2026-12-11 | 14,2 | extra-19-V-vitrine | je-fabrique | 275 ▼ | 58 % ▼ | 6,9 ▼ | 0,0 ▼ | 7,3 ▲ | 14,5 ▲ |
-| 2026-12-11 | 14,5 | extra-16-A-un-bouton | question | 215 ▼ | 64 % ▼ | 6,8 ▼ | 0,0 ▼ | 4,7 ▲ | 0,0 |
-| 2026-12-10 | 15,2 | 02-V-reveil | mystere | 196 ▼ | 75 % ▼ | 3,5 ▼ | 0,0 ▼ | 5,1 ▲ | 0,0 |
-| 2026-12-10 | 15,5 | 09-A-musique-v2 | ia-demande | 237 ▼ | 65 % ▼ | 5,6 ▼ | 0,0 ▼ | 8,4 ▲ | 8,4 ▲ |
-| 2026-12-09 | 16,1 | extra-01-A-trou-noir-v4 | ia-demande | 347 ▼ | 49 % ▼ | 8,4 ▼ | 0,0 ▼ | 0,0 ▼ | 0,0 |
-| 2026-12-09 | 16,3 | **à relier** (This robot dog is made of 0 image files.) | ? | 421 ▼ | 47 % ▼ | 6,2 ▼ | 4,8 ▲ | 0,0 ▼ | 4,8 ▲ |
+| 2026-12-25 | 0,7 | **à relier** (Every hit, Opus 5.6 makes this sword more legendar) | ? | 3135 ▲ | 34 % ▲ | 12,4 | 2,9 ▲ | 4,5 ▲ | 0,0 |
+| 2026-12-25 | 1,0 | **à relier** (2,506 buildings. 14 designs. 🌆) | ? | 1333 ▼ | 62 % ▼ | 5,2 ▼ | 2,3 ▲ | 5,3 ▲ | 0,8 ▲ |
+| 2026-12-24 | 1,7 | **à relier** (This AI does EXACTLY what you say. 🐶) | ? | 1691 ▼ | 41 % | 11,2 | 0,0 ▼ | 1,8 ▼ | 0,0 |
+| 2026-12-24 | 2,0 | **à relier** (Every door makes the game more real 🚪 Wait for th) | ? | 13885 ▲ | 38 % | 13,9 ▲ | 1,9 ▲ | 5,2 ▲ | 0,1 ▲ |
+| 2026-12-23 | 2,7 | **à relier** (Don’t look away from the dog 👀 Count his jumps. B) | ? | 2499 ▲ | 39 % | 14,3 ▲ | 0,0 ▼ | 1,6 ▼ | 0,8 ▲ |
+| 2026-12-23 | 3,0 | extra-60-A-every-hit | progression | 29691 ▲ | 29 % ▲ | 18,8 ▲ | 1,4 ▲ | 5,3 ▲ | 0,5 ▲ |
+| 2026-12-22 | 3,7 | extra-58-T-slow-light | question | 5847 ▲ | 32 % ▲ | 15,6 ▲ | 0,5 ▼ | 1,5 ▼ | 0,0 |
+| 2026-12-22 | 4,0 | extra-54-A-every-jump | progression | 400860 ▲ | 27 % ▲ | 17,6 ▲ | 2,3 ▲ | 6,1 ▲ | 0,2 ▲ |
+| 2026-12-21 | 4,7 | **à relier** (This sea is just 8 sine waves 🌊 No footage, only ) | ? | 1221 ▼ | 57 % ▼ | 9,5 ▼ | 0,8 ▲ | 1,6 ▼ | 0,0 |
+| 2026-12-21 | 5,0 | extra-51-T-cartridge | affirmation | 2205 ▲ | 48 % ▼ | 12,0 | 0,0 ▼ | 0,5 ▼ | 0,0 |
+| 2026-12-20 | 5,7 | extra-41-T-pop-in | question | 4238 ▲ | 37 % | 11,1 | 3,1 ▲ | 7,8 ▲ | 0,7 ▲ |
+| 2026-12-20 | 6,0 | extra-43-T-xmas-lights | defi | 3222 ▲ | 38 % | 13,4 | 0,3 ▼ | 1,6 ▼ | 0,3 ▲ |
+| 2026-12-19 | 6,5 | extra-45-T-campfire | contemplatif | 1922 | 83 % ▼ | 3,2 ▼ | 1,6 ▲ | 8,3 ▲ | 0,0 |
+| 2026-12-19 | 7,0 | extra-40-T-ocean | affirmation | 1909 | 43 % | 9,9 ▼ | 1,6 ▲ | 7,9 ▲ | 0,0 |
+| 2026-12-18 | 7,7 | extra-29-T-rubber-band | affirmation | 2232 ▲ | 33 % ▲ | 12,7 | 0,4 ▼ | 0,0 ▼ | 0,4 ▲ |
+| 2026-12-18 | 8,0 | extra-36-T-screen-zoom | progression | 1792 | 39 % | 12,7 | 0,6 | 1,1 ▼ | 0,0 |
+| 2026-12-18 | 8,4 | extra-39-T-ps1 | question | 5939 ▲ | 35 % ▲ | 19,6 ▲ | 2,0 ▲ | 10,4 ▲ | 0,0 |
+| 2026-12-17 | 8,8 | extra-38-T-one-frame | affirmation | 1731 ▼ | 41 % | 11,0 ▼ | 2,3 ▲ | 10,4 ▲ | 0,6 ▲ |
+| 2026-12-17 | 9,0 | extra-34-T-map-scale | progression | 2028 | 41 % | 12,8 | 1,0 ▲ | 1,0 ▼ | 0,0 |
+| 2026-12-16 | 9,8 | extra-28-A-ia-triche | affirmation | 3129 ▲ | 29 % ▲ | 18,0 ▲ | 0,3 ▼ | 0,6 ▼ | 0,0 |
+| 2026-12-16 | 10,0 | extra-30-T-elevator | question | 1613 ▼ | 37 % | 11,4 | 0,6 | 1,2 ▼ | 0,0 |
+| 2026-12-15 | 10,8 | extra-26-T-triches-2 | affirmation | 2466 ▲ | 30 % ▲ | 18,9 ▲ | 0,8 ▲ | 5,3 ▲ | 0,0 |
+| 2026-12-15 | 11,0 | extra-25-T-un-pixel | question | 1682 ▼ | 32 % ▲ | 12,5 | 0,6 | 1,8 ▼ | 0,0 |
+| 2026-12-14 | 11,7 | extra-24-T-rayons | comparaison | 2070 | 36 % | 13,1 | 0,0 ▼ | 3,4 ▲ | 0,0 |
+| 2026-12-14 | 12,0 | extra-23-A-apprend-a-sauter | progression | 2324 ▲ | 38 % | 16,1 ▲ | 0,9 ▲ | 0,9 ▼ | 0,4 ▲ |
+| 2026-12-13 | 12,7 | extra-22-T-triches | affirmation | 38770 ▲ | 28 % ▲ | 20,3 ▲ | 1,2 ▲ | 9,6 ▲ | 0,2 ▲ |
+| 2026-12-13 | 13,0 | extra-21-A-50-ans | comparaison | 2470 ▲ | 45 % ▼ | 13,0 | 0,4 ▼ | 2,0 ▼ | 0,0 |
+| 2026-12-12 | 13,7 | extra-20-A-un-tweet | ia-demande | 292 ▼ | 70 % ▼ | 6,8 ▼ | 3,4 ▲ | 0,0 ▼ | 0,0 |
+| 2026-12-12 | 14,0 | extra-18-A-vallee-ascii | ia-demande | 242 ▼ | 61 % ▼ | 9,4 ▼ | 0,0 ▼ | 4,1 ▲ | 0,0 |
+| 2026-12-11 | 14,8 | extra-19-V-vitrine | je-fabrique | 277 ▼ | 58 % ▼ | 6,8 ▼ | 0,0 ▼ | 7,2 ▲ | 14,4 ▲ |
+| 2026-12-11 | 15,0 | extra-16-A-un-bouton | question | 216 ▼ | 64 % ▼ | 6,7 ▼ | 0,0 ▼ | 4,6 ▲ | 0,0 |
+| 2026-12-10 | 15,8 | 02-V-reveil | mystere | 197 ▼ | 75 % ▼ | 3,5 ▼ | 0,0 ▼ | 5,1 ▲ | 0,0 |
+| 2026-12-10 | 16,1 | 09-A-musique-v2 | ia-demande | 240 ▼ | 65 % ▼ | 5,5 ▼ | 0,0 ▼ | 8,3 ▲ | 8,3 ▲ |
+| 2026-12-09 | 16,6 | extra-01-A-trou-noir-v4 | ia-demande | 350 ▼ | 49 % ▼ | 8,3 ▼ | 0,0 ▼ | 0,0 ▼ | 0,0 |
+| 2026-12-09 | 16,9 | **à relier** (This robot dog is made of 0 image files.) | ? | 425 ▼ | 47 % ▼ | 6,3 ▼ | 4,7 ▲ | 0,0 ▼ | 4,7 ▲ |
 
 Reels à relier à leur clip (mettre leur identifiant dans la colonne `ig_media_id` de `journal/hooks.csv`) :
 
