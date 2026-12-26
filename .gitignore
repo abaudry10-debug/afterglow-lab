@@ -4,3 +4,4 @@ node_modules/
 rays/frames
 __pycache__/
 every-strike/render/trace_ispc.h
+every-drift/sortie/

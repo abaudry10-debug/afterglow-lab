@@ -1,0 +1,33 @@
+// L'image à l'instant t : la version d'avant, et la nouvelle qui sort de la fumée des pneus arrière.
+// Versions 1 à 5 : flat.js. Versions 6 à 20 : images calculées d'avance (sortie/<dossier>/vv_iiii.png, voir calcul.html).
+(function () {
+  const P = window.PLAN, { clamp, sm, lerp, h1, n1 } = P, W = 1080, H = 1920; const OPT = { willReadFrequently: !!window.CPU2D }; let dir = '/sortie/r', ext = 'png'; const mk = () => { const c = new OffscreenCanvas(W, H); return [c, c.getContext('2d', OPT)]; }, [tmp, tg] = mk(), [msk, mg] = mk();
+  const name = (v, i) => `${String(v).padStart(2, '0')}_${String(i).padStart(4, '0')}`;
+  async function load(v, i) { const r = await fetch(`${dir}/${name(v, i)}.${ext}`); if (!r.ok) throw new Error(`image absente : version ${v}, image ${i}`); return createImageBitmap(await r.blob()); }
+  // les calques 3D nécessaires à l'image i : [version, image]
+  function need(i) { const t = i / P.FPS, v = P.ver(t), o = []; if (t >= P.RED + 0.001 || t < P.T[4] - 1e-6) return o; for (const k of v.u < 1 ? [v.a, v.b] : [v.b]) if (k >= 6) o.push([k, i]); return o; }
+  async function layer(g, t, v) { if (v < 6) return FLAT.draw(g, t, v); const m = await load(v, Math.round(t * P.FPS)); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, W, H); m.close(); }
+  // ── des bouffées de fumée dessinées une fois (bruit fractal), posées ensuite sur le bord ──
+  let PUFF = null; function puffs() { if (PUFF) return PUFF; const N = 256, hh = (a, b, s) => { let n = Math.imul(a + s * 911 + 77, 374761393) ^ Math.imul(b + 991, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }, vn = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), w = b * b * (3 - 2 * b); return lerp(lerp(hh(i, j, s), hh(i + 1, j, s), u), lerp(hh(i, j + 1, s), hh(i + 1, j + 1, s), u), w); }; PUFF = []; for (let k = 0; k < 6; k++) { const c = new OffscreenCanvas(N, N), g = c.getContext('2d', OPT), im = g.createImageData(N, N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = (x - N / 2) / N * 2, w = (y - N / 2) / N * 2, f = (s) => { let a = 0, q = 0.5, z = 4; for (let o = 0; o < 5; o++) { a += q * vn(x / N * z + s, y / N * z + s, k * 7 + o); q *= 0.5; z *= 2.1; } return a; }, r = Math.hypot(u, w) + (f(0) - 0.5) * 0.9, a = clamp((0.86 - r) / 0.62), l = 0.52 + 0.48 * clamp(0.62 - w * 0.6 - u * 0.25 + (f(9) - 0.5) * 2.2); im.data.set([255 * l, 255 * l, 255 * l, 255 * a * a * (3 - 2 * a)], (y * N + x) * 4); } g.putImageData(im, 0, 0); PUFF.push(c); } return PUFF; }
+  // d'où part la fumée : entre les deux roues arrière
+  function src(t, v) { const c = P.car(t), x = c.x - Math.cos(c.yaw) * 1.34, z = c.z + Math.sin(c.yaw) * 1.34; if (v < 6) { const q = FLAT.view(t, v); return [q.sx(z), q.sy(x)]; } return P.project(P.cam(t), [x, 0.3, z]); }
+  const COL = (b) => (b < 13 ? null : b < 15 ? [1, 0.70, 0.40] : b < 16 ? [0.34, 0.40, 0.52] : b % 2 ? [0.50, 0.42, 0.66] : [0.40, 0.48, 0.64]);
+  let tint = {}; function tinted(b) { const c = COL(b); if (!c) return puffs(); const k = c.join(); if (!tint[k]) tint[k] = puffs().map((p) => { const o = new OffscreenCanvas(256, 256), g = o.getContext('2d', OPT); g.drawImage(p, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.85; g.fillStyle = `rgb(${c.map((x) => Math.round(x * 235)).join()})`; g.globalCompositeOperation = 'multiply'; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.drawImage(p, 0, 0); return o; }); return tint[k]; }
+  async function draw(g, t) {
+    const v = P.ver(t); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.shadowBlur = 0;
+    if (t >= P.END) { FLAT.draw(g, t, 1, sm((t - P.END) / 0.36) ** 0.6); return; } // le rouge se referme en rectangle
+    if (t < P.RED) await layer(g, t, v.a);
+    if (v.u < 1) {
+      const [ox, oy] = src(t, Math.min(v.b, v.b < 6 ? v.b : 99)), R = 2250 * (1 - (1 - v.u) ** 1.9) + 90, birth = 0.35 + 0.65 * sm(v.u * 8), k = Math.floor(t * 30); await layer(tg, t, v.b);
+      if (v.b < 6) { const q = FLAT.CELL[v.b] * (v.b < 4 ? 2 : v.b < 5 ? 4 : 5), C = v.b < 3 ? ['#e4e4e4', '#c4c4c4'] : ['#ffffff', '#cfd2de']; for (let y = 0; y < H; y += q) for (let x = 0; x < W; x += q) { const d = R - Math.hypot(x + q / 2 - ox, y + q / 2 - oy) - (h1(x * 0.37 + y * 0.73 + v.b) - 0.5) * 260; if (d < 0) continue; if (d < 190 * (1 - v.u * 0.4) && h1(x * 0.11 + y * 0.29 + k) < 0.86 - d / 420) { g.fillStyle = C[h1(x + y * 3.1) < 0.6 ? 0 : 1]; g.fillRect(x, y, q, q); } else g.drawImage(tmp, x, y, q, q, x, y, q, q); } }
+      else {
+        // le masque : un disque aux bords faits de bouffées
+        const S = puffs(), n = 34, ring = (ctx, L, rad, size, al, sp, sd) => { for (let i = 0; i < n; i++) { const a = (i + 0.7 * h1(i + sd)) / n * 6.283, r = rad * (0.93 + 0.14 * h1(i * 3 + sd)), x = ox + Math.cos(a) * r, y = oy + Math.sin(a) * r, s = size * (0.75 + 0.6 * h1(i * 7 + sd)); if (x < -s || x > W + s || y < -s || y > H + s) continue; ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(6.283 * h1(i * 5 + sd) + sp * (h1(i) - 0.5)); ctx.drawImage(L[(i + sd) % 6], -s, -s, s * 2, s * 2); ctx.restore(); } }, sz = 170 + R * 0.20;
+        mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, W, H); const gr = mg.createRadialGradient(ox, oy, Math.max(0, R - sz * 1.1), ox, oy, R); gr.addColorStop(0, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); mg.fillStyle = gr; mg.fillRect(0, 0, W, H); ring(mg, S, R * 0.97, sz, 1, v.u * 2, v.b); ring(mg, S, R * 0.86, sz, 1, -v.u * 2, v.b + 3);
+        tg.globalCompositeOperation = 'destination-in'; tg.drawImage(msk, 0, 0); tg.globalCompositeOperation = 'source-over'; g.drawImage(tmp, 0, 0);
+        const fade = 1 - sm((v.u - 0.40) / 0.60), L = tinted(v.b); g.globalAlpha = 1; ring(g, L, R * 1.02, sz * 1.05, (v.b < 15 ? 0.86 : 0.68) * fade * birth, v.u * 2, v.b); ring(g, L, R * 0.90, sz * 0.9, 0.55 * fade * birth, -v.u * 3, v.b + 11); ring(g, L, R * 0.74, sz * 0.7, 0.24 * fade * birth, v.u * 3, v.b + 23); } }
+    if (t >= P.DARK && t < P.DARK + 0.12) { const m = await load(19, Math.round(P.DARK * P.FPS) - 1).catch(() => null); if (m) { g.globalAlpha = 1 - sm((t - P.DARK) / 0.10); g.drawImage(m, 0, 0, W, H); m.close(); g.globalAlpha = 1; } }
+    if (t > P.RED - 0.22) { g.globalAlpha = sm((t - P.RED + 0.22) / 0.20); g.fillStyle = '#d8141c'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } void n1;
+  }
+  window.COMPOSE = { draw, need, name, set(d, e) { dir = d; ext = e ?? 'png'; } };
+})();

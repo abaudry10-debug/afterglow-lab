@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Images qui sautent</title></head><body>
+<script src="util.js"></script>
+<script>
+// Cherche dans le MP4 fini les images isolées qui ne ressemblent ni à la précédente ni à la suivante, et les images figées. ?f=…mp4&de=0&a=840&tag=…
+(async () => {
+  const v = document.createElement('video'), W = 108, H = 192, c = new OffscreenCanvas(W, H), g = c.getContext('2d', { willReadFrequently: true }); v.muted = true; v.src = URL.createObjectURL(await (await fetch('/sortie/' + Q.get('f'))).blob()); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('vidéo illisible')); });
+  const I = [], de = num('de', 0), a = num('a', 840); for (let i = de; i < a; i++) { v.currentTime = (i + 0.5) / 30; await new Promise((r) => { v.onseeked = r; }); g.drawImage(v, 0, 0, W, H); I.push(g.getImageData(0, 0, W, H).data); }
+  const D = (x, y) => { let s = 0; for (let k = 0; k < x.length; k += 4) s += Math.abs(x[k] - y[k]) + Math.abs(x[k + 1] - y[k + 1]) + Math.abs(x[k + 2] - y[k + 2]); return s / (W * H * 3); }, d = I.slice(1).map((x, k) => D(I[k], x)), out = [];
+  for (let k = 1; k < I.length - 1; k++) { const p = d[k - 1], n = d[k], s = D(I[k - 1], I[k + 1]); if (Math.min(p, n) > 6 && Math.min(p, n) > s * 1.15) out.push([(k + de), 'isolée', p, n, s]); else if (p < 0.02) out.push([(k + de), 'figée', p, n, s]); }
+  for (const o of out) await log(`  image ${o[0]} (${(o[0] / 30).toFixed(2)} s) ${o[1]} : ${o.slice(2).map((x) => x.toFixed(2)).join(' / ')}`); const top = d.map((x, k) => [k + de + 1, x]).sort((x, y) => y[1] - x[1]).slice(0, 12).sort((x, y) => x[0] - y[0]); await log(`${Q.get('tag')} : ${I.length} images, ${out.length} suspectes ; plus grands écarts : ${top.map((x) => `${x[0]}:${x[1].toFixed(0)}`).join(' ')}`); await log('FIN ' + Q.get('tag'));
+})();
+</script></body></html>

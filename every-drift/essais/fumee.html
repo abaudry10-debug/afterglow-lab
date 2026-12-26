@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Essai fumée</title></head><body>
+<script src="util.js"></script><script src="../pixel-dog.js"></script><script src="../geo.js"></script><script src="../car.js"></script><script src="../plan.js"></script><script src="../smoke.js"></script>
+<script>
+// La densité de fumée vue de dessus (haut) et de côté (bas), pour quelques instants : ?t=11.4,12.4
+(async () => {
+  const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }), dev = await ad.requestDevice({ requiredLimits: { maxBufferSize: 1 << 30 } }), G = { dev }; dev.addEventListener('uncapturederror', (e) => onGPUError(e.error.message)); const Z = await SMOKE.create(G), NX = 352, NY = 88, NZ = 208, list = Q.get('t').split(',').map(Number), sheet = new OffscreenCanvas(NX * list.length, NZ + NY + 4), g = sheet.getContext('2d'), row = Math.ceil(NX * 8 / 256) * 256; let k = 0;
+  for (const t of list) { const t0 = performance.now(); await Z.to(t); const f = { base: 0 }; Z.use(f, 1); const b = dev.createBuffer({ size: row * NY * NZ, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }), e = dev.createCommandEncoder(); e.copyTextureToBuffer({ texture: G.vol }, { buffer: b, bytesPerRow: row, rowsPerImage: NY }, [NX, NY, NZ]); dev.queue.submit([e.finish()]); await b.mapAsync(1); const a = new Float16Array(b.getMappedRange()), im = g.createImageData(NX, NZ + NY), S = new Float32Array(NX * (NZ + NY)); let mx = 0, tot = 0, bad = 0;
+    for (let z = 0; z < NZ; z++) for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const d = a[((z * NY + y) * row >> 1) + x * 4]; if (d !== d) { bad++; continue; } mx = Math.max(mx, d); tot += d; S[z * NX + x] += d * 0.07; S[(NZ + NY - 1 - y) * NX + x] += d * 0.07; } b.unmap(); b.destroy();
+    for (let i = 0; i < S.length; i++) { const v = 255 * (1 - Math.exp(-S[i] * num('k', 1.2))); im.data.set([v, v, v, 255], i * 4); } g.putImageData(im, k * NX, 0); const c = PLAN.car(t); g.strokeStyle = '#f33'; g.save(); g.translate(k * NX + (c.x - f.vlo[0]) / 0.07, (c.z - f.vlo[2]) / 0.07); g.rotate(-c.yaw); g.strokeRect(-32, -14, 64, 28); g.restore(); k++; await log(`t ${t} : max ${mx.toFixed(2)} total ${tot.toFixed(0)} invalides ${bad} · ${(performance.now() - t0).toFixed(0)} ms`); }
+  await save(sheet, 'essais/fumee.jpg'); await log('FIN fumee');
+})();
+</script></body></html>

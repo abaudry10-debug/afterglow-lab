@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Essai niveaux plats</title></head><body>
+<script src="util.js"></script><script src="../geo.js"></script><script src="../plan.js"></script><script src="../flat.js"></script>
+<script>
+// Les versions 1 à 5 : ?t=0.2,1.3 · w=360 · cols=5
+(async () => {
+  const list = Q.get('t').split(',').map((s) => { const [t, v] = s.split(':').map(Number); return [t, v ?? PLAN.ver(t).b]; }), w = num('w', 432), h = w * 16 / 9, cols = num('cols', Math.min(5, list.length)), sheet = new OffscreenCanvas(w * cols, h * Math.ceil(list.length / cols)), s = sheet.getContext('2d'), c = new OffscreenCanvas(1080, 1920), g = c.getContext('2d'); let k = 0;
+  for (const [t, v] of list) { const t0 = performance.now(); FLAT.draw(g, t, v); s.drawImage(c, (k % cols) * w, Math.floor(k / cols) * h, w, h); k++; await log(`t ${t} v ${v} ${(performance.now() - t0).toFixed(0)} ms`); }
+  await save(sheet, `essais/${Q.get('tag') ?? 'plat'}.jpg`); await log('FIN plat');
+})();
+</script></body></html>
